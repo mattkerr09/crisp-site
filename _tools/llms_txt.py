@@ -35,6 +35,7 @@ import re
 import sys
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
+from textwrap import indent
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sitewide_chrome  # noqa: E402
@@ -120,10 +121,14 @@ def free_pro_lists(cap: int) -> tuple[tuple[str, tuple[str, ...]], ...]:
     )
 
 
+def free_pro_items_html(items: tuple[str, ...]) -> str:
+    return "\n".join(f"<li>{html.escape(item)}</li>" for item in items)
+
+
 def free_pro_html(cap: int) -> str:
     return "\n".join(
         f"<div><h3>{title}</h3>\n<ul>\n"
-        + "\n".join(f"  <li>{html.escape(item)}</li>" for item in items)
+        + indent(free_pro_items_html(items), "  ")
         + "\n</ul></div>"
         for title, items in free_pro_lists(cap))
 

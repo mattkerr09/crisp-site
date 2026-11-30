@@ -27,6 +27,7 @@ import json
 from decimal import Decimal
 import sys
 from pathlib import Path
+from textwrap import indent
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import llms_txt  # noqa: E402
@@ -276,7 +277,7 @@ WIN_FINE = re.compile(r"<!-- windows-fine:begin -->.*?<!-- windows-fine:end -->"
 # the "Get Crisp" step further down offered only the Mac download, so a PC visitor who scrolled, or a PC buyer sent there
 # from the thank-you page, found no installer (Windows buy-path audit, 2026-11-08)
 WIN_STEP = re.compile(r"<!-- windows-step:begin -->.*?<!-- windows-step:end -->", re.S)
-FREE_PRO = re.compile(r"<!-- free-pro:begin -->.*?<!-- free-pro:end -->", re.S)
+HOME_TIER_LISTS = {"Free": "free-list", "Pro adds": "pro-list"}
 
 
 def home(s: str) -> str:
@@ -285,11 +286,12 @@ def home(s: str) -> str:
     f = llms_txt.facts()
     cap = f["cap"]
     s = llms_txt.home_offer_schema(s, f)
-    assert FREE_PRO.search(s), "index.html: the free-pro markers are gone"
-    s = FREE_PRO.sub(lambda _m: '<!-- free-pro:begin -->\n'
-                     f'<div class="free-pro"><h2>{llms_txt.free_pro_heading(f)}</h2>\n'
-                     f'<div class="free-pro-lists">{llms_txt.free_pro_html(cap)}</div></div>\n'
-                     '<!-- free-pro:end -->', s, count=1)
+    for title, items in llms_txt.free_pro_lists(cap):
+        name = HOME_TIER_LISTS[title]
+        pattern = rf"^( *)<!-- {name}:begin -->\n.*?^\1<!-- {name}:end -->"
+        block = f"<!-- {name}:begin -->\n{llms_txt.free_pro_items_html(items)}\n<!-- {name}:end -->"
+        s, count = re.subn(pattern, lambda m: indent(block, m[1]), s, flags=re.M | re.S)
+        assert count == 1, f"index.html: expected one marked {name} block, found {count}"
     s = WIN_HOME.sub(lambda _m: "<!-- windows-download:begin -->" + windows_line("home-hero") + "<!-- windows-download:end -->", s, count=1)
     s = WIN_HERO.sub(lambda _m: "<!-- windows-hero:begin -->" + llms_txt.windows_hero_button("home-hero-win") + "<!-- windows-hero:end -->", s, count=1)
     s = WIN_STEP.sub(lambda _m: "<!-- windows-step:begin -->" + windows_line("home-download-section") + "<!-- windows-step:end -->", s, count=1)
