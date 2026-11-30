@@ -13,6 +13,8 @@ import unittest
 from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 
+from end_sale import Rewrite, Sale
+import sale_clock
 import schema_matches_page as schema
 from utc_date import utc_today
 
@@ -152,12 +154,23 @@ def without_update_dates(source):
         lambda m: re.sub(r"(last updated )" + DATE_TEXT, r"\1DATE", m[0]), source)
 
 
-def check_reviewed_page(test, name, minimum):
-    after = (ROOT / name).read_text(encoding="utf-8")
+def check_reviewed_copy(test, name, source):
     approved = git("show", f"{REVIEWED}:{name}")
-    test.assertEqual(without_update_dates(approved), without_update_dates(after),
+    sale = Sale(ROOT)
+    path = Path(name)
+    # If any sale edits remain, the whole page must still match the original review.
+    with sale_clock.at(sale.end):
+        if Rewrite(sale, path, source).run() == source:
+            approved = Rewrite(sale, path, approved).run()
+    test.assertEqual(without_update_dates(approved), without_update_dates(source),
                      f"{name}: copy differs from reviewed page")
-    check_page_dates(test, ROOT, name, after, minimum)
+    return approved
+
+
+def check_reviewed_page(test, name, minimum):
+    source = (ROOT / name).read_text(encoding="utf-8")
+    check_reviewed_copy(test, name, source)
+    check_page_dates(test, ROOT, name, source, minimum)
 
 
 def check_answer(raw, spec):
@@ -229,11 +242,9 @@ class MeasuredAnswers(unittest.TestCase):
                     dated = next(b for b in schema.blocks(after) if b.get("@type") == "Article")
                     original = next(b for b in schema.blocks(approved) if b.get("@type") == "Article")
                     self.assertEqual(dated["datePublished"], original["datePublished"])
-                    check_page_dates(self, ROOT, name, after, "2026-11-20")
-                else:
-                    # e56761a8 and 5614d4cf rewrote the upscale guide titles;
-                    # 15c8ef19 includes the subsequent shared page updates.
-                    check_reviewed_page(self, name, "2026-11-20")
+                # e56761a8 and 5614d4cf rewrote the upscale guide titles;
+                # 15c8ef19 includes the subsequent shared page updates.
+                check_reviewed_page(self, name, "2026-11-20")
 
     # 20 Nov 2026 (Article Studio review): the per-job scope check was removed. It diffed the whole tree against one
     # commit, so any later edit to the site would fail it; the Codex runner already enforces each job's allowed paths.
