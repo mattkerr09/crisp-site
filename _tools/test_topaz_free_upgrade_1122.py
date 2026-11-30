@@ -7,6 +7,8 @@ from pathlib import Path
 import re
 import unittest
 
+from test_measured_answers import check_page_dates
+
 PAGE = Path(__file__).resolve().parents[1] / "learn/is-topaz-video-ai-free/index.html"
 
 KEPT_H2 = [
@@ -157,9 +159,9 @@ class TopazFreeUpgradeTests(unittest.TestCase):
 
     def test_dates(self):
         article = next(s for s in self.schemas if s.get("@type") == "Article")
-        self.assertEqual(article["dateModified"], "2026-11-22")
         self.assertEqual(article["datePublished"], "2026-09-28")
-        self.assertIn("last updated 2026-11-22", self.visible)
+        root = PAGE.parents[2]
+        check_page_dates(self, root, PAGE.relative_to(root).as_posix(), self.source, "2026-11-22")
 
     def test_en_dash_negative_control(self):
         with self.assertRaises(AssertionError):

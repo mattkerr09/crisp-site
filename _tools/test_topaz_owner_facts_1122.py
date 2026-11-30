@@ -7,6 +7,8 @@ from pathlib import Path
 import re
 import unittest
 
+from test_measured_answers import check_page_dates
+
 SITE = Path(__file__).resolve().parents[1]
 PAGE = SITE / "learn/why-topaz-ended-perpetual-licences/index.html"
 FREE_PAGE = SITE / "learn/is-topaz-video-ai-free/index.html"
@@ -132,9 +134,7 @@ class TopazOwnerFactsTests(unittest.TestCase):
                 self.assertNotIn(FAQ, path.read_text(encoding="utf-8"), str(path))
 
     def test_dates(self):
-        article = next(s for s in self.schemas if s.get("@type") == "Article")
-        self.assertEqual(article["dateModified"], "2026-11-22")
-        self.assertIn("last updated 2026-11-22", self.visible)
+        check_page_dates(self, SITE, PAGE.relative_to(SITE).as_posix(), self.source, "2026-11-22")
 
     def test_no_long_dashes(self):
         check_dashes(self.source)

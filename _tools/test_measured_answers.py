@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""Offline checks for the C2, C5 and C9 answers, followed by the real pre-push hook.
+"""Offline checks for the C2, C5 and C9 answers.
 
 Published source copy is checked against the job's base commit too, so adding a
 number to an answer cannot make that number its own evidence.
 """
+from datetime import date, datetime
 from html.parser import HTMLParser
-import os
 from pathlib import Path
 import re
 import subprocess
-import sys
 import unittest
 from urllib.parse import urlsplit
+import xml.etree.ElementTree as ET
+
+import schema_matches_page as schema
+from utc_date import utc_today
 
 # 20 Nov 2026 (Article Studio): find the reviewed compared-pages commit by its subject, not its hash, so a rebase keeps
 # this test working. Falls back to the original hash if the subject is not in this history.
@@ -29,7 +32,9 @@ COMPARED = _compared_commit()
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "a034b2e911134e179e0a56912ec503c3a6b8d3d3"
-TEST = "_tools/test_measured_answers.py"
+# Reviewed pages through the 15c8ef19 analytics update. The snapshots also
+# include the releases, the 4K copy edits and the new Windows requirements.
+REVIEWED = "15c8ef19"
 PAGES = {
     "how-to/restore-old-film-footage-mac/index.html": (
         "/vs/video2x-alternative-mac/", "newsreel test",
@@ -47,6 +52,8 @@ PAGES = {
 QUICK = re.compile(r'<div class="quick"><strong>Quick answer</strong>.*?</div>', re.S)
 ANSWER = re.compile(r'<p class="lede" id="measured-answer">(.*?)</p>', re.S)
 NUMBER = re.compile(r"(?<![\d.])\d+(?:[,.]\d+)*(?![\d.])")
+DATE_TEXT = r"(?:\d{4}-\d{2}-\d{2}|\d{1,2} [A-Za-z]+ \d{4})"
+DATE_NS = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
 
 
 class Visible(HTMLParser):
@@ -100,6 +107,57 @@ def visible(raw):
 def git(*args):
     return subprocess.run(["git", *args], cwd=ROOT, check=True,
                           capture_output=True).stdout.decode("utf-8")
+
+
+def date_value(text):
+    return (datetime.strptime(text, "%d %B %Y").date() if " " in text
+            else date.fromisoformat(text))
+
+
+def lastmod_problem(entry, modified, minimum):
+    try:
+        day = date.fromisoformat(modified)
+    except (TypeError, ValueError):
+        return "missing or invalid JSON-LD dateModified"
+    if day.isoformat() != modified or not date.fromisoformat(minimum) <= day <= utc_today():
+        return f"dateModified {modified} is outside the allowed range starting {minimum}"
+    if [node.text for node in entry.findall(DATE_NS + "lastmod")] != [modified]:
+        return "sitemap lastmod disagrees with dateModified"
+    return None
+
+
+def check_page_dates(test, root, name, source, minimum):
+    bylines = schema.BYLINE.findall(source)
+    test.assertEqual(len(bylines), 1, f"{name}: expected one byline")
+    dates = re.findall(r"last updated (" + DATE_TEXT + r")\b", schema.text_of(bylines[0]))
+    test.assertEqual(len(dates), 1, f"{name}: expected one visible update date")
+    shown = date_value(dates[0]).isoformat()
+    blocks = [block for block in schema.blocks(source)
+              if block.get("@type") in ("Article", "HowTo", "CollectionPage")]
+    test.assertTrue(blocks, f"{name}: missing dated JSON-LD")
+    url = "https://crispvideo.app/" + name.removesuffix("index.html")
+    entries = [entry for entry in ET.parse(root / "sitemap.xml").getroot().findall(DATE_NS + "url")
+               if entry.findtext(DATE_NS + "loc") == url]
+    test.assertEqual(len(entries), 1, f"{name}: expected one sitemap entry")
+    for block in blocks:
+        modified = block.get("dateModified")
+        problem = lastmod_problem(entries[0], modified, minimum)
+        test.assertIsNone(problem, f"{name}: {problem}")
+        test.assertEqual(shown, modified, f"{name}: visible update date disagrees with dateModified")
+
+
+def without_update_dates(source):
+    source = re.sub(r'("dateModified":\s*")\d{4}-\d{2}-\d{2}(?=")', r"\1DATE", source)
+    return schema.BYLINE.sub(
+        lambda m: re.sub(r"(last updated )" + DATE_TEXT, r"\1DATE", m[0]), source)
+
+
+def check_reviewed_page(test, name, minimum):
+    after = (ROOT / name).read_text(encoding="utf-8")
+    approved = git("show", f"{REVIEWED}:{name}")
+    test.assertEqual(without_update_dates(approved), without_update_dates(after),
+                     f"{name}: copy differs from reviewed page")
+    check_page_dates(test, ROOT, name, after, minimum)
 
 
 def check_answer(raw, spec):
@@ -163,47 +221,23 @@ class MeasuredAnswers(unittest.TestCase):
     def test_existing_copy_and_dates_preserved(self):
         for name in PAGES:
             with self.subTest(page=name):
-                before = git("show", f"{BASE}:{name}")
                 after = (ROOT / name).read_text(encoding="utf-8")
-                old_quick, new_quick = QUICK.search(before), QUICK.search(after)
-                self.assertIsNotNone(old_quick)
-                self.assertIsNotNone(new_quick)
-                # cx-20261120-1420-crispsite-best-compared-tests, 20 November 2026: compare unchanged pages to the reviewed base; the comparison was rewritten.
-                approved = git('show', f'{COMPARED}:{name}')
                 if name.startswith('best/'):
                     from test_head_terms_1 import check_comparison
                     check_comparison(after, 'Free video upscalers for Mac compared')
+                    approved = git("show", f"{COMPARED}:{name}")
+                    dated = next(b for b in schema.blocks(after) if b.get("@type") == "Article")
+                    original = next(b for b in schema.blocks(approved) if b.get("@type") == "Article")
+                    self.assertEqual(dated["datePublished"], original["datePublished"])
+                    check_page_dates(self, ROOT, name, after, "2026-11-20")
                 else:
-                    self.assertEqual(approved, after)
-                import schema_matches_page as schema
-                dated = next(b for b in schema.blocks(after) if b.get('@type') in ('Article', 'HowTo'))
-                original = next(b for b in schema.blocks(approved) if b.get('@type') in ('Article', 'HowTo'))
-                self.assertEqual(dated['datePublished'], original['datePublished'])
-                self.assertEqual(dated['dateModified'], original['dateModified'])
-                import page_dates
-                shown_date = page_dates._long(dated['dateModified']) if name.startswith('best/') else dated['dateModified']
-                self.assertIn('last updated ' + shown_date, after)
+                    # e56761a8 and 5614d4cf rewrote the upscale guide titles;
+                    # 15c8ef19 includes the subsequent shared page updates.
+                    check_reviewed_page(self, name, "2026-11-20")
 
     # 20 Nov 2026 (Article Studio review): the per-job scope check was removed. It diffed the whole tree against one
     # commit, so any later edit to the site would fail it; the Codex runner already enforces each job's allowed paths.
 
 
-def main():
-    suite = unittest.defaultTestLoader.loadTestsFromTestCase(MeasuredAnswers)
-    result = unittest.TextTestRunner(verbosity=2).run(suite)
-    if not result.wasSuccessful():
-        return 1
-    # No release refs and no forced checkout check: the hook's declared
-    # non-release branch must skip the network-only till check.
-    if os.environ.get("CRISP_CHECK_TILL", "0") == "1":
-        print("BLOCKED: CRISP_CHECK_TILL=1 would request network access", flush=True)
-        return 1
-    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
-    hook = subprocess.run(["sh", ".githooks/pre-push"], cwd=ROOT, input="", text=True, env=env)
-    print(f"sh .githooks/pre-push < /dev/null: exit {hook.returncode}", flush=True)
-    # Preserve even the permitted worktree-only BLOCKED result for the reviewer.
-    return hook.returncode
-
-
 if __name__ == "__main__":
-    sys.exit(main())
+    unittest.main(verbosity=2)

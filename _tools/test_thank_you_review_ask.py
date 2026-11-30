@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Check the optional review ask, preserve the base page, and run pre-push gates."""
+"""Check the optional review ask and verify its original insertion."""
 from __future__ import annotations
 
-import os
 from pathlib import Path
 import re
 import subprocess
@@ -14,6 +13,7 @@ SITE = Path(__file__).resolve().parent.parent
 PAGE = SITE / "thank-you" / "index.html"
 # HEAD~0 when this job started. Keep the comparison fixed after the job is committed.
 BASE_COMMIT = "c28fa1cc474ec8ac5fba954b2a192c588f9b8b38"
+ASK_COMMIT = "a034b2e9"
 DESTINATION = "https://alternativeto.net/software/crisp-video/about/"
 ASK = "Used Crisp? Add an honest review on AlternativeTo."
 INSERTION = (
@@ -68,7 +68,7 @@ def rejected(label: str, check, diagnostic: str) -> None:
     print(f"PASS: {label} rejected", flush=True)
 
 
-def controls(source: str, base: bytes) -> None:
+def controls(source: str, inserted: bytes, base: bytes) -> None:
     rejected("base without an ask", lambda: check_ask(base.decode("utf-8")),
              "expected exactly one AlternativeTo link")
     for word in ("free", "discount", "gift", "coupon", "% off", "5-star", "five star"):
@@ -78,8 +78,8 @@ def controls(source: str, base: bytes) -> None:
     planted = source.replace(DESTINATION, DESTINATION + "?payment_id=planted", 1)
     assert planted != source, "query control did not change the page"
     rejected("query-string control", lambda: check_ask(planted), "query string")
-    planted = source.replace("Your key is on its way.", "Changed headline.", 1).encode("utf-8")
-    assert planted != source.encode("utf-8"), "preservation control did not change the page"
+    planted = inserted.replace(b"Your key is on its way.", b"Changed headline.", 1)
+    assert planted != inserted, "preservation control did not change the page"
     rejected("unrelated page edit", lambda: check_unchanged(planted, base), "beyond the inserted lines")
 
 
@@ -96,22 +96,16 @@ def check_other_pages() -> None:
 
 
 def main() -> int:
-    source = PAGE.read_bytes()
-    base = subprocess.run(["git", "show", f"{BASE_COMMIT}:thank-you/index.html"],
-                          cwd=SITE, check=True, capture_output=True).stdout
-    check_ask(source.decode("utf-8"))
-    check_unchanged(source, base)
-    print(f"PASS: one honest review ask and byte-identical existing content against {BASE_COMMIT}", flush=True)
+    source = PAGE.read_text(encoding="utf-8")
+    check_ask(source)
+    # 2e920d3a changed the offers. Check the original insertion in its own commit.
+    base, inserted = (subprocess.check_output(["git", "show", f"{commit}:thank-you/index.html"], cwd=SITE)
+                      for commit in (BASE_COMMIT, ASK_COMMIT))
+    check_unchanged(inserted, base)
+    print(f"PASS: {ASK_COMMIT} added only the review paragraph", flush=True)
     check_other_pages()
-    controls(source.decode("utf-8"), base)
-
-    environment = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
-    # Empty push refs describe this site-only change. The job forbids forcing a live checkout check.
-    environment.pop("CRISP_CHECK_TILL", None)
-    print("Running sh .githooks/pre-push with empty push refs", flush=True)
-    result = subprocess.run(["sh", ".githooks/pre-push"], cwd=SITE, input="", text=True, env=environment)
-    print(f"pre-push exit code: {result.returncode}", flush=True)
-    return result.returncode
+    controls(source, inserted, base)
+    return 0
 
 
 if __name__ == "__main__":

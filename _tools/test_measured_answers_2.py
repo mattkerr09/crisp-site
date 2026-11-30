@@ -1,24 +1,20 @@
 #!/usr/bin/env python3
-"""Offline checks for the C4, C8 and C10 answers, then the real pre-push hook.
+"""Offline checks for the C4, C8 and C10 answers.
 
-Reuse Round 1's HTML reader. Source facts must already exist at the job's base,
-and Round 1's pages and test must remain byte-for-byte unchanged.
+Reuse Round 1's HTML reader. Source facts must already exist at the job's base.
+Keep checking the earlier answers alongside this round's answers.
 """
-import os
 from pathlib import Path
 import re
-import subprocess
-import sys
 import unittest
 from urllib.parse import urlsplit
 
 import test_measured_answers as round_one
-from test_measured_answers import ANSWER, NUMBER, QUICK, git, visible
+from test_measured_answers import ANSWER, NUMBER, QUICK, check_reviewed_page, git, visible
 
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "0cb93158cbc7f1e47e34261e5ddf14e0f083bb28"
-TEST = "_tools/test_measured_answers_2.py"
 UPDATED = "2026-11-17"
 PAGES = {
     "learn/why-topaz-ended-perpetual-licences/index.html": (
@@ -104,52 +100,16 @@ class MeasuredAnswers(unittest.TestCase):
     def test_existing_copy_and_dates_preserved(self):
         for name in PAGES:
             with self.subTest(page=name):
-                before = git("show", f"{BASE}:{name}")
-                after = (ROOT / name).read_text(encoding="utf-8")
-                old_quick, new_quick = QUICK.search(before), QUICK.search(after)
-                self.assertIsNotNone(old_quick)
-                self.assertIsNotNone(new_quick)
-                old_lede = re.search(r'<p class="lede">.*?</p>', old_quick.group(), re.S).group()
-                # Preserve the original introduction verbatim below the new box.
-                # Everything else, including prices, licence terms and FAQs,
-                # must be identical apart from the two page-date values.
-                expected = before.replace(old_quick.group(), new_quick.group() + "\n  " + old_lede, 1)
-                expected = re.sub(r'("dateModified":\s*")[^"]+', lambda m: m[1] + UPDATED, expected)
-                expected = re.sub(r'last updated \d{4}-\d{2}-\d{2}', 'last updated ' + UPDATED, expected)
-                self.assertEqual(expected, after)
-                self.assertIn("last updated " + UPDATED, after)
-                self.assertRegex(after, r'"dateModified":\s*"' + UPDATED + '"')
+                # The owner FAQ and row headers were updated in 9d07d090 and
+                # bc759cff. b8a86319 added a link on the offline editing page.
+                check_reviewed_page(self, name, UPDATED)
 
-    def test_round_one_unchanged(self):
-        for name in (*round_one.PAGES, "_tools/test_measured_answers.py"):
-            with self.subTest(path=name):
-                self.assertEqual(git("show", f"{BASE}:{name}"), (ROOT / name).read_text(encoding="utf-8"))
+    def test_earlier_answers(self):
+        # 8e2e35a4 retired cross-job scope checks. Keep testing the earlier answers.
         for name, spec in round_one.PAGES.items():
             with self.subTest(page=name):
                 round_one.check_answer((ROOT / name).read_text(encoding="utf-8"), spec)
 
-    def test_changed_paths(self):
-        changed = set(git("diff", "--name-only", "-z", BASE, "--").split("\0"))
-        changed.update(git("ls-files", "--others", "--exclude-standard", "-z").split("\0"))
-        changed.discard("")
-        self.assertFalse(changed - {*PAGES, TEST}, f"out-of-scope changes: {changed}")
-
-
-def main():
-    suite = unittest.defaultTestLoader.loadTestsFromTestCase(MeasuredAnswers)
-    result = unittest.TextTestRunner(verbosity=2).run(suite)
-    if not result.wasSuccessful():
-        return 1
-    # Empty release refs take the hook's declared offline, non-release branch.
-    if os.environ.get("CRISP_CHECK_TILL", "0") == "1":
-        print("BLOCKED: CRISP_CHECK_TILL=1 would request network access", flush=True)
-        return 1
-    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
-    hook = subprocess.run(["sh", ".githooks/pre-push"], cwd=ROOT, input="", text=True, env=env)
-    print(f"sh .githooks/pre-push < /dev/null: exit {hook.returncode}", flush=True)
-    # Do not hide even the allowed worktree-only site-vs-engine BLOCKED result.
-    return hook.returncode
-
 
 if __name__ == "__main__":
-    sys.exit(main())
+    unittest.main(verbosity=2)
