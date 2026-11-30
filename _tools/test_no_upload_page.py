@@ -11,13 +11,13 @@ import json
 from pathlib import Path
 import re
 import unittest
-import xml.etree.ElementTree as ET
 
 import faq_jsonld
 import schema_matches_page
 import sitewide_chrome
 import product_box
 import landing_pages
+from test_measured_answers import check_page_dates
 
 SITE = Path(__file__).resolve().parents[1]
 CAPTURES = Path('/Users/matthewkerr/ops/research/crisp-no-upload-captures-2026-11-20')
@@ -252,11 +252,7 @@ class NoUploadPage(unittest.TestCase):
         items = collection['mainEntity']['itemListElement']
         self.assertEqual(collection['mainEntity']['numberOfItems'], len(items))
         self.assertEqual(sum(item['url'] == URL for item in items), 1)
-        ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
-        entries = ET.parse(SITE / 'sitemap.xml').findall('s:url', ns)
-        entry = [e for e in entries if e.findtext('s:loc', namespaces=ns) == URL]
-        self.assertEqual(len(entry), 1)
-        self.assertEqual(entry[0].findtext('s:lastmod', namespaces=ns), '2026-11-20')
+        check_page_dates(self, SITE, REL, self.source, '2026-11-20')
 
 
 if __name__ == '__main__':

@@ -12,6 +12,7 @@ from html import unescape
 import json
 from pathlib import Path
 import re
+import subprocess
 from tempfile import TemporaryDirectory
 import unicodedata
 from urllib.parse import urljoin, urlsplit
@@ -20,6 +21,7 @@ import xml.etree.ElementTree as ET
 from gate_lang import Document, normal
 from lang_pages import LanguagePages, alternate_routes
 from sitewide_chrome import KCO
+from test_measured_answers import DATE_NS, lastmod_problem
 
 ROOT = Path(__file__).resolve().parent.parent
 ORIGIN = "https://crispvideo.app"
@@ -35,6 +37,41 @@ LOCAL_NUMBER_WORDS = {
 }
 SPELLED_MEASUREMENT = re.compile(r"\b(" + "|".join(EN_NUMBER_WORDS) + r")[ -]+" + UNITS + r"\b", re.I)
 BANNED = re.compile(r"Black Friday|%\s*off\b|desconto de\s*50\s*%|descuento de\s*50\s*%|metade do preço|mitad de precio|nada é enviado|no se sube nada|\b(?:gate|generator|gerador|generador|manifest|manifesto|manifiesto|job|Codex|Article Studio)\b", re.I)
+
+# e46ca85f completed the guide batch. These English sources were rewritten
+# later: 56d92197 added the Discord test, b5b5aaec rebuilt the comparisons,
+# and 233eec06 added the free upscaler's measured opening.
+REWRITTEN_SOURCES = {
+    '/how-to/compress-video-on-mac/',
+    '/best/video-compressor-for-mac/',
+    '/best/video-converter-for-mac/',
+    '/best/free-video-upscaler-mac/',
+}
+
+
+def translation_source(route, current):
+    if route not in REWRITTEN_SOURCES:
+        return current
+    path = route.lstrip('/') + 'index.html'
+    published = subprocess.check_output(
+        ['git', 'show', f'e46ca85f:{path}'], cwd=ROOT, encoding='utf-8')
+    return Document(published)
+
+
+def banned_guide_copy(source, doc, offer):
+    # 38860b3e added the approved sale to these generated boxes. Match only
+    # the current generated offer paragraph, leaving any extra prose visible.
+    ranges = []
+    for box in doc.elements('aside'):
+        if box.attrs.get('class') == 'pbox' and 'data-landing-box' in box.attrs:
+            ranges.extend((node.start, node.end) for node in box.children
+                          if node.tag == 'p' and source[node.start:node.end] == offer)
+    checked = source
+    for start, end in sorted(ranges, reverse=True):
+        checked = checked[:start] + ' ' + checked[end:]
+    body = Document(checked).elements('body')[0] if ranges else doc.elements('body')[0]
+    return (BANNED.search(normal(body.text())) or doc.elements('del') or doc.elements('s')
+            or any(c in unescape(source) for c in '\u2013\u2014'))
 
 
 def fold(text: str) -> str:
@@ -230,6 +267,13 @@ def guide_footer(words) -> str:
 
 
 def selftest():
+    offer = '<p class="pbox-found" data-until="test">Oferta de Black Friday: 9,99 US$.</p>'
+    box = '<aside class="pbox" data-landing-box>' + offer + '</aside>'
+    for markup, bad in ((box, False), (box + offer, True), (box.replace('9,99', '7,99'), True),
+                        (box + '<p>Oferta de Black Friday</p>', True),
+                        (box + '<p><s>29 US$</s></p>', True), (box + '<p>a\u2014b</p>', True)):
+        source = '<body>' + markup + '</body>'
+        assert bool(banned_guide_copy(source, Document(source), offer)) == bad
     assert numbers('1.800 1,52 17,9 1.0.1458 −21,1 4,0', 'pt-br') == {'1800', '1.52', '17.9', '1.0.1458', '-21.1', '4'}
     assert numbers('1,800 1.52 17.9 1.0.1458 −21.1 4.0', 'en') == {'1800', '1.52', '17.9', '1.0.1458', '-21.1', '4'}
     assert measurements('48 GB, 29.97 fps, 5-to-10-second range, ten seconds, 30%') >= {'48', '29.97', '10', '30'}
@@ -301,6 +345,7 @@ def check() -> int:
     signatures = {}
     questions = {}
     maxima = {}
+    urls = ET.parse(ROOT / 'sitemap.xml').getroot().findall(DATE_NS + 'url')
 
     def fail(path, message):
         failures.append(f'{path}: {message}')
@@ -370,18 +415,21 @@ def check() -> int:
         visible = normal(body.text())
         if lang == 'es' and reader_address_errors(visible):
             fail(path, 'Spanish reader address must use tú')
-        allowed = numbers(normal(english.elements('body')[0].text()), 'en')
-        allowed |= numbers(normal(Document(generator.box('test')).root.text()), lang)
+        translated_from = translation_source(entry['english'], english)
+        allowed = numbers(normal(translated_from.elements('body')[0].text()), 'en')
+        generated_box = generator.box('test')
+        allowed |= numbers(normal(Document(generated_box).root.text()), lang)
         added = numbers(visible, lang) - allowed
         if added:
             fail(path, 'NUMBER PARITY: new visible numbers ' + ', '.join(sorted(added)))
-        dropped = measurements(prose(en_article)) - numbers(texts[path], lang)
+        dropped = measurements(prose(translated_from.elements('article')[0])) - numbers(texts[path], lang)
         if dropped:
             fail(path, 'dropped source measurements ' + ', '.join(sorted(dropped)))
         leftovers = english_left(en_article, article)
         if leftovers:
             fail(path, f'English sentences remain: {sorted(leftovers)}')
-        if BANNED.search(visible) or doc.elements('del') or doc.elements('s') or any(c in unescape(source) for c in '\u2013\u2014'):
+        offer = re.search(r'<p class="pbox-found" [^>]*>[^<]*</p>', generated_box)
+        if banned_guide_copy(source, doc, offer[0] if offer else None):
             fail(path, 'banned wording, struck-out price or long dash')
         notices = [n for n in doc.elements('p') if n.attrs.get('class') == 'app-language']
         if len(notices) != 1 or normal(notices[0].text()) != generator.words.APP_LANGUAGE:
@@ -420,6 +468,9 @@ def check() -> int:
         schema_faq = [(q['name'], q['acceptedAnswer']['text']) for s in schemas if s.get('@type') == 'FAQPage' for q in s['mainEntity']]
         if visible_faq != schema_faq:
             fail(path, 'FAQPage does not match visible questions and answers')
+        articles = [s for s in schemas if s.get('@type') == 'Article']
+        if len(articles) != 1 or articles[0].get('datePublished') != entry['published']:
+            fail(path, 'JSON-LD publication date differs from the guide dateline')
         expected = Counter((code, ORIGIN + route) for code, route in alternate_routes(entry['english'], generator.words))
         for code, route in expected:
             if code == 'x-default':
@@ -455,11 +506,15 @@ def check() -> int:
                     link in company_links or
                     target.netloc == 'kerr-affiliate-hub.kerrco.workers.dev' and target.path in {'/dl/crisp', '/buy/crisp'}):
                 fail(path, 'link to another Kerr domain: ' + href)
-        ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
-        urls = ET.fromstring((ROOT / 'sitemap.xml').read_text()).findall('s:url', ns)
-        matches = [u for u in urls if u.findtext('s:loc', namespaces=ns) == ORIGIN + path]
-        if len(matches) != 1 or matches[0].findtext('s:lastmod', namespaces=ns) != entry['published']:
-            fail(path, 'sitemap entry missing, duplicated or incorrectly dated')
+        matches = [u for u in urls if u.findtext(DATE_NS + 'loc') == ORIGIN + path]
+        if len(matches) != 1:
+            fail(path, 'sitemap entry missing or duplicated')
+        elif len(articles) == 1:
+            # The visible dateline is the date of publication. 7b03316b
+            # moved dateModified and lastmod together after the guide update.
+            problem = lastmod_problem(matches[0], articles[0].get('dateModified'), entry['published'])
+            if problem:
+                fail(path, problem)
 
     adobe_tables = (
         ('how-to/mute-video-mac', 'Premiere', 'Not checked',

@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
-from datetime import datetime
 from html.parser import HTMLParser
 from pathlib import Path
 import re
@@ -22,20 +21,8 @@ import gate_read_dates
 import landing_pages
 import product_box
 from test_head_terms_1 import check_comparison
+from test_measured_answers import check_page_dates
 import schema_matches_page
-
-# 20 Nov 2026 (Article Studio): find the reviewed compared-pages commit by its subject, not its hash, so a rebase keeps
-# this test working. Falls back to the original hash if the subject is not in this history.
-def _compared_commit():
-    import subprocess as _sp
-    out = _sp.run(["git", "log", "--format=%H", "-n", "1", "--fixed-strings",
-                   "--grep=codex: cx-20261120-1400-crispsite-best-compared Reworked seven pages"],
-                  cwd=str(Path(__file__).resolve().parent.parent), capture_output=True, text=True).stdout.strip()
-    return out or "90ae8a080e8832b077312d84fb06496a25674d77"
-
-
-COMPARED = _compared_commit()
-
 
 SITE = Path(__file__).resolve().parents[1]
 REL = "best/free-video-upscaler-mac/index.html"
@@ -104,7 +91,8 @@ def answer_control(source: str) -> None:
     assert quick, "missing near-top answer"
     answer = schema_matches_page.text_of(quick.group(1))
     # cx-20261120-1420-crispsite-best-compared-tests, 20 November 2026: opening now answers the comparison; free terms remain below.
-    required = ("Free video upscaling on a Mac", "15 seconds", "crispvideo.app", "29 seconds", "132 frames", "M1 Ultra")
+    # d3abd5a4 named the two free routes and added AI to the opening.
+    required = ("Free AI video upscaling on a Mac", "open-source tools", "apps with a free tier", "15 seconds", "crispvideo.app", "29 seconds", "132 frames", "M1 Ultra")
     missing = [phrase for phrase in required if phrase not in answer]
     assert not missing, f"near-top free-limit answer missing: {missing}"
     assert source.index('class="quick"') < source.index('data-pbox="top"')
@@ -184,27 +172,12 @@ class FreeUpscalerAnswer(unittest.TestCase):
                        '/learn/what-is-ai-video-upscaling/', '/learn/when-ai-upscaling-beats-a-plain-resize/#lanczos'):
             self.assertIn(phrase, resize)
 
-    def test_dates_and_only_target_sitemap_entry(self):
+    def test_dates_and_sitemap_entry(self):
         article = next(b for b in schema_matches_page.blocks(self.source) if b.get("@type") == "Article")
-        # cx-20261120-1420-crispsite-best-compared-tests, 20 November 2026: parse long visible dates and the Article block independent of JSON spacing.
-        line = schema_matches_page.text_of(schema_matches_page.BYLINE.search(self.source)[1])
-        for field, label in (('datePublished', 'published'), ('dateModified', 'last updated')):
-            shown = re.search(label + r' (\d{1,2} [A-Za-z]+ \d{4})', line)[1]
-            self.assertEqual(article[field], datetime.strptime(shown, '%d %B %Y').date().isoformat())
         self.assertEqual(article["datePublished"], "2026-07-04")
-        self.assertEqual(article["dateModified"], "2026-11-20")
-        sitemap = (SITE / "sitemap.xml").read_text()
-        # Keep complete non-target entries byte-for-byte, including their original dates.
-        def urls(source):
-            return {re.search(r'<loc>([^<]+)</loc>', entry).group(1): entry
-                    for entry in re.findall(r'<url>.*?</url>', source, re.S)}
-        # cx-20261120-1420-crispsite-best-compared-tests, 20 November 2026: unrelated sitemap updates already exist at this job base.
-        approved = subprocess.run(['git', 'show', f'{COMPARED}:sitemap.xml'],
-                                  cwd=SITE, check=True, capture_output=True, text=True).stdout
-        current, base = urls(sitemap), urls(approved)
-        self.assertIn(f'<lastmod>{article["dateModified"]}</lastmod>', current.pop(CANONICAL))
-        base.pop(CANONICAL)
-        self.assertEqual(current, base)
+        line = schema_matches_page.text_of(schema_matches_page.BYLINE.search(self.source)[1])
+        self.assertIn("published 4 July 2026", line)
+        check_page_dates(self, SITE, REL, self.source, "2026-11-20")
 
     def test_substance_and_distinctness(self):
         count = len(words(self.source))

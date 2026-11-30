@@ -49,6 +49,10 @@ ALLOWLIST = [
     ("learn/why-video-looks-worse-after-uploading/index.html", "1080p timeline upscaled to 4K", "HD-specific upload advice"),
     ("llms.txt", "1080p to 4K", "HD-specific guide title and description"),
     ("vs/avclabs-video-enhancer-alternative-mac/index.html", "1080p clip to 4K", "HD-specific memory measurement"),
+    # 3d587ef0 added the two comparisons and rewrote the UniFab answer.
+    ("vs/dvdfab-enlarger-ai-alternative/index.html", "All-In-One includes upscaling to 4K/8K/16K", "rival: UniFab table cell"),
+    ("vs/nero-ai-video-upscaler-alternative/index.html", "4 GB VRAM for 1080p to 4K", "HD-specific rival: Nero GPU requirement"),
+    ("vs/unifab-alternative-mac/index.html", "UniFab is a 19-tool AI suite (upscaling to 4K, 8K and 16K,", "rival: UniFab quick answer"),
     ("vs/inshot-alternative-mac/index.html", "Edit → upscale finished cut to 4K", "comparison table row, kept by job rule"),
     ("vs/real-esrgan-alternative-mac/index.html", "1080p phone clip to 4K", "HD-specific timed clip"),
     ("vs/switch-from-topaz-video-ai-to-crisp/index.html", "1080p to 4K", "HD-specific everyday job"),
@@ -56,6 +60,10 @@ ALLOWLIST = [
     ("vs/topaz-alternative-mac/index.html", "1080p clip to 4K", "HD-specific memory measurement"),
     ("vs/video2x-alternative-mac/index.html", "1080p to 4K", "HD-specific linked guide title"),
 ]
+for page in ("vs/dvdfab-enlarger-ai-alternative/index.html",
+             "vs/nero-ai-video-upscaler-alternative/index.html"):
+    ALLOWLIST.append((page, "Presets include Auto, Old home video, Enhance to 4K, Low-light",
+                      "Crisp preset name in the feature list"))
 for page in ("learn/index.html", "learn/what-is-rolling-shutter/index.html",
              "learn/what-is-telecine/index.html", "learn/what-is-variable-frame-rate/index.html",
              "learn/why-4k-exports-take-so-long/index.html"):
@@ -109,6 +117,12 @@ def main() -> int:
     assert violations("index.html", "<p>Crisp exports\nto&nbsp;4K.</p>")
     assert not violations("index.html", "<p>Upscale up to 4K</p>")
     assert not violations("index.html", "1080p phone clip to 4K")
+    for page, phrase, _ in ALLOWLIST:
+        if page in ("vs/dvdfab-enlarger-ai-alternative/index.html",
+                    "vs/nero-ai-video-upscaler-alternative/index.html",
+                    "vs/unifab-alternative-mac/index.html"):
+            assert not violations(page, phrase)
+            assert len(violations(page, phrase + ". Crisp restores to 4K.")) == 1
     pages = [p for p in sorted(SITE.rglob("index.html"))
              if p.relative_to(SITE).parts[0] not in TRANSLATIONS
              and not any(part.startswith(".") for part in p.relative_to(SITE).parts)]

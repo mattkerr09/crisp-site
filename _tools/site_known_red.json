@@ -1,0 +1,58 @@
+[
+  {
+    "check": "gate_read_dates.py",
+    "reason": "Six pages still use October 15 rival reads: the Topaz perpetual-license guide, the Aiarty, AVCLabs, HitPaw and Topaz comparisons, and the comparisons hub. Due 2026-12-03.",
+    "owner": "Crisp",
+    "since": "2026-11-30",
+    "expect": "pages failing: learn/why-topaz-ended-perpetual-licences, vs/aiarty-video-enhancer-alternative-mac, vs/avclabs-video-enhancer-alternative-mac, vs/hitpaw-vikpea-alternative-mac, vs, vs/topaz-alternative-mac"
+  },
+  {
+    "check": "test_best_compared_1120.py",
+    "reason": "The /best/ hub and its six comparison pages show November 20 in the byline and November 23 in JSON-LD and the sitemap.",
+    "owner": "Crisp",
+    "since": "2026-11-30",
+    "expect": "visible update date disagrees with dateModified"
+  },
+  {
+    "check": "test_free_upscaler_answer.py",
+    "reason": "The free upscaler comparison shows November 20 in the byline and November 23 in JSON-LD and the sitemap.",
+    "owner": "Crisp",
+    "since": "2026-11-30",
+    "expect": "best/free-video-upscaler-mac/index.html: visible update date disagrees with dateModified"
+  },
+  {
+    "check": "test_head_terms_1.py",
+    "reason": "The image upscaler, photo enhancer and photo restoration pages show November 20 in the byline and November 23 in JSON-LD and the sitemap. The English and German privacy pages still have November 23 in the sitemap after their November 25 edit.",
+    "owner": "Crisp",
+    "since": "2026-11-30",
+    "expect": "visible update date disagrees with dateModified",
+    "also_expect": [
+      "2 stale sitemap entries: https://crispvideo.app/legal/privacy/ 2026-11-23 -> 2026-11-25, https://crispvideo.app/de/datenschutz/ 2026-11-23 -> 2026-11-25"
+    ]
+  },
+  {
+    "check": "test_measured_answers.py",
+    "reason": "The free upscaler comparison shows November 20 in the byline and November 23 in JSON-LD and the sitemap.",
+    "owner": "Crisp",
+    "since": "2026-11-30",
+    "expect": "best/free-video-upscaler-mac/index.html: visible update date disagrees with dateModified"
+  },
+  {
+    "check": "related_links.py --check",
+    "reason": "The related-links blocks differ from the generator on 96 pages.",
+    "owner": "Crisp",
+    "since": "2026-11-30",
+    "expect": "Related block is stale on 96 pages:"
+  },
+  {
+    "check": "price_sources.py",
+    "reason": "The DVDFab and Nero comparisons date their price receipts November 24 under a Features and prices read heading. This check looks for Prices checked.",
+    "owner": "Crisp",
+    "since": "2026-11-30",
+    "expect": "/vs/ pages quoting a rival price with no “Prices checked” date: 2 (0 known)",
+    "also_expect": [
+      "NEW     dvdfab-enlarger-ai-alternative",
+      "NEW     nero-ai-video-upscaler-alternative"
+    ]
+  }
+]

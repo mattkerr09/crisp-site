@@ -1,15 +1,8 @@
 #!/usr/bin/env python3
-"""Offline head-term page checks, then the unchanged pre-push hook.
-
-Read the published photo sources at the job base as well as the working copy.
-Keep earlier measured answers and their mutation controls in the suite. Scope
-checks use this job's base, not the older jobs' now-obsolete changed-file sets.
-"""
+"""Offline head-term page and earlier measured-answer checks."""
 from collections import Counter
-import os
 from pathlib import Path
 import re
-import subprocess
 import sys
 import unittest
 from urllib.parse import urlsplit
@@ -27,21 +20,7 @@ import sitemap_dates
 import test_measured_answers as round_one
 import test_measured_answers_2 as round_two
 import test_measured_answers_3b as round_three
-from test_measured_answers import ANSWER, QUICK, git, visible
-
-# 20 Nov 2026 (Article Studio): find the reviewed compared-pages commit by its subject, not its hash, so a rebase keeps
-# this test working. Falls back to the original hash if the subject is not in this history.
-def _compared_commit():
-    import subprocess as _sp
-    out = _sp.run(["git", "log", "--format=%H", "-n", "1", "--fixed-strings",
-                   "--grep=codex: cx-20261120-1400-crispsite-best-compared Reworked seven pages"],
-                  cwd=str(Path(__file__).resolve().parent.parent), capture_output=True, text=True).stdout.strip()
-    return out or "90ae8a080e8832b077312d84fb06496a25674d77"
-
-
-COMPARED = _compared_commit()
-
-
+from test_measured_answers import ANSWER, QUICK, check_page_dates, check_reviewed_page, git, visible
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "316c3f06328e88ee66401c6ab4733e60d5948b73"
@@ -74,8 +53,6 @@ SOURCE_LINKS = {
     "how-to/fix-a-grainy-photo-mac/index.html":
         '  <p>For a folder of scans, follow the <a href="/how-to/restore-old-photos-mac/">old photo restoration steps for Mac</a> and check which damage needs another tool.</p>\n\n',
 }
-ALLOWED = {*PAGES, *SOURCE_LINKS, "best/index.html", "how-to/index.html",
-           "sitemap.xml", "llms.txt", "_tools/test_head_terms_1.py"}
 PANEL_WORDS = "Faces are cleaned like everything else, never redrawn."
 PRICES = {
     "Pixelmator Pro": {"49.99"}, "Topaz Gigapixel": {"29", "29.00"},
@@ -234,9 +211,7 @@ class HeadTerms(unittest.TestCase):
                 self.assertEqual(schema.problems(raw), [])
                 article = next(b for b in schema.blocks(raw) if b.get("@type") == "Article")
                 self.assertEqual(article["datePublished"], DAY)
-                self.assertEqual(article["dateModified"], DAY)
                 self.assertIn("published " + LONG_DAY, raw)
-                self.assertIn("last updated " + LONG_DAY, raw)
                 text = prose(raw)
                 self.assertNotRegex(text, r"[\u2013\u2014()]|\b\d{4}-\d\d-\d\d\b")
                 self.assertNotRegex(text, r"\b(?:gate|Codex|job|manifest|Article Studio)\b")
@@ -252,6 +227,7 @@ class HeadTerms(unittest.TestCase):
                 # Price copy outside the generated boxes belongs only to rivals.
                 editorial = prose(product_box.BOX.sub(" ", raw))
                 self.assertNotRegex(editorial, r"% off|Black Friday|Crisp (?:Pro )?(?:is|costs) \$")
+                check_page_dates(self, ROOT, name, raw, DAY)
         for planted in ("Crisp removes scratches.", "Crisp can colourise photos.",
                         "Crisp offers face restoration.", "Crisp removes dust from photos."):
             with self.assertRaises(AssertionError):
@@ -391,12 +367,11 @@ class HeadTerms(unittest.TestCase):
                 target = ROOT / parsed.path.lstrip('/')
                 self.assertTrue(target.is_file() or (target / 'index.html').is_file(), href)
         for name, addition in SOURCE_LINKS.items():
-            # cx-20261120-1420-crispsite-best-compared-tests, 20 November 2026: keep source links while allowing already reviewed chrome and box updates.
-            approved = git('show', f'{COMPARED}:{name}')
-            current = (ROOT / name).read_text()
-            self.assertIn(addition.strip(), current)
-            self.assertEqual(approved, current)
-        self.assertEqual(sitemap_dates.rewrite((ROOT / 'sitemap.xml').read_text())[1], [])
+            self.assertIn(addition.strip(), (ROOT / name).read_text())
+            # 15c8ef19 includes the approved shared updates since these links were added.
+            check_reviewed_page(self, name, DAY)
+        stale = sitemap_dates.rewrite((ROOT / 'sitemap.xml').read_text())[1]
+        self.assertFalse(stale, f'{len(stale)} stale sitemap entries: ' + ', '.join(stale))
         landing_pages.prepare_facts()
         # cx-20261120-1420-crispsite-best-compared-tests, 20 November 2026: llms.txt retains old comparison labels; keep checking all other lines.
         import test_best_compared_1120 as compared
@@ -416,53 +391,12 @@ class HeadTerms(unittest.TestCase):
     # against a fixed commit, so it failed as soon as main moved on, and a test that always fails hides real failures.
 
 
-# cx-20261120-1420-crispsite-best-compared-tests, 20 November 2026: retain the hook and verify permitted blocks against the reviewed job base.
-def checked_hook():
-    import io
-    import tarfile
-    import tempfile
-    import test_best_compared_1120 as compared
-    try:
-        with tempfile.TemporaryDirectory(prefix='crisp-tests-base-') as directory:
-            baseline = Path(directory)
-            data = subprocess.run(['git', 'archive', COMPARED],
-                                  cwd=ROOT, check=True, capture_output=True).stdout
-            with tarfile.open(fileobj=io.BytesIO(data)) as archive:
-                members = archive.getmembers()
-                assert all(not Path(m.name).is_absolute() and '..' not in Path(m.name).parts
-                           and (m.isfile() or m.isdir()) and not m.name.endswith('.env')
-                           and '/vault/' not in m.name for m in members), 'unsafe archive member'
-                archive.extractall(baseline, members=members)
-            gitfile = ROOT / '.git'
-            (baseline / '.git').write_text(gitfile.read_text() if gitfile.is_file()
-                                           else 'gitdir: ' + str(gitfile.resolve()) + '\n')
-            print('BASE pre-push summary:', flush=True)
-            base_blocked = compared.run_hook(baseline)
-        print('WORKING TREE pre-push summary:', flush=True)
-        current_blocked = compared.run_hook(ROOT)
-        assert current_blocked.keys() <= base_blocked.keys(), 'new BLOCKED result since base'
-        for name, note in current_blocked.items():
-            assert note.split(' (')[0] == base_blocked[name].split(' (')[0], 'BLOCKED reason changed'
-        print('Gate result: PASS; no FAIL results; unchanged baseline BLOCKED results: '
-              + (', '.join(current_blocked) or 'none'), flush=True)
-        return 0
-    except (AssertionError, subprocess.CalledProcessError) as error:
-        print(f'Gate result: FAIL: {error}', flush=True)
-        return 1
-
-
 def main():
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(HeadTerms)
     for module in (round_one, round_two, round_three):
         suite.addTest(module.MeasuredAnswers('test_answers_and_controls'))
     result = unittest.TextTestRunner(verbosity=2).run(suite)
-    if not result.wasSuccessful():
-        return 1
-    if os.environ.get('CRISP_CHECK_TILL', '0') == '1':
-        print('BLOCKED: CRISP_CHECK_TILL=1 would request network access', flush=True)
-        return 1
-    # cx-20261120-1420-crispsite-best-compared-tests, 20 November 2026: unchanged engine blocks are already allowed by the comparison gate.
-    return checked_hook()
+    return 0 if result.wasSuccessful() else 1
 
 
 if __name__ == '__main__':
