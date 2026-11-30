@@ -126,6 +126,34 @@ def content_changed(page: Path) -> str | None:
     return log[-1][2]                        # never changed since it was created
 
 
+def rewrite(text: str, when: str) -> tuple[str, str]:
+    """Update existing date claims for a known content-change date."""
+    if not PUBLISHED.search(text) and not MODIFIED.search(text):
+        return text, ""
+    cur = MODIFIED.search(text)
+    vis = BYLINE_UPDATED.search(text)
+    body = BODY_UPDATED.search(text)
+    field_ok = bool(cur and cur.group(1) == when)
+    byline_ok = not vis or vis.group(2) == when
+    body_ok = not body or body.group(2) == _long(when)
+    if field_ok and byline_ok and body_ok:
+        return text, ""
+    problem = (f"{cur.group(1) if cur else '(none)'} -> {when}"
+               + ("" if byline_ok else f" (byline said {vis.group(2)})")
+               + ("" if body_ok else f" (body said {body.group(2)})"))
+    out = text
+    if not field_ok:
+        if cur:
+            out = MODIFIED.sub(f'"dateModified":"{when}"', out)
+        else:
+            out = PUBLISHED.sub(lambda m: f'{m.group(0)},"dateModified":"{when}"', out, count=1)
+    if not byline_ok:
+        out = BYLINE_UPDATED.sub(lambda m: m.group(1) + when, out, count=1)
+    if not body_ok:
+        out = BODY_UPDATED.sub(lambda m: m.group(1) + _long(when), out, count=1)
+    return out, problem
+
+
 def main() -> int:
     check = "--check" in sys.argv
     wrong, fixed, skipped = [], [], 0
@@ -148,34 +176,12 @@ def main() -> int:
         when = content_changed(page)
         if when is None:
             continue
-        cur = MODIFIED.search(text)
-        vis = BYLINE_UPDATED.search(text)
-        body = BODY_UPDATED.search(text)
-        field_ok = bool(cur and cur.group(1) == when)
-        byline_ok = not vis or vis.group(2) == when
-        body_ok = not body or body.group(2) == _long(when)
-        if field_ok and byline_ok and body_ok:
+        out, problem = rewrite(text, when)
+        if not problem:
             continue
-        wrong.append(f"{page.parent.relative_to(SITE)}: "
-                     f"{cur.group(1) if cur else '(none)'} -> {when}"
-                     + ("" if byline_ok else f" (byline said {vis.group(2)})")
-                     + ("" if body_ok else f" (body said {body.group(2)})"))
+        wrong.append(f"{page.parent.relative_to(SITE)}: {problem}")
         if check:
             continue
-        out = text
-        if field_ok:
-            pass
-        elif cur:
-            out = MODIFIED.sub(f'"dateModified":"{when}"', out)
-        else:
-            # only reachable when the page has a datePublished to anchor to; a page with neither
-            # was filtered out above.
-            out = PUBLISHED.sub(
-                lambda m: f'{m.group(0)},"dateModified":"{when}"', out, count=1)
-        if not byline_ok:
-            out = BYLINE_UPDATED.sub(lambda m: m.group(1) + when, out, count=1)
-        if not body_ok:
-            out = BODY_UPDATED.sub(lambda m: m.group(1) + _long(when), out, count=1)
         page.write_text(out)
         fixed.append(page)
     if check:

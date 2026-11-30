@@ -38,6 +38,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sitewide_chrome  # noqa: E402
+import sale_clock
 
 SITE = Path(__file__).resolve().parents[1]
 ENGINE = SITE.parent / "backend" / "crisp_engine" / "entitlement.py"
@@ -136,11 +137,9 @@ def free_faq(cap: int) -> str:
 
 
 def free_pro_heading(f: dict) -> str:
-    live = founding_live(f)
-    amount = money(f["now"] if live else f["price"])
-    if live:
-        amount = (f'<span data-launch-price data-price-ends="{f["ends"]}" '
-                  f'data-full-price="{money(f["price"])}">{amount}</span>')
+    amount = money(f["now"] if founding_live(f) else f["price"])
+    amount = (f'<span data-launch-price data-price-ends="{f["ends"]}" '
+              f'data-full-price="{money(f["price"])}">{amount}</span>')
     return f"Free, or {amount} once"
 
 
@@ -163,9 +162,12 @@ def future_day(f: dict) -> str:
     return f"{day.strftime('%B')} {day.day}"
 
 
+PRICE_ONCE = "{price} once."
+
+
 def price_copy(f: dict) -> str:
     if not founding_live(f):
-        return f"{money(f['price'])} once."
+        return PRICE_ONCE.format(price=money(f["price"]))
     return sale_copy(f)
 
 
@@ -181,8 +183,6 @@ def price_short(f: dict) -> str:
 
 def price_markup(f: dict) -> str:
     copy = price_copy(f)
-    if not founding_live(f):
-        return copy
     product = f' data-product="{f["product"]}"' if "product" in f else ""
     return (f'<span data-launch-price data-price-ends="{f["ends"]}"{product} '
             f'data-full-price="{money(f["price"])} once.">{copy}</span>')
@@ -215,10 +215,15 @@ def home_offers(f: dict, sale_description: str | None = None) -> list[dict]:
     offers = [free]
     for offer in pro_offers(f):
         description = ((sale_description or sale_copy(f)) if "priceValidUntil" in offer else
-                       f"One-time purchase from {future_day(f)}. No subscription, no recurring fee.")
+                       regular_offer_description(f))
         offers.append(dict(offer, availability="https://schema.org/InStock", url=BASE + "/#buy",
                            description=description))
     return offers
+
+
+def regular_offer_description(f: dict) -> str:
+    date = f" from {future_day(f)}" if founding_live(f) else ""
+    return f"One-time purchase{date}. No subscription, no recurring fee."
 
 
 def home_offer_schema(source: str, f: dict, sale_description: str | None = None) -> str:
@@ -254,9 +259,16 @@ def offer_who(f: dict) -> str:
 
 def founding_live(f: dict, when=None) -> bool:
     """True until the founding offer's end (the mount's data-ends, UTC). A generator run after it writes no founding line."""
-    import datetime as _dt
-    end = _dt.datetime.fromisoformat(f["ends"].replace("Z", "+00:00"))
-    return (when or _dt.datetime.now(_dt.timezone.utc)) < end
+    return (when or sale_clock.now()) < sale_clock.parse(f["ends"])
+
+
+def mount_prices(mount: str) -> dict:
+    """Read the published prices and end from the site's shared mount."""
+    return {
+        "price": Decimal(one(r'data-(?:then|was)="\$([\d.]+)"', mount, "data-then")),
+        "now": Decimal(one(r'data-now="\$([\d.]+)"', mount, "data-now")),
+        "ends": one(r'data-ends="([0-9T:\-]+Z)"', mount, "data-ends"),
+    }
 
 
 def speed_note(os_line: str, link: bool = True) -> str:
@@ -280,17 +292,18 @@ def facts() -> dict:
     now = regular - engine_amount(engine, "FOUNDING_OFF_USD")
     price = regular
     mount = one(r"(<div data-founding[^>]*>)", home, "the founding mount")
+    published = mount_prices(mount)
     f = {
         "price": price,
         # A future price, not a saving against an uncharged reference price. Read legacy data-was too,
         # so reverting a mount cannot silently drop the December-price check.
-        "then": Decimal(one(r'data-(?:then|was)="\$([\d.]+)"', mount, "data-then")),
+        "then": published["price"],
         "now": now,
         "code": one(r'data-code="([A-Z0-9]+)"', mount, "data-code"),
         # A capped offer names its cap (data-first); since 2026-11-02 FOUNDINGCRISP is for everyone, so there is none.
         "first": int(m.group(1)) if (m := re.search(r'data-first="(\d+)"', mount)) else None,
         # When FOUNDINGCRISP expires in Dodo (CEO, 2026-10-21). The generators drop every founding line from then on.
-        "ends": one(r'data-ends="([0-9T:\-]+Z)"', mount, "data-ends"),
+        "ends": published["ends"],
         "bnpl": one(r"var\s+CRISP_BNPL_LIVE\s*=\s*(true|false)\s*;", home, "CRISP_BNPL_LIVE") == "true",
         # THE MAC'S FLOOR AND CHIP, from the lines that since 2026-11-05 also name Windows: "macOS 14.0 or later, Windows 10 or 11
         # (64-bit)" and "Apple Silicon (M1 or later) on a Mac". Every box, the download page and the speed note were written for the
@@ -310,7 +323,7 @@ def facts() -> dict:
     }
     if f["then"] != price:
         raise SystemExit(f"llms_txt: the sale bar's full price {f['then']} is not PRICE_USD {price}")
-    mount_now = Decimal(one(r'data-now="\$([\d.]+)"', mount, "data-now"))
+    mount_now = published["now"]
     if mount_now != now:
         raise SystemExit(f"llms_txt: the sale bar's sale price {mount_now} is not PRICE_USD - FOUNDING_OFF_USD {now}")
     if not 0 < now < price:

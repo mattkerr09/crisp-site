@@ -64,7 +64,9 @@ def last_changed(page: Path) -> str | None:
     return page_dates.content_changed(page)
 
 
-def rewrite(text: str) -> tuple[str, list[str]]:
+def rewrite(text: str, *, page_at=None, changed_on=None) -> tuple[str, list[str]]:
+    page_at = page_at or page_for
+    changed_on = changed_on or last_changed
     changed: list[str] = []
     skipped: list[str] = []
 
@@ -74,10 +76,10 @@ def rewrite(text: str) -> tuple[str, list[str]]:
         if ("/" + rel.lstrip("/")) in FROZEN:
             skipped.append(loc)
             return m.group(0)            # a frozen arm keeps the date it had
-        page = page_for(loc)
+        page = page_at(loc)
         if page is None:
             return m.group(0)
-        date = last_changed(page)
+        date = changed_on(page)
         if date is None:
             return m.group(0)
         old = m.group("lastmod")

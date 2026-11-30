@@ -107,14 +107,15 @@ class LanguagePages:
     def price_copy(self, f: dict) -> str:
         if not llms_txt.founding_live(f):
             return self.words.PRICE_ONCE.format(price=self.words.money(f["price"]))
+        return self.sale_copy(f)
+
+    def sale_copy(self, f: dict) -> str:
         v = dict(price=self.words.money(f["price"]), now=self.words.money(f["now"]),
                  ends=self.last_day(f["ends"]), future=self.future_day(f["ends"]))
         return self.words.PRICE_COPY.format(**v)
 
     def price_markup(self, f: dict) -> str:
         copy = self.price_copy(f)
-        if not llms_txt.founding_live(f):
-            return copy
         regular = self.words.PRICE_ONCE.format(price=self.words.money(f["price"]))
         return (f'<span data-launch-price data-price-ends="{f["ends"]}" '
                 f'data-full-price="{regular}">{copy}</span>')
@@ -146,8 +147,10 @@ class LanguagePages:
         v = self.values(f)
         live = llms_txt.founding_live(f)
         amount = f["now"] if live else f["price"]
-        price_attrs = (f' data-launch-price data-price-ends="{f["ends"]}" data-full-price="{v["price"]}"'
-                       if live else "")
+        price_attrs = f' data-launch-price data-price-ends="{f["ends"]}" data-full-price="{v["price"]}"'
+        price_span = f'<span class="pbox-amt"{price_attrs}>{self.words.money(amount)}</span>'
+        price_line = (f'{price_span} {self.words.BOX["once"]}' if live else
+                      self.words.PRICE_ONCE.format(price=price_span))
         dl = (f'<a class="btn{" btn-ghost" if buy_first else ""}" data-track="{src}" '
               f'href="{llms_txt.dl_url(src)}" rel="nofollow">{self.words.BOX["download_mac"]}</a>')
         buy = (f'<a class="btn{"" if buy_first else " btn-ghost"}" data-crisp-checkout data-track="{src}-buy" '
@@ -163,7 +166,7 @@ class LanguagePages:
                  if llms_txt.bnpl_on(f, amount) else "")
         return (f'<!-- {self.lang}-box:begin --><aside class="pbox" data-landing-box>'
                 f'<p class="pbox-name">{self.words.BOX["name"]}</p>'
-                f'<p class="pbox-price"><span class="pbox-amt"{price_attrs}>{self.words.money(amount)}</span> {self.words.BOX["once"]}{split}</p>'
+                f'<p class="pbox-price">{price_line}{split}</p>'
                 f'{found}<p class="pbox-cur">{self.words.CURRENCY}</p>'
                 f'<p class="pbox-actions">{buy + " " + dl if buy_first else dl + " " + buy}</p>{windows}'
                 f'<p class="pbox-fine">{self.words.BOX["fine"].format(**v)}</p></aside>'
@@ -187,11 +190,15 @@ class LanguagePages:
             raise SystemExit(f"lang_pages {self.lang}: required regular prices file is missing: {thankyou_xsell.FACTS}")
         # The separate regular prices after the sale ends.
         apart = sum(thankyou_xsell.list_price(name) for name in ("Crisp", "Check Engine SEO", "Outlier"))
-        text = self.words.PRICES["bundle"].format(bundle_copy=self.price_copy(landing.bundle_facts()),
-                                               apart=self.words.money(apart), future=self.future_day(landing.BUNDLE_FOUNDING_ENDS))
+        full = self.words.BUNDLE_FULL_PRICE.format(price=self.words.money(landing.BUNDLE_USD))
+        bundle = landing.bundle_facts()
+        text = full
+        if llms_txt.founding_live(bundle):
+            text = self.words.PRICES["bundle"].format(bundle_copy=self.sale_copy(bundle),
+                                                     apart=self.words.money(apart), future=self.future_day(bundle["ends"]))
         return (f'<a href="{landing.BUNDLE_URL}?src={self.lang}-{self.pricing_slug}" rel="nofollow" '
                 f'data-track="{self.lang}-{self.pricing_slug}-bundle" data-launch-price data-price-ends="{landing.BUNDLE_FOUNDING_ENDS}" '
-                f'data-full-price="{self.words.BUNDLE_FULL_PRICE.format(price=self.words.money(landing.BUNDLE_USD))}">{text}</a>')
+                f'data-full-price="{full}">{text}</a>')
 
     def page(self, slug: str, f: dict) -> str:
         download = slug == self.download_slug

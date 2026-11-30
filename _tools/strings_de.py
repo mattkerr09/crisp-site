@@ -141,6 +141,14 @@ def gate_cases(generator, origin, lastmod, win_version, en_desc):
     ORIGIN = origin
     CONTACT = words.CONTACT
     _DE_LASTMOD, _WIN_VERSION, _EN_DESC = lastmod, win_version, en_desc
+    facts = generator.llms_txt.facts()
+    active = generator.llms_txt.founding_live(facts)
+    key = "now" if active else "price"
+    amount = words.money(facts[key])
+    wrong_amount = words.money(facts[key] - 1)
+    bundle_amount = words.money(generator.landing.bundle_facts()[key])
+    sentence = generator.price_copy(facts)
+    home_amount = generator.llms_txt.money(facts[key])
     return [
         ("missing page", "de/download/index.html", None, None, "No such file", True),
         ("wrong language", "de/index.html", 'lang="de"', 'lang="en"', "lang=de", True),
@@ -167,7 +175,7 @@ def gate_cases(generator, origin, lastmod, win_version, en_desc):
         ("unmapped home link", "de/download/index.html", 'href="/de/"', 'href="/"', "generated German page is stale", True),
         ("altered download", "de/download/index.html", 'Crisp.dmg', 'Other.dmg', "generated German page is stale", True),
         ("changed price", "de/preise/index.html", 'data-full-price="29 $"', 'data-full-price="30 $"', "generated German page is stale", True),
-        ("changed JSON price", "de/index.html", '"price": "9.99"', '"price": "30"', "fixed value", True),
+        ("changed JSON price", "de/index.html", f'"price": "{facts[key]:.2f}"', '"price": "30"', "fixed value", True),
         ("unmarked JSON prose", "de/index.html", '"name": "TODO-DE: Crisp Video"', '"name": "Crisp Video"', "unmarked English", True),
         ("invalid JSON", "de/index.html", '"@context": "https://schema.org",', '"@context": ,', "invalid JSON-LD", True),
         ("changed schema type", "de/index.html", '"@type": "Organization"', '"@type": "Thing"', "fixed value", True),
@@ -187,10 +195,10 @@ def gate_cases(generator, origin, lastmod, win_version, en_desc):
         ("English sentence", "de/download/index.html", words.DOWNLOAD['speed_same'], 'The picture comes out the same either way; only the wait changes.', "generated German page is stale", False),
         ("sentence across inline tags", "de/index.html", 'TODO-DE: Crisp Video restores, denoises and upscales footage up to 4K <strong>TODO-DE: offline</strong>TODO-DE: , then lets you edit it on a real timeline.', 'Crisp Video restores, denoises and upscales footage up to 4K <strong>offline</strong>, then lets you edit it on a real timeline.', "English sentence remains", False),
         ("stale Windows version", "de/download/index.html", 'Crisp ' + _WIN_VERSION, 'Crisp 1.0.1', "generated German page is stale", True),
-        ("stale sale copy", "de/preise/index.html", '9,99 $ einmalig bis', '9,99 $ einmalig, 31% Rabatt bis', "generated German page is stale", True),
-        ("stale bundle price", "de/preise/index.html", '34,99 $', '33,99 $', "generated German page is stale", True),
+        ("stale price copy", "de/preise/index.html", sentence, sentence + ' 31% Rabatt', "generated German page is stale", True),
+        ("stale bundle price", "de/preise/index.html", bundle_amount, words.money(generator.landing.bundle_facts()[key] - 1), "generated German page is stale", True),
         ("stale macOS floor", "de/download/index.html", 'macOS 14.0', 'macOS 13.0', "generated German page is stale", True),
-        ("unmarked homepage price", "de/index.html", '$9.99 once', '$8.99 once', "prices differ", True),
-        ("stale generated box", "de/datenschutz/index.html", '9,99 $', '8,99 $', "generated German box is stale", True),
+        ("unmarked homepage price", "de/index.html", home_amount + ' once', generator.llms_txt.money(facts[key] - 1) + ' once', "prices differ", True),
+        ("stale generated box", "de/datenschutz/index.html", amount + '</span>', wrong_amount + '</span>', "generated German box is stale", True),
         ("missing box expiry", "de/datenschutz/index.html", generator.EXPIRY_SCRIPT, '', "generated German box is stale", True),
     ]

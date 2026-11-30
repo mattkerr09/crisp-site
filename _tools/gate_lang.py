@@ -11,7 +11,7 @@ import argparse
 from collections import Counter
 from contextlib import redirect_stdout
 from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from datetime import date
 from decimal import Decimal
 from html import escape, unescape
 from html.parser import HTMLParser
@@ -752,6 +752,8 @@ class LanguageGate:
         description = re.search(r'<meta name="description" content="[^"]*">',
                                 (self.ROOT / home).read_text()).group(0)
         language = words.HTML_LANG
+        facts = self.generator.llms_txt.facts()
+        price = facts["now"] if self.generator.llms_txt.founding_live(facts) else facts["price"]
         cases = [
             (home, f'lang="{language}"', 'lang="en"', f"lang={language}"),
             (home, f'hreflang="{words.HREFLANG}"', 'hreflang="wrong"', "hreflang"),
@@ -771,7 +773,7 @@ class LanguageGate:
             (home, '</body>', '<p>50% off</p></body>', "approved sale wording"),
             (home, '</body>', '<p><del>29</del></p></body>', "struck-out prices"),
             (free, '</body>', f'<p>{self.todo}: copy</p></body>', f"{self.todo} markers"),
-            (self.download_file, words.money(self.generator.llms_txt.facts()["now"]), "WRONGPRICE", "page is stale"),
+            (self.download_file, words.money(price) + "</span>", "WRONGPRICE</span>", "page is stale"),
             (pricing, '<meta name="robots" content="noindex, follow">', '', "noindex"),
         ]
         if language == "ja":
@@ -819,6 +821,9 @@ class LanguageGate:
 
     def generator_selftest(self) -> None:
         """Exercise changed sources and check/write mode, without touching the site."""
+        from datetime import timedelta
+        import sale_clock
+
         for english in ("/download/", "/pricing/"):
             assert self.generator.landing.alternates(english.strip("/")).strip() == alternates(english, self.words), \
                 "English and localized doors must advertise the same available translations"
@@ -827,7 +832,9 @@ class LanguageGate:
                        ends="2026-12-16T07:59:59Z", os="macOS 15.0 or later", cap=22, refund_days=40)
         current_win = self.generator.llms_txt.windows()
         win = {"version": "2.3.4567", "url": current_win["url"].replace(current_win["version"], "2.3.4567")}
-        with patch.object(self.generator.llms_txt, "facts", return_value=changed), patch.object(self.generator.llms_txt, "windows", return_value=win):
+        end = sale_clock.parse(f["ends"])
+        before_end = end - timedelta(seconds=1)
+        with sale_clock.at(before_end), patch.object(self.generator.llms_txt, "facts", return_value=changed), patch.object(self.generator.llms_txt, "windows", return_value=win):
             page = self.generator.page(self.generator.download_slug, changed)
             for value in (self.words.money(changed["price"]), self.words.money(changed["now"]), self.generator.last_day(changed["ends"]), changed["ends"], win["version"], win["url"], self.words.fact(changed["os"])):
                 assert value in page, f"{self.words.LANGUAGE_NAME} page did not update {value}"
@@ -841,13 +848,13 @@ class LanguageGate:
         with patch.object(self.generator.llms_txt, "windows", return_value=None):
             assert 'class="win-link"' not in self.generator.box(self.lang + "-test", f=f)
         instalments = dict(f, price=Decimal("80"), now=Decimal("60"), bnpl=True)
-        assert f'{self.words.money(Decimal(60))}</span> {self.words.BOX["once"]}' in self.generator.box(self.lang + "-test", f=instalments)   # the launch amount leads
-        assert self.words.SPLIT.format(amount=self.words.money(Decimal(15))) in self.generator.box(self.lang + "-test", f=instalments)
-        live = self.generator.llms_txt.founding_live
-        with patch.object(self.generator.llms_txt, "founding_live", side_effect=lambda fact: live(fact, datetime(2030, 1, 1, tzinfo=timezone.utc))):
+        with sale_clock.at(before_end):
+            assert f'{self.words.money(Decimal(60))}</span> {self.words.BOX["once"]}' in self.generator.box(self.lang + "-test", f=instalments)
+            assert self.words.SPLIT.format(amount=self.words.money(Decimal(15))) in self.generator.box(self.lang + "-test", f=instalments)
+        with sale_clock.at(end):
             assert 'class="pbox-found"' not in self.generator.page(self.generator.download_slug, f)
             assert self.words.SPLIT.format(amount=self.words.money(Decimal(20))) in self.generator.box(self.lang + "-test", f=instalments)
-            assert f'<span class="pbox-amt">{self.words.money(f["price"])}</span>' in self.generator.box(self.lang + "-test", f=f)
+            assert f'>{self.words.money(f["price"])}</span>' in self.generator.box(self.lang + "-test", f=f)
             assert self.words.PRICE_ONCE.format(price=self.words.money(self.generator.landing.BUNDLE_USD)) in self.generator.bundle(), "expired bundle offer remains"
             expired = {"price": f["price"], "ends": f["ends"]}
             expected = self.words.PRICE_ONCE.format(price=self.words.money(f["price"]))
@@ -861,7 +868,7 @@ class LanguageGate:
         with tempfile.TemporaryDirectory(prefix=f"crisp-{self.lang}-generator-") as folder:
             root = Path(folder)
             facts = root / "dodo-facts.json"
-            with patch.object(self.generator.thankyou_xsell, "FACTS", facts):
+            with sale_clock.at(before_end), patch.object(self.generator.thankyou_xsell, "FACTS", facts):
                 try:
                     self.generator.bundle()
                 except SystemExit as error:
@@ -974,7 +981,8 @@ class LanguageGate:
                 assert f'lang="{code}"' in source and f'hreflang="{code}"' in source
                 assert f'{ORIGIN}/{code}/get-test/' in source
                 assert words.APP_LANGUAGE in source and words.CONTACT in source
-                assert words.money(facts["now"]) in source
+                price = facts["now"] if generator.llms_txt.founding_live(facts) else facts["price"]
+                assert words.money(price) in source
                 assert generator.last_day("2026-12-01T08:00:00Z") == "month-11/30"
                 assert generator.f_ends_short("2026-12-01T08:00:00Z") == "month-11:30"
                 problems = gate.check(root, False)

@@ -53,12 +53,19 @@ def sale_price(name: str) -> Decimal:
     raise SystemExit(f"no sale price for {name!r} in {FACTS}")
 
 
+def product_facts(slug: str, path: Path = FACTS) -> dict:
+    record = json.loads(path.read_text())
+    product = record["products"][slug]
+    return {"price": Decimal(product["price_cents"]) / 100,
+            "now": Decimal(product["sale_price_cents"]) / 100, "ends": record["sale"]["ends"]}
+
+
 def block() -> str:
     rows = []
     for name, slug, line in APPS:
-        full = list_price(name)
-        now = sale_price(name)
-        copy = landing_pages.llms_txt.price_copy({"price": full, "now": now, "ends": ENDS})
+        f = product_facts(slug, FACTS)
+        full = f["price"]
+        copy = landing_pages.llms_txt.price_copy(f)
         rows.append(
             f'    <li><strong>{name}.</strong> {line} '
             # The whole sale line switches to the regular price. Not data-full-price: the
