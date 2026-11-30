@@ -21,4 +21,74 @@ Disallow: /STUDY-THE-BAR.md
 # NOT listed: /thank-you/. It carries a noindex, and a page Google is forbidden to fetch
 # is a page whose noindex Google can never read.
 
+User-agent: Googlebot
+Allow: /
+Disallow: /_tools/
+Disallow: /.githooks/
+Disallow: /README.md
+Disallow: /STUDY-THE-BAR.md
+
+User-agent: Bingbot
+Allow: /
+Disallow: /_tools/
+Disallow: /.githooks/
+Disallow: /README.md
+Disallow: /STUDY-THE-BAR.md
+
+User-agent: Applebot
+Allow: /
+Disallow: /_tools/
+Disallow: /.githooks/
+Disallow: /README.md
+Disallow: /STUDY-THE-BAR.md
+
+User-agent: GPTBot
+Allow: /
+Disallow: /_tools/
+Disallow: /.githooks/
+Disallow: /README.md
+Disallow: /STUDY-THE-BAR.md
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /_tools/
+Disallow: /.githooks/
+Disallow: /README.md
+Disallow: /STUDY-THE-BAR.md
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /_tools/
+Disallow: /.githooks/
+Disallow: /README.md
+Disallow: /STUDY-THE-BAR.md
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /_tools/
+Disallow: /.githooks/
+Disallow: /README.md
+Disallow: /STUDY-THE-BAR.md
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /_tools/
+Disallow: /.githooks/
+Disallow: /README.md
+Disallow: /STUDY-THE-BAR.md
+
+User-agent: Claude-User
+Allow: /
+Disallow: /_tools/
+Disallow: /.githooks/
+Disallow: /README.md
+Disallow: /STUDY-THE-BAR.md
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /_tools/
+Disallow: /.githooks/
+Disallow: /README.md
+Disallow: /STUDY-THE-BAR.md
+
 Sitemap: https://crispvideo.app/sitemap.xml
