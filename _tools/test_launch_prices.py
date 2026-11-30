@@ -79,8 +79,10 @@ def main():
                      *(gen.box(gen.lang + '-test', f=facts) for gen in languages))
             for i, box in enumerate(boxes):
                 amount = llms_txt.money if i < 2 else languages[i - 2].words.money
+                once = 'once' if i < 2 else languages[i - 2].words.BOX['once']
                 price = facts['now'] if active else facts['price']
-                assert re.search(r'class="pbox-amt"[^>]*>' + re.escape(amount(price)) + '</span>', box)
+                assert re.search(r'class="pbox-amt"[^>]*>' + re.escape(amount(price))
+                                 + r'</span> ' + re.escape(once) + r'(?:<span class="pbox-split">|</p>)', box)
                 assert ('class="pbox-found"' in box) == active
                 assert 'FOUNDING' not in box
                 assert 'data-launch-price' in box

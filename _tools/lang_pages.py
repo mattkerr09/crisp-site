@@ -149,8 +149,6 @@ class LanguagePages:
         amount = f["now"] if live else f["price"]
         price_attrs = f' data-launch-price data-price-ends="{f["ends"]}" data-full-price="{v["price"]}"'
         price_span = f'<span class="pbox-amt"{price_attrs}>{self.words.money(amount)}</span>'
-        price_line = (f'{price_span} {self.words.BOX["once"]}' if live else
-                      self.words.PRICE_ONCE.format(price=price_span))
         dl = (f'<a class="btn{" btn-ghost" if buy_first else ""}" data-track="{src}" '
               f'href="{llms_txt.dl_url(src)}" rel="nofollow">{self.words.BOX["download_mac"]}</a>')
         buy = (f'<a class="btn{"" if buy_first else " btn-ghost"}" data-crisp-checkout data-track="{src}-buy" '
@@ -166,7 +164,7 @@ class LanguagePages:
                  if llms_txt.bnpl_on(f, amount) else "")
         return (f'<!-- {self.lang}-box:begin --><aside class="pbox" data-landing-box>'
                 f'<p class="pbox-name">{self.words.BOX["name"]}</p>'
-                f'<p class="pbox-price">{price_line}{split}</p>'
+                f'<p class="pbox-price">{price_span} {self.words.BOX["once"]}{split}</p>'
                 f'{found}<p class="pbox-cur">{self.words.CURRENCY}</p>'
                 f'<p class="pbox-actions">{buy + " " + dl if buy_first else dl + " " + buy}</p>{windows}'
                 f'<p class="pbox-fine">{self.words.BOX["fine"].format(**v)}</p></aside>'

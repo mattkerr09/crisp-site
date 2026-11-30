@@ -37,32 +37,28 @@ OFFERS = re.compile(r'"(?:offers|makesOffer)"\s*:\s*(?=\[)')
 SALE_LABEL = r"Black[\s\-\u2010-\u2015]+Friday|ブラックフライデー"
 SALE_HINT = re.compile(r"\$|friday|ブラック|founding|price|dezemb|diciemb|dezember|12月|セール|発売記念"
                        r"|Aktionspreis|Einführungspreis|promoção|preço|precio|sale", re.I)
-HISTORIC_COPY = {
-    "learn/is-topaz-video-ai-free/index.html": {
-        "The sale prices below are what the page showed on that date.": "The offers below are what the page showed on that date.",
-        "sale price shown": "Offer shown",
-    },
-    "vs/davinci-resolve-super-scale-vs-topaz/index.html": {
-        "A sale price can end without notice": "An offer can end without notice",
-    },
-    "how-to/add-captions-to-video-mac/index.html": {"Sale ends Friday": "Doors open Friday"},
-}
-# These dated, attributed prices share the same figure as Check Engine SEO's
-# sale. Keep the plan and the source, and drop the figure required by this cleanup.
-RIVAL_COPY = {
-    "best/ai-video-enhancer-mac/index.html": {"Pro {amount} a month": "Pro monthly plan"},
-    "best/free-video-upscaler-mac/index.html": {"Pro {amount} a month": "Pro monthly plan"},
-    "best/image-upscaler-mac/index.html": {"Photography plan {amount} a month": "Photography plan"},
-    "best/photo-enhancer-mac/index.html": {"Photography plan {amount} a month": "Photography plan"},
-    "how-to/add-watermark-to-video-mac/index.html": {"Pro {amount}/mo": "Pro monthly plan"},
-    "how-to/reverse-video-mac/index.html": {"Pro {amount}/mo": "Pro monthly plan"},
-    "how-to/convert-vhs-to-digital-mac/index.html": {
-        "{amount} per tape in SD, ": "Per tape: SD available, ",
-    },
-    "vs/inshot-alternative-mac/index.html": {
-        ", {amount}/yr or ": " or ",
-        ", {amount} a year or ": " or ",
-    },
+# Exact rival prices and ordinary phrases in the files that carry them.
+NOT_OUR_SALE = {
+    "best/ai-video-enhancer-mac/index.html": ("Free tier; Pro $19.99 a month",),
+    "best/free-video-upscaler-mac/index.html": ("Free tier; Pro $19.99 a month",),
+    "best/image-upscaler-mac/index.html": ("Photography plan $19.99 a month, annual plan billed monthly",),
+    "best/photo-enhancer-mac/index.html": ("Photography plan $19.99 a month, annual plan billed monthly",),
+    "how-to/add-captions-to-video-mac/index.html": ("add a caption that says Sale ends Friday",),
+    "how-to/add-watermark-to-video-mac/index.html": ("Free; Pro $19.99/mo",),
+    "how-to/convert-vhs-to-digital-mac/index.html": ("$19.99 per tape in SD, $29.99 in Full HD, $39.99 in 4K, any length",),
+    "how-to/reverse-video-mac/index.html": ("Free; Pro $19.99/mo",),
+    "learn/is-topaz-video-ai-free/index.html": (
+        "The sale prices below are what the page showed on that date.",
+        "sale price shown",
+    ),
+    "vs/davinci-resolve-super-scale-vs-topaz/index.html": (
+        "A sale price can end without notice, so check it before you buy.",
+    ),
+    "vs/inshot-alternative-mac/index.html": (
+        "Pro at $4.99 a month, $19.99 a year or $49.99 lifetime",
+        "Free with ads; Pro $4.99/mo, $19.99/yr or $49.99 lifetime",
+        "InShot Pro is $4.99 a month, $19.99 a year or $49.99 lifetime",
+    ),
 }
 CHECK_COPY = {
     "en": {
@@ -88,6 +84,12 @@ def public_paths(site):
     return sorted(p for p in site.rglob("*") if p.suffix in TEXT_SUFFIXES and p.is_file()
                   and not p.is_symlink() and not any(part.startswith(("_", ".")) or part == "node_modules"
                                                    for part in p.relative_to(site).parts))
+
+
+def mask_not_our_sale(path, text):
+    for phrase in NOT_OUR_SALE.get(path.as_posix(), ()):
+        text = text.replace(phrase, " ")
+    return text
 
 
 def parse_args(description):
@@ -221,7 +223,7 @@ class Rewrite:
             self.unknown.append((line, snippet))
 
     def check(self, value, offset=0):
-        decoded = unescape(value)
+        decoded = mask_not_our_sale(self.path, unescape(value))
         if SALE_HINT.search(decoded) and self.sale.banned.search(decoded):
             self.flag(value, offset)
 
@@ -256,14 +258,6 @@ class Rewrite:
                     self.count("price-check wording", n)
             if self.lang == "en" and "Sale price check" in value:
                 result = result.replace("price check", "Price check", 1)
-        changes = dict(HISTORIC_COPY.get(key, {}))
-        rival = llms_txt.money(self.sale.products["docket"]["now"])
-        changes.update({old.format(amount=rival): new for old, new in RIVAL_COPY.get(key, {}).items()})
-        for old, new in changes.items():
-            n = result.count(old)
-            if n:
-                result = result.replace(old, new)
-                self.count("dated comparison copy", n)
         return result
 
     def mounted(self, node, raw):
@@ -288,19 +282,6 @@ class Rewrite:
             if options.get(unescape(raw).strip()) == full:
                 return full
             self.flag(raw, node.open_end)
-        return None
-
-    def box_price(self, node):
-        if (node.attrs.get("class") or "").split() != ["pbox-price"] or len(node.children) < 2:
-            return None
-        amount, unit = node.children[:2]
-        if amount.attrs.get("class") != "pbox-amt" or unit.tag != "#text":
-            return None
-        local = self.sale.languages.get(self.lang)
-        old = " " + (local.words.BOX["once"] if local else "once")
-        full = local.words.PRICE_ONCE if local else llms_txt.PRICE_ONCE
-        if unit.raw == old and self.mounted(amount, self.source[amount.open_end:amount.close_start]):
-            return unit, full.removeprefix("{price}")
         return None
 
     def html(self):
@@ -365,12 +346,8 @@ class Rewrite:
                     return
 
             self.add(node.start, node.open_end, new_tag)
-            box_price = self.box_price(node)
             for child in node.children:
-                if box_price and child is box_price[0]:
-                    self.add(child.start, child.end, box_price[1])
-                else:
-                    visit(child, in_head)
+                visit(child, in_head)
 
         visit(doc.root)
         result = self.source
@@ -393,8 +370,10 @@ class Rewrite:
             if node.tag in BLOCKS | {"a", "div", "span", "title"} and any(
                     child.tag not in BLOCKS | {"#text", "script", "style", "div"} for child in node.children):
                 text = node.text()
-                if (SALE_HINT.search(text) and self.sale.banned.search(text)
-                        and not any(self.sale.banned.search(child.text()) for child in node.children)):
+                masked = mask_not_our_sale(self.path, text)
+                if (SALE_HINT.search(masked) and self.sale.banned.search(masked)
+                        and not any(self.sale.banned.search(mask_not_our_sale(self.path, child.text()))
+                                    for child in node.children)):
                     self.flag(text, input_offset(node.start))
         return result
 
@@ -482,10 +461,15 @@ class Rewrite:
 def plan(site, sale):
     changes, counts, files, unknown = {}, Counter(), defaultdict(set), []
     dated = set()
+    unseen = {(file, phrase) for file, phrases in NOT_OUR_SALE.items() for phrase in phrases}
     for path in public_paths(site):
         relative = path.relative_to(site)
         with path.open(encoding="utf-8", newline="") as stream:
             source = stream.read()
+        name = relative.as_posix()
+        for phrase in NOT_OUR_SALE.get(name, ()):
+            if phrase in source:
+                unseen.remove((name, phrase))
         update = Rewrite(sale, relative, source)
         after = update.run()
         counts.update(update.counts)
@@ -496,6 +480,9 @@ def plan(site, sale):
             changes[path] = after
             if path.name == "index.html" and content_hash.hash_of(source) != content_hash.hash_of(after):
                 dated.add(path)
+    if unseen:
+        entries = "\n".join(f"{file}: {phrase!r}" for file, phrase in sorted(unseen))
+        raise ValueError(f"stale NOT_OUR_SALE entries:\n{entries}")
     return changes, counts, files, unknown, dated
 
 

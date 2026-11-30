@@ -82,7 +82,6 @@ def box(src: str, buy_first: bool, platform_swap: bool = False) -> str:
     amount = now if live else p
     price_attrs = f' data-launch-price data-full-price="{m(p)}"'
     price_span = f'<span class="pbox-amt"{price_attrs}>{m(amount)}</span>'
-    price_line = f"{price_span} once" if live else llms_txt.PRICE_ONCE.format(price=price_span)
     split = f'<span class="pbox-split"> · or 4 × {m(q(amount))}</span>' if llms_txt.bnpl_on(f, amount) else ""
     dl = (f'<a class="btn{"" if not buy_first else " btn-ghost"}" data-track="{src}" '
           f'href="{llms_txt.dl_url(src)}" rel="nofollow">Download free for Mac</a>')
@@ -99,7 +98,7 @@ def box(src: str, buy_first: bool, platform_swap: bool = False) -> str:
              'The Buy button applies the sale price.</p>') if live else ""
     return (f'<aside class="pbox" data-landing-box>'
             f'<p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p>'
-            f'<p class="pbox-price">{price_line}{split}</p>'
+            f'<p class="pbox-price">{price_span} once{split}</p>'
             f'{found}'
             f'<p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p>'
             f'<p class="pbox-actions">{win_dl}{buy + " " + dl if buy_first else dl + " " + buy}</p>'

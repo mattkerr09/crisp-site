@@ -64,7 +64,6 @@ def box(where: str, page: str = "") -> str:
     q = llms_txt.quarter
     m = llms_txt.money
     price_span = f'<span class="pbox-amt"{price_attrs}>{m(amount)}</span>'
-    price_line = f"{price_span} once" if live else llms_txt.PRICE_ONCE.format(price=price_span)
     split = f'<span class="pbox-split"> · or 4 × {m(q(amount))}</span>' if llms_txt.bnpl_on(f, amount) else ""
     # The box's Pro link goes to the homepage's pricing section, whose Buy runs through the hub and
     # applies the sale price, so no code is shown (CEO, 2026-10-02). Two sentences,
@@ -86,7 +85,7 @@ def box(where: str, page: str = "") -> str:
         second = llms_txt.windows_line(src)
     return (f'<aside class="pbox" data-pbox="{where}">'
             f'<p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p>'
-            f'<p class="pbox-price">{price_line}{split}</p>'
+            f'<p class="pbox-price">{price_span} once{split}</p>'
             f'{found}'
             # THE CURRENCY, TRUE (CEO sales audit, 2026-11-07): 6 of 8 November buyers paid in their own currency, 4 with tax added.
             f'<p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p>'
