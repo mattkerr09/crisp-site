@@ -22,6 +22,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import sale_clock
+
 SITE = Path(__file__).resolve().parent.parent
 STATE = SITE / "_tools" / "december_prices.json"
 
@@ -146,11 +148,7 @@ def main(argv: list[str]) -> int:
     if a.selftest:
         print("gate_founding self-check passed")
         return 0
-    now = dt.datetime.now(dt.timezone.utc)
-    if a.today:
-        now = dt.datetime.fromisoformat(a.today if "T" in a.today else a.today + "T00:00:00+00:00")
-        if now.tzinfo is None:
-            now = now.replace(tzinfo=dt.timezone.utc)
+    now = sale_clock.parse(a.today) if a.today else sale_clock.now()
     state = sale_state()
     print("  note  offline check against the reviewed CEO sale record; checkout was not queried")
     bad, notes = problems(SITE, now, state)

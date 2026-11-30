@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """Offline checks of the shared free/Pro wording and its price expiry."""
-from datetime import datetime, timedelta
+from datetime import timedelta
 import html
 import json
 import re
-from unittest.mock import patch
 
 import landing_pages
 import llms_txt
-from sale_test_facts import sale_engine
+from end_sale import parse_args
+import sale_clock
+from sale_test_facts import sale_site
 
 
 def main() -> None:
-    with sale_engine():
+    args = parse_args(__doc__).parse_args()
+    with sale_site(args.site.resolve(), args.today):
         facts = llms_txt.facts()
         cap = facts["cap"]
         lists = llms_txt.free_pro_html(cap)
@@ -56,25 +58,23 @@ def main() -> None:
         assert f"stop at {changed_cap} seconds" in llms_txt.free_pro_html(changed_cap)
         assert f"stop at {changed_cap} seconds" in llms_txt.free_faq(changed_cap)
 
-        end = datetime.fromisoformat(facts["ends"].replace("Z", "+00:00"))
-        live = llms_txt.founding_live
+        end = sale_clock.parse(facts["ends"])
         for instant in (end - timedelta(seconds=1), end, end + timedelta(seconds=1)):
             active = instant < end
-            with patch.object(llms_txt, "founding_live", side_effect=lambda f: live(f, instant)):
+            with sale_clock.at(instant):
                 heading = llms_txt.free_pro_heading(facts)
                 plain = re.sub(r"<[^>]+>", "", heading)
                 price = facts["now"] if active else facts["price"]
                 assert plain == f"Free, or {llms_txt.money(price)} once"
-                assert ("data-launch-price" in heading) == active
-                if active:
-                    assert f'data-full-price="{llms_txt.money(facts["price"])}"' in heading
-                else:
+                assert "data-launch-price" in heading
+                assert f'data-full-price="{llms_txt.money(facts["price"])}"' in heading
+                if not active:
                     summary_line = next(line for line in llms_txt.build().splitlines() if line.startswith("> "))
                     assert "Black Friday" not in summary_line
                 rendered = landing_pages.pages()[llms_txt.SITE / "pricing/index.html"]
                 assert lists in rendered
-                _, note = llms_txt.page_meta("/vs/aiarty-video-enhancer-alternative-mac/")
-                assert note.endswith(llms_txt.price_copy(facts))
+        _, note = llms_txt.page_meta("/vs/aiarty-video-enhancer-alternative-mac/")
+        assert note.endswith(llms_txt.price_copy(facts))
 
     print("free copy: three pages and llms.txt share the lists, FAQ matches JSON-LD, descriptions fit, price expiry passes")
 

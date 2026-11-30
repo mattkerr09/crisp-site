@@ -106,6 +106,7 @@ FOUNDING_RE = re.compile(MOUNT + r'\n<script>\(function \(\) \{\n  if \(window\.
 #: the earlier placements, migrated by apply(): deferred before </body> (until 10 Nov) and blocking src first in <body> (66a86761)
 FOUNDING_OLD_RE = re.compile(r'\n?' + MOUNT + r'\n<script src="/founding\.js" defer></script>')
 FOUNDING_SRC_RE = re.compile(MOUNT + r'\n<script src="/founding\.js"></script>\n?')
+FOUNDING_SRC = '<script src="/founding.js"></script>'
 BODY_OPEN = re.compile(r'<body[^>]*>\n?')
 
 
@@ -114,10 +115,10 @@ def has_bar(s: str) -> bool:
     return re.search(r'<div data-founding[\s>]', s) is not None
 
 
-def founding_script() -> str:
+def founding_script(path: Path | None = None) -> str:
     """founding.js as each page runs it: the file's code, without its first line (the upstream-reviewed sha, a comment that
     the shipped-comments gate keeps out of pages)."""
-    first, rest = FOUNDING_JS.read_text(encoding="utf-8").split("\n", 1)
+    first, rest = (path or FOUNDING_JS).read_text(encoding="utf-8").split("\n", 1)
     assert first.startswith("// upstream-reviewed:"), "founding.js: the upstream-reviewed line moved"
     rest = rest.strip()
     assert rest.startswith(INLINE_START), "founding.js no longer starts with its run-once guard; update INLINE_START"
@@ -134,7 +135,11 @@ def founding_mount() -> str:
 
 
 def founding_tag() -> str:
-    return founding_mount() + "\n<script>" + founding_script() + "</script>"
+    import sale_clock
+    mount = founding_mount()
+    end = sale_clock.parse(re.search(r'data-ends="([^"]+)"', mount).group(1))
+    script = "<script>" + founding_script() + "</script>" if sale_clock.now() < end else FOUNDING_SRC
+    return mount + "\n" + script
 
 
 def founding_first_in_body(s: str) -> bool:

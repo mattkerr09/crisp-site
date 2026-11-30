@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Offline launch-price regressions: generator and browser expiry, dates and checkout links."""
-from datetime import datetime, timedelta
+from datetime import timedelta
 import json
-from pathlib import Path
 import re
 import subprocess
-from unittest.mock import patch
 
 import de_pages
 import landing_pages
@@ -14,10 +12,13 @@ import product_box
 import new_pages
 import pages_learn
 import thankyou_xsell
+from end_sale import parse_args
 from lang_pages import LanguagePages
+import sale_clock
+from sale_test_facts import sale_site
 
 
-def shipped_surfaces():
+def shipped_surfaces(active):
     """Every visible sale sentence must have a browser expiry path."""
     from gate_price_words import Document, normal
     import sitewide_chrome
@@ -50,18 +51,21 @@ def shipped_surfaces():
         mount = next((node.attrs for node in doc.root.walk() if 'data-founding' in node.attrs), None)
         if mount:
             assert mount == home_mount, f'{path}: sale mount differs from home'
-            assert sitewide_chrome.founding_script() in source, f'{path}: sale script differs from founding.js'
+            assert sitewide_chrome.founding_tag() in source, f'{path}: sale script or mount differs from the generator'
         if prices:
             assert mount or 'data-price-ends' in source
-            surfaces.append(dict(name=str(path.relative_to(llms_txt.SITE)), prices=prices, mount=mount))
+            if not active:
+                assert all(p['text'] == p['full'] for p in prices), f'{path}: stale static price'
+            no_bar = any('data-no-sale-bar' in n.attrs for n in doc.root.walk() if n.tag == 'body')
+            surfaces.append(dict(name=str(path.relative_to(llms_txt.SITE)), prices=prices, mount=mount, noBar=no_bar))
     return surfaces
 
 
 def main():
     landing_pages.prepare_facts()
     facts = llms_txt.facts()
-    end = datetime.fromisoformat(facts['ends'].replace('Z', '+00:00'))
-    live = llms_txt.founding_live
+    end = sale_clock.parse(facts['ends'])
+    shipped_active = llms_txt.founding_live(facts)
     assert llms_txt.offer_last_day(facts) == 'through December 2'
     assert llms_txt.future_day(facts) == 'December 3'
     assert de_pages.last_day(facts['ends']) == '2. Dezember'
@@ -69,17 +73,19 @@ def main():
     actions = None
     for instant in (end - timedelta(seconds=1), end, end + timedelta(seconds=1)):
         active = instant < end
-        with patch.object(llms_txt, 'founding_live', side_effect=lambda f: live(f, instant)):
+        with sale_clock.at(instant):
             languages = [LanguagePages(lang) for lang in ('de', 'ja', 'pt-br', 'es')]
             boxes = (product_box.box('top', '/test/'), landing_pages.box('test', False),
                      *(gen.box(gen.lang + '-test', f=facts) for gen in languages))
             for i, box in enumerate(boxes):
                 amount = llms_txt.money if i < 2 else languages[i - 2].words.money
+                once = 'once' if i < 2 else languages[i - 2].words.BOX['once']
                 price = facts['now'] if active else facts['price']
-                assert re.search(r'class="pbox-amt"[^>]*>' + re.escape(amount(price)) + '</span>', box)
+                assert re.search(r'class="pbox-amt"[^>]*>' + re.escape(amount(price))
+                                 + r'</span> ' + re.escape(once) + r'(?:<span class="pbox-split">|</p>)', box)
                 assert ('class="pbox-found"' in box) == active
                 assert 'FOUNDING' not in box
-                assert ('data-launch-price' in box) == active
+                assert 'data-launch-price' in box
             links = [re.findall(r'<a\b[^>]*>', box) for box in boxes]
             if actions is None:
                 actions = links
@@ -92,14 +98,14 @@ def main():
                 assert ('Black Friday' in copy) == active
             offers = llms_txt.pro_offers(facts)
             assert len(offers) == (2 if active else 1)
-            assert offers[-1]['price'] == '29.00'
-    title, note = llms_txt.page_meta('/vs/aiarty-video-enhancer-alternative-mac/')
+            assert offers[-1]['price'] == f"{facts['price']:.2f}"
+    _, note = llms_txt.page_meta('/vs/aiarty-video-enhancer-alternative-mac/')
     # The llms.txt summary must include the regular-price sentence after the sale line.
-    assert re.search(r'Then \$29\.', note), 'llms.txt cut off the future-price sentence'
+    assert note.endswith(llms_txt.price_copy(facts)), 'llms.txt cut off the applicable price sentence'
     # Execute the real scripts with a small DOM stub. No browser, network, app or sound.
     probe = r'''
 const vm = require('node:vm');
-const {script, german, xsellScript, xsell, end, surfaces} = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+const {script, german, xsellScript, xsell, end, surfaces, active} = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
 for (const now of [end - 1, end, end + 1]) {
   const prices = [{textContent: '$9.99', getAttribute: k => k === 'data-full-price' ? '$29' : new Date(end).toISOString()}];
   const notes = [{style: {}}];
@@ -111,7 +117,7 @@ for (const now of [end - 1, end, end + 1]) {
     querySelector: () => mount,
     querySelectorAll: s => s === '[data-launch-price]' ? prices : s === '[data-sale-countdown]' ? countdowns : notes,
     createElement: () => ({style: {}, attachShadow: () => root}),
-    body: {insertBefore() {}}, documentElement: {style: {setProperty() {}}}
+    body: {insertBefore() {}, hasAttribute: () => false}, documentElement: {style: {setProperty() {}}}
   };
   const win = {__kcNow: now, addEventListener() {}, setInterval() { return 1; }, clearInterval() {}};
   vm.runInNewContext(script, {window: win, document: doc, localStorage: {getItem: () => null}, Date});
@@ -141,7 +147,7 @@ for (const now of [end - 1, end, end + 1]) {
   });
 }
 // Use the prices and mounts from every shipped page, including bundle and cross-sell prices.
-for (const surface of surfaces) for (const now of [end - 1, end, end + 1]) {
+for (const surface of surfaces) for (const now of (active ? [end - 1, end, end + 1] : [end, end + 1])) {
   const prices = surface.prices.map(p => ({textContent: p.text, getAttribute: k =>
     k === 'data-full-price' ? p.full : new Date(end).toISOString()}));
   const root = {innerHTML: '', querySelector: () => ({addEventListener() {}})};
@@ -149,11 +155,12 @@ for (const surface of surfaces) for (const now of [end - 1, end, end + 1]) {
     readyState: 'complete', querySelector: () => ({getAttribute: k => surface.mount[k], remove() {}}),
     querySelectorAll: s => s === '[data-launch-price]' || s === '[data-price-ends]' ? prices : [],
     createElement: () => ({style: {}, attachShadow: () => root}),
-    body: {insertBefore() {}}, documentElement: {style: {setProperty() {}}}
+    body: {insertBefore() {}, hasAttribute: k => k === 'data-no-sale-bar' && surface.noBar}, documentElement: {style: {setProperty() {}}}
   };
   if (surface.mount) vm.runInNewContext(script, {window: {__kcNow: now, addEventListener() {}, setInterval() { return 1; }, clearInterval() {}},
     document, localStorage: {getItem: () => null}, Date});
   else vm.runInNewContext(german, {document, Date: {now: () => now, parse: Date.parse}});
+  if (surface.noBar && root.innerHTML) throw Error(surface.name + ': sale bar should be disabled');
   prices.forEach((p, i) => {
     const expected = now < end ? surface.prices[i].text : surface.prices[i].full;
     if (p.textContent !== expected) throw Error(surface.name + ': expiry failed for ' + p.textContent);
@@ -166,11 +173,12 @@ for (const surface of surfaces) for (const now of [end - 1, end, end + 1]) {
                   for node in Document((llms_txt.SITE / 'thank-you/index.html').read_text()).root.walk()
                   if 'data-regular-price' in node.attrs]
     assert [p['text'] for p in cross_sell] == [
-        'Black Friday sale: $19.99 once through December 2. Then $39.',
-        'Black Friday sale: $16.99 once through December 2. Then $39.']
-    payload = {'script': (Path(__file__).resolve().parent.parent / 'founding.js').read_text(),
+        llms_txt.price_copy(thankyou_xsell.product_facts(slug, thankyou_xsell.FACTS))
+        for _, slug, _ in thankyou_xsell.APPS]
+    payload = {'script': (llms_txt.SITE / 'founding.js').read_text(),
                'german': german, 'xsellScript': thankyou_xsell.EXPIRY_SCRIPT.removeprefix('<script>').removesuffix('</script>'),
-               'xsell': cross_sell, 'end': int(end.timestamp() * 1000), 'surfaces': shipped_surfaces()}
+               'xsell': cross_sell, 'end': int(end.timestamp() * 1000), 'surfaces': shipped_surfaces(shipped_active),
+               'active': shipped_active}
     # A fixed Pacific date must survive the visitor's local time zone.
     import os
     for zone in ('America/Los_Angeles', 'Europe/Berlin', 'Asia/Tokyo'):
@@ -180,6 +188,6 @@ for (const surface of surfaces) for (const now of [end - 1, end, end + 1]) {
 
 
 if __name__ == '__main__':
-    from sale_test_facts import sale_engine
-    with sale_engine():
+    args = parse_args(__doc__).parse_args()
+    with sale_site(args.site.resolve(), args.today):
         main()

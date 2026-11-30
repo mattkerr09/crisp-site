@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+"""Exercise the sale cutover offline, on copies of the shipped text."""
+from datetime import datetime, timedelta, timezone
+from hashlib import sha256
+from html import unescape
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from xml.etree import ElementTree
+
+import content_hash
+from end_sale import COMMENT, LOCALES, NOT_OUR_SALE, SITE, Rewrite, Sale, mask_not_our_sale, public_paths
+from gate_founding import problems
+from gate_lang import Document
+import llms_txt
+import page_dates
+import sale_clock
+import sitemap_dates
+
+TEXT_SUFFIXES = {".html", ".txt", ".json", ".js", ".xml", ".css"}
+PRICE_TESTS = ("test_december_prices.py", "test_free_copy.py", "test_launch_prices.py", "test_home_proof.py")
+
+
+def copy_site(source, target):
+    for path in source.rglob("*"):
+        if not path.is_file() or path.is_symlink():
+            continue
+        relative = path.relative_to(source)
+        parts = relative.parts
+        if any(part in {"__pycache__", "node_modules"} or part.startswith(".") for part in parts[1:]):
+            continue
+        if parts[0] not in {"_tools", ".githooks"} and (
+                parts[0].startswith(".") or path.suffix not in TEXT_SUFFIXES):
+            continue
+        out = target / relative
+        out.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, out)
+
+
+def hashes(site):
+    return {p.relative_to(site): sha256(p.read_bytes()).digest() for p in site.rglob("*") if p.is_file()}
+
+
+def run(site, script, *args, expected=0, today=None):
+    path = (SITE if script == "end_sale.py" else site) / "_tools" / script
+    command = [sys.executable, "-B", str(path), *map(str, args)]
+    if today is not None:
+        # Run the copy's own CLI with fixture engine facts and a fixed clock.
+        setup = (
+            "import runpy, sys; import sale_clock; from sale_test_facts import sale_engine\n"
+            "when = sale_clock.parse(sys.argv.pop(1)); sys.argv.pop(0)\n"
+            "with sale_engine(), sale_clock.at(when):\n"
+            "    runpy.run_path(sys.argv[0], run_name='__main__')\n"
+        )
+        command = [sys.executable, "-B", "-c", setup, today.isoformat(), str(path), *map(str, args)]
+    result = subprocess.run(command, cwd=site, capture_output=True, text=True,
+                            env={**os.environ, "PYTHONPATH": str(site / "_tools"),
+                                 "PYTHONDONTWRITEBYTECODE": "1"})
+    output = result.stdout + result.stderr
+    assert result.returncode == expected, f"{' '.join(command)} exited {result.returncode}:\n{output}"
+    return output
+
+
+def box_prices(doc):
+    return [node for node in doc.elements("p") if "pbox-price" in (node.attrs.get("class") or "").split()]
+
+
+def before_pages(site, sale):
+    found = {}
+    for path in public_paths(site):
+        if path.suffix != ".html":
+            continue
+        source = path.read_text(encoding="utf-8")
+        doc = Document(source)
+        lang = sale.lang_for(doc)
+        relevant = [new for old, new in sale.sentences[lang].items() if old in source]
+        if relevant:
+            boxes = box_prices(doc)
+            if boxes:
+                # Box notes disappear at expiry. The localized home sale offer does too.
+                local_home = lang != "en" and path == site / lang / "index.html"
+                prose = source
+                for node in reversed(list(doc.root.walk())):
+                    if ("pbox-found" in (node.attrs.get("class") or "").split()
+                            or (local_home and node.tag == "script"
+                                and node.attrs.get("type") == "application/ld+json")):
+                        prose = prose[:node.start] + " " + prose[node.end:]
+                crisp = sale.products["crisp"]
+                old, new = sale.crisp_sentences[lang], sale.regular_copy(lang, crisp)
+                if old in source and old not in prose:
+                    relevant.remove(new)
+            found[path] = (relevant, len(boxes))
+    return found
+
+
+def static_checks(site, sale, before):
+    assert not problems(site, sale.end, sale.state)[0], "founding gate still sees expired offers"
+    for path, (sentences, _) in before.items():
+        source = path.read_text(encoding="utf-8")
+        text = unescape(source) + "\n" + Document(source).root.text()
+        for sentence in sentences:
+            assert sentence in text, f"{path.relative_to(site)} lost {sentence!r}"
+
+    for path in public_paths(site):
+        relative = path.relative_to(site)
+        text = COMMENT.sub("", path.read_text(encoding="utf-8"))
+        if path.suffix == ".html":
+            doc = Document(text)
+            local = sale.languages.get(sale.lang_for(doc))
+            once = local.words.BOX["once"] if local else "once"
+            money = local.words.money if local else llms_txt.money
+            expected_price = money(sale.products["crisp"]["price"])
+            boxes = box_prices(doc)
+            if path in before:
+                assert len(boxes) == before[path][1], f"{relative} lost a product box price line"
+            for node in boxes:
+                message = f"{relative} has the wrong product box price line: {node.text()!r}"
+                assert len(node.children) >= 2, message
+                amount, unit = node.children[:2]
+                assert amount.attrs.get("class") == "pbox-amt" and amount.text() == expected_price, message
+                assert unit.raw == f" {once}", message
+            # The hidden runtime mount is the source for the expiry switch.
+            crisp = sale.products["crisp"]
+            old = llms_txt.money(crisp["now"])
+            mount = re.compile(r"<div data-founding\b[^>]*></div>")
+            text = mount.sub(lambda match: match[0].replace(f' data-now="{old}"', "")
+                             .replace(f' data-code="{sale.state["code"]}"', ""), text)
+        match = sale.banned.search(mask_not_our_sale(relative, unescape(text)))
+        assert match is None, f"{relative} still contains {match.group() if match else ''}"
+        if path.suffix == ".json":
+            json.loads(text)
+    for lang in ("", *LOCALES):
+        home = (site / lang / "index.html").read_text(encoding="utf-8")
+        offers = []
+        for node in Document(home).elements("script"):
+            if node.attrs.get("type") == "application/ld+json":
+                data = json.loads(home[node.open_end:node.close_start])
+                offers.extend(o for item in data.get("@graph", [data])
+                              for o in item.get("offers", []) if o.get("name") == "Pro")
+        assert len(offers) == 1, (lang, offers)
+        offer = offers[0]
+        assert (offer["price"], offer["priceCurrency"]) == (f'{sale.products["crisp"]["price"]:.2f}', "USD"), offer
+        assert "priceValidUntil" not in offer and not sale.banned.search(offer.get("description", "")), offer
+
+
+def allowlist_checks(site, sale, original):
+    for file, phrases in NOT_OUR_SALE.items():
+        before = original[file]
+        after = (site / file).read_bytes()
+        entries = tuple(phrase.encode("utf-8") for phrase in phrases)
+        for entry in entries:
+            assert after.count(entry) == before.count(entry) > 0, (file, entry)
+        expected = []
+        for line in before.splitlines(keepends=True):
+            if any(entry in line for entry in entries):
+                for old, new in sale.sentences["en"].items():
+                    line = line.replace(old.encode("utf-8"), new.encode("utf-8"))
+                expected.append(line)
+        actual = [line for line in after.splitlines(keepends=True) if any(entry in line for entry in entries)]
+        assert actual == expected, f"{file} changed other copy on a line with an allowlisted phrase"
+
+
+def date_checks(site, before_hash, when):
+    date = when.date().isoformat()
+    changed = set()
+    for path, old in before_hash.items():
+        new = path.read_text(encoding="utf-8")
+        if content_hash.hash_of(new) != old:
+            changed.add(path)
+            assert not page_dates.rewrite(new, date)[1], f"{path.relative_to(site)} has a stale date"
+    urlset = ElementTree.parse(site / "sitemap.xml")
+    prefix = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+    for url in urlset.findall(prefix + "url"):
+        name = url.findtext(prefix + "loc").removeprefix(sitemap_dates.PREFIX)
+        if site / name / "index.html" in changed and "/" + name not in sitemap_dates.FROZEN:
+            assert url.findtext(prefix + "lastmod") == date, name
+    return changed
+
+
+def split_checks(sale):
+    for lang in ("en", *LOCALES):
+        local = sale.languages.get(lang)
+        money = local.words.money if local else llms_txt.money
+        template = local.words.SPLIT if local else "or 4 × {amount}"
+        for slug in ("crisp", "bundle"):
+            f = sale.products[slug]
+            for key, other in (("now", "price"), ("price", "price")):
+                line = template.format(amount=money(llms_txt.quarter(f[key])))
+                expected = template.format(amount=money(llms_txt.quarter(f[other])))
+                source = f'<html lang="{lang}"><p>{line}</p></html>'
+                after = Rewrite(sale, Path("price-test.html"), source).run()
+                assert after == source.replace(line, expected), (lang, slug, after)
+
+
+def main():
+    source_sale = Sale(SITE)
+    end = source_sale.end
+    earlier = end - timedelta(seconds=1)
+    later = end + timedelta(seconds=1)
+    with tempfile.TemporaryDirectory(prefix="crisp-end-sale-") as folder:
+        site, extra = (Path(folder) / name for name in ("site", "unknown"))
+        copy_site(SITE, site)
+        sale = Sale(site)
+        before = before_pages(site, sale)
+        allowed_before = {file: (site / file).read_bytes() for file in NOT_OUR_SALE}
+        split_checks(sale)
+        before_hash = {path: content_hash.hash_of(path.read_text(encoding="utf-8"))
+                       for path in public_paths(site) if path.name == "index.html"}
+        original = hashes(site)
+        dry = run(site, "end_sale.py", "--site", site)
+        assert "0 unknown sale texts" in dry
+        assert hashes(site) == original, "dry run changed a file"
+        past_end = datetime.now(timezone.utc) >= end
+        if past_end or not before:
+            assert "0 files with sale changes." in dry, "the regular-price site still carries sale copy"
+        run(site, "end_sale.py", "--apply", "--site", site, "--today", earlier.isoformat(), expected=2)
+        assert hashes(site) == original, "early refusal changed a file"
+        if not past_end:
+            real_before = {p: sha256(p.read_bytes()).digest()
+                           for p in [*public_paths(SITE), SITE / "sitemap.xml"]}
+            tomorrow = (end + timedelta(days=1)).date().isoformat() + "T00:00:00Z"
+            run(SITE, "end_sale.py", "--apply", "--today", tomorrow, expected=2)
+            assert all(sha256(p.read_bytes()).digest() == digest for p, digest in real_before.items()), "real refusal changed a file"
+        if before:
+            for script in PRICE_TESTS:
+                run(site, script, "--site", site, "--today", earlier.isoformat())
+        run(site, "end_sale.py", "--apply", "--site", site, "--today", later.isoformat().replace("+00:00", "Z"))
+        static_checks(site, sale, before)
+        allowlist_checks(site, sale, allowed_before)
+        changed = date_checks(site, before_hash, later)
+        assert bool(changed) == bool(before), "sale copy changes did not reach the page date checks"
+        for script in PRICE_TESTS:
+            run(site, script, "--site", site, "--today", later.isoformat())
+        for script, options in (
+            ("gate_price_words.py", ("--site", site)),
+            ("schema_matches_page.py", ("--check", "--site", site)),
+            ("gate_jsonld_duplicate_keys.py", ()),
+            ("no_em_dash.py", ("--check",)),
+            ("de_pages.py", ("--check",)),
+            ("gate_de.py", ()),
+            ("gate_de.py", ("--selftest",)),
+            ("page_dates.py", ("--check",)),
+            ("gate_privacy_words.py", ()),
+            ("shipped_comments.py", ("--check",)),
+        ):
+            run(site, script, *options, today=later if script in {"de_pages.py", "gate_de.py"} else None)
+        clean = hashes(site)
+        second = run(site, "end_sale.py", "--apply", "--site", site, "--today", later.isoformat())
+        assert "Updated 0 files." in second and hashes(site) == clean, "second apply changed a file"
+
+        copy_site(SITE, extra)
+        path = extra / "404.html"
+        source = path.read_text(encoding="utf-8")
+        amount = llms_txt.money(sale.products["crisp"]["now"])
+        sentence = f"Cyber week deal: {amount} until Tuesday."
+        assert "</body>" in source
+        path.write_text(source.replace("</body>", f"<p>{sentence}</p></body>", 1), encoding="utf-8")
+        snapshot = hashes(extra)
+        unknown = run(extra, "end_sale.py", "--site", extra, expected=1)
+        assert "Unknown: 404.html:" in unknown and sentence in unknown, unknown
+        run(extra, "end_sale.py", "--apply", "--site", extra, "--today", later.isoformat(), expected=1)
+        assert hashes(extra) == snapshot, "unknown copy changed a file"
+
+        sentence = "Rival Pro: $19.99 a month"
+        path.write_text(source.replace("</body>", f"<p>{sentence}</p></body>", 1), encoding="utf-8")
+        unknown = run(extra, "end_sale.py", "--site", extra, expected=1)
+        assert "Unknown: 404.html:" in unknown and sentence in unknown, unknown
+        path.write_text(source, encoding="utf-8")
+
+        file, phrases = next(iter(NOT_OUR_SALE.items()))
+        phrase = phrases[0]
+        path = extra / file
+        path.write_bytes(path.read_bytes().replace(phrase.encode("utf-8"), b"Rival price removed"))
+        stale = run(extra, "end_sale.py", "--site", extra, expected=1)
+        assert "stale NOT_OUR_SALE" in stale and f"{file}: {phrase!r}" in stale, stale
+
+    print(f"end sale: {len(before)} sale pages, five home offers, product boxes, four-payment figures, "
+          "allowlist, gates, refusals and repeat apply passed")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

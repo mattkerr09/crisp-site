@@ -2,18 +2,18 @@
 """Offline checks for the home proof, shared offers and real sale countdown."""
 import html
 import json
-from pathlib import Path
 import re
 import subprocess
 
+from end_sale import parse_args
 import faq_jsonld
+from gate_lang import Document
 import landing_pages
 import lang_pages
 import llms_txt
-from sale_test_facts import sale_engine
+from sale_test_facts import sale_site
 import sitewide_chrome
 
-SITE = Path(__file__).resolve().parents[1]
 QUESTION = "Is Crisp Video the Crisp phone app?"
 ANSWER = ("No. Crisp Video is a Mac and Windows app from Kerr & Company, paid once. "
           "The Crisp photo and video app on phones is a different product from a different company.")
@@ -59,16 +59,15 @@ def home_checks():
 
 def offers_checks(home):
     expected = next(node for node in nodes(home) if node.get("@type") == "SoftwareApplication")["offers"]
-    with sale_engine():
-        assert expected == llms_txt.home_offers(llms_txt.facts())
-        assert landing_pages.home(home) == home
-        for lang in ("de", "es", "ja", "pt-br"):
-            generator = lang_pages.LanguagePages(lang)
-            source = llms_txt.read('/' + lang + '/')
-            offers = next(node for node in nodes(source) if node.get("@type") == "SoftwareApplication")["offers"]
-            localized_expected = llms_txt.home_offers(llms_txt.facts(), generator.price_copy(llms_txt.facts()))
-            assert offers == localized_expected, lang + " offers differ from the translated sale facts"
-            assert generator.pages()[SITE / lang / 'index.html'] == source, lang + " home is stale"
+    assert expected == llms_txt.home_offers(llms_txt.facts())
+    assert landing_pages.home(home) == home
+    for lang in ("de", "es", "ja", "pt-br"):
+        generator = lang_pages.LanguagePages(lang)
+        source = llms_txt.read('/' + lang + '/')
+        offers = next(node for node in nodes(source) if node.get("@type") == "SoftwareApplication")["offers"]
+        localized_expected = llms_txt.home_offers(llms_txt.facts(), generator.price_copy(llms_txt.facts()))
+        assert offers == localized_expected, lang + " offers differ from the translated sale facts"
+        assert generator.pages()[llms_txt.SITE / lang / 'index.html'] == source, lang + " home is stale"
 
 
 def llms_checks():
@@ -85,6 +84,7 @@ def llms_checks():
 
 def countdown_checks():
     script = sitewide_chrome.founding_script()
+    tag = sitewide_chrome.founding_tag()
     assert not re.search(r'\bfetch\b', script)
     cases = [
         {"at": "2026-11-20T12:00Z", "text": "Sale ends in 12 days 19 hours", "ended": False},
@@ -93,16 +93,17 @@ def countdown_checks():
     ]
     pages = []
     for name in ("index.html", "for/family-archivists/index.html"):
-        source = (SITE / name).read_text()
+        source = (llms_txt.SITE / name).read_text()
         mount = re.search(r'<div data-founding\b[^>]*>', source)[0]
         attrs = dict(re.findall(r'(data-[a-z-]+)="([^"]*)"', mount))
         # 2026-11-20: the old-home-video page was rebuilt (job cx-20261120-0620) and its hero sale line, with the
         # countdown beside it, went; its sale line now lives only in the generated product boxes. Countdown: home only.
         if name == 'index.html':
             assert source.count('data-sale-countdown data-founding-copy hidden></span>') == 1
-        assert source.count(script) == 1, name + " inline script is stale"
-        assert '[data-sale-countdown]{' in (source if name == "index.html" else (SITE / 'style.css').read_text())
-        pages.append({"name": name, "attrs": attrs})
+        assert source.count(tag) == 1, name + " sale script or mount differs from the generator"
+        assert '[data-sale-countdown]{' in (source if name == "index.html" else (llms_txt.SITE / 'style.css').read_text())
+        body = Document(source).elements("body")[0]
+        pages.append({"name": name, "attrs": attrs, "noBar": "data-no-sale-bar" in body.attrs})
     probe = r'''
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
@@ -130,7 +131,8 @@ function run(page, test, loading, dismissed) {
         remove() { this.isConnected = false; }};
       return bar;
     },
-    body: {firstChild: null, insertBefore(node) {node.isConnected = true;}}
+    body: {firstChild: null, hasAttribute: name => name === 'data-no-sale-bar' && page.noBar,
+      insertBefore(node) {node.isConnected = true;}}
   };
   const window = {addEventListener() {},
     setInterval(callback, delay) { assert.equal(delay, 60000); tick = callback; return 1; },
@@ -144,6 +146,7 @@ function run(page, test, loading, dismissed) {
   assert.equal(countdown.hidden, test.ended);
   assert.equal(countdown.textContent, test.text);
   assert.equal(!!window.__kcFoundingEnded, test.ended);
+  assert.equal(!!(bar && bar.isConnected), !test.ended && !dismissed && !page.noBar, page.name);
   if (test.ended) {
     assert.equal(price.textContent, '$29');
     assert.equal(note.style.display, 'none');
@@ -179,4 +182,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    args = parse_args(__doc__).parse_args()
+    with sale_site(args.site.resolve(), args.today):
+        main()

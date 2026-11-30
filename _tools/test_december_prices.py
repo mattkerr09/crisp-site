@@ -8,7 +8,8 @@ import json
 from pathlib import Path
 import re
 
-from sale_test_facts import sale_engine
+from end_sale import parse_args
+from sale_test_facts import sale_engine, sale_site
 
 with sale_engine():
     import gate_read_dates as reads
@@ -95,14 +96,14 @@ class Attributes(HTMLParser):
                 self.errors.append(f"{key}: changed launch end {attrs[key]!r}")
 
 
-def schema_errors(value, context=""):
+def schema_errors(value, context="", active=True):
     errors = []
     if isinstance(value, dict):
         context = value.get("name", context)
         if value.get('@type') == 'Offer' and value.get('price') not in (None, '0', '0.00', 0):
             price = str(value['price'])
             if price == '9.99':
-                if value.get('priceValidUntil') != '2026-12-02' or value.get('validFrom'):
+                if not active or value.get('priceValidUntil') != '2026-12-02' or value.get('validFrom'):
                     errors.append('JSON-LD sale Offer has wrong dates')
             elif price in ('29', '29.00'):
                 if value.get('validFrom') != '2026-12-03' or value.get('priceValidUntil'):
@@ -115,14 +116,14 @@ def schema_errors(value, context=""):
             elif isinstance(item, str) and amounts(item):
                 errors += text_errors(f"<h2>{escape(context)}</h2><p>{escape(item)}</p>")
             else:
-                errors += schema_errors(item, context)
+                errors += schema_errors(item, context, active)
     elif isinstance(value, list):
         for item in value:
-            errors += schema_errors(item, context)
+            errors += schema_errors(item, context, active)
     return errors
 
 
-def page_errors(raw):
+def page_errors(raw, active=True, products=None):
     errors = text_errors(raw)
     attrs = Attributes()
     attrs.feed(raw)
@@ -132,19 +133,26 @@ def page_errors(raw):
         errors += text_errors(f"<p>{escape(description)}</p>")
     for title in re.findall(r"<title>(.*?)</title>", raw, re.S | re.I):
         errors += text_errors(f"<p>{title}</p>")
+    from llms_txt import quarter
+    crisp_price = products["crisp"]["now" if active else "price"] if products else Decimal("9.99")
+    bundle = products["bundle"] if products else {"now": Decimal("34.99"), "price": Decimal("79")}
+    expected_bundle = [bundle["now"], bundle["price"]] if active else [bundle["price"]]
     for box in PBOX.findall(raw):
         price = re.search(r'<span\b[^>]*class="pbox-amt"[^>]*>(.*?)</span>', box, re.S)
-        if not price or amounts(price.group(1)) != [Decimal("9.99")]:
-            errors.append("product box lost its $9.99 sale price")
+        if not price or amounts(price.group(1)) != [crisp_price]:
+            errors.append(f"product box should show {crisp_price}")
         if 'data-full-price=' not in box:
             errors.append("product box lost its December price")
-    for bundle in re.findall(r'<a\b[^>]*href="[^"]*/buy/bundle[^"]*"[^>]*>(.*?)</a>', raw, re.S):
-        prices = amounts(re.sub(r"<[^>]+>", " ", bundle))
-        if prices[:2] != [Decimal("34.99"), Decimal("79")]:
-            errors.append("bundle lost its $34.99 sale or $79 regular price")
+        for split in re.findall(r'<span class="pbox-split">(.*?)</span>', box, re.S):
+            if amounts(split) != [quarter(crisp_price)]:
+                errors.append("product box has the wrong four-payment amount")
+    for link in re.findall(r'<a\b[^>]*href="[^"]*/buy/bundle[^"]*"[^>]*>(.*?)</a>', raw, re.S):
+        prices = amounts(re.sub(r"<[^>]+>", " ", link))
+        if prices[:len(expected_bundle)] != expected_bundle:
+            errors.append(f"bundle should show {expected_bundle}")
     for script in LD.findall(raw):
         try:
-            errors += schema_errors(json.loads(script))
+            errors += schema_errors(json.loads(script), active=active)
         except ValueError as error:
             errors.append(f"invalid JSON-LD: {error}")
     return errors
@@ -186,7 +194,7 @@ def selftest():
     assert not schema_errors({'@type': 'Offer', 'price': '29.00', 'validFrom': '2026-12-03'})
 
 
-def source_checks():
+def source_checks(site, active):
     import landing_pages
     import llms_txt
     import price_sources
@@ -203,27 +211,25 @@ def source_checks():
     assert thankyou_xsell.list_price("Check Engine SEO") == Decimal("39")
     assert thankyou_xsell.sale_price("Outlier") == Decimal("16.99")
     assert thankyou_xsell.sale_price("Check Engine SEO") == Decimal("19.99")
-    assert thankyou_xsell.block() in (SITE / "thank-you" / "index.html").read_text()
+    assert thankyou_xsell.block() in (site / "thank-you" / "index.html").read_text()
     assert {"9.99", "29.00", "2.50", "7.25", "34.99", "79.00", "8.75", "19.75"} <= price_sources.OURS
     assert not {"14.50", "49.50", "19", "19.00", "59", "59.00", "99", "99.00"} & price_sources.OURS
     assert llms_txt.quarter(facts["price"]) == Decimal("7.25")
     assert llms_txt.quarter(facts["now"]) == Decimal("2.50")
-    home = (SITE / "index.html").read_text()
-    graphs = [json.loads(script) for script in LD.findall(home)]
-    pro = [offer for graph in graphs for node in graph.get("@graph", [])
-           for offer in node.get("offers", []) if offer.get("name") == "Pro"]
-    # Two dated Pro offers: sale through December 2, regular price from December 3.
-    assert len(pro) == 2, "home must carry two dated Pro Offers"
-    launch = [o for o in pro if o.get("priceValidUntil")]
-    later = [o for o in pro if o.get("validFrom")]
-    assert len(launch) == 1 and launch[0]["price"] == "9.99" and launch[0]["priceValidUntil"] == "2026-12-02", launch
-    assert len(later) == 1 and later[0]["price"] == "29.00" and later[0]["validFrom"] == "2026-12-03", later
     from lang_pages import LanguagePages
-    for lang in ("de", "es", "ja", "pt-br"):
-        localized = (SITE / lang / "index.html").read_text()
-        offers = [offer for script in LD.findall(localized) for node in json.loads(script).get("@graph", [])
-                  for offer in node.get("offers", []) if offer.get("priceValidUntil")]
-        assert len(offers) == 1 and offers[0]["description"] == LanguagePages(lang).price_copy(facts), lang
+    for lang in ("", "de", "es", "ja", "pt-br"):
+        home = (site / lang / "index.html").read_text()
+        graphs = [json.loads(script) for script in LD.findall(home)]
+        pro = [offer for graph in graphs for node in graph.get("@graph", [])
+               for offer in node.get("offers", []) if offer.get("name") == "Pro"]
+        assert len(pro) == (2 if active else 1), (lang, pro)
+        assert pro[-1]["price"] == f"{facts['price']:.2f}" and pro[-1]["priceCurrency"] == "USD", (lang, pro[-1])
+        assert "priceValidUntil" not in pro[-1] and "Black Friday" not in pro[-1]["description"]
+        assert pro[-1]["validFrom"] == "2026-12-03"
+        if active:
+            copy = LanguagePages(lang).price_copy(facts) if lang else llms_txt.price_copy(facts)
+            assert pro[0]["description"] == copy and pro[0]["priceValidUntil"] == "2026-12-02", (lang, pro[0])
+            assert pro[0]["price"] == f"{facts['now']:.2f}"
 
 
 def facts_checks():
@@ -262,24 +268,30 @@ def facts_checks():
             raise AssertionError('missing engine silently accepted')
 
 
-def main():
+def main(site):
+    import landing_pages
+    import llms_txt
+
+    crisp = llms_txt.facts()
+    products = {"crisp": crisp, "bundle": landing_pages.bundle_facts()}
+    active = llms_txt.founding_live(crisp)
     selftest()
     facts_checks()
-    source_checks()
+    source_checks(site, active)
     errors = []
     counts = Counter()
     boxes = 0
-    for path in sorted(SITE.rglob("*.html")):
+    for path in sorted(site.rglob("*.html")):
         if ".git" in path.parts or "_tools" in path.parts:
             continue
         raw = path.read_text(encoding="utf-8")
         lang = re.search(r'<html\b[^>]*lang="([^"]+)"', raw)
         counts[lang.group(1) if lang else "unknown"] += 1
         boxes += len(PBOX.findall(raw))
-        errors += [f"{path.relative_to(SITE)}: {error}" for error in page_errors(raw)]
-    llms = (SITE / "llms.txt").read_text(encoding="utf-8")
-    if "Then $29" not in llms:
-        errors.append('llms.txt: missing "Then $29"')
+        errors += [f"{path.relative_to(site)}: {error}" for error in page_errors(raw, active, products)]
+    llms = (site / "llms.txt").read_text(encoding="utf-8")
+    if llms_txt.price_copy(crisp) not in llms or (not active and llms_txt.sale_copy(crisp) in llms):
+        errors.append("llms.txt: wrong price sentence for this date")
     for line in llms.splitlines():
         errors += ["llms.txt: " + error for error in text_errors(f"<p>{escape(line)}</p>")]
     if not boxes:
@@ -294,6 +306,6 @@ def main():
 
 
 if __name__ == "__main__":
-    from sale_test_facts import sale_engine
-    with sale_engine():
-        raise SystemExit(main())
+    args = parse_args(__doc__).parse_args()
+    with sale_site(args.site.resolve(), args.today):
+        raise SystemExit(main(args.site.resolve()))
