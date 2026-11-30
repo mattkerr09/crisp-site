@@ -62,7 +62,7 @@ def main() -> None:
             site = Path(directory)
             copied_tools = site / "_tools"
             copied_tools.mkdir()
-            for source in tools.glob("*.py"):
+            for source in (*tools.glob("*.py"), *tools.glob("*.json")):
                 shutil.copy2(source, copied_tools / source.name)
             # Leave all page files in place when hiding modules. Neither condition alone is enough.
             if de_only:
@@ -73,7 +73,7 @@ def main() -> None:
                     page = site / route.lstrip("/") / "index.html"
                     page.parent.mkdir(parents=True, exist_ok=True)
                     page.write_text("<!DOCTYPE html>\n", encoding="utf-8")
-            subprocess.run([sys.executable, str(copied_tools / Path(__file__).name),
+            subprocess.run([sys.executable, "-B", str(copied_tools / Path(__file__).name),
                             "--copy", "de-only" if de_only else "all"], check=True)
     print("landing alternates: German-only bytes, both reciprocal clusters, missing modules and missing pages passed")
 

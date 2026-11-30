@@ -18,11 +18,18 @@ that has grown a new unsourced figure. Fixed pages are named so their line can b
     python3 _tools/price_sources.py            # report + exit 1 on new debt
     python3 _tools/price_sources.py --baseline # re-record today's state (deliberate)
 """
+from __future__ import annotations
+
 import html
 import json
 import re
 import sys
+from datetime import timedelta
 from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from page_dates import LONG_DAY, parse_day
+from utc_date import utc_today
 
 SITE = Path(__file__).resolve().parent.parent
 BASELINE = Path(__file__).resolve().parent / "price_sources_baseline.json"
@@ -50,7 +57,9 @@ def _ours() -> set:
 OURS = _ours()
 # Keep group 1 as the figure for all callers, including the Spanish suffix form.
 MONEY = re.compile(r"(?:\$\s?|(?<![\w.,])(?=\d[\d,]*(?:\.\d+)?\s+US\$))(\d[\d,]*(?:\.\d+)?)")
-DATED = re.compile(r"Prices?\s+checked\s+\d", re.I)
+DATED = re.compile(rf"\bPrices? checked ({LONG_DAY})\b", re.I)
+FEATURES_READ = re.compile(rf"^Features and prices read on ({LONG_DAY})(?:[.]|$)", re.I)
+PRICE_HEADING = re.compile(r"<(?:strong|h[1-6])\b[^>]*>(.*?)</(?:strong|h[1-6])>", re.S | re.I)
 
 
 # The descriptions live in <head>, and they are the copy Google actually shows.
@@ -59,6 +68,15 @@ DESCRIPTIONS = re.compile(
     r'content="([^"]*)"|"description"\s*:\s*"((?:[^"\\]|\\.)*)"',
     re.I,
 )
+
+
+def _plain(raw: str) -> str:
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", raw))).strip()
+
+
+def _visible_markup(raw: str) -> str:
+    raw = re.sub(r"<!--.*?-->", " ", raw, flags=re.S)
+    return re.sub(r"(?is)<(script|style|head|nav|footer|template)\b.*?</\1>", " ", raw)
 
 
 def _text(p: Path) -> str:
@@ -73,9 +91,25 @@ def _text(p: Path) -> str:
     """
     t = p.read_text(encoding="utf-8", errors="replace")
     descs = " ".join(m.group(1) or m.group(2) or "" for m in DESCRIPTIONS.finditer(t))
-    t = re.sub(r"(?is)<(script|style|head|nav|footer)\b.*?</\1>", " ", t)
-    visible = re.sub(r"<[^>]+>", " ", t)
-    return re.sub(r"\s+", " ", html.unescape(visible + " " + descs))
+    return _plain(_visible_markup(t) + " " + descs)
+
+
+def _checked_date(pattern: re.Pattern, text: str) -> re.Match | None:
+    today = utc_today()
+    for match in pattern.finditer(text):
+        day, month, year = match.group(1).split()
+        try:
+            checked = parse_day(f"{day} {month.title()} {year}")
+        except ValueError:
+            continue
+        if checked <= today:
+            return match
+    return None
+
+
+def _features_read(markup: str) -> bool:
+    return any(_checked_date(FEATURES_READ, _plain(heading))
+               for heading in PRICE_HEADING.findall(markup))
 
 
 #: ⚠️ A PATTERN TOO NARROW REPORTS ZERO AND READS EXACTLY LIKE A CLEAN SITE.
@@ -115,6 +149,7 @@ def _self_check() -> None:
 #: that has the phrase and not the class, and is generous rather than tight.
 _BLOCK_FALLBACK_CHARS = 2000
 _RECEIPTS = re.compile(r'<p[^>]+class="[^"]*price-receipts[^"]*"[^>]*>(.*?)</p>', re.S | re.I)
+_TABLES = re.compile(r"<table\b[^>]*>.*?</table>\s*(?:</div>\s*)?", re.S | re.I)
 
 
 def unsourced_figures(page: Path) -> list[tuple[str, str]]:
@@ -139,13 +174,20 @@ def unsourced_figures(page: Path) -> list[tuple[str, str]]:
     this check.
     """
     txt = _text(page)
-    m = DATED.search(txt)
-    if not m:
+    visible = _visible_markup(page.read_text(encoding="utf-8", errors="replace"))
+    visible_text = _plain(visible)
+    m = _checked_date(DATED, visible_text)
+    if not m and not _features_read(visible):
         return []                      # no block at all is the survey's job, not this one
-    raw = page.read_text(encoding="utf-8", errors="replace")
-    receipts = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", b))
-                        for b in _RECEIPTS.findall(raw))
-    block = receipts if receipts.strip() else txt[m.start():m.start() + _BLOCK_FALLBACK_CHARS]
+    receipts = [_plain(b) for b in _RECEIPTS.findall(visible)]
+    # The newer receipt lists the sources under a table that carries the figures.
+    for table in _TABLES.finditer(visible):
+        receipt = _RECEIPTS.match(visible, table.end())
+        if receipt and _features_read(receipt.group(1)):
+            receipts.append(_plain(table.group(0)))
+    block = " ".join(receipts).strip()
+    if not block and m:
+        block = visible_text[m.start():m.start() + _BLOCK_FALLBACK_CHARS]
     in_block = {x.group(1).rstrip(".").rstrip(",") for x in MONEY.finditer(block)}
     out = []
     for x in MONEY.finditer(txt):
@@ -206,16 +248,44 @@ def our_price_errors() -> list[tuple[str, str, str]]:
     return out
 
 
-def survey():
+def survey(site=SITE):
     """-> {slug: [rival figures]} for /vs/ pages quoting a rival price with no dated block."""
     gaps = {}
-    for page in sorted((SITE / "vs").glob("*/index.html")):
+    for page in sorted((site / "vs").glob("*/index.html")):
         txt = _text(page)
         rivals = sorted({m.group(1) for m in MONEY.finditer(txt)
                          if m.group(1).rstrip(".").rstrip(",") not in OURS})
-        if rivals and not DATED.search(txt):
-            gaps[page.parent.name] = rivals
+        if rivals:
+            visible = _visible_markup(page.read_text(encoding="utf-8", errors="replace"))
+            if not _checked_date(DATED, _plain(visible)) and not _features_read(visible):
+                gaps[page.parent.name] = rivals
     return gaps
+
+
+def _date_self_check() -> None:
+    today = utc_today()
+    current = f"{today.day} {today:%B %Y}"
+    tomorrow = today + timedelta(days=1)
+    future = f"{tomorrow.day} {tomorrow:%B %Y}"
+    with TemporaryDirectory(prefix="crisp-price-dates-") as directory:
+        site = Path(directory)
+        for slug, heading in (
+            ("missing-line", ""),
+            ("missing-day", "<strong>Features and prices read on.</strong>"),
+            ("impossible-day", f"<strong>Features and prices read on 32 {today:%B %Y}.</strong>"),
+            ("future-day", f"<strong>Features and prices read on {future}.</strong>"),
+            ("features", f"<strong>Features and prices read on {current}.</strong>"),
+            ("legacy", f"<strong>Prices checked {current}.</strong>"),
+        ):
+            page = site / "vs" / slug / "index.html"
+            page.parent.mkdir(parents=True)
+            page.write_text(f"<article><p>Rival Ultra costs $91919 a year.</p>{heading}</article>",
+                            encoding="utf-8")
+        expected = {slug: ["91919"] for slug in (
+            "missing-line", "missing-day", "impossible-day", "future-day",
+        )}
+        if (gaps := survey(site)) != expected:
+            raise SystemExit(f"price-date self-check expected {expected}, got {gaps}")
 
 
 UNSOURCED_BASELINE = Path(__file__).resolve().parent / "price_unsourced_baseline.json"
@@ -227,8 +297,8 @@ def _unsourced_self_check() -> None:
     Same reasoning as _self_check above: this check's clean output and its blind output are the
     same empty list, so it has to be shown failing before it is believed.
     """
-    page = next((p for p in sorted((SITE / "vs").glob("*/index.html")) if DATED.search(_text(p))),
-                None)
+    page = next((p for p in sorted((SITE / "vs").glob("*/index.html"))
+                 if _checked_date(DATED, _plain(_visible_markup(p.read_text(encoding="utf-8"))))), None)
     if page is None:
         raise SystemExit("no dated page to self-check against — cannot prove this check works")
     original = page.read_text(encoding="utf-8")
@@ -377,6 +447,7 @@ def _head_only_self_check() -> None:
 
 def main():
     _self_check()          # prove the instrument before believing what it reports
+    _date_self_check()
     _unsourced_self_check()
     _ours_self_check()
     _head_only_self_check()
@@ -431,7 +502,7 @@ def main():
             worse.append((slug, sorted(set(figures) - set(known[slug]))))
     fixed = [s for s in known if s not in gaps]
 
-    print(f"/vs/ pages quoting a rival price with no “Prices checked” date: "
+    print(f"/vs/ pages quoting a rival price with no checked date: "
           f"{len(gaps)} ({len(known)} known)")
     for slug in fixed:
         print(f"  FIXED   {slug} — delete its line from {BASELINE.name}")
@@ -465,7 +536,7 @@ def main():
             return 1
 
     if new or worse:
-        print("\nAdd a “Prices checked <date>” block naming the rival's own pricing page and what "
+        print("\nAdd a dated price receipt naming the rival's own pricing page and what "
               "it showed, the way /vs/unifab-alternative-mac/ does.")
         return 1
     if not fixed:

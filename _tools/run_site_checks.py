@@ -29,6 +29,8 @@ EXTRA_CHECKS = (
     ("sitewide_chrome.py", "--check"),
     ("faq_jsonld.py", "--check"),
     ("related_links.py", "--check"),
+    ("page_dates.py", "--check"),
+    ("sitemap_dates.py", "--check"),
     ("schema_matches_page.py", "--check"),
     ("no_em_dash.py", "--check"),
     ("shipped_comments.py", "--check"),
@@ -92,8 +94,9 @@ def run_price_sources(command, environment):
         paths = [p for p in SITE.rglob("index.html")
                  if not any(part.startswith(".") for part in p.relative_to(SITE).parts)]
         paths.extend(TOOLS.glob("*.py"))
-        paths.extend(p for p in (SITE / "latest.json", TOOLS / "price_sources_baseline.json",
-                                 TOOLS / "price_unsourced_baseline.json") if p.is_file())
+        paths.extend(TOOLS.glob("*.json"))
+        if (SITE / "latest.json").is_file():
+            paths.append(SITE / "latest.json")
         for source in paths:
             target = site / source.relative_to(SITE)
             target.parent.mkdir(parents=True, exist_ok=True)

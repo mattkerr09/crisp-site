@@ -34,6 +34,7 @@ from datetime import date
 from pathlib import Path
 
 import content_hash
+from dateline import MONTHS
 from utc_date import utc_today_iso
 
 SITE = Path(__file__).resolve().parent.parent
@@ -60,11 +61,11 @@ PUBLISHED = re.compile(r'"datePublished":"([^"]+)"')
 # field honest was reporting success while making the field wrong, and a grep for the correct
 # value stayed green because the correct value WAS in the file. It just never won.
 MODIFIED = re.compile(r'"dateModified":\s*"([^"]+)"')
-# The byline a reader sees: "Crisp · built in Grand Rapids · published X · last updated Y". This tool wrote only the
-# JSON-LD field, so on 2026-10-19 64 of the 91 pages carrying a byline showed a "last updated" older than their own
-# dateModified (most still said 2026-09-15). The same date now goes to both. Safe from the walk-forward loop above:
-# content_hash.BYLINE strips this line before hashing, so writing it is never read as a content change.
-BYLINE_UPDATED = re.compile(r'(<div class="updated">[^<]*?last updated )(\d{4}-\d{2}-\d{2})')
+# Keep the byline's existing date format. content_hash.BYLINE removes the whole line,
+# so a correction to either format is date-only.
+LONG_DAY = r'\d{1,2} [A-Za-z]+ \d{4}'
+BYLINE_UPDATED = re.compile(
+    rf'(<div class="updated">[^<]*?last updated )(\d{{4}}-\d{{2}}-\d{{2}}|{LONG_DAY})\b')
 # ...and the legal pages' body line, "Last updated: 4 November 2026.", which was typed by hand and never moved: on
 # 2026-11-04 (audit F16) terms said 17 August, refunds 23 August and privacy 1 November, under a byline of 2026-11-04,
 # while all three had changed that day. The same date goes to it now. content_hash.BODY_UPDATED strips it before hashing.
@@ -73,7 +74,15 @@ BODY_UPDATED = re.compile(r'(Last updated:\s*)(\d{1,2}\s+[A-Z][a-z]+\s+\d{4})')
 
 def _long(iso: str) -> str:
     d = date.fromisoformat(iso)
-    return f"{d.day} {d.strftime('%B')} {d.year}"
+    return f"{d.day} {MONTHS[d.month - 1]} {d.year}"
+
+
+def parse_day(value: str) -> date:
+    """Read an ISO or English day from a site date line."""
+    if re.fullmatch(LONG_DAY, value):
+        day, month, year = value.split()
+        return date(int(year), MONTHS.index(month) + 1, int(day))
+    return date.fromisoformat(value)
 
 
 def _git(*args: str, env: dict[str, str] | None = None) -> str:
@@ -133,14 +142,17 @@ def rewrite(text: str, when: str) -> tuple[str, str]:
     cur = MODIFIED.search(text)
     vis = BYLINE_UPDATED.search(text)
     body = BODY_UPDATED.search(text)
+    byline_day = vis.group(2) if vis else None
+    want_byline = _long(when) if byline_day and re.fullmatch(LONG_DAY, byline_day) else when
     field_ok = bool(cur and cur.group(1) == when)
-    byline_ok = not vis or vis.group(2) == when
+    byline_ok = byline_day is None or byline_day == want_byline
     body_ok = not body or body.group(2) == _long(when)
     if field_ok and byline_ok and body_ok:
         return text, ""
-    problem = (f"{cur.group(1) if cur else '(none)'} -> {when}"
-               + ("" if byline_ok else f" (byline said {vis.group(2)})")
-               + ("" if body_ok else f" (body said {body.group(2)})"))
+    problem = (f"dateModified {cur.group(1) if cur else '(none)'}"
+               + (f", byline says {byline_day}" if vis else "")
+               + ("" if body_ok else f", body says {body.group(2)}")
+               + f", expected {when}")
     out = text
     if not field_ok:
         if cur:
@@ -148,7 +160,7 @@ def rewrite(text: str, when: str) -> tuple[str, str]:
         else:
             out = PUBLISHED.sub(lambda m: f'{m.group(0)},"dateModified":"{when}"', out, count=1)
     if not byline_ok:
-        out = BYLINE_UPDATED.sub(lambda m: m.group(1) + when, out, count=1)
+        out = BYLINE_UPDATED.sub(lambda m: m.group(1) + want_byline, out, count=1)
     if not body_ok:
         out = BODY_UPDATED.sub(lambda m: m.group(1) + _long(when), out, count=1)
     return out, problem
@@ -186,7 +198,7 @@ def main() -> int:
         fixed.append(page)
     if check:
         if wrong:
-            print(f"dateModified is wrong on {len(wrong)} pages:")
+            print(f"Page dates are wrong on {len(wrong)} pages:")
             for w in wrong[:20]:
                 print("  " + w)
             return 1

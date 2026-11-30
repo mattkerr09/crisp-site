@@ -45,14 +45,50 @@
     "expect": "Related block is stale on 96 pages:"
   },
   {
-    "check": "price_sources.py",
-    "reason": "The DVDFab and Nero comparisons date their price receipts November 24 under a Features and prices read heading. This check looks for Prices checked.",
+    "check": "test_dates_agree.py",
+    "reason": "Eight bylines show November 20, three days before the page and sitemap dates. The two privacy sitemap entries are two days behind their page dates.",
     "owner": "Crisp",
     "since": "2026-11-30",
-    "expect": "/vs/ pages quoting a rival price with no “Prices checked” date: 2 (0 known)",
+    "expect": "Dates compared on 143 pages, 10 failed",
     "also_expect": [
-      "NEW     dvdfab-enlarger-ai-alternative",
-      "NEW     nero-ai-video-upscaler-alternative"
+      "FAIL /best/ai-video-enhancer-mac/ last updated 20 November 2026, dateModified 2026-11-23, lastmod 2026-11-23 (dates disagree)",
+      "FAIL /best/free-video-upscaler-mac/ last updated 20 November 2026, dateModified 2026-11-23, lastmod 2026-11-23 (dates disagree)",
+      "FAIL /best/image-upscaler-mac/ last updated 20 November 2026, dateModified 2026-11-23, lastmod 2026-11-23 (dates disagree)",
+      "FAIL /best/ last updated 20 November 2026, dateModified 2026-11-23, lastmod 2026-11-23 (dates disagree)",
+      "FAIL /best/photo-enhancer-mac/ last updated 20 November 2026, dateModified 2026-11-23, lastmod 2026-11-23 (dates disagree)",
+      "FAIL /best/video-compressor-for-mac/ last updated 20 November 2026, dateModified 2026-11-23, lastmod 2026-11-23 (dates disagree)",
+      "FAIL /best/video-converter-for-mac/ last updated 20 November 2026, dateModified 2026-11-23, lastmod 2026-11-23 (dates disagree)",
+      "FAIL /de/datenschutz/ dateModified 2026-11-25, lastmod 2026-11-23 (dates disagree)",
+      "FAIL /how-to/restore-old-photos-mac/ last updated 20 November 2026, dateModified 2026-11-23, lastmod 2026-11-23 (dates disagree)",
+      "FAIL /legal/privacy/ last updated 2026-11-25, dateModified 2026-11-25, lastmod 2026-11-23 (dates disagree)"
+    ]
+  },
+  {
+    "check": "page_dates.py --check",
+    "reason": "Eight visible bylines still say November 20. The Git-derived date and the dateModified on those pages say November 23.",
+    "owner": "Crisp",
+    "since": "2026-11-30",
+    "expect": "Page dates are wrong on 8 pages:",
+    "also_expect": [
+      "best/ai-video-enhancer-mac: dateModified 2026-11-23, byline says 20 November 2026, expected 2026-11-23",
+      "best/free-video-upscaler-mac: dateModified 2026-11-23, byline says 20 November 2026, expected 2026-11-23",
+      "best/image-upscaler-mac: dateModified 2026-11-23, byline says 20 November 2026, expected 2026-11-23",
+      "best: dateModified 2026-11-23, byline says 20 November 2026, expected 2026-11-23",
+      "best/photo-enhancer-mac: dateModified 2026-11-23, byline says 20 November 2026, expected 2026-11-23",
+      "best/video-compressor-for-mac: dateModified 2026-11-23, byline says 20 November 2026, expected 2026-11-23",
+      "best/video-converter-for-mac: dateModified 2026-11-23, byline says 20 November 2026, expected 2026-11-23",
+      "how-to/restore-old-photos-mac: dateModified 2026-11-23, byline says 20 November 2026, expected 2026-11-23"
+    ]
+  },
+  {
+    "check": "sitemap_dates.py --check",
+    "reason": "The sitemap still says November 23 for English and German privacy. Their content changed on November 25.",
+    "owner": "Crisp",
+    "since": "2026-11-30",
+    "expect": "sitemap lastmod is stale on 2 entries:",
+    "also_expect": [
+      "https://crispvideo.app/legal/privacy/ 2026-11-23 -> 2026-11-25",
+      "https://crispvideo.app/de/datenschutz/ 2026-11-23 -> 2026-11-25"
     ]
   }
 ]

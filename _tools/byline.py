@@ -9,10 +9,9 @@ so the line now says so: "By Matthew Kerr, who makes Crisp in Grand Rapids · pu
 ONE COMPONENT, NOT HAND-TYPED COPIES. This tool writes the line and the author field together, so the person a reader
 sees and the person the Article/HowTo/CollectionPage JSON-LD names cannot drift apart.
 
-⚠️ THE LINE STAYS PLAIN TEXT UP TO "last updated". page_dates.py finds the date it keeps true with
-r'<div class="updated">[^<]*?last updated ', and tests/test_the_byline_date_is_the_page_date.py uses the same pattern:
-a link on the name (an <a> before the date) would hide the date from both, and the visible "last updated" would go
-stale while every check stayed green. The link to /about/ lives in the JSON-LD author's "url" instead.
+This tool carries the dates through unchanged. page_dates.py sets both "last updated" and dateModified from Git history.
+Keep the byline plain text up to "last updated" so the date tool can read it. The link to /about/ lives in the JSON-LD
+author's "url".
 
     python3 _tools/byline.py PATH [PATH ...]   # convert these pages (index.html files or their folders)
     python3 _tools/byline.py --check           # exit 1 if a "By Matthew Kerr" page names anyone else in its JSON-LD

@@ -128,6 +128,18 @@ print('price probe passed')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("price_sources.py  [PASS]  price probe passed", result.stdout)
 
+    def test_price_sources_copies_data_beside_the_tool(self):
+        (self.tools / "copied_price_facts.json").write_text('{"ready": true}', encoding="utf-8")
+        self.script("price_sources.py", """import json
+from pathlib import Path
+data = Path(__file__).with_name('copied_price_facts.json')
+assert json.loads(data.read_text()) == {'ready': True}
+print('price facts copied')
+""")
+        result = self.run_site()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("price_sources.py  [PASS]  price facts copied", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

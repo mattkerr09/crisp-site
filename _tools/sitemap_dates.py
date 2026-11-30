@@ -6,11 +6,8 @@ typed once and never revisited, which is worse than none: a crawler that learns 
 is decorative stops reading it. The other 111 said nothing at all, so nothing on this site told
 a crawler which of 119 pages had actually changed.
 
-The honest answer is already recorded: the last commit that touched the page's index.html. This
-site is hand-written, with no build step stamping anything into the output, so a commit to a page
-IS a change to what a reader sees — which is exactly what makes the git date usable here and is
-not true of a generated site (see the CEO's honest-dates entry in ~/ops/UPGRADES.md, where a
-build clock was rewriting every page's date on every build).
+Use the same content change as page_dates.py, even for pages with no JSON-LD. Run this
+after page edits so a change to a page and its date claims also reaches the sitemap.
 
 Idempotent by construction: it recomputes from git and rewrites, so running it twice leaves the
 file byte-identical. Run it after adding or editing pages:
@@ -112,7 +109,8 @@ def main() -> int:
             return 1
         print(f"sitemap lastmod is current on all {total}/{urls} entries")
         return 0
-    SITEMAP.write_text(out)
+    if changed:
+        SITEMAP.write_text(out)
     print(f"sitemap: {len(changed)} entries updated; {total}/{urls} now carry a lastmod")
     for c in changed[:10]:
         print("  " + c)
