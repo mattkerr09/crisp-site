@@ -17,7 +17,7 @@ from gate_lang import Document
 from sale_clock import parse
 from sale_test_facts import ENGINE_SOURCE
 from test_end_sale import copy_site, hashes
-from us_spelling import SITE
+from us_spelling import SITE, Words, spelling_lines
 
 LOCALES = {"de", "es", "ja", "pt-br"}
 COPY_ATTRS = {"alt", "aria-label", "title", "placeholder", "aria-description"}
@@ -50,6 +50,8 @@ CHECKS = (
     ("related_links.py", "--check"),
     ("price_sources.py",),
 )
+REGRESSIONS = (("de_pages.py", "--check"), ("landing_pages.py", "--check"),
+               ("test_end_sale.py",), ("test_home_proof.py",))
 
 
 def run(site, env, script, *args, expected=None, runner=None):
@@ -89,7 +91,7 @@ def protected_schema(raw):
     return keep(json.loads(raw)), urls
 
 
-def protected_html(raw):
+def protected_html(raw, localized=False):
     doc = Document(raw)
     signature = []
     for node in doc.root.walk():
@@ -107,7 +109,8 @@ def protected_html(raw):
         if node.tag == "script" and (node.attrs.get("type") or "").lower() == "application/ld+json":
             signature.append(protected_schema(inside))
         elif node.tag in {"script", "style", "code", "pre", "samp", "kbd"} or (
-                node.attrs.get("lang") and node.attrs["lang"].lower().split("-")[0] != "en"):
+                not (localized and node.tag == "html") and node.attrs.get("lang")
+                and node.attrs["lang"].lower().split("-")[0] != "en"):
             signature.append(inside)
     signature.extend(re.findall(r"<!--.*?-->", raw, re.S))
     return signature
@@ -115,35 +118,11 @@ def protected_html(raw):
 
 def protection(before, after, changed):
     for rel in changed:
-        assert rel.parts[0] not in LOCALES, f"Localized byte changed: {rel}"
         assert rel.suffix in {".html", ".py", ".json"} or rel.name in {"llms.txt", "llms-full.txt"}, rel
         if rel.suffix == ".html":
             left, right = (root.joinpath(rel).read_bytes().decode() for root in (before, after))
-            assert protected_html(left) == protected_html(right), f"Protected markup changed: {rel}"
-
-
-def spelling_only(old, new, replacements):
-    matcher = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, replacements)) + r")(?!\w)", re.I)
-    first, second = old.splitlines(keepends=True), new.splitlines(keepends=True)
-    assert len(first) == len(second), "Spelling changed the number of lines."
-    for line, (left, right) in enumerate(zip(first, second), 1):
-        if left == right:
-            continue
-        parts = []
-        at = 0
-        for m in matcher.finditer(left):
-            word = m[0]
-            fixed = replacements[word.lower()]
-            if word.isupper():
-                fixed = fixed.upper()
-            elif word.istitle():
-                fixed = fixed.title()
-            elif word[0].isupper():
-                fixed = fixed.capitalize()
-            parts.extend((re.escape(left[at:m.start()]), f"(?:{re.escape(word)}|{re.escape(fixed)})"))
-            at = m.end()
-        parts.append(re.escape(left[at:]))
-        assert re.fullmatch("".join(parts), right), f"Line {line} changed beyond the word list."
+            localized = rel.parts[0] in LOCALES
+            assert protected_html(left, localized) == protected_html(right, localized), f"Protected markup changed: {rel}"
 
 
 def fixture(site, env):
@@ -199,6 +178,13 @@ def fixture(site, env):
     (site / "colour.jpg").touch()
     (site / "llms-full.txt").write_text("Colour in ![Grey](colour.jpg). `colour` and [Colour](/colour/).\n")
     (site / "assistant.js").write_text('label.textContent = "Your licence";\n')
+    (tools / "related_links.py").write_text('''import sys
+from pathlib import Path
+
+if "--check" in sys.argv:
+    raise SystemExit(1)
+Path("de/index.html").write_text("unexpected write")
+''')
     for slug in ("frozen", "live-arm", "headline-arm", "de"):
         folder = site / slug
         folder.mkdir()
@@ -228,7 +214,10 @@ html = '<img src="colour.jpg" alt="Grey colour"><a href="/colour/">Colour</a>'
         assert "index.html:2:COLOUR" in out and "analyses |" in out
         assert "assistant.js:1:licence" in out and "index.html:9:Colour" in out, out
         assert "Notes, quoted (" in out and "Notes, report only (" in out
-        run(site, env, "us_spelling.py", "--apply", expected=0)
+        _, applied = run(site, env, "us_spelling.py", "--apply", expected=0)
+        assert "Left alone, check already failed (exit 1): related_links.py --check" in applied, applied
+        assert "Running generator: related_links.py" not in applied, applied
+        print("Stale generator: related_links.py --check exited 1 and its write mode was skipped.")
         assert page.read_text() == expected, "\n".join(page.read_text().splitlines())
         for slug in ("frozen", "live-arm", "de"):
             assert hashes(site)[Path(slug, "index.html")] == old_sources[Path(slug, "index.html")]
@@ -268,18 +257,28 @@ def sale_order(folder, before, applied, env):
     run(other, env, "end_sale.py", "--apply", "--site", other, "--today", later, expected=0, runner=runner)
     sale = hashes(other)
     touched = sum(start[p] != spelled[p] and start[p] != sale[p] for p in start)
-    run(other, env, "us_spelling.py", "--apply", expected=0)
+    # The sale cutover above uses a future instant. Give the spelling tool's
+    # generator subprocesses the same clock while checking the sale-first tree.
+    clock = other / "_tools/sale_clock.py"
+    original = clock.read_bytes()
+    clock.write_bytes(original + f"\n_instant.set(parse({later!r}))\n".encode())
+    try:
+        run(other, env, "us_spelling.py", "--apply", expected=0)
+    finally:
+        clock.write_bytes(original)
     a, b = hashes(applied), hashes(other)
     assert a.keys() == b.keys()
     assert a == b, "Sale order differs in " + ", ".join(str(p) for p in a if a[p] != b[p])
     print(f"Sale order: identical bytes, {touched} files changed by both tools.")
 
 
-def copied_checks(before, after, env):
-    print("page_dates.py --check uses Git history and is omitted from the copy checks.")
+def copied_checks(before, after, env, commands=None):
+    if commands is None:
+        print("page_dates.py --check uses Git history and is omitted from the copy checks.")
+        tests = [(path.name,) for path in sorted((before / "_tools").glob("test_*.py")) if path.name != Path(__file__).name]
+        commands = [*CHECKS, *tests]
     failures = []
-    tests = [(path.name,) for path in sorted((before / "_tools").glob("test_*.py")) if path.name != Path(__file__).name]
-    for script, *args in [*CHECKS, *tests]:
+    for script, *args in commands:
         old, message = run(before, env, script, *args)
         new, output = run(after, env, script, *args)
         command = " ".join((script, *args))
@@ -295,6 +294,51 @@ def copied_checks(before, after, env):
     return failures
 
 
+def require_checks(failures):
+    assert not failures, "Checks regressed: " + ", ".join(failures)
+
+
+def fail_safe(folder, before, env):
+    broken = folder / "bad-generator"
+    shutil.copytree(before, broken)
+    generator = broken / "_tools/hub_notes.py"
+    generator.write_text('''import sys
+from pathlib import Path
+
+page = Path("de/index.html")
+old = page.read_bytes()
+if "--check" in sys.argv:
+    source = Path("_tools/llms_txt.py").read_bytes()
+    raise SystemExit(b"restoring and colour exports" not in source and b"Crisq Video" not in old)
+updated = old.replace(b"restoring and colour exports", b"restoring and color exports", 1)
+page.write_bytes(updated.replace(b"Crisp Video", b"Crisq Video", 1))
+''')
+    page = (broken / "de/index.html").read_bytes()
+    line = page[:page.index(b"Crisp Video")].count(b"\n") + 1
+    original = hashes(broken)
+    status, output = run(broken, env, "us_spelling.py", "--apply", expected=2)
+    assert "Running generator: hub_notes.py" in output, output
+    assert f"de/index.html:{line}: changed beyond the word list" in output, output
+    assert original == hashes(broken), "A rejected generator left a partial rewrite."
+    print(f"Fail-safe: exit {status}, de/index.html:{line} named, the copy is byte-identical.", flush=True)
+
+
+def can_fail(folder, before, env):
+    broken = folder / "no-generator-writes"
+    shutil.copytree(before, broken)
+    tool = broken / "_tools/us_spelling.py"
+    source = tool.read_text()
+    # Keep the direct rewrite so the checks can see the effect of skipping the writers.
+    writes = "        current = snapshot(copy)\n"
+    assert source.count(writes) == 1
+    tool.write_text(source.replace(writes, "        return {site / path: pair for path, pair in changes.items()}, []\n"))
+    run(broken, env, "us_spelling.py", "--apply", expected=0)
+    status, output = run(broken, env, "test_us_spelling.py", "--check-regressions", before, broken, expected=1, runner=SITE)
+    expected = "Checks regressed: " + ", ".join(" ".join(command) for command in REGRESSIONS)
+    assert expected in output, output
+    print(f"Can-fail: exit {status}. {expected}", flush=True)
+
+
 def claim_baseline(before, after, env):
     def verdicts(site):
         _, output = run(site, env, "gate_read_dates.py", "--list", expected=0)
@@ -307,6 +351,9 @@ def claim_baseline(before, after, env):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "--check-regressions":
+        require_checks(copied_checks(Path(sys.argv[2]), Path(sys.argv[3]), os.environ, REGRESSIONS))
+        return 0
     with TemporaryDirectory(prefix="crisp-us-spelling-") as directory:
         folder = Path(directory)
         arms = Path.home() / "ops/search/ARMS.md"
@@ -338,15 +385,28 @@ def main():
             p.relative_to(after) for p in after.rglob("*") if p.is_dir()}, "A folder name changed."
         changed = [p for p in start if start[p] != end[p]]
         protection(before, after, changed)
-        words = json.loads((before / "_tools/us_spelling_words.json").read_text())["replacements"]
+        words = Words(before / "_tools/us_spelling_words.json")
+        translated = []
         for path in changed:
             try:
-                spelling_only(*(root.joinpath(path).read_bytes().decode() for root in (before, after)), words)
-            except AssertionError as error:
+                left, right = (root.joinpath(path).read_bytes().decode() for root in (before, after))
+                lines = list(spelling_lines(left, right, words))
+            except ValueError as error:
                 raise AssertionError(f"{path}: {error}") from error
+            if path.parts[0] in LOCALES:
+                translated.extend((path, *line) for line in lines)
+        listing = "\n".join(f"{path}:{line}\n  Before: {old}\n  After:  {new}"
+                            for path, line, old, new in sorted(translated))
+        heading = f"Translated generator changes ({len(translated)})"
+        for output in (out, applied):
+            assert heading + "\n" in output, output
+            assert output.split(heading + "\n", 1)[1].split("\nUpdated ", 1)[0].rstrip("\n") == listing, output
+        print(heading)
+        if listing:
+            print(listing, flush=True)
         run(after, env, "us_spelling.py", "--check", expected=0)
-        run(after, env, "us_spelling.py", "--apply", expected=0)
-        assert hashes(after) == end, "Applying again changed a byte."
+        _, repeated = run(after, env, "us_spelling.py", "--apply", expected=0)
+        assert "Updated 0 files." in repeated and hashes(after) == end, "Applying again changed a byte."
         totals = Counter(path.suffix for path in changed)
         print(next(line for line in applied.splitlines() if line.startswith("us_spelling:")), flush=True)
         print(f"Spelling checks: {dict(totals)}, all protected bytes and file names held, repeat apply was clean.", flush=True)
@@ -354,7 +414,10 @@ def main():
         failures = copied_checks(before, after, env)
         assert hashes(before) == start and hashes(after) == end, "A gate changed the site."
         sale_order(folder, before, after, env)
-        assert not failures, "Checks regressed: " + ", ".join(failures)
+        require_checks(failures)
+        if b"restoring and colour exports" in (before / "_tools/llms_txt.py").read_bytes():
+            fail_safe(folder, before, env)
+            can_fail(folder, before, env)
     print("US spelling checks passed.")
     return 0
 

@@ -17,18 +17,39 @@ from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from html import unescape
 from io import StringIO
+from itertools import zip_longest
 import json
+import os
 from pathlib import Path
 import re
+import shutil
+import subprocess
 import sys
-from tempfile import NamedTemporaryFile
+from tempfile import NamedTemporaryFile, TemporaryDirectory, gettempdir
 import tokenize
+
+sys.dont_write_bytecode = True
 
 from gate_lang import Document
 from no_em_dash import BLOCK
 
 SITE = Path(__file__).resolve().parents[1]
 LOCALES = {"de", "es", "ja", "pt-br"}
+# Each entry gives the script and its base arguments, followed by its write flags.
+GENERATORS = (
+    (("llms_txt.py",), ()),
+    (("hub_notes.py",), ()),
+    (("landing_pages.py",), ()),
+    (("de_pages.py",), ()),
+    *((("lang_pages.py", locale, "--home-only"), ()) for locale in sorted(LOCALES - {"de"})),
+    (("product_box.py",), ()),
+    (("sitewide_chrome.py",), ()),
+    (("faq_jsonld.py",), ("--write",)),
+    (("related_links.py",), ()),
+    (("schema_matches_page.py",), None),
+    (("no_em_dash.py",), None),
+    (("shipped_comments.py",), None),
+)
 HIDDEN_TAGS = {"code", "pre", "kbd", "samp", "style", "template", "textarea"}
 QUOTE_TAGS = {"blockquote", "cite", "q"}
 COPY_ATTRS = {"alt", "aria-label", "title", "placeholder", "aria-description"}
@@ -330,7 +351,7 @@ def is_english(lang):
     return lang is None or isinstance(lang, str) and lang.lower().split("-")[0] == "en"
 
 
-def page_copy(update, source, mapped=None, lock="", remember=False, follow=False):
+def page_copy(update, source, mapped=None, lock="", remember=False, follow=False, shared=False):
     if mapped is None:
         mapped = Copy()
         mapped.add(source, 0)
@@ -340,13 +361,17 @@ def page_copy(update, source, mapped=None, lock="", remember=False, follow=False
     locked_values = set()
     schema = []
 
+    def copy_piece(piece, **options):
+        if not shared or normalized(piece.text) in update.reader.context:
+            update.copy(piece, **options)
+
     def flush():
         nonlocal pending
         if pending.chars:
             if lock == "title" and search == "title":
                 locked_values.add(normalized(pending.text))
-            update.copy(pending, locked=lock == "page" or lock == "title" and search == "title",
-                        search=search, remember=remember, follow=follow)
+            copy_piece(pending, locked=lock == "page" or lock == "title" and search == "title",
+                       search=search, remember=remember, follow=follow)
         pending = Copy()
 
     def visit(node, quoted=False):
@@ -355,7 +380,9 @@ def page_copy(update, source, mapped=None, lock="", remember=False, follow=False
         if tag == "#text":
             pending.extend(decode_copy(mapped.slice(node.start, node.end)), quoted)
             return
-        if not is_english(node.attrs.get("lang")):
+        # A generator can carry English copy under the translated page's root.
+        # The shared check follows that copy and still respects nested languages.
+        if not is_english(node.attrs.get("lang")) and not (shared and tag == "html"):
             flush()
             return
         quoted = quoted or tag in QUOTE_TAGS
@@ -385,9 +412,9 @@ def page_copy(update, source, mapped=None, lock="", remember=False, follow=False
                 title_lock = lock == "title" and name == "content" and meta in META_TITLES | META_DESCS
                 if title_lock:
                     locked_values.add(normalized(text.text))
-                update.copy(text, locked=lock == "page" or title_lock,
-                            search=meta if tag == "meta" and name == "content" and meta in META_DESCS else "",
-                            remember=remember, follow=follow)
+                copy_piece(text, locked=lock == "page" or title_lock,
+                           search=meta if tag == "meta" and name == "content" and meta in META_DESCS else "",
+                           remember=remember, follow=follow)
         if tag not in HIDDEN_TAGS:
             for child in node.children:
                 visit(child, quoted)
@@ -405,14 +432,15 @@ def page_copy(update, source, mapped=None, lock="", remember=False, follow=False
     flush()
     for data, quoted in schema:
         json_copy(update, data, quoted=quoted, lock=lock, locked_values=locked_values,
-                  remember=remember, follow=follow)
+                  remember=remember, follow=follow, shared=shared)
 
 
 class Object(list):
     """A JSON object in source order, including duplicate keys."""
 
 
-def json_copy(update, source, *, baseline=False, quoted=False, lock="", locked_values=(), remember=False, follow=False):
+def json_copy(update, source, *, baseline=False, quoted=False, lock="", locked_values=(),
+              remember=False, follow=False, shared=False):
     tokens = iter(JSON_STRING.finditer(source.text))
     data = json.loads(source.text, object_pairs_hook=Object)
 
@@ -448,7 +476,12 @@ def json_copy(update, source, *, baseline=False, quoted=False, lock="", locked_v
             if baseline and path[0] == "undated" and path[-1] == "text":
                 if not update.reader.pinned(value):
                     update.keys += update.copy(text) != value
-            elif not baseline and english and path[-1] in SCHEMA_COPY:
+            elif not baseline and path[-1] in SCHEMA_COPY:
+                if shared:
+                    if normalized(value) not in update.reader.context or SCHEMA_LINKS.intersection(path):
+                        return
+                elif not english:
+                    return
                 locked = lock == "page" or lock == "title" and normalized(value) in locked_values
                 if HTML_START.search(text.text) and not quoted:
                     page_copy(update, text.text, text, lock="page" if locked else "", remember=remember, follow=follow)
@@ -682,11 +715,13 @@ def public_files(site):
             yield rel, file
 
 
-def analyze(site):
-    words = Words(site / "_tools" / "us_spelling_words.json")
+def route_for(path):
+    return "/" + path.as_posix().removesuffix("index.html") if path.name == "index.html" else "/" + path.as_posix()
+
+
+def analyze(site, words, reader):
     locked = locks(site)
     results = {}
-    reader = ReaderCopy()
     known_paths = set()
     for rel, file in public_files(site):
         known_paths.update({rel.as_posix(), *rel.parts})
@@ -695,8 +730,7 @@ def analyze(site):
         source = read(file)
         update = Pass(source, words, reader)
         if file.suffix == ".html":
-            route = "/" + rel.as_posix().removesuffix("index.html") if rel.name == "index.html" else "/" + rel.as_posix()
-            lock = locked.get(route, "")
+            lock = locked.get(route_for(rel), "")
             page_copy(update, source, lock=lock, remember=True)
             if lock == "page":
                 continue
@@ -731,19 +765,188 @@ def analyze(site):
     return results
 
 
+def spelling_lines(old, new, words, allowed=None):
+    """Yield changed lines after checking every byte against the word map."""
+    offset = 0
+    for line, (left, right) in enumerate(zip_longest(old.splitlines(keepends=True), new.splitlines(keepends=True)), 1):
+        if left is None or right is None:
+            raise ValueError(f"{line}: spelling changed the number of lines")
+        if left != right:
+            parts = []
+            at = 0
+            for match in words.pattern.finditer(left):
+                word = match[0]
+                replacement = words.replace.get(word.lower())
+                if replacement is None:
+                    continue
+                fixed = same_case(word, replacement)
+                start, end = match.span()
+                if allowed is not None and (offset + start, offset + end, fixed) not in allowed:
+                    continue
+                parts.extend((re.escape(left[at:start]), f"(?:{re.escape(word)}|{re.escape(fixed)})"))
+                at = end
+            parts.append(re.escape(left[at:]))
+            if not re.fullmatch("".join(parts), right):
+                problem = "changed beyond the word list" if allowed is None else "changed protected copy"
+                raise ValueError(f"{line}: {problem}")
+            yield line, left.rstrip("\r\n"), right.rstrip("\r\n")
+        offset += len(left)
+
+
+def copy_ignores(folder, names):
+    ignored = {name for name in names if name in {".git", "__pycache__", "node_modules"}
+               or name.endswith((".env", ".pyc")) or name.startswith(".env.")}
+    for name in sorted(set(names) - ignored):
+        path = Path(folder) / name
+        if path.is_symlink():
+            raise ValueError(f"{path}:1: cannot copy a symbolic link for generator runs")
+    return ignored
+
+
+def snapshot(site):
+    files = {}
+    for path in site.rglob("*"):
+        rel = path.relative_to(site)
+        if path.is_symlink() or not (path.is_file() or path.is_dir()):
+            raise ValueError(f"{rel}:1: unexpected file type in generator copy")
+        files[rel] = path.stat().st_mode, None if path.is_dir() else path.read_bytes()
+    return files
+
+
+def differences(before, after):
+    return [path for path in sorted(before.keys() | after.keys()) if before.get(path) != after.get(path)]
+
+
+def run_generator(site, command):
+    script, *args = command
+    return subprocess.run([sys.executable, "-B", str(site / "_tools" / script), *args], cwd=site,
+                          env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"},
+                          capture_output=True, text=True, timeout=300)
+
+
+def check_generators(site, commands, snapshot_before):
+    checks = {command: run_generator(site, (*command, "--check")) for command in commands}
+    after = snapshot(site)
+    if paths := differences(snapshot_before, after):
+        path = paths[0]
+        left = (snapshot_before.get(path, (None, None))[1] or b"").splitlines()
+        right = (after.get(path, (None, None))[1] or b"").splitlines()
+        line = next((i for i, pair in enumerate(zip_longest(left, right), 1) if pair[0] != pair[1]), 1)
+        raise ValueError(f"{path}:{line}: a generator check wrote to the site")
+    return checks
+
+
+def generator_changes(before, old, new, words, reader, locked):
+    for path in differences(old, new):
+        if path not in before or path not in new or old[path][0] != new[path][0] or new[path][1] is None:
+            raise ValueError(f"{path}:1: generator changed a file name or type")
+        try:
+            original, left, right = (tree[path][1].decode("utf-8") for tree in (before, old, new))
+        except UnicodeError as error:
+            raise ValueError(f"{path}:1: generator changed a file that is not UTF-8") from error
+        try:
+            list(spelling_lines(original, right, words))
+            update = Pass(left, words, reader)
+            if path.suffix == ".html":
+                page_copy(update, left, lock=locked.get(route_for(path), ""), shared=path.parts[0] in LOCALES)
+            elif path.as_posix() in PLAIN_FILES:
+                update.copy(decode(left))
+            list(spelling_lines(left, right, words, set(update.edits)))
+        except ValueError as error:
+            raise ValueError(f"{path}:{error}") from error
+
+
+def plan_generators(site, changes, words, reader):
+    temp_root = Path(gettempdir()).resolve()
+    if temp_root.is_relative_to(site):
+        temp_root = Path("/tmp").resolve()
+    with TemporaryDirectory(prefix="crisp-spelling-generators-", dir=temp_root) as directory:
+        folder = Path(directory)
+        copy = folder / "site"
+        shutil.copytree(site, copy, ignore=copy_ignores)
+        # The price generators read one app file beside the site. Resolve it as
+        # landing_pages does for a normal checkout or a site-only worktree.
+        import landing_pages
+
+        landing_pages.prepare_facts()
+        engine = landing_pages.llms_txt.ENGINE
+        if engine.is_file():
+            target = folder / "backend/crisp_engine/entitlement.py"
+            target.parent.mkdir(parents=True)
+            shutil.copyfile(engine, target)
+        before = snapshot(copy)
+        writers = dict(GENERATORS)
+        baseline = check_generators(copy, writers, before)
+        active = [command for command, result in baseline.items() if result.returncode == 0]
+        for command, result in baseline.items():
+            if result.returncode:
+                print(f"Left alone, check already failed (exit {result.returncode}): {' '.join(command)} --check")
+        if not changes:
+            return {}, []
+
+        for path, (original, new) in changes.items():
+            if before[path][1] != original:
+                raise ValueError(f"{path}:1: file changed while spelling edits were prepared")
+            (copy / path).write_bytes(new)
+        current = snapshot(copy)
+        stale = check_generators(copy, active, current)
+        locked = locks(site)
+        wrote = False
+        for command in active:
+            flags = writers[command]
+            if not stale[command].returncode or flags is None:
+                continue
+            write_command = (*command, *flags)
+            print(f"Running generator: {' '.join(write_command)}")
+            result = run_generator(copy, write_command)
+            after = snapshot(copy)
+            generator_changes(before, current, after, words, reader, locked)
+            if result.returncode:
+                raise ValueError(f"{' '.join(write_command)} exited {result.returncode}: "
+                                 f"{(result.stderr or result.stdout).strip()}")
+            current = after
+            checked = check_generators(copy, (command,), current)[command]
+            if checked.returncode:
+                raise ValueError(f"{' '.join(command)} --check still fails: {(checked.stderr or checked.stdout).strip()}")
+            wrote = True
+        final = check_generators(copy, active, current) if wrote else stale
+        for command, result in final.items():
+            if result.returncode:
+                raise ValueError(f"{' '.join(command)} --check failed after spelling edits: "
+                                 f"{(result.stderr or result.stdout).strip()}")
+
+        updated, translated = {}, []
+        for path in differences(before, current):
+            original, new = before[path][1], current[path][1]
+            updated[site / path] = original, new
+            if path.parts[0] in LOCALES:
+                translated.extend((path, *line) for line in spelling_lines(original.decode(), new.decode(), words))
+        return updated, translated
+
+
 def write_changes(changes):
-    """Stage all files before replacing any originals."""
-    staged = {}
+    """Stage the new bytes and a rollback copy before replacing any originals."""
+    staged, backups, replaced = {}, {}, []
     try:
-        for path, source in changes.items():
-            with NamedTemporaryFile(mode="wb", dir=path.parent, prefix=".us-spelling-", delete=False) as stream:
-                new = staged[path] = Path(stream.name)
-                stream.write(source.encode("utf-8"))
-            new.chmod(path.stat().st_mode & 0o777)
-        for path, new in staged.items():
-            new.replace(path)
+        for path, (old, new) in changes.items():
+            if path.is_symlink() or path.read_bytes() != old:
+                raise ValueError(f"{path}:1: file changed while spelling edits were prepared")
+            mode = path.stat().st_mode & 0o7777
+            for files, source in ((staged, new), (backups, old)):
+                with NamedTemporaryFile(mode="wb", dir=path.parent, prefix=".us-spelling-", delete=False) as stream:
+                    files[path] = Path(stream.name)
+                    stream.write(source)
+                files[path].chmod(mode)
+        try:
+            for path, new in staged.items():
+                new.replace(path)
+                replaced.append(path)
+        except BaseException:
+            for path in reversed(replaced):
+                backups[path].replace(path)
+            raise
     finally:
-        for new in staged.values():
+        for new in (*staged.values(), *backups.values()):
             new.unlink(missing_ok=True)
 
 
@@ -786,14 +989,26 @@ def main():
     modes.add_argument("--apply", action="store_true")
     args = parser.parse_args()
     try:
-        results = analyze(SITE)
+        if args.apply and (SITE / ".git").exists():
+            # Dates depend on Git history. Record the live check before editing;
+            # the date writer runs separately after the spelling diff is reviewed.
+            dates = run_generator(SITE, ("page_dates.py", "--check"))
+            print(f"Before spelling: page_dates.py --check exited {dates.returncode}.")
+        words = Words(SITE / "_tools" / "us_spelling_words.json")
+        reader = ReaderCopy()
+        results = analyze(SITE, words, reader)
         report(results)
-        changes = {SITE / path: update.result() for path, update in results.items() if update.edits}
+        direct = {path: (update.source.encode("utf-8"), update.result().encode("utf-8"))
+                  for path, update in results.items() if update.edits}
+        changes, translated = plan_generators(SITE, direct, words, reader) if direct or args.apply else ({}, [])
+        print(f"\nTranslated generator changes ({len(translated)})")
+        for path, line, before, after in translated:
+            print(f"{path}:{line}\n  Before: {before}\n  After:  {after}")
         if args.apply:
             write_changes(changes)
             print(f"Updated {len(changes)} files.")
         return int(bool(changes) and not args.apply)
-    except (OSError, ValueError, SyntaxError, tokenize.TokenError) as error:
+    except (OSError, ValueError, SyntaxError, tokenize.TokenError, subprocess.TimeoutExpired) as error:
         print(f"us_spelling: {error}", file=sys.stderr)
         return 2
 
