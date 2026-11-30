@@ -22,6 +22,7 @@ rot:
 
   INCLUDED   <title>, the `<article>` body, and JSON-LD that describes the PAGE
   EXCLUDED   <nav>, <footer>, everything else outside <article>, analytics/pixel scripts,
+             generated Related navigation inside the article,
              BreadcrumbList blocks, the `<div class="updated">` byline and the JSON-LD "author" that
              restates it, and every datePublished/dateModified value wherever it appears; and JSON-LD that RESTATES the
              article: FAQPage blocks, Article "headline" and HowTo "name" (2026-10-19, below)
@@ -52,6 +53,8 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+
+from related_links import find_block
 
 # The byline directly under <h1>: "Crisp · built in Grand Rapids · published X · last updated Y".
 BYLINE = re.compile(r'<div class="updated">.*?</div>', re.S | re.I)
@@ -111,7 +114,11 @@ def content_of(html: str) -> str:
 
     body = ARTICLE.search(html)
     if body:
-        text = BODY_UPDATED.sub(" ", BYLINE.sub(" ", body.group(1)))     # the byline is INSIDE the article
+        text = body.group(1)
+        related = find_block(html)
+        if related:
+            text = html[body.start(1):related.start()] + html[related.end():body.end(1)]
+        text = BODY_UPDATED.sub(" ", BYLINE.sub(" ", text))     # the byline is INSIDE the article
         parts.append(TAGS.sub(" ", text))
 
     return re.sub(r"\s+", " ", " ".join(parts)).strip()
