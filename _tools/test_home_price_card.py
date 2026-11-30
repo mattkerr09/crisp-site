@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Check the home pricing card and exercise the sale cutover on a copy."""
+from datetime import timedelta
+from html import unescape
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+from urllib.parse import unquote, urljoin, urlsplit
+
+from end_sale import SITE, Sale, parse_args
+from gate_lang import Document, VOID
+import llms_txt
+from test_end_sale import copy_site, run
+
+BASE = "6a1b87e919402ffae0fee50f49c781b47bdee69f"
+LINK_ATTRS = ("href", "data-track", "data-crisp-checkout", "rel")
+
+
+def has_class(node, name):
+    return name in (node.attrs.get("class") or "").split()
+
+
+def one(nodes, what):
+    matches = list(nodes)
+    assert len(matches) == 1, f"expected one {what}, found {len(matches)}"
+    return matches[0]
+
+
+def element(source, node):
+    return source[node.start:node.end]
+
+
+def pricing(doc):
+    return one((node for node in doc.root.walk() if node.attrs.get("id") == "pricing"), "#pricing")
+
+
+def check_links(site, base_card):
+    ids = {node.attrs["id"] for node in base_card.walk() if "id" in node.attrs}
+    paths = subprocess.check_output(
+        ["git", "ls-files", "-z", "--", "*.html", "*.md", "*.txt"], cwd=SITE, text=True)
+    found = set()
+    for name in paths.split("\0"):
+        path = site / name
+        if not name or not path.is_file():
+            continue
+        source = path.read_text(encoding="utf-8")
+        if not any(f"#{id_}" in source for id_ in ids) and "%23" not in source:
+            continue
+        if path.suffix == ".html":
+            links = [node.attrs.get("href", "") for node in Document(source).elements("a")]
+        else:
+            links = re.findall(r"\]\(([^)\s]+)\)", source)
+        page_url = llms_txt.BASE + "/" + name.removesuffix("index.html")
+        for href in links:
+            target = urlsplit(urljoin(page_url, href))
+            id_ = unquote(target.fragment)
+            if target.netloc != urlsplit(llms_txt.BASE).netloc or id_ not in ids:
+                continue
+            dest = site / unquote(target.path).lstrip("/")
+            if dest.is_dir():
+                dest /= "index.html"
+            assert dest.is_file(), f"{name}: {href} has no target page"
+            one((node for node in Document(dest.read_text(encoding="utf-8")).root.walk()
+                 if node.attrs.get("id") == id_), f"target of {href} in {name}")
+            found.add(name)
+    assert {"index.html", "llms.txt"} <= found, "the home nav or llms.txt lost its pricing link"
+
+
+def check_card(source, base, cap):
+    doc, original = Document(source), Document(base)
+    body = one(doc.elements("body"), "body")
+    siblings = [node for node in body.children if node.tag != "#text"]
+    hero = one((node for node in siblings if has_class(node, "hero")), "hero")
+    base_hero = one((node for node in original.root.walk() if has_class(node, "hero")), "base hero")
+    card, base_card = pricing(doc), pricing(original)
+    assert card.tag == "section" and siblings[siblings.index(hero) + 1] is card, \
+        "pricing must be the first section after the hero"
+    assert not any(node.tag in {"ul", "ol"} for node in hero.walk()), "a list returned to the hero"
+    for cls in ("fine", "fine-win"):
+        current = one((node for node in hero.walk() if has_class(node, cls)), f"hero .{cls}")
+        previous = one((node for node in base_hero.walk() if has_class(node, cls)), f"base hero .{cls}")
+        assert current.tag == "p" and element(source, current) == element(base, previous), f"hero .{cls} changed"
+
+    grid = one((node for node in card.walk() if has_class(node, "tiers")), "pricing grid")
+    columns = [node for node in grid.children if node.tag != "#text"]
+    assert len(columns) == 2 and all(has_class(node, "tier") for node in columns), "expected two pricing columns"
+    assert [has_class(node, "pro") for node in columns] == [False, True], "expected Free first and Pro second"
+    for column, title, (_, items) in zip(columns, ("Free", "Crisp Pro"), llms_txt.free_pro_lists(cap)):
+        name = one((node for node in column.children if has_class(node, "name")), "column name")
+        assert name.text() == title, f"expected column named {title}"
+        button = one((node for node in column.walk() if node.tag == "a" and has_class(node, "btn")), f"{title} button")
+        base_button = one((node for node in base_card.walk() if node.tag == "a" and has_class(node, "btn")
+                           and node.text() == button.text()), f"base {title} button")
+        assert all(button.attrs.get(attr, "") == base_button.attrs.get(attr, "") for attr in LINK_ATTRS), \
+            f"{title} button attributes changed"
+        ul = one((node for node in column.children if node.tag == "ul"), f"{title} list")
+        assert [node.text() for node in ul.children if node.tag == "li"][:len(items)] == list(items), \
+            f"{title} generated points are missing or out of order"
+        for item in items:
+            one((node for node in doc.elements("li") if node.text() == item), f"list point {item!r}")
+    figure = one((node for node in columns[0].children if has_class(node, "price")), "Free price")
+    assert figure.text() == "Free"
+
+    wrap = one((node for node in card.children if has_class(node, "wrap")), "pricing wrapper")
+    content = [node for node in wrap.children if node.tag != "#text"]
+    fine = one((node for node in content if has_class(node, "pricing-fine")), "pricing fine print")
+    assert fine.tag == "p" and content[-2:] == [grid, fine], "fine print must sit directly under the columns"
+    req = one((node for node in base_hero.walk() if has_class(node, "hero-req")), "base hero requirements")
+    proof = one((node for node in base_hero.walk() if has_class(node, "hero-proof")), "base hero proof")
+    refund = proof.text().rsplit(". ", 1)[1]
+    assert source[fine.open_end:fine.close_start] == refund + " " + base[req.open_end:req.close_start], \
+        "pricing fine print must copy the refund and all three sets of requirements"
+    return base_card
+
+
+def check_cutover(site, sale):
+    with tempfile.TemporaryDirectory(prefix="crisp-home-price-card-") as folder:
+        copy = Path(folder) / "site"
+        copy_site(site, copy)
+        later = sale.end + timedelta(seconds=1)
+        run(copy, "end_sale.py", "--apply", "--site", copy, "--today", later.isoformat())
+        source = (copy / "index.html").read_text(encoding="utf-8")
+        card = pricing(Document(source))
+        pro = one((node for node in card.walk() if has_class(node, "pro")), "regular-price Pro column")
+        price = one((node for node in pro.children if has_class(node, "price")), "regular Pro price")
+        assert price.text() == llms_txt.money(sale.products["crisp"]["price"]) + " once", "Pro price did not switch"
+        assert not sale.banned.search(unescape(element(source, card))), "sale copy remains in the card"
+        for node in card.walk():
+            assert "data-sale-countdown" not in node.attrs, "a countdown remains in the card"
+            if node.tag not in VOID | {"#text"}:
+                assert node.text().strip(), f"empty <{node.tag}> remains in the card"
+
+
+def main():
+    site = parse_args(__doc__).parse_args().site.resolve()
+    base = subprocess.check_output(["git", "show", f"{BASE}:index.html"], cwd=SITE).decode("utf-8")
+    source = (site / "index.html").read_bytes().decode("utf-8")
+    llms_txt.SITE = site
+    from landing_pages import prepare_facts
+    prepare_facts()
+    base_card = check_card(source, base, llms_txt.facts()["cap"])
+    check_links(site, base_card)
+    check_cutover(site, Sale(site))
+    print("Home price card: placement, links, generated lists, hero fine print and regular-price cutover passed")
+
+
+if __name__ == "__main__":
+    main()

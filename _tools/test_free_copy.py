@@ -4,6 +4,7 @@ from datetime import timedelta
 import html
 import json
 import re
+from textwrap import dedent
 
 import landing_pages
 import llms_txt
@@ -21,15 +22,25 @@ def main() -> None:
         home = llms_txt.read("/")
         pricing = llms_txt.read("/pricing/")
         free = llms_txt.read("/free-vs-pro/")
-        for source in (home, pricing, free):
+        for source in (pricing, free):
             assert source.count(lists) == 1, "shared lists must appear once on each page"
+        for source in (home, pricing, free):
             descriptions = re.findall(
                 r'<meta (?:name="description"|property="og:description"|name="twitter:description") content="([^"]*)">',
                 source)
             assert descriptions and all(len(html.unescape(value)) <= 165 for value in descriptions)
         assert landing_pages.home(home) == home, "home block differs from its generator"
         assert landing_pages.pages()[llms_txt.SITE / "pricing/index.html"] == pricing
-        assert home.index('class="lede-price"') < home.index('class="free-pro"') < home.index('windows-download:begin')
+        card = re.search(r'<section id="pricing"[^>]*>.*?</section>', home, re.S)
+        assert card, "home pricing section is missing"
+        columns = re.findall(r'<div class="tier [^"]+">.*?</ul>', card[0], re.S)
+        assert len(columns) == 2, "home pricing needs two columns"
+        for column, (title, items) in zip(columns, llms_txt.free_pro_lists(cap)):
+            name = landing_pages.HOME_TIER_LISTS[title]
+            block = re.search(rf'<!-- {name}:begin -->\n(.*?)<!-- {name}:end -->', column, re.S)
+            expected = llms_txt.free_pro_items_html(items)
+            assert block and dedent(block[1]).strip() == expected, f"home {title} list is missing or stale"
+            assert all(home.count(line) == 1 for line in expected.splitlines())
 
         visible = re.search(r'<summary>Is Crisp free\?</summary><p>(.*?)</p>', home).group(1)
         expected_faq = llms_txt.free_faq(cap)
