@@ -182,6 +182,33 @@ def date_checks(site, before_hash, when):
     return changed
 
 
+# 1 Dec 2026: the family-videos page named "the sale-price check" (with a hyphen) and kept the sale name after the
+# sale, because the wording rule read only a space and the page was not on the list. Typed here, not read from the
+# tool, so a tool that misses a spelling of the sale check fails this test instead of agreeing with itself.
+SALE_CHECK_NAME = re.compile(r"\bsale[\s\-‐-―]+price[\s\-‐-―]+check", re.I)
+FAMILY_PAGE = "learn/is-it-safe-to-upload-family-videos-to-an-ai-upscaler/index.html"
+
+
+def check_name_checks(site, family_before):
+    left = []
+    for path in public_paths(site):
+        text = unescape(path.read_text(encoding="utf-8"))
+        for match in SALE_CHECK_NAME.finditer(text):
+            left.append(f"{path.relative_to(site)}: {text[max(0, match.start() - 40):match.end() + 20]!r}")
+    assert not left, "the sale price check keeps its sale name after the sale:\n  " + "\n  ".join(left[:10])
+    named = len(SALE_CHECK_NAME.findall(unescape(family_before)))
+    after = (site / FAMILY_PAGE).read_text(encoding="utf-8")
+    assert named == 3, f"{FAMILY_PAGE} named the sale check {named} times before (FAQ JSON-LD, list, answer)"
+    assert len(re.findall(r"\bprice check on a free copy", unescape(after), re.I)) == named, \
+        f"{FAMILY_PAGE} lost a mention of the price check instead of renaming it"
+    faq = next(json.loads(after[n.open_end:n.close_start]) for n in Document(after).elements("script")
+               if n.attrs.get("type") == "application/ld+json" and '"FAQPage"' in after[n.open_end:n.close_start])
+    answer = next(q["acceptedAnswer"]["text"] for q in faq["mainEntity"] if q["name"] == "Does Crisp upload my video?")
+    assert "the price check on a free copy" in answer and answer in unescape(Document(after).root.text()), \
+        f"{FAMILY_PAGE}: the FAQ JSON-LD answer no longer matches the visible answer: {answer!r}"
+    assert "<li>The price check on a free copy.</li>" in after, f"{FAMILY_PAGE}: the list item was not renamed"
+
+
 def split_checks(sale):
     for lang in ("en", *LOCALES):
         local = sale.languages.get(lang)
@@ -208,6 +235,7 @@ def main():
         sale = Sale(site)
         before = before_pages(site, sale)
         allowed_before = {file: (site / file).read_bytes() for file in NOT_OUR_SALE}
+        family_before = (site / FAMILY_PAGE).read_text(encoding="utf-8")
         split_checks(sale)
         before_hash = {path: content_hash.hash_of(path.read_text(encoding="utf-8"))
                        for path in public_paths(site) if path.name == "index.html"}
@@ -231,6 +259,7 @@ def main():
                 run(site, script, "--site", site, "--today", earlier.isoformat())
         run(site, "end_sale.py", "--apply", "--site", site, "--today", later.isoformat().replace("+00:00", "Z"))
         static_checks(site, sale, before)
+        check_name_checks(site, family_before)
         allowlist_checks(site, sale, allowed_before)
         changed = date_checks(site, before_hash, later)
         assert bool(changed) == bool(before), "sale copy changes did not reach the page date checks"

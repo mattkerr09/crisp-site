@@ -60,9 +60,11 @@ NOT_OUR_SALE = {
         "InShot Pro is $4.99 a month, $19.99 a year or $49.99 lifetime",
     ),
 }
+SALE_PRICE_CHECK = r"\bsale[\s\-‐‑]+price(\s+check\b)"
 CHECK_COPY = {
     "en": {
-        r"\bsale\s+price(\s+check\b)": r"price\1",
+        # A hyphen too: "the sale-price check" on the family-videos page kept its sale name after the sale (1 Dec 2026).
+        SALE_PRICE_CHECK: r"price\1",
         "whether the sale is still open": "which price applies",
     },
     "de": {
@@ -77,6 +79,7 @@ CHECK_COPY = {
 CHECK_PAGES = {
     "index.html", "windows/index.html", "legal/privacy/index.html", "learn/what-is-offline-video-editing/index.html",
     "de/index.html", "de/datenschutz/index.html", "es/index.html", "ja/index.html", "pt-br/index.html",
+    "learn/is-it-safe-to-upload-family-videos-to-an-ai-upscaler/index.html",
 }
 
 
@@ -188,7 +191,7 @@ class Sale:
         self.banned = re.compile("|".join(dict.fromkeys(fragments)), re.I)
         self.copy_trigger = re.compile("|".join((
             self.banned.pattern, *(re.escape(k) for splits in self.splits.values() for k in splits),
-            "whether the sale is still open",
+            "whether the sale is still open", SALE_PRICE_CHECK,
         )), re.I)
 
     def sale_copy(self, lang, f):
@@ -256,7 +259,7 @@ class Rewrite:
                 result, n = re.subn(old, new, result, flags=re.I if self.lang == "en" else 0)
                 if n and old != new:
                     self.count("price-check wording", n)
-            if self.lang == "en" and "Sale price check" in value:
+            if self.lang == "en" and re.search(SALE_PRICE_CHECK.replace(r"\bsale", r"\bSale", 1), value):
                 result = result.replace("price check", "Price check", 1)
         return result
 
