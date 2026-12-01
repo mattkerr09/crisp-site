@@ -85,9 +85,12 @@ FREE = {'CapCut desktop', 'Crisp', 'FFmpeg', 'HandBrake', 'Media.io', 'Real-ESRG
         "Let's Enhance", 'MyHeritage Photo Enhancer', 'Picsart', 'Upscayl Desktop', 'waifu2x-ncnn-vulkan'}
 # Sorting values are not published prices. Annual equivalents are only used
 # to order monthly plans, and are calculated from the sourced billing terms.
+# 1 Dec 2026: Blackmagic's page shows $295 with no sale (read 2026-12-01), so the DaVinci cell no longer shows the
+# ended $236 sale and sorts at $295. Topaz Video sorts at the $299 its cell states, not the $254 sale the cell
+# does not show, so the order a reader sees follows the prices a reader sees: $295 then $299.
 YEAR = {'Aiarty Video Enhancer': Decimal('79'), 'AVCLabs Video Enhancer AI': Decimal('95.96'),
-        'UniFab Video Upscaler AI': Decimal('129.99'), 'DaVinci Resolve Studio': Decimal('236'),
-        'Topaz Video': Decimal('254'), 'Permute 3': Decimal('4.99'), 'Apple Compressor': Decimal('49.99'),
+        'UniFab Video Upscaler AI': Decimal('129.99'), 'DaVinci Resolve Studio': Decimal('295'),
+        'Topaz Video': Decimal('299'), 'Permute 3': Decimal('4.99'), 'Apple Compressor': Decimal('49.99'),
         'ON1 Resize AI 2026': Decimal('49.99'), 'Pixelmator Pro': Decimal('49.99'),
         'ON1 Photo RAW 2027': Decimal('59.99'), 'Luminar on Desktop': Decimal('99'),
         'DxO PureRAW 6': Decimal('99.99'), 'Topaz Gigapixel': Decimal('16') * 12,

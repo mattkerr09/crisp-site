@@ -43,7 +43,7 @@ KEPT_HREFS = {
     'https://www.cgchannel.com/2025/09/topaz-labs-to-end-perpetual-licenses-of-its-software/',
     'https://www.topazlabs.com/pricing',
     'https://www.topazlabs.com/topaz-video',
-    'https://www.trustpilot.com/review/www.topazlabs.com',
+    # Trustpilot link removed 1 Dec 2026: the page could not be re-read (bot check), so the claim came down.
 }
 DOWNLOAD_PREFIXES = (
     'https://crispvideo.app/download/?src=nav-download',

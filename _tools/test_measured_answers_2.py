@@ -32,6 +32,34 @@ PAGES = {
 }
 
 
+# Vendor re-reads of 30 November and 1 December 2026 (crisp/rereads-20261201): the reviewed page with only these
+# dated read changes, sale-price wording and the removed Trustpilot and watermark claims applied.
+REREAD_20261201 = {
+    'learn/why-topaz-ended-perpetual-licences/index.html': [   ('\n      on 15 October 2026, ', '\n      on 30 November 2026, '),
+        (   '399/year, or $45/month billed monthly\n        for 12 months; a $69/month Studio price is also listed '
+            'with no commitment wording.',
+            "499/year regular price, $299 first year in Topaz's sale, read 1 Dec 2026; or $49/month regular "
+            'price with an annual commitment,\n'
+            "        $29/month in Topaz's sale; or $79/month on the monthly plan, which says &ldquo;Cancel "
+            'anytime&rdquo;.'),
+        (   ' $799/year',
+            ": $799/year regular price, $499 first year in Topaz's sale, read 1 Dec 2026; or $79/month regular "
+            'price with an annual commitment, $49/month in the sale'),
+        ('. Checked 15 October 2026.<', '. Checked 30 November 2026.<'),
+        ('nge. Read 15 October 2026; ', 'nge. Read 30 November 2026; '),
+        ('  <p>Read 15 October 2026 f', '  <p>Read 30 November 2026 f'),
+        (   '  <li><strong>A long public record.</strong> Trustpilot shows Topaz Labs at 3.7 from 56,621 '
+            'reviews,\n'
+            '        64% five-star and 5% one-star, and says Topaz replied to 98% of negative reviews\n'
+            '        (<a href="https://www.trustpilot.com/review/www.topazlabs.com" '
+            'rel="nofollow">Trustpilot</a>, read\n'
+            '        15 October 2026). Crisp is new and has nothing like that to show.</li>\n'
+            '      ',
+            ''),
+        ('15 October 2026; Trustpilot, read 15 Octo', '30 Novem')],
+}
+
+
 def check_answer(raw, spec):
     source_url, label, facts = spec
     matches = list(ANSWER.finditer(raw))
@@ -102,7 +130,7 @@ class MeasuredAnswers(unittest.TestCase):
             with self.subTest(page=name):
                 # The owner FAQ and row headers were updated in 9d07d090 and
                 # bc759cff. b8a86319 added a link on the offline editing page.
-                check_reviewed_page(self, name, UPDATED)
+                check_reviewed_page(self, name, UPDATED, REREAD_20261201.get(name, ()))
 
     def test_earlier_answers(self):
         # 8e2e35a4 retired cross-job scope checks. Keep testing the earlier answers.

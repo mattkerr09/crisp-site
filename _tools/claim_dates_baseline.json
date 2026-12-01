@@ -18,15 +18,6 @@
     "text": "It is not an NLE: a full film with multicam sync, audio sweetening and a client review round belongs in Resolve or Premiere, its timeline is a single track of ordered clips, and it cannot align a separate audio recorder’s file to the picture."
    }
   ],
-  "for/youtubers": [
-   {
-    "vendors": [
-     "Topaz"
-    ],
-    "kind": "PRICE",
-    "text": "Topaz moved to $299 a year in October 2025, which is a meaningful line item for a channel that isn't yet earning."
-   }
-  ],
   "how-to/add-a-matte-look-to-video-mac": [
    {
     "vendors": [
@@ -574,21 +565,6 @@
   "vs/aiarty-video-enhancer-alternative-mac": [
    {
     "vendors": [
-     "Topaz",
-     "Aiarty"
-    ],
-    "kind": "FEATURE",
-    "text": "Aiarty Video Enhancer became a popular answer to Topaz going subscription-only: $165 for a lifetime licence covering three machines, running locally."
-   },
-   {
-    "vendors": [
-     "Topaz"
-    ],
-    "kind": "PRICE",
-    "text": "Topaz ended perpetual licences in October 2025 and moved to $299 a year."
-   },
-   {
-    "vendors": [
      "Aiarty"
     ],
     "kind": "FEATURE",
@@ -642,13 +618,6 @@
     ],
     "kind": "FEATURE",
     "text": "Archivist restoring damaged footage with per-clip control, on Windows and Mac: Aiarty."
-   },
-   {
-    "vendors": [
-     "Topaz"
-    ],
-    "kind": "PRICE",
-    "text": "With Topaz at $299 a year, stopping payment means losing access to new models entirely."
    }
   ],
   "vs/avclabs-video-enhancer-alternative-mac": [
@@ -689,13 +658,6 @@
    },
    {
     "vendors": [
-     "Topaz"
-    ],
-    "kind": "PRICE",
-    "text": "That is the structural argument, and it is the same one that made Topaz's move to $299/year in October 2025 so unpopular."
-   },
-   {
-    "vendors": [
      "AVCLabs"
     ],
     "kind": "FEATURE",
@@ -703,13 +665,6 @@
    }
   ],
   "vs/hitpaw-vikpea-alternative-mac": [
-   {
-    "vendors": [
-     "Topaz"
-    ],
-    "kind": "PRICE",
-    "text": "Both of these are one-time purchases, and after Topaz moved to $299/year in October 2025 that is worth stating as a shared virtue rather than a differentiator."
-   },
    {
     "vendors": [
      "waifu2x"
@@ -901,13 +856,6 @@
     ],
     "kind": "FEATURE",
     "text": "Frame interpolation | Yes"
-   },
-   {
-    "vendors": [
-     "Topaz"
-    ],
-    "kind": "PRICE",
-    "text": "Topaz ended perpetual licences in October 2025 and moved to $299/year, which sent a lot of people looking for one-time options."
    }
   ],
   "vs/waifu2x-alternative-mac": [
