@@ -189,7 +189,10 @@ SALE_CHECK_NAME = re.compile(r"\bsale[\s\-‐-―]+price[\s\-‐-―]+check", re
 FAMILY_PAGE = "learn/is-it-safe-to-upload-family-videos-to-an-ai-upscaler/index.html"
 
 
-def check_name_checks(site, family_before):
+def check_name_checks(site, family_before, sale_tree):
+    """`sale_tree`: the tree still carried sale copy before the apply (main's `before`). A sale tree must have named the
+    sale check exactly three times, so a zero there is a broken fixture, never a pass; an already-ended tree names it
+    zero times. Either way the page must end with the three renamed mentions."""
     left = []
     for path in public_paths(site):
         text = unescape(path.read_text(encoding="utf-8"))
@@ -198,9 +201,12 @@ def check_name_checks(site, family_before):
     assert not left, "the sale price check keeps its sale name after the sale:\n  " + "\n  ".join(left[:10])
     named = len(SALE_CHECK_NAME.findall(unescape(family_before)))
     after = (site / FAMILY_PAGE).read_text(encoding="utf-8")
-    assert named == 3, f"{FAMILY_PAGE} named the sale check {named} times before (FAQ JSON-LD, list, answer)"
-    assert len(re.findall(r"\bprice check on a free copy", unescape(after), re.I)) == named, \
-        f"{FAMILY_PAGE} lost a mention of the price check instead of renaming it"
+    if sale_tree:
+        assert named == 3, f"{FAMILY_PAGE} named the sale check {named} times before (FAQ JSON-LD, list, answer)"
+    else:
+        assert named == 0, f"{FAMILY_PAGE} names the sale check {named} times on a tree that already ended the sale"
+    assert len(re.findall(r"\bprice check on a free copy", unescape(after), re.I)) == 3, \
+        f"{FAMILY_PAGE} does not name the price check three times (FAQ JSON-LD, list, answer)"
     faq = next(json.loads(after[n.open_end:n.close_start]) for n in Document(after).elements("script")
                if n.attrs.get("type") == "application/ld+json" and '"FAQPage"' in after[n.open_end:n.close_start])
     answer = next(q["acceptedAnswer"]["text"] for q in faq["mainEntity"] if q["name"] == "Does Crisp upload my video?")
@@ -259,7 +265,7 @@ def main():
                 run(site, script, "--site", site, "--today", earlier.isoformat())
         run(site, "end_sale.py", "--apply", "--site", site, "--today", later.isoformat().replace("+00:00", "Z"))
         static_checks(site, sale, before)
-        check_name_checks(site, family_before)
+        check_name_checks(site, family_before, bool(before))
         allowlist_checks(site, sale, allowed_before)
         changed = date_checks(site, before_hash, later)
         assert bool(changed) == bool(before), "sale copy changes did not reach the page date checks"
