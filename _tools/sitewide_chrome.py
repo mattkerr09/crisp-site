@@ -106,7 +106,13 @@ FOUNDING_RE = re.compile(MOUNT + r'\n<script>\(function \(\) \{\n  if \(window\.
 #: the earlier placements, migrated by apply(): deferred before </body> (until 10 Nov) and blocking src first in <body> (66a86761)
 FOUNDING_OLD_RE = re.compile(r'\n?' + MOUNT + r'\n<script src="/founding\.js" defer></script>')
 FOUNDING_SRC_RE = re.compile(MOUNT + r'\n<script src="/founding\.js"></script>\n?')
-FOUNDING_SRC = '<script src="/founding.js"></script>'
+#: what a page carries once the sale has ended (founding_tag, end_sale.py). Deferred on purpose, decided 1 Dec 2026:
+#: after the end an on-time device draws no bar, so there is nothing to draw before the first paint, and the blocking
+#: form above is the one this file measured as the slowest (87, LCP 4.0 s, against 91 and 3.5 s inline). The 0.069
+#: shift measured for the deferred form came from the bar arriving late; with no bar there is nothing to shift.
+#: founding.js runs the same deferred: it reads document.readyState before it waits for DOMContentLoaded.
+#: mount + this tag is exactly what FOUNDING_OLD_RE matches, so apply() still finds and replaces it.
+FOUNDING_SRC = '<script src="/founding.js" defer></script>'
 BODY_OPEN = re.compile(r'<body[^>]*>\n?')
 
 
