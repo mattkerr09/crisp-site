@@ -27,6 +27,45 @@ PAGES = {
 }
 
 
+# Vendor re-reads of 30 November and 1 December 2026 (crisp/rereads-20261201): the reviewed page with only these
+# dated read changes, sale-price wording and the removed Trustpilot and watermark claims applied.
+REREAD_20261201 = {
+    'vs/topaz-alternative-mac/index.html': [   (   'es. For a large catalogue of specialised pro models (Topaz Video lists more than 20, read 2 '
+            'November 2026) and plugin pipelines, Topaz still has more, we\'re honest about that."}}\n'
+            ']}',
+            'es. For a large catalogue of specialised pro models (Topaz Video lists more than 20, read 30 '
+            'November 2026) and plugin pipelines, Topaz still has more, we\'re honest about that."}}\n'
+            ']}'),
+        ('>,\n  read 2 November ', '>,\n  read 30 November '),
+        ('\n    read 15 October 2026);', '\n    read 30 November 2026);'),
+        ('/a>, read 15 October 2026).', '/a>, read 30 November 2026).'),
+        ('/a>, read 19 October 2026) ', '/a>, read 30 November 2026) '),
+        ('ear, read 11 Nov 2026)', 'ear, read 30 Nov 2026)'),
+        ('ion (read 15 Oct 2026)</td', 'ion (read 30 Nov 2026)</td'),
+        (   'Watermark-free exports</th><td class="yes">With Pro</td><td class="yes">Yes</td></tr>\n'
+            '      <tr><th scope="row">',
+            ''),
+        ('s re-read 19 October 2026 o', 's re-read 30 November 2026 o'),
+        ('s checked 15 October 2026 f', 's checked 30 November 2026 f'),
+        (   '399/yr, so &ldquo;more for the suite&rdquo; is $1',
+            "499/yr regular price, $299 first year in Topaz's sale, read 1 Dec 2026, so at regular prices "
+            '&ldquo;more for the suite&rdquo; is $2'),
+        ('d read on 15 October 2026 o', 'd read on 30 November 2026 o'),
+        (   '. Trustpilot shows Topaz Labs at 3.7 from 56,621 reviews (<a '
+            'href="https://www.trustpilot.com/review/www.topazlabs.com" rel="nofollow">read the same day</a>), a '
+            'public record Crisp does not have yet',
+            ''),
+        ('/a>, read 19 October\n  2026', '/a>, read 30 November\n  2026'),
+        ('gin (read 19 October 2026).', 'gin (read 30 November 2026).'),
+        (   'es. For a large catalogue of specialised pro models (Topaz Video lists more than 20, read 2 '
+            "November 2026) and plugin pipelines, Topaz still has more, we're honest about that.</p>\n"
+            ' ',
+            'es. For a large catalogue of specialised pro models (Topaz Video lists more than 20, read 30 '
+            "November 2026) and plugin pipelines, Topaz still has more, we're honest about that.</p>\n"
+            ' ')],
+}
+
+
 def check_answer(raw, spec):
     # The shared checker reads its module's base and page set. Override neither:
     # it proves these sources predate Round 2, then check our own base as well.
@@ -68,7 +107,7 @@ class MeasuredAnswers(unittest.TestCase):
             with self.subTest(page=name):
                 # 5bcae9be merged the two Topaz comparisons at the kept URL.
                 # 15c8ef19 includes the subsequent shared page updates.
-                check_reviewed_page(self, name, UPDATED)
+                check_reviewed_page(self, name, UPDATED, REREAD_20261201.get(name, ()))
 
     def test_earlier_answers(self):
         # 8e2e35a4 retired cross-job scope checks. Keep testing the earlier answers.

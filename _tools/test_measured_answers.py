@@ -154,8 +154,12 @@ def without_update_dates(source):
         lambda m: re.sub(r"(last updated )" + DATE_TEXT, r"\1DATE", m[0]), source)
 
 
-def check_reviewed_copy(test, name, source):
+def check_reviewed_copy(test, name, source, edits=()):
     approved = git("show", f"{REVIEWED}:{name}")
+    # Later reviewed edits, applied to the reviewed page: each must land exactly once.
+    for old, new in edits:
+        test.assertEqual(approved.count(old), 1, f"{name}: re-pinned edit does not land once: {old[:60]!r}")
+        approved = approved.replace(old, new)
     sale = Sale(ROOT)
     path = Path(name)
     # If any sale edits remain, the whole page must still match the original review.
@@ -167,9 +171,9 @@ def check_reviewed_copy(test, name, source):
     return approved
 
 
-def check_reviewed_page(test, name, minimum):
+def check_reviewed_page(test, name, minimum, edits=()):
     source = (ROOT / name).read_text(encoding="utf-8")
-    check_reviewed_copy(test, name, source)
+    check_reviewed_copy(test, name, source, edits)
     check_page_dates(test, ROOT, name, source, minimum)
 
 
