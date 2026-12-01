@@ -37,6 +37,14 @@ BASE = "a034b2e911134e179e0a56912ec503c3a6b8d3d3"
 # Reviewed pages through the 15c8ef19 analytics update. The snapshots also
 # include the releases, the 4K copy edits and the new Windows requirements.
 REVIEWED = "15c8ef19"
+# Rival re-read of 1 December 2026: Blackmagic's page shows DaVinci Resolve Studio at $295 with no sale, so the
+# $236 sale the reviewed page named has ended. Each edit must land exactly once on the reviewed page.
+REREAD_20261201 = {
+    'best/free-video-upscaler-mac/index.html': (
+        ('<td>Sale $236.00 one-time, regular $295</td>', '<td>$295 one-time</td>'),
+        (': Sale $236.00 one-time, regular $295; ', ': $295 one-time; '),
+    ),
+}
 PAGES = {
     "how-to/restore-old-film-footage-mac/index.html": (
         "/vs/video2x-alternative-mac/", "newsreel test",
@@ -248,7 +256,7 @@ class MeasuredAnswers(unittest.TestCase):
                     self.assertEqual(dated["datePublished"], original["datePublished"])
                 # e56761a8 and 5614d4cf rewrote the upscale guide titles;
                 # 15c8ef19 includes the subsequent shared page updates.
-                check_reviewed_page(self, name, "2026-11-20")
+                check_reviewed_page(self, name, "2026-11-20", REREAD_20261201.get(name, ()))
 
     # 20 Nov 2026 (Article Studio review): the per-job scope check was removed. It diffed the whole tree against one
     # commit, so any later edit to the site would fail it; the Codex runner already enforces each job's allowed paths.
