@@ -17,6 +17,7 @@ import schema_matches_page
 import sitewide_chrome
 import product_box
 import landing_pages
+import llms_txt
 from test_measured_answers import check_page_dates
 
 SITE = Path(__file__).resolve().parents[1]
@@ -26,6 +27,10 @@ REL = f'learn/{SLUG}/index.html'
 URL = f'https://crispvideo.app/learn/{SLUG}/'
 TITLE = 'Is it safe to upload family videos to an AI upscaler?'
 MISSING = 'Not stated on the page we read'
+# The fifth internet use is named by the sale state, read from the engine's clock, never from this page: "the
+# sale-price check" while the sale runs, "the price check" once end_sale.py has renamed it (1 Dec 2026).
+SALE_ON = llms_txt.founding_live(llms_txt.facts())
+CHECK_ITEM = 'The sale-price check on a free copy.' if SALE_ON else 'The price check on a free copy.'
 # Preserve the captured policy's typographic apostrophes around Free.
 POLICIES = {
     'avclabs': ('AVCLabs Online Video Enhancer', 'https://www.avclabs.com/privacy-policy.html', [
@@ -192,9 +197,11 @@ class NoUploadPage(unittest.TestCase):
         for phrase in ('20 November 2026', '2× restore', 'one job with one clip', 'Pro licence',
                        'M1 Ultra', 'nettop', 'lsof', 'every two seconds',
                        'Checking for updates.', 'Licence activation and a weekly re-check.',
-                       'The sale-price check on a free copy.', 'The one-time download of the Max model.',
+                       CHECK_ITEM, 'The one-time download of the Max model.',
                        'None of these carry your video.'):
             self.assertIn(phrase, text)
+        if not SALE_ON:
+            self.assertNotIn('sale-price check', text.lower(), 'the sale name is still on the page after the sale')
 
     def test_no_promises_and_no_typed_prices(self):
         # The requested question is allowed; a promise of safety elsewhere is not.
