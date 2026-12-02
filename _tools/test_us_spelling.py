@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import timedelta
 from pathlib import Path
 import json
@@ -14,6 +15,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 from gate_lang import Document
+from run_site_checks import DEFAULT_JOBS, SPELLING_JOBS
 from sale_clock import parse
 from sale_test_facts import ENGINE_SOURCE
 from test_end_sale import copy_site, hashes
@@ -57,10 +59,27 @@ REGRESSIONS = (("de_pages.py", "--check"), ("landing_pages.py", "--check"),
 def run(site, env, script, *args, expected=None, runner=None):
     cmd = [sys.executable, "-B", str((runner or site) / "_tools" / script), *map(str, args)]
     result = subprocess.run(cmd, cwd=site, env=env, text=True, capture_output=True, timeout=300)
-    output = result.stdout + result.stderr
+    captured = result.returncode, result.stdout + result.stderr
     if expected is not None:
-        assert result.returncode == expected, f"{script} {' '.join(map(str, args))}: exit {result.returncode}\n{output}"
-    return result.returncode, output
+        require_exit(script, args, captured, expected)
+    return captured
+
+
+def require_exit(script, args, captured, expected):
+    status, output = captured
+    assert status == expected, f"{script} {' '.join(map(str, args))}: exit {status}\n{output}"
+
+
+def copy_fixture(source, target):
+    # The fixture trees contain regular files. On APFS they can share their
+    # starting bytes, and each tree still gets its own writes.
+    if sys.platform == "darwin" and not target.exists():
+        result = subprocess.run(["/bin/cp", "-cRp", str(source), str(target)], capture_output=True)
+        if result.returncode == 0:
+            return
+        if target.exists():
+            shutil.rmtree(target)
+    shutil.copytree(source, target)
 
 
 def full_copy(source, target):
@@ -219,8 +238,9 @@ html = '<img src="colour.jpg" alt="Grey colour"><a href="/colour/">Colour</a>'
         assert "Running generator: related_links.py" not in applied, applied
         print("Stale generator: related_links.py --check exited 1 and its write mode was skipped.")
         assert page.read_text() == expected, "\n".join(page.read_text().splitlines())
+        current = hashes(site)
         for slug in ("frozen", "live-arm", "de"):
-            assert hashes(site)[Path(slug, "index.html")] == old_sources[Path(slug, "index.html")]
+            assert current[Path(slug, "index.html")] == old_sources[Path(slug, "index.html")]
         assert (site / "headline-arm/index.html").read_text() == "<title>Grey colour</title><p>Gray color</p>\n"
         assert (site / "llms-full.txt").read_text() == "Color in ![Gray](colour.jpg). `colour` and [Color](/colour/).\n"
         text = companion.read_text()
@@ -241,20 +261,25 @@ html = '<img src="colour.jpg" alt="Grey colour"><a href="/colour/">Colour</a>'
         arms.write_bytes(registered)
 
 
-def sale_order(folder, before, applied, env):
+def sale_order(folder, before, applied, env, pool=None):
     other = folder / "sale-first"
-    shutil.copytree(before, other)
-    runner = folder / "sale-runner"
-    runner.mkdir()
+    copy_fixture(before, other)
     end = parse(json.loads((before / "_tools/december_prices.json").read_text())["sale"]["ends"])
     later = (end + timedelta(seconds=1)).isoformat()
     start = hashes(before)
     spelled = hashes(applied)
-    shutil.copytree(applied / "_tools", runner / "_tools")
-    run(applied, env, "end_sale.py", "--apply", "--site", applied, "--today", later, expected=0, runner=runner)
-    shutil.rmtree(runner / "_tools")
-    shutil.copytree(other / "_tools", runner / "_tools")
-    run(other, env, "end_sale.py", "--apply", "--site", other, "--today", later, expected=0, runner=runner)
+
+    def cutover(site):
+        runner = folder / f"sale-runner-{site.name}"
+        runner.mkdir()
+        copy_fixture(site / "_tools", runner / "_tools")
+        args = ("--apply", "--site", site, "--today", later)
+        return args, run(site, env, "end_sale.py", *args, runner=runner)
+
+    order = (applied, other)
+    results = map(cutover, order) if pool is None else pool.map(cutover, order)
+    for args, result in results:
+        require_exit("end_sale.py", args, result, 0)
     sale = hashes(other)
     touched = sum(start[p] != spelled[p] and start[p] != sale[p] for p in start)
     # The sale cutover above uses a future instant. Give the spelling tool's
@@ -272,16 +297,39 @@ def sale_order(folder, before, applied, env):
     print(f"Sale order: identical bytes, {touched} files changed by both tools.")
 
 
-def copied_checks(before, after, env, commands=None):
+def copied_results(before, after, env, commands, pool):
+    def check_pair(command):
+        return command, run(before, env, *command), run(after, env, *command)
+
+    if pool is None:
+        yield from map(check_pair, commands)
+        return
+
+    # price_sources.py plants and restores pages. Let every reader finish
+    # before it writes to either copy.
+    commands = list(commands)
+    readers = [(index, command) for index, command in enumerate(commands)
+               if command[0] != "price_sources.py"]
+    readers.sort(key=lambda item: item[1][0] != "test_end_sale.py")
+    pending = {index: [pool.submit(run, site, env, *command) for site in (before, after)]
+               for index, command in readers}
+    for index, command in enumerate(commands):
+        if index in pending:
+            old, new = (future.result() for future in pending[index])
+            yield command, old, new
+        else:
+            wait([future for pair in pending.values() for future in pair])
+            yield check_pair(command)
+
+
+def copied_checks(before, after, env, commands=None, pool=None):
     if commands is None:
         print("page_dates.py --check uses Git history and is omitted from the copy checks.")
         tests = [(path.name,) for path in sorted((before / "_tools").glob("test_*.py")) if path.name != Path(__file__).name]
         commands = [*CHECKS, *tests]
     failures = []
-    for script, *args in commands:
-        old, message = run(before, env, script, *args)
-        new, output = run(after, env, script, *args)
-        command = " ".join((script, *args))
+    for parts, (old, message), (new, output) in copied_results(before, after, env, commands, pool):
+        command = " ".join(parts)
         print(f"{command}: untouched {old}, applied {new}", flush=True)
         if old:
             lines = [line.strip() for line in message.splitlines() if line.strip()]
@@ -298,9 +346,9 @@ def require_checks(failures):
     assert not failures, "Checks regressed: " + ", ".join(failures)
 
 
-def fail_safe(folder, before, env):
+def run_fail_safe(folder, before, env):
     broken = folder / "bad-generator"
-    shutil.copytree(before, broken)
+    copy_fixture(before, broken)
     generator = broken / "_tools/hub_notes.py"
     generator.write_text('''import sys
 from pathlib import Path
@@ -316,24 +364,43 @@ page.write_bytes(updated.replace(b"Crisp Video", b"Crisq Video", 1))
     page = (broken / "de/index.html").read_bytes()
     line = page[:page.index(b"Crisp Video")].count(b"\n") + 1
     original = hashes(broken)
-    status, output = run(broken, env, "us_spelling.py", "--apply", expected=2)
+    result = run(broken, env, "us_spelling.py", "--apply")
+    return broken, line, original, result
+
+
+def fail_safe(probe):
+    broken, line, original, result = probe
+    require_exit("us_spelling.py", ("--apply",), result, 2)
+    status, output = result
     assert "Running generator: hub_notes.py" in output, output
     assert f"de/index.html:{line}: changed beyond the word list" in output, output
     assert original == hashes(broken), "A rejected generator left a partial rewrite."
     print(f"Fail-safe: exit {status}, de/index.html:{line} named, the copy is byte-identical.", flush=True)
 
 
-def can_fail(folder, before, env):
+def run_failure_probe(folder, before, env):
     broken = folder / "no-generator-writes"
-    shutil.copytree(before, broken)
+    copy_fixture(before, broken)
     tool = broken / "_tools/us_spelling.py"
     source = tool.read_text()
     # Keep the direct rewrite so the checks can see the effect of skipping the writers.
     writes = "        current = snapshot(copy)\n"
-    assert source.count(writes) == 1
+    matches = source.count(writes)
+    args = ("--check-regressions", before, broken)
+    if matches != 1:
+        return matches, args, None, None
     tool.write_text(source.replace(writes, "        return {site / path: pair for path, pair in changes.items()}, []\n"))
-    run(broken, env, "us_spelling.py", "--apply", expected=0)
-    status, output = run(broken, env, "test_us_spelling.py", "--check-regressions", before, broken, expected=1, runner=SITE)
+    applied = run(broken, env, "us_spelling.py", "--apply")
+    checked = run(broken, env, "test_us_spelling.py", *args, runner=SITE) if applied[0] == 0 else None
+    return matches, args, applied, checked
+
+
+def can_fail(probe):
+    matches, args, applied, checked = probe
+    assert matches == 1
+    require_exit("us_spelling.py", ("--apply",), applied, 0)
+    require_exit("test_us_spelling.py", args, checked, 1)
+    status, output = checked
     expected = "Checks regressed: " + ", ".join(" ".join(command) for command in REGRESSIONS)
     assert expected in output, output
     print(f"Can-fail: exit {status}. {expected}", flush=True)
@@ -351,11 +418,15 @@ def claim_baseline(before, after, env):
 
 
 def main():
+    jobs = int(os.environ.get(SPELLING_JOBS, DEFAULT_JOBS))
     if len(sys.argv) > 1 and sys.argv[1] == "--check-regressions":
-        require_checks(copied_checks(Path(sys.argv[2]), Path(sys.argv[3]), os.environ, REGRESSIONS))
+        with ThreadPoolExecutor(max_workers=jobs) as workers:
+            pool = workers if jobs > 1 else None
+            require_checks(copied_checks(Path(sys.argv[2]), Path(sys.argv[3]), os.environ, REGRESSIONS, pool))
         return 0
-    with TemporaryDirectory(prefix="crisp-us-spelling-") as directory:
+    with TemporaryDirectory(prefix="crisp-us-spelling-") as directory, ThreadPoolExecutor(max_workers=jobs) as workers:
         folder = Path(directory)
+        pool = workers if jobs > 1 else None
         arms = Path.home() / "ops/search/ARMS.md"
         home = folder / "home"
         (home / "ops/search").mkdir(parents=True)
@@ -365,11 +436,21 @@ def main():
         fixture(folder / "fixture", env)
         before, after = folder / "before", folder / "after"
         full_copy(SITE, before)
-        shutil.copytree(before, after)
+        copy_fixture(before, after)
         engine = folder / "backend/crisp_engine/entitlement.py"
         engine.parent.mkdir(parents=True)
         engine.write_text(ENGINE_SOURCE)
         start = hashes(before)
+        needs_probe = b"restoring and colour exports" in (before / "_tools/llms_txt.py").read_bytes()
+        rejected_generator = missing_writes = None
+        if needs_probe and pool is not None:
+            # The probes read a copy that price_sources.py never writes to.
+            # Each uses one slot, leaving one for the main test's CLI calls.
+            probe_before = folder / "probe-before"
+            copy_fixture(before, probe_before)
+            missing_writes = pool.submit(run_failure_probe, folder, probe_before, {**env, SPELLING_JOBS: "1"})
+            if jobs > 2:
+                rejected_generator = pool.submit(run_fail_safe, folder, probe_before, env)
         state, out = run(after, env, "us_spelling.py", "--check")
         assert state in {0, 1}, out
         if state == 1:
@@ -411,13 +492,15 @@ def main():
         print(next(line for line in applied.splitlines() if line.startswith("us_spelling:")), flush=True)
         print(f"Spelling checks: {dict(totals)}, all protected bytes and file names held, repeat apply was clean.", flush=True)
         claim_baseline(before, after, env)
-        failures = copied_checks(before, after, env)
+        failures = copied_checks(before, after, env, pool=pool)
         assert hashes(before) == start and hashes(after) == end, "A gate changed the site."
-        sale_order(folder, before, after, env)
+        sale_order(folder, before, after, env, pool)
         require_checks(failures)
-        if b"restoring and colour exports" in (before / "_tools/llms_txt.py").read_bytes():
-            fail_safe(folder, before, env)
-            can_fail(folder, before, env)
+        if needs_probe:
+            fail_safe(rejected_generator.result() if rejected_generator is not None else run_fail_safe(
+                folder, before, env))
+            can_fail(missing_writes.result() if missing_writes is not None else run_failure_probe(
+                folder, before, {**env, SPELLING_JOBS: "1"}))
     print("US spelling checks passed.")
     return 0
 

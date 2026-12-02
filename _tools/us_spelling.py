@@ -17,12 +17,13 @@ from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from html import unescape
 from io import StringIO
-from itertools import zip_longest
+from itertools import chain, zip_longest
 import json
 import os
 from pathlib import Path
 import re
 import shutil
+import stat
 import subprocess
 import sys
 from tempfile import NamedTemporaryFile, TemporaryDirectory, gettempdir
@@ -55,7 +56,8 @@ QUOTE_TAGS = {"blockquote", "cite", "q"}
 COPY_ATTRS = {"alt", "aria-label", "title", "placeholder", "aria-description"}
 META_DESCS = {"description", "og:description", "twitter:description"}
 META_TITLES = {"og:title", "twitter:title"}
-META_COPY = META_DESCS | META_TITLES | {"og:image:alt", "twitter:image:alt"}
+META_SEARCH = META_DESCS | META_TITLES
+META_COPY = META_SEARCH | {"og:image:alt", "twitter:image:alt"}
 SCHEMA_COPY = {"name", "alternateName", "description", "headline", "text", "question", "answer",
                "featureList", "knowsAbout", "operatingSystem", "applicationCategory",
                "applicationSubCategory", "processorRequirements", "caption", "keywords"}
@@ -85,6 +87,9 @@ REGEX_CODE = re.compile(r"\\[AbBdDsSwWZz]|\(\?P[<=][^>)]*[>)]|\[\^?[^\]]+\]")
 RAW_REGEX = re.compile(r"\\[AbBdDsSwWZz]|\(\?|\.\*|\.\+|\|")
 INLINE_CODE = re.compile(r"(`+)[^`]+\1")
 JS_TEXT = re.compile(r"(?:\b(?:textContent|innerText|placeholder|title|ariaLabel)\s*=|\b(?:alert|confirm|prompt)\()\s*$")
+QUOTE_END = {"“": "”", "‘": "’", '"': '"', "'": "'"}
+QUOTE_MARK = re.compile(r"""["'“”‘’]""")
+DECADE = re.compile(r"\d{2}s\b")
 PLACEHOLDER = "\ufffc"
 
 
@@ -172,9 +177,13 @@ def decode(source, offset=0, pattern=ENTITY, convert=unescape):
 
 def decode_copy(copy, pattern=ENTITY, convert=unescape):
     """Decode a second layer, such as HTML entities in a Python template."""
+    matches = pattern.finditer(copy.text)
+    first = next(matches, None)
+    if first is None:
+        return copy
     out = Copy()
     at = 0
-    for match in pattern.finditer(copy.text):
+    for match in chain((first,), matches):
         out.extend(copy.slice(at, match.start()))
         value = convert(match[0])
         if value == match[0]:
@@ -188,12 +197,10 @@ def decode_copy(copy, pattern=ENTITY, convert=unescape):
 
 
 def between_quotes(value):
-    marks = {"“": "”", "‘": "’", '"': '"', "'": "'"}
     stack = []
     spans = []
-    for i, char in enumerate(value):
-        if char not in marks and char not in {"”", "’"}:
-            continue
+    for match in QUOTE_MARK.finditer(value):
+        i, char = match.start(), match[0]
         before = value[i - 1] if i else " "
         after = value[i + 1] if i + 1 < len(value) else " "
         if char in "'’" and before.isalnum() and after.isalnum():
@@ -201,10 +208,10 @@ def between_quotes(value):
         if stack and char == stack[-1][0] and (char in "”’" or not after.isalnum()):
             _, start = stack.pop()
             spans.append((start, i + 1))
-        elif char in marks and (char in "“‘" or not before.isalnum() and not after.isspace()):
+        elif char in QUOTE_END and (char in "“‘" or not before.isalnum() and not after.isspace()):
             # A leading apostrophe in a decade is an abbreviation.
-            if char != "'" or not re.match(r"\d{2}s\b", value[i + 1:]):
-                stack.append((marks[char], i))
+            if char != "'" or not DECADE.match(value, i + 1):
+                stack.append((QUOTE_END[char], i))
     # A quote can run across inline tags or wrap onto source lines.
     return spans + [(start, len(value)) for _, start in stack]
 
@@ -352,14 +359,23 @@ def is_english(lang):
 
 
 def page_copy(update, source, mapped=None, lock="", remember=False, follow=False, shared=False):
-    if mapped is None:
-        mapped = Copy()
-        mapped.add(source, 0)
     doc = Document(source)
     pending = Copy()
     search = ""
     locked_values = set()
     schema = []
+
+    def piece_at(start, end, *, entities=True):
+        # Build source spans only for the parts of the page the pass reads.
+        if mapped is not None:
+            piece = mapped.slice(start, end)
+            return decode_copy(piece) if entities else piece
+        value = source[start:end]
+        if entities:
+            return decode(value, start)
+        piece = Copy()
+        piece.add(value, start)
+        return piece
 
     def copy_piece(piece, **options):
         if not shared or normalized(piece.text) in update.reader.context:
@@ -378,7 +394,7 @@ def page_copy(update, source, mapped=None, lock="", remember=False, follow=False
         nonlocal search
         tag = node.tag
         if tag == "#text":
-            pending.extend(decode_copy(mapped.slice(node.start, node.end)), quoted)
+            pending.extend(piece_at(node.start, node.end), quoted)
             return
         # A generator can carry English copy under the translated page's root.
         # The shared check follows that copy and still respects nested languages.
@@ -393,23 +409,23 @@ def page_copy(update, source, mapped=None, lock="", remember=False, follow=False
         if tag in {"title", "h1"}:
             search = tag
         if tag == "script":
-            data = mapped.slice(node.open_end, node.close_start)
+            data = piece_at(node.open_end, node.close_start, entities=False)
             if (node.attrs.get("type") or "").lower() == "application/ld+json":
                 schema.append((data, quoted))
             else:
                 script_notes(update, data)
             flush()
             return
-        if tag not in HIDDEN_TAGS - {"textarea"}:
+        if tag == "textarea" or tag not in HIDDEN_TAGS:
             meta = (node.attrs.get("name") or node.attrs.get("property") or "").lower()
             opening = source[node.start:node.open_end]
             for name, start, end in attributes(opening):
                 if name not in COPY_ATTRS and not (tag == "meta" and name == "content" and meta in META_COPY):
                     continue
-                text = decode_copy(mapped.slice(node.start + start, node.start + end))
+                text = piece_at(node.start + start, node.start + end)
                 if quoted:
                     text.quoted[:] = [True] * len(text.chars)
-                title_lock = lock == "title" and name == "content" and meta in META_TITLES | META_DESCS
+                title_lock = lock == "title" and name == "content" and meta in META_SEARCH
                 if title_lock:
                     locked_values.add(normalized(text.text))
                 copy_piece(text, locked=lock == "page" or title_lock,
@@ -420,7 +436,7 @@ def page_copy(update, source, mapped=None, lock="", remember=False, follow=False
                 visit(child, quoted)
         elif tag not in {"style", "template"}:
             # Inline code can be read. Its spelling does not fail the check.
-            code = decode_copy(mapped.slice(node.open_end, node.close_start))
+            code = piece_at(node.open_end, node.close_start)
             update.copy(code, read_only=f"<{tag}>")
             # Keep open quotes across inline elements without joining words across code.
             pending.add(" ", node.start)
@@ -441,8 +457,9 @@ class Object(list):
 
 def json_copy(update, source, *, baseline=False, quoted=False, lock="", locked_values=(),
               remember=False, follow=False, shared=False):
-    tokens = iter(JSON_STRING.finditer(source.text))
-    data = json.loads(source.text, object_pairs_hook=Object)
+    raw = source.text
+    tokens = JSON_STRING.finditer(raw)
+    data = json.loads(raw, object_pairs_hook=Object)
 
     def take():
         token = next(tokens)
@@ -772,7 +789,7 @@ def spelling_lines(old, new, words, allowed=None):
         if left is None or right is None:
             raise ValueError(f"{line}: spelling changed the number of lines")
         if left != right:
-            parts = []
+            positions = {0}
             at = 0
             for match in words.pattern.finditer(left):
                 word = match[0]
@@ -783,10 +800,19 @@ def spelling_lines(old, new, words, allowed=None):
                 start, end = match.span()
                 if allowed is not None and (offset + start, offset + end, fixed) not in allowed:
                     continue
-                parts.extend((re.escape(left[at:start]), f"(?:{re.escape(word)}|{re.escape(fixed)})"))
+                # Keep every possible match when an old and new word share a prefix.
+                unchanged = left[at:start]
+                following = set()
+                for pos in positions:
+                    if right.startswith(unchanged, pos):
+                        word_start = pos + len(unchanged)
+                        for choice in (word, fixed):
+                            if right.startswith(choice, word_start):
+                                following.add(word_start + len(choice))
+                positions = following
                 at = end
-            parts.append(re.escape(left[at:]))
-            if not re.fullmatch("".join(parts), right):
+            tail = left[at:]
+            if not any(pos + len(tail) == len(right) and right.startswith(tail, pos) for pos in positions):
                 problem = "changed beyond the word list" if allowed is None else "changed protected copy"
                 raise ValueError(f"{line}: {problem}")
             yield line, left.rstrip("\r\n"), right.rstrip("\r\n")
@@ -807,9 +833,10 @@ def snapshot(site):
     files = {}
     for path in site.rglob("*"):
         rel = path.relative_to(site)
-        if path.is_symlink() or not (path.is_file() or path.is_dir()):
+        mode = path.lstat().st_mode
+        if not (stat.S_ISREG(mode) or stat.S_ISDIR(mode)):
             raise ValueError(f"{rel}:1: unexpected file type in generator copy")
-        files[rel] = path.stat().st_mode, None if path.is_dir() else path.read_bytes()
+        files[rel] = mode, None if stat.S_ISDIR(mode) else path.read_bytes()
     return files
 
 

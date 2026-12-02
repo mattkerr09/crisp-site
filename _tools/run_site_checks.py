@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Run the site's offline checks and report unexpected results."""
 import argparse
+from collections import deque
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from datetime import date
 import json
 import os
@@ -15,6 +17,11 @@ from time import monotonic
 TOOLS = Path(__file__).resolve().parent
 SITE = TOOLS.parent
 LANGUAGES = ("es", "ja", "pt-br")
+DEFAULT_JOBS = min(4, os.cpu_count() or 1)
+SPELLING_JOBS = "CRISP_SPELLING_JOBS"
+SPELLING_CHECK = ("test_us_spelling.py",)
+START_FIRST = (SPELLING_CHECK, ("test_end_sale.py",), ("page_dates.py", "--check"),
+               ("sitemap_dates.py", "--check"), ("test_head_terms_1.py",))
 GATE_ARGS = {
     # gate_de.py checks German. The generic gate needs a locale argument.
     "gate_lang.py": tuple((lang,) for lang in LANGUAGES),
@@ -118,8 +125,12 @@ def run_price_sources(command, environment):
 def run_check(command, expected, environment):
     name = " ".join(command)
     start = monotonic()
-    result = (run_price_sources(command, environment) if command[0] == "price_sources.py"
-              else run_process(command, SITE, environment))
+    try:
+        result = (run_price_sources(command, environment) if command[0] == "price_sources.py"
+                  else run_process(command, SITE, environment))
+    except Exception as error:
+        return dict(check=name, exit_code=1, seconds=monotonic() - start,
+                    last_line=f"{type(error).__name__}: {error}", status="ERROR: worker failed")
     seconds = monotonic() - start
     lines = result.stdout.rstrip().splitlines()
     last_line = lines[-1].strip() if lines else ""
@@ -132,17 +143,58 @@ def run_check(command, expected, environment):
     else:
         fragments = ", ".join(repr(fragment) for fragment in expected)
         status = f"ERROR: expected {fragments}"
-    row = dict(check=name, exit_code=result.returncode, seconds=round(seconds, 3),
-               last_line=last_line, status=status)
-    print(f"{result.returncode:>3} {seconds:7.2f}s  {name}  [{status}]  {last_line}", flush=True)
-    return row
+    return dict(check=name, exit_code=result.returncode, seconds=seconds,
+                last_line=last_line, status=status)
+
+
+def check_rows(commands, known, environment, jobs):
+    spelling_jobs = max(1, min(DEFAULT_JOBS, jobs - 1))
+    spelling_env = {**environment, SPELLING_JOBS: str(spelling_jobs)}
+
+    def check(command):
+        env = spelling_env if command == SPELLING_CHECK else environment
+        return run_check(command, known.get(" ".join(command)), env)
+
+    if jobs == 1:
+        yield from map(check, commands)
+        return
+
+    # Start the longest checks first. Count the spelling test's workers on
+    # its fixture copies against the same limit.
+    priority = {command: index for index, command in enumerate(START_FIRST)}
+    waiting = deque(sorted(enumerate(commands), key=lambda item: priority.get(item[1], len(priority))))
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        running, ready = {}, {}
+        available, next_row = jobs, 0
+        while waiting or running:
+            while waiting:
+                index, command = waiting[0]
+                slots = spelling_jobs if command == SPELLING_CHECK else 1
+                if slots > available:
+                    break
+                waiting.popleft()
+                running[pool.submit(check, command)] = index, slots
+                available -= slots
+            finished, _ = wait(running, return_when=FIRST_COMPLETED)
+            for future in finished:
+                index, slots = running.pop(future)
+                ready[index] = future.result()
+                available += slots
+            while next_row in ready:
+                yield ready.pop(next_row)
+                next_row += 1
 
 
 def main():
+    start = monotonic()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--list", action="store_true", help="list checks without running them")
     parser.add_argument("--json", type=Path, metavar="PATH", help="save the table outside the site tree")
+    parser.add_argument("--jobs", type=int, default=DEFAULT_JOBS, metavar="N",
+                        help="run up to N checks at once (default: %(default)s)")
     args = parser.parse_args()
+    if args.jobs < 1:
+        parser.error("--jobs must be at least 1")
     if args.list and args.json is not None:
         parser.error("--list does not write JSON")
     if args.json is not None and args.json.resolve().is_relative_to(SITE):
@@ -162,17 +214,23 @@ def main():
     environment = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", GIT_OPTIONAL_LOCKS="0")
     for override in ("CRISP_CHECK_TILL", "CRISP_ALLOW_STALE_READS", "SITE_TODAY"):
         environment.pop(override, None)
-    rows = [run_check(command, known.get(" ".join(command)), environment) for command in commands]
+    rows = []
+    for row in check_rows(commands, known, environment, args.jobs):
+        print("{exit_code:>3} {seconds:7.2f}s  {check}  [{status}]  {last_line}".format(**row), flush=True)
+        row["seconds"] = round(row["seconds"], 3)
+        rows.append(row)
     orphans = sorted(known.keys() - {row["check"] for row in rows})
     for name in orphans:
         print(f"ERROR: known-red entry matches no check: {name}")
+    failed = bool(orphans) or any(row["status"].startswith("ERROR") for row in rows)
     if args.json is not None:
         try:
             args.json.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
         except OSError as error:
             print(f"ERROR: could not write the JSON table: {error}", file=sys.stderr)
-            return 1
-    return int(bool(orphans) or any(row["status"].startswith("ERROR") for row in rows))
+            failed = True
+    print(f"Total wall time: {monotonic() - start:.2f}s", flush=True)
+    return int(failed)
 
 
 if __name__ == "__main__":
