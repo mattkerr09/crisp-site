@@ -22,6 +22,9 @@ import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+
 from faq_jsonld import ARTICLE, HEADING, HIDDEN, is_question, text_of, visible_faq
 
 SITE = Path(__file__).resolve().parent.parent
@@ -204,7 +207,9 @@ def rewrite(source: str, name: str, items: list[tuple[str, str, Path]], i: int,
 
 
 def main() -> int:
-    check = "--check" in sys.argv
+    from _writer_args import flags
+
+    check = flags("--check").check
     config = keep_config()
     updates = {}
     missing_reasons = []

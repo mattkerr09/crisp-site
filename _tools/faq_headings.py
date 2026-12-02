@@ -18,7 +18,6 @@ the page it sits on.
 """
 import re
 import sys
-from pathlib import Path
 
 HEADINGS = {
     # ── vs/ : someone arriving from another tool ───────────────────────────────────────────
@@ -65,8 +64,9 @@ FAQ_H2 = re.compile(r"(<h2\b[^>]*>)\s*FAQ\s*(</h2>)", re.I)
 
 
 def main():
-    root = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
-    apply = "--apply" in sys.argv
+    from _writer_args import root_and_apply
+
+    root, apply = root_and_apply()
     changed = kept = 0
     for p in sorted(root.glob("**/index.html")):
         slug = str(p.parent.relative_to(root)).replace("\\", "/")
@@ -89,4 +89,5 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.dont_write_bytecode = True
     main()

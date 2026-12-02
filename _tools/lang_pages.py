@@ -6,17 +6,13 @@ Routes, copy and locale formatting come from the strings module.
 """
 from __future__ import annotations
 
-import argparse
 from datetime import datetime, timedelta
 from html import escape
 import importlib
 from pathlib import Path
 import re
+import sys
 from zoneinfo import ZoneInfo
-
-import landing_pages as landing
-import llms_txt
-import thankyou_xsell
 
 
 def strings_module(lang: str) -> str:
@@ -26,12 +22,43 @@ def strings_module(lang: str) -> str:
     return "strings_" + lang.replace("-", "_")
 
 
-def load_words(lang: str):
-    """Load only a language module beside this generator."""
+def _local_module(lang: str) -> str:
     module = strings_module(lang)
     if not Path(__file__).with_name(module + ".py").is_file():
         raise ValueError(f"missing {module}.py")
-    return importlib.import_module(module)
+    return module
+
+
+def _parse_args(argv=None):
+    from _writer_args import WriterParser
+
+    parser = WriterParser(description=__doc__, full_help=True,
+                          usage="%(prog)s [-h] [--check] [--home-only] lang")
+    parser.add_argument("lang", nargs="?")
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--home-only", action="store_true")
+    args = parser.parse_args(argv)
+    if args.lang is None:
+        parser.error("language is required")
+    try:
+        _local_module(args.lang)
+    except ValueError as error:
+        parser.error(str(error))
+    return args
+
+
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+    _args = _parse_args()
+
+import landing_pages as landing
+import llms_txt
+import thankyou_xsell
+
+
+def load_words(lang: str):
+    """Load only a language module beside this generator."""
+    return importlib.import_module(_local_module(lang))
 
 
 def alternate_routes(english: str, words) -> tuple[tuple[str, str], ...]:
@@ -287,17 +314,13 @@ class LanguagePages:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("lang")
-    parser.add_argument("--check", action="store_true")
-    parser.add_argument("--home-only", action="store_true")
-    args = parser.parse_args(argv)
-    try:
-        generator = LanguagePages(args.lang)
-    except ValueError as error:
-        parser.error(str(error))
+    return _run(_parse_args(argv))
+
+
+def _run(args) -> int:
+    generator = LanguagePages(args.lang)
     return generator.write(check=args.check, home_only=args.home_only)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(_run(_args))

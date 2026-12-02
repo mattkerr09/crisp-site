@@ -37,6 +37,12 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from textwrap import indent
 
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+    from _writer_args import flags
+
+    _args = flags("--check", "--print")
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sitewide_chrome  # noqa: E402
 import sale_clock
@@ -544,9 +550,9 @@ if __name__ == "__main__":
     landing_pages.prepare_facts()
     ENGINE = landing_pages.llms_txt.ENGINE
     text = build()
-    if "--print" in sys.argv:
+    if _args.print:
         print(text, end="")
-    elif "--check" in sys.argv:
+    elif _args.check:
         current = (SITE / "llms.txt").read_text() == text
         print("llms.txt: " + ("current" if current else "stale"))
         raise SystemExit(0 if current else 1)

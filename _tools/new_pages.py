@@ -25,6 +25,9 @@ import re
 import sys
 from pathlib import Path
 
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import faq_jsonld  # noqa: E402  (the FAQ schema is built from the FAQ the page shows, by the tool the gate trusts)
 from utc_date import utc_today_iso  # noqa: E402
@@ -143,9 +146,10 @@ def build(page):
 
 
 def main():
+    from _writer_args import root_and_apply
+
+    root, apply = root_and_apply()
     from pages_learn import PAGES
-    root = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
-    apply = "--apply" in sys.argv
     for page in PAGES:
         out = root / page["slug"] / "index.html"
         words = len(re.sub(r"<[^>]+>", " ", page["body"] + " ".join(a for _, a in page["faq"])).split())

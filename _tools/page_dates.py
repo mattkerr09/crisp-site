@@ -33,6 +33,9 @@ import sys
 from datetime import date
 from pathlib import Path
 
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+
 import content_hash
 from dateline import MONTHS
 from utc_date import utc_today_iso
@@ -167,7 +170,9 @@ def rewrite(text: str, when: str) -> tuple[str, str]:
 
 
 def main() -> int:
-    check = "--check" in sys.argv
+    from _writer_args import flags
+
+    check = flags("--check").check
     wrong, fixed, skipped = [], [], 0
     for page in sorted(SITE.rglob("index.html")):
         if "_tools" in page.parts:

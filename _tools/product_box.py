@@ -32,6 +32,12 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+    from _writer_args import flags
+
+    _args = flags("--check")
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import llms_txt  # noqa: E402
 
@@ -184,7 +190,7 @@ if __name__ == "__main__":
     import landing_pages
     landing_pages.prepare_facts()
     pages = targets()
-    if "--check" in sys.argv:
+    if _args.check:
         bad = {str(p.relative_to(SITE)): m for p in pages if (m := missing(p))}
         print(f"checked {len(pages)} pages; missing: {bad or 'none'}")
         sys.exit(1 if bad else 0)

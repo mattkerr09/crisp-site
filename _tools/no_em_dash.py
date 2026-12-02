@@ -273,7 +273,13 @@ def remaining(raw: str) -> list[str]:
 
 
 def main():
-    mode = sys.argv[1] if len(sys.argv) > 1 else "--check"
+    from _writer_args import WriterParser
+
+    parser = WriterParser()
+    parser.add_argument("--check", dest="modes", action="append_const", const="--check")
+    parser.add_argument("--apply", dest="modes", action="append_const", const="--apply")
+    args = parser.parse_args()
+    mode = args.modes[0] if args.modes else "--check"
     total = conv = 0
     bad = {}
     for p in pages():
@@ -299,4 +305,5 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.dont_write_bytecode = True
     main()

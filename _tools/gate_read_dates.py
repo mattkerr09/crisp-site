@@ -77,13 +77,36 @@ from datetime import date, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
 
+MAX_DAYS, WARN_DAYS = 45, 30
+
+
+def _parse_args(argv=None):
+    from _writer_args import WriterParser
+
+    ap = WriterParser(description="Competitor claim dates: fail past --max-days, warn past --warn-days, fail when undated.",
+                      full_help=True)
+    ap.add_argument("--max-days", type=int, default=MAX_DAYS)
+    ap.add_argument("--warn-days", type=int, default=WARN_DAYS)
+    ap.add_argument("--today", help="YYYY-MM-DD, to plan a refresh")
+    ap.add_argument("--list", action="store_true", help="print every problem, including each known undated claim, and exit 0")
+    ap.add_argument("--claims", action="store_true", help="print every claim set found, page by page, with the date that covers it")
+    ap.add_argument("--oldest", action="store_true", help="print the oldest competitor read date and its page")
+    ap.add_argument("--baseline", action="store_true", help="re-record today's undated claims in claim_dates_baseline.json (deliberate)")
+    ap.add_argument("--site", help=argparse.SUPPRESS)   # for tests: a folder of planted pages instead of the site
+    ap.add_argument("--selftest", action="store_true")
+    return ap.parse_args(argv)
+
+
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+    _args = _parse_args()
+
 SITE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from price_sources import MONEY, OURS  # noqa: E402  Crisp's own figures, from the one place they are listed
 from utc_date import utc_today  # noqa: E402
 BASELINE = Path(__file__).resolve().parent / "claim_dates_baseline.json"
 SECTIONS = ("vs", "learn")          # the first gate's scope; kept for anyone importing it. pages() now reads every public page.
-MAX_DAYS, WARN_DAYS = 45, 30
 
 MONTHS = {m: i for i, m in enumerate(
     ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], start=1)}
@@ -893,17 +916,10 @@ def _write_baseline(res: dict, today: date) -> int:
 
 
 def main(argv: list[str]) -> int:
-    ap = argparse.ArgumentParser(description="Competitor claim dates: fail past --max-days, warn past --warn-days, fail when undated.")
-    ap.add_argument("--max-days", type=int, default=MAX_DAYS)
-    ap.add_argument("--warn-days", type=int, default=WARN_DAYS)
-    ap.add_argument("--today", help="YYYY-MM-DD, to plan a refresh")
-    ap.add_argument("--list", action="store_true", help="print every problem, including each known undated claim, and exit 0")
-    ap.add_argument("--claims", action="store_true", help="print every claim set found, page by page, with the date that covers it")
-    ap.add_argument("--oldest", action="store_true", help="print the oldest competitor read date and its page")
-    ap.add_argument("--baseline", action="store_true", help="re-record today's undated claims in claim_dates_baseline.json (deliberate)")
-    ap.add_argument("--site", help=argparse.SUPPRESS)   # for tests: a folder of planted pages instead of the site
-    ap.add_argument("--selftest", action="store_true")
-    a = ap.parse_args(argv)
+    return _run(_parse_args(argv))
+
+
+def _run(a) -> int:
     if a.selftest:
         return selftest()
     if selftest():
@@ -981,4 +997,4 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1:]))
+    raise SystemExit(_run(_args))

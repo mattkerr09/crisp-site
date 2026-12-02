@@ -326,7 +326,10 @@ def missing(p: Path) -> list[str]:
 
 
 if __name__ == "__main__":
-    if "--check" in sys.argv:
+    sys.dont_write_bytecode = True
+    from _writer_args import flags
+
+    if flags("--check").check:
         bad = {str(p.relative_to(SITE)): m for p in pages() if (m := missing(p))}
         print(f"checked {len(pages())} pages; missing: {bad or 'none'}")
         sys.exit(1 if bad else 0)

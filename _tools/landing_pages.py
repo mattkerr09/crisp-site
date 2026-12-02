@@ -29,6 +29,17 @@ import sys
 from pathlib import Path
 from textwrap import indent
 
+
+def _parse_args(argv=None):
+    from _writer_args import flags
+
+    return flags("--check", "--selftest", argv=argv)
+
+
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+    _args = _parse_args()
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import llms_txt  # noqa: E402
 import sitewide_chrome  # noqa: E402
@@ -378,12 +389,16 @@ for (const [userAgent, expected] of Object.entries(cases)) {
 
 
 def main(argv: list[str]) -> int:
-    if "--selftest" in argv:
+    return _run(_parse_args(argv))
+
+
+def _run(args) -> int:
+    if args.selftest:
         return selftest()
     import de_pages
 
     prepare_facts()
-    check = "--check" in argv
+    check = args.check
     want = pages()
     p404 = SITE / "404.html"
     want[p404] = page404(p404.read_text())
@@ -404,4 +419,4 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1:]))
+    raise SystemExit(_run(_args))

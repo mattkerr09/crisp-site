@@ -22,6 +22,12 @@ import subprocess  # noqa: F401 — kept for callers/tests that stub it
 import sys
 from pathlib import Path
 
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+    from _writer_args import flags
+
+    _args = flags("--check")
+
 import page_dates
 
 SITE = Path(__file__).resolve().parent.parent
@@ -96,12 +102,12 @@ def rewrite(text: str, *, page_at=None, changed_on=None) -> tuple[str, list[str]
     return out, changed
 
 
-def main() -> int:
+def main(check: bool = False) -> int:
     text = SITEMAP.read_text()
     out, changed = rewrite(text)
     total = out.count("<lastmod>")
     urls = out.count("<loc>")
-    if "--check" in sys.argv:
+    if check:
         if changed:
             print(f"sitemap lastmod is stale on {len(changed)} entries:")
             for c in changed[:20]:
@@ -118,4 +124,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(_args.check))
