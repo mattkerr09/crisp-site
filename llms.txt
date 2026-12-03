@@ -51,6 +51,8 @@ Pro adds
 - [Why Topaz ended perpetual licences (and what it costs now)](https://crispvideo.app/learn/why-topaz-ended-perpetual-licences/): Topaz Labs stopped selling perpetual licences on 3 October 2025.
 - [Why VHS tapes degrade, and what can still be recovered](https://crispvideo.app/learn/why-vhs-tapes-degrade/): Magnetic tape loses signal whether you play it or not.
 - [Is it safe to upload family videos to an AI upscaler?](https://crispvideo.app/learn/is-it-safe-to-upload-family-videos-to-an-ai-upscaler/): What online upscalers say about keeping uploads and training AI, what Crisp sent in one measured job, and how to check an app yourself.
+- [realesr-general-x4v3 and WDN in Crisp](https://crispvideo.app/learn/realesr-general-x4v3/): Pick between realesr-general-x4v3 and realesr-general-wdn-x4v3, see which one Crisp runs, and learn how the PyTorch denoise flag differs.
+- [RIFE v4.6 files and the custom frame count error](https://crispvideo.app/learn/rife-v4-6/): See which RIFE v4.6 files work with PyTorch, ONNX, and ncnn.
 
 ## How-to guides
 - [How-to guides for video on a Mac](https://crispvideo.app/how-to/): every guide, by task

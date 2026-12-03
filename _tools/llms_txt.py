@@ -72,7 +72,8 @@ COMPARISONS = ["/vs/topaz-alternative-mac/", "/vs/switch-from-topaz-video-ai-to-
                "/vs/nero-ai-video-upscaler-alternative/",     # SaaSHub lists Crisp as a verified Nero rival (2026-11-24)
                "/vs/dvdfab-enlarger-ai-alternative/"]         # SaaSHub lists Crisp as a verified DVDFab Enlarger AI rival (2026-11-24)
 LEARN = ["/learn/is-topaz-video-ai-free/", "/learn/what-is-ai-video-upscaling/", "/learn/why-topaz-ended-perpetual-licences/",
-         "/learn/why-vhs-tapes-degrade/", "/learn/is-it-safe-to-upload-family-videos-to-an-ai-upscaler/"]
+         "/learn/why-vhs-tapes-degrade/", "/learn/is-it-safe-to-upload-family-videos-to-an-ai-upscaler/",
+         "/learn/realesr-general-x4v3/", "/learn/rife-v4-6/"]
 FOR = ["/for/family-archivists/", "/for/youtubers/"]
 
 
