@@ -9,8 +9,8 @@ from urllib.parse import urljoin, urlsplit
 import xml.etree.ElementTree as ET
 
 from gate_price_words import Document, PRICE, normal
+from product_box import BOX
 from schema_matches_page import blocks
-from sitewide_chrome import FOUNDING_SRC, founding_mount
 from test_measured_answers import visible
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -61,7 +61,6 @@ def main():
 
     sitemap = Counter(node.text for node in ET.parse(ROOT / "sitemap.xml").findall(".//{*}loc"))
     sources = {route: page(route).read_text(encoding="utf-8") for route in PAGES}
-    mount = founding_mount() + "\n" + FOUNDING_SRC
     for route, (terms, parent) in PAGES.items():
         raw = sources[route]
         nodes = list(Document(raw).root.walk())
@@ -93,8 +92,11 @@ def main():
         assert sitemap[ORIGIN + route] == 1, (route, "sitemap")
         assert links(raw, route)[parent] == 1, (route, parent)
         assert links(page(parent).read_text(encoding="utf-8"), parent)[route] == 1, (parent, route)
-        assert f"<body>\n{mount}" in raw, (route, "founding mount")
-        assert not PRICE.search(unescape(raw.replace(mount, "", 1))), (route, "currency amount")
+        assert not any("data-founding" in node.attrs for node in nodes), (route, "founding mount")
+        assert "/founding.js" not in raw and "FOUNDINGCRISP" not in raw, (route, "founding script or code")
+        boxes = Counter(BOX.findall(raw))
+        assert boxes == {"top": 1, "end": 1}, (route, boxes)
+        assert not PRICE.search(unescape(BOX.sub("", raw))), (route, "currency amount outside product boxes")
         if route == COMPARISON:
             tables = [node for node in block.walk() if node.tag == "table"]
             assert len(tables) == 2, (route, "expected top-first and bottom-first tables")
