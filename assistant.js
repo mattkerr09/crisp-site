@@ -56,6 +56,7 @@
       log = root.querySelector(".kcw-log"), form = root.querySelector(".kcw-form"),
       input = form.querySelector("input"), close = root.querySelector(".kcw-x");
   var turns = [];
+  var narrow, heroInView = false;
 
   function say(role, text) {
     var d = document.createElement("div");
@@ -64,19 +65,29 @@
     log.appendChild(d);
     log.scrollTop = log.scrollHeight;
   }
+  function updateLauncher() {
+    var hide = narrow && narrow.matches && heroInView && panel.hidden;
+    host.style.visibility = hide ? "hidden" : "";
+  }
   function open(v) {
     panel.hidden = !v; btn.hidden = v;
+    updateLauncher();
     if (v) { input.focus(); if (!turns.length) say("assistant", "Ask me anything about the product, the price, or the licence."); }
   }
   btn.addEventListener("click", function () { open(true); });
 
-  var heroCta = document.querySelector(".hero .cta");
-  if (heroCta && window.IntersectionObserver && window.matchMedia) {
-    var narrow = window.matchMedia("(max-width:640px)");
-    new IntersectionObserver(function (es) {
-      var hide = narrow.matches && es[0].isIntersecting && panel.hidden;
-      host.style.visibility = hide ? "hidden" : "";
-    }).observe(heroCta);
+  var hero = document.querySelector(".hero");
+  if (hero && window.IntersectionObserver && window.matchMedia) {
+    narrow = window.matchMedia("(max-width:640px)");
+    var bounds = hero.getBoundingClientRect();
+    heroInView = bounds.bottom > 0 && bounds.top < window.innerHeight;
+    updateLauncher();
+    new IntersectionObserver(function (entries) {
+      heroInView = entries[0].isIntersecting;
+      updateLauncher();
+    }).observe(hero);
+    if (narrow.addEventListener) narrow.addEventListener("change", updateLauncher);
+    else narrow.addListener(updateLauncher);
   }
   close.addEventListener("click", function () { open(false); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) open(false); });
