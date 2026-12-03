@@ -262,7 +262,8 @@ class LanguagePages:
                   '</div></footer>')
         source = re.sub(r'<footer>.*?</footer>', lambda m: footer, source, flags=re.S)
         # founding.js inserts English sentences. Localized offers use data-until.
-        return source.replace(landing.sitewide_chrome.founding_tag() + '\n', '')
+        bar = landing.sitewide_chrome.founding_tag()
+        return source.replace(bar + '\n', '') if bar else source
 
     def refresh_boxes(self, source: str, name: str, f: dict) -> str:
         # Strip old wrappers before matching, so a second run is byte-for-byte stable.

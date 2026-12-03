@@ -128,7 +128,7 @@ class Sale:
         self.state = json.loads(state_file.read_text())["sale"]
         self.end = sale_clock.parse(self.state["ends"])
         home = (site / "index.html").read_text(encoding="utf-8")
-        mount = llms_txt.one(r"(<div data-founding[^>]*>)", home, "the founding mount")
+        mount = llms_txt.read_founding_mount(home, site)
         crisp = llms_txt.mount_prices(mount)
         code = llms_txt.one(r'data-code="([^"]+)"', mount, "data-code")
         if crisp["ends"] != self.state["ends"] or code != self.state["code"] or not 0 < crisp["now"] < crisp["price"]:
@@ -291,19 +291,30 @@ class Rewrite:
         doc = Document(self.source)
         self.lang = self.sale.lang_for(doc)
 
+        def remove_bar_node(node, kind):
+            line_end = re.match(r"\r?\n", self.source[node.end:node.end + 2])
+            self.add(node.start, node.end + (line_end.end() if line_end else 0), "")
+            self.count(kind)
+
         def visit(node, in_head=False):
             in_head = in_head or node.tag == "head"
             attrs = node.attrs
             raw = self.source[node.open_end:node.close_start]
+            if node.tag == "div" and "data-founding" in attrs:
+                remove_bar_node(node, "sale bar mount")
+                return
             if node.tag == "script":
                 if attrs.get("type") == "application/ld+json":
                     self.add(node.open_end, node.close_start, self.json(raw, node.open_end, "JSON-LD copy"))
                 elif raw.startswith(sitewide_chrome.INLINE_START):
                     if raw == self.sale.inline_script:
-                        self.add(node.start, node.end, sitewide_chrome.FOUNDING_SRC)
-                        self.count("inline sale bar")
+                        remove_bar_node(node, "inline sale bar")
                     else:
                         self.flag("unrecognized inline sale bar", node.start)
+                elif attrs.get("src") == "/founding.js":
+                    remove_bar_node(node, "external sale bar script")
+                elif sitewide_chrome.is_founding_script(attrs.get("src"), raw):
+                    self.flag("unrecognized inline sale bar", node.start)
                 else:
                     self.check(raw, node.open_end)
                 return
@@ -328,7 +339,7 @@ class Rewrite:
                 crisp_sale = self.sale.crisp_sentences[self.lang]
                 note = self.sale.notes[self.lang]
                 classes = (attrs.get("class") or "").split()
-                protected = set(attrs) & {"data-founding", "data-founding-copy", "data-sale-countdown", "data-launch-price"}
+                protected = set(attrs) & {"data-founding-copy", "data-sale-countdown", "data-launch-price"}
                 if not COMMENT.search(raw) and not protected and (
                         cleaned == note or (set(classes) & {"pbox-found", "founding-note"} and
                                             cleaned in {crisp_sale, crisp_sale + " " + note})):

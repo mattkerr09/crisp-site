@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Check the sale mounts and refuse expired sale copy.
+"""Check sale facts and refuse expired sale copy and markup.
 
 The reviewed CEO sale record in december_prices.json is checked offline. The job
 forbids network access. It records an unlimited sale, ending 2026-12-03T07:59:59Z.
-The engine reader separately checks its LAUNCH_ENDS against the homepage mount.
+When the home page has no mount, the engine supplies prices and verifies the end.
 Browser expiry hides sale notes and restores regular prices without a deploy;
 this gate also refuses stale static sale copy after that instant.
 
@@ -22,7 +22,10 @@ import sys
 import tempfile
 from pathlib import Path
 
+from gate_price_words import Document
+from llms_txt import MOUNT_OPEN, founding_mount_from_facts
 import sale_clock
+from sitewide_chrome import has_bar, is_founding_script
 
 SITE = Path(__file__).resolve().parent.parent
 STATE = SITE / "_tools" / "december_prices.json"
@@ -40,21 +43,37 @@ _DROP = re.compile(r"<!--.*?-->|<script.*?</script>|<style.*?</style>|<head.*?</
 
 def mount(site: Path) -> dict:
     home = (site / "index.html").read_text(encoding="utf-8")
-    m = re.search(r"<div data-founding[^>]*>", home)
-    if not m:
-        raise SystemExit("gate_founding: the home page has no founding mount")
-    attrs = dict(re.findall(r'data-([a-z-]+)="([^"]*)"', m.group(0)))
-    return attrs
+    m = re.search(MOUNT_OPEN, home)
+    markup = m.group(0) if m else founding_mount_from_facts(site)
+    return dict(re.findall(r'data-([a-z-]+)="([^"]*)"', markup))
 
 
-def visible(path: Path) -> str:
-    s = _DROP.sub(" ", path.read_text(encoding="utf-8", errors="replace"))
+def visible(source: str) -> str:
+    s = _DROP.sub(" ", source)
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s)))
 
 
 def pages(site: Path) -> list[Path]:
     out = [p for p in site.rglob("*.html") if not p.relative_to(site).as_posix().startswith(("_", "."))]
     return sorted(out)
+
+
+def expired_markup(source: str, code: str | None, sale_amount: re.Pattern | None) -> list[str]:
+    hits = []
+    decoded = html.unescape(source)
+    if code and code in decoded:
+        hits.append("sale code")
+    for attr in ("data-now", "data-code"):
+        if re.search(rf"\b{attr}\s*=", decoded, re.I):
+            hits.append(attr)
+    nodes = list(Document(source).root.walk())
+    if has_bar(source) or any(n.tag == "div" and "data-founding" in n.attrs for n in nodes):
+        hits.append("founding mount")
+    if any(n.tag == "script" and is_founding_script(n.attrs.get("src"), n.text()) for n in nodes):
+        hits.append("founding script")
+    if sale_amount and any(sale_amount.search(value) for n in nodes for value in n.attrs.values() if value):
+        hits.append("sale price in an attribute")
+    return hits
 
 
 def problems(site: Path, now: dt.datetime, state: dict | None) -> tuple[list[str], list[str]]:
@@ -85,6 +104,8 @@ def problems(site: Path, now: dt.datetime, state: dict | None) -> tuple[list[str
     else:
         notes.append("no live count (worker unreachable and no ops JSON): only the date switch is checked")
     ended = now >= end
+    if not ended and not has_bar((site / "index.html").read_text(encoding="utf-8")):
+        bad.append("the home page has no founding mount")
     if not (ended or used_up):
         days = (end - now).total_seconds() / 86400
         if days <= 7:
@@ -95,15 +116,22 @@ def problems(site: Path, now: dt.datetime, state: dict | None) -> tuple[list[str
     needles = [n for n in (code, price and f"{price}", "Founding price", "founding buyers", "founding price",
                            "Black Friday", "Launch price", "launch price", "Einführungspreis", "発売記念価格",
                            "Preço de lançamento", "Precio de lanzamiento") if n]
+    amount = re.escape(price.lstrip("$")).replace(r'\.', '[.,]') if price else None
+    sale_amount = re.compile(rf"(?<![\d.,]){amount}(?!\d|[.,]\d)") if amount else None
     for p in pages(site):
-        text = visible(p)
+        source = p.read_text(encoding="utf-8", errors="replace")
+        text = visible(source)
         hit = [n for n in needles if n in text]
         if hit:
             bad.append(f"{p.relative_to(site).as_posix()}: still shows the founding offer ({why}): {hit[:3]}")
+        if ended and (markup := expired_markup(source, code, sale_amount)):
+            bad.append(f"{p.relative_to(site).as_posix()}: still carries expired sale markup: {', '.join(markup)}")
     return bad, notes
 
 
 def selftest() -> bool:
+    from sale_test_facts import sale_engine
+
     with tempfile.TemporaryDirectory() as d:
         site = Path(d)
         mount_html = ('<div data-founding data-code="CODEX" data-then="$129" data-now="$64.50" data-first="24" '
@@ -120,7 +148,8 @@ def selftest() -> bool:
         for label in ("Black Friday sale", "Black Friday セール", "Promoção Black Friday",
                       "Oferta de Black Friday", "Launch price", "launch price", "Einführungspreis"):
             (site / "index.html").write_text(f"<html><body>{mount_html}<p>{label}</p></body></html>")
-            labels.append(bool(problems(site, dt.datetime(2026, 11, 26, tzinfo=dt.timezone.utc), live)[0]))
+            bad, _ = problems(site, dt.datetime(2026, 11, 26, tzinfo=dt.timezone.utc), live)
+            labels.append(any("still shows the founding offer" in problem for problem in bad))
         no_end_mount = mount_html.replace(' data-ends="2026-11-25T01:26:00Z"', "")
         (site / "index.html").write_text("<html><body>" + no_end_mount + "</body></html>")
         no_end = problems(site, dt.datetime(2026, 11, 1, tzinfo=dt.timezone.utc), None)[0]
@@ -133,8 +162,34 @@ def selftest() -> bool:
         end = dt.datetime.fromisoformat(sale_end.replace("Z", "+00:00"))
         sale_before = problems(site, end - dt.timedelta(seconds=1), sale)[0]
         sale_after = problems(site, end, sale)[0]
-    return (not before and bool(after) and bool(sold) and bool(wrong) and bool(no_end) and all(labels)
-            and not sale_before and bool(sale_after))
+        # The valid home supplies facts while each hidden form is checked on its own page.
+        (site / "index.html").write_text(
+            f'<div data-founding data-code="FOUNDINGCRISP" data-now="$9.99" data-then="$29" data-ends="{sale_end}"></div>')
+        path = site / "fixture.html"
+        hidden = []
+        for markup, reason in (
+            ('<div data-founding></div>', 'founding mount'),
+            ("<script src='/founding.js'></script>", 'founding script'),
+            ('<script>window.__kcFounding = true;</script>', 'founding script'),
+            ('<p data-now="old"></p>', 'data-now'),
+            ('<p data-code="other"></p>', 'data-code'),
+            ('<p title="FOUNDINGCRISP"></p>', 'sale code'),
+            ('<p data-price="&#36;9.99"></p>', 'sale price in an attribute'),
+        ):
+            path.write_text(markup)
+            bad, _ = problems(site, end, sale)
+            hidden.append(any(problem.startswith('fixture.html:') and reason in problem for problem in bad))
+        path.write_text('<p data-full-price="$29" data-launch-price data-until="2026-12-03T07:59:59Z">$29</p>'
+                        '<span data-sale-countdown data-founding-copy hidden></span><p data-price="$19.99"></p>')
+        (site / "index.html").write_text('<p>Crisp Pro is $29.</p>')
+        (site / "_tools").mkdir()
+        (site / "_tools" / "december_prices.json").write_text(json.dumps({"sale": sale}))
+        with sale_engine():
+            clean = not problems(site, end, sale)[0]
+    return (not before and any("still shows the founding offer" in p for p in after)
+            and bool(sold) and bool(wrong) and bool(no_end) and all(labels)
+            and not sale_before and any("still shows the founding offer" in p for p in sale_after)
+            and all(hidden) and clean)
 
 
 def main(argv: list[str]) -> int:
@@ -160,6 +215,9 @@ def main(argv: list[str]) -> int:
             print(f"  ✗ {b}")
         return 1
     m = mount(SITE)
+    if now >= sale_clock.parse(m["ends"]):
+        print(f"founding: the sale ended on {m['ends']}. No page carries the mount, the script or the code.")
+        return 0
     who = f"for the first {m.get('first')} buyers" if m.get("first") else "for everyone"
     print(f"founding: {m.get('code')} {m.get('now')} {who}, then {m.get('then') or m.get('was')}, live until {m.get('ends')}; "
           f"no stale founding copy")

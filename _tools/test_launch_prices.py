@@ -22,8 +22,10 @@ def shipped_surfaces(active):
     """Every visible sale sentence must have a browser expiry path."""
     from gate_price_words import Document, normal
     import sitewide_chrome
-    home_mount = next(node.attrs for node in Document(llms_txt.read('/')).root.walk()
-                      if 'data-founding' in node.attrs)
+    home_mount = next((node.attrs for node in Document(llms_txt.read('/')).root.walk()
+                       if 'data-founding' in node.attrs), None)
+    if active:
+        assert home_mount is not None, 'home has no sale mount'
     surfaces = []
     for path in sorted(llms_txt.SITE.rglob('index.html')):
         if '_tools' in path.parts:
@@ -49,15 +51,21 @@ def shipped_surfaces(active):
         prices = [dict(text=normal(node.text()), full=node.attrs['data-full-price'])
                   for node in doc.root.walk() if 'data-launch-price' in node.attrs]
         mount = next((node.attrs for node in doc.root.walk() if 'data-founding' in node.attrs), None)
-        if mount:
+        localized_expiry = 'data-price-ends' in source
+        if active and mount:
             assert mount == home_mount, f'{path}: sale mount differs from home'
-            assert sitewide_chrome.founding_tag() in source, f'{path}: sale script or mount differs from the generator'
+            tag = sitewide_chrome.founding_tag()
+            assert tag and tag in source, f'{path}: sale script or mount differs from the generator'
+        if not active:
+            assert not sitewide_chrome.has_founding_markup(source), f'{path}: founding markup after the sale'
         if prices:
-            assert mount or 'data-price-ends' in source
-            if not active:
+            if active:
+                assert mount or localized_expiry
+            else:
                 assert all(p['text'] == p['full'] for p in prices), f'{path}: stale static price'
             no_bar = any('data-no-sale-bar' in n.attrs for n in doc.root.walk() if n.tag == 'body')
-            surfaces.append(dict(name=str(path.relative_to(llms_txt.SITE)), prices=prices, mount=mount, noBar=no_bar))
+            surfaces.append(dict(name=str(path.relative_to(llms_txt.SITE)), prices=prices, mount=mount,
+                                 noBar=no_bar, localizedExpiry=localized_expiry))
     return surfaces
 
 
@@ -159,7 +167,7 @@ for (const surface of surfaces) for (const now of (active ? [end - 1, end, end +
   };
   if (surface.mount) vm.runInNewContext(script, {window: {__kcNow: now, addEventListener() {}, setInterval() { return 1; }, clearInterval() {}},
     document, localStorage: {getItem: () => null}, Date});
-  else vm.runInNewContext(german, {document, Date: {now: () => now, parse: Date.parse}});
+  else if (surface.localizedExpiry) vm.runInNewContext(german, {document, Date: {now: () => now, parse: Date.parse}});
   if (surface.noBar && root.innerHTML) throw Error(surface.name + ': sale bar should be disabled');
   prices.forEach((p, i) => {
     const expected = now < end ? surface.prices[i].text : surface.prices[i].full;

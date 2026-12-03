@@ -434,7 +434,7 @@ def check() -> int:
         notices = [n for n in doc.elements('p') if n.attrs.get('class') == 'app-language']
         if len(notices) != 1 or normal(notices[0].text()) != generator.words.APP_LANGUAGE:
             fail(path, 'app-language notice differs from strings')
-        if '/founding.js' in source or 'data-founding' in source:
+        if '/founding.js' in source or 'data-founding' in source or 'window.__kcFounding' in source:
             fail(path, 'English founding bar is present')
         day = int(entry['published'].rsplit('-', 1)[1])
         month = 'novembro' if lang == 'pt-br' else 'noviembre'

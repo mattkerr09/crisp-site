@@ -6,7 +6,7 @@ pointing an AI at the pages it should cite, with every claim from the factbase a
 
 NOTHING HERE IS TYPED TWICE. Each fact is read from the file that already has to be true:
   price ............ ../backend/crisp_engine/entitlement.py PRICE_USD / FOUNDING_OFF_USD
-  founding offer ... index.html's founding mount (data-then / data-now / data-code / data-first)
+  founding offer ... the home mount when present, otherwise engine prices and the reviewed sale record
   pay in four ...... index.html's CRISP_BNPL_LIVE flag and its instalment note — omitted entirely while dark
   macOS / chip ..... index.html's JSON-LD operatingSystem / processorRequirements
   Macs per licence . legal/terms "up to N Macs at a time"
@@ -44,12 +44,12 @@ if __name__ == "__main__":
     _args = flags("--check", "--print")
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import sitewide_chrome  # noqa: E402
 import sale_clock
 
 SITE = Path(__file__).resolve().parents[1]
 ENGINE = SITE.parent / "backend" / "crisp_engine" / "entitlement.py"
 BASE = "https://crispvideo.app"
+MOUNT_OPEN = r'<div data-founding(?=[\s>])[^>]*>'
 
 HOWTOS = [
     "/how-to/restore-old-film-footage-mac/",
@@ -94,6 +94,43 @@ def money(d: Decimal) -> str:
 def engine_amount(engine: str, name: str) -> Decimal:
     return Decimal(one(rf"(?m)^{name}\s*=\s*(?:Decimal\([\"'])?(\d+(?:\.\d+)?)[\"']?\)?[ \t]*(?:#[^\n]*)?$",
                        engine, name))
+
+
+def engine_source() -> str:
+    try:
+        return ENGINE.read_text()
+    except OSError as error:
+        raise SystemExit(f"llms_txt: required engine facts are unavailable at {ENGINE}: {error}. No price fallback.") from error
+
+
+def engine_sale_end(engine: str) -> str:
+    return one(r'(?m)^LAUNCH_ENDS\s*=\s*"([0-9T:\-]+Z)"', engine, "LAUNCH_ENDS")
+
+
+def founding_mount_from_facts(site: Path, engine: str | None = None) -> str:
+    """Build the former mount for readers when the home page has no mount."""
+    if engine is None:
+        engine = engine_source()
+    ends = engine_sale_end(engine)
+    state_file = site / "_tools" / "december_prices.json"
+    try:
+        state = json.loads(state_file.read_text())["sale"]
+        recorded_end, code = state["ends"], state["code"]
+    except (OSError, ValueError, KeyError) as error:
+        raise SystemExit(f"llms_txt: required reviewed sale facts are unavailable at {state_file}: {error}") from error
+    if recorded_end != ends:
+        raise SystemExit(f"llms_txt: the reviewed sale ends at {recorded_end}, but LAUNCH_ENDS is {ends}")
+    price = engine_amount(engine, "PRICE_USD")
+    now = price - engine_amount(engine, "FOUNDING_OFF_USD")
+    first = f' data-first="{state["total"]}"' if state.get("total") is not None else ""
+    return (f'<div data-founding data-code="{code}" data-now="{money(now)}" data-then="{money(price)}"'
+            f'{first} data-ends="{ends}"></div>')
+
+
+def read_founding_mount(home: str, site: Path, engine: str | None = None) -> str:
+    pattern = f"({MOUNT_OPEN})"
+    source = home if re.search(pattern, home) else founding_mount_from_facts(site, engine)
+    return one(pattern, source, "the founding mount")
 
 
 #: WHICH FREE EXPORTS ARE CAPPED (CEO decision 2026-10-13; the engine's list is freetier.CAPPED_TASKS, tests/test_the_site_states_the_free_export_cap.py
@@ -295,14 +332,11 @@ def speed_note(os_line: str, link: bool = True) -> str:
 
 def facts() -> dict:
     home = read("/")
-    try:
-        engine = ENGINE.read_text()
-    except OSError as error:
-        raise SystemExit(f"llms_txt: required engine facts are unavailable at {ENGINE}: {error}. No price fallback.") from error
+    engine = engine_source()
     regular = engine_amount(engine, "PRICE_USD")
     now = regular - engine_amount(engine, "FOUNDING_OFF_USD")
     price = regular
-    mount = one(r"(<div data-founding[^>]*>)", home, "the founding mount")
+    mount = read_founding_mount(home, SITE, engine)
     published = mount_prices(mount)
     f = {
         "price": price,
@@ -339,7 +373,7 @@ def facts() -> dict:
         raise SystemExit(f"llms_txt: the sale bar's sale price {mount_now} is not PRICE_USD - FOUNDING_OFF_USD {now}")
     if not 0 < now < price:
         raise SystemExit("llms_txt: expected sale price < regular price")
-    ends = one(r'(?m)^LAUNCH_ENDS\s*=\s*"([0-9T:\-]+Z)"', engine, "LAUNCH_ENDS")
+    ends = engine_sale_end(engine)
     if f["ends"] != ends:
         raise SystemExit(f"llms_txt: the founding bar's end {f['ends']} is not LAUNCH_ENDS {ends}")
     if f["bnpl"]:
@@ -472,6 +506,8 @@ def link(rel: str, note: str | None = None) -> str:
 
 
 def build() -> str:
+    from sitewide_chrome import SIBLINGS
+
     f = facts()
     p, now = f["price"], f["now"]
     out = [
@@ -539,7 +575,7 @@ def build() -> str:
         # see sitewide_chrome.SIBLINGS (Bing reads sitewide links between commonly owned sites as a link scheme).
         "## Company",
         link("/about/"),
-        *[f"- [{html.unescape(n)}]({u}): the company behind Crisp" for n, u in sitewide_chrome.SIBLINGS],
+        *[f"- [{html.unescape(n)}]({u}): the company behind Crisp" for n, u in SIBLINGS],
         "",
     ]
     return "\n".join(out)
