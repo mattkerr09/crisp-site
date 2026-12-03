@@ -298,7 +298,9 @@ class ComparedPages(unittest.TestCase):
                     self.assertTrue(target.is_file() or (target / 'index.html').is_file(), href)
                 old = git('show', f'{BASE}:{name}').decode()
                 media = lambda s: re.findall(r'<(?:video|source|img)\b[^>]*>', s)
-                self.assertEqual(media(raw), media(old))
+                # The demo <video>'s aria-label names the recording's version; the re-recorded take (1.0.2210) is the
+                # only change allowed against BASE. Every other attribute of every video/source/img stays pinned.
+                self.assertEqual(media(raw), media(old.replace('Crisp 1.0.2083 restoring', 'Crisp 1.0.2210 restoring')))
                 for video in re.findall(r'<video\b[^>]*>', raw):
                     self.assertIn('muted', video)
                     self.assertNotIn('autoplay', video)
@@ -340,14 +342,20 @@ class ComparedPages(unittest.TestCase):
             'best/image-upscaler-mac/index.html': ('2.6 to 5.2 seconds each', '1.0.1455', '10 October 2026', '17 seconds', '1.0.1458'),
             'best/photo-enhancer-mac/index.html': ('0.4 to 2.9 dB closer to the clean original than the Upscale photo button',
                                                   '1.0.1460', '11 October 2026', 'not a comparison against the apps'),
-            'best/ai-video-enhancer-mac/index.html': ('1.50×', 'Max results on selected clips', 'not a promise', '1.0.2083'),
+            'best/ai-video-enhancer-mac/index.html': ('1.50×', 'Max results on selected clips', 'not a promise', '1.0.2210'),
         }
         for name, figures in checks.items():
             text = prose(self.pages[name])
             original = prose(git('show', f'{BASE}:{name}').decode())
             for figure in figures:
                 self.assertIn(figure, text, name)
-                if re.search(r'\d', figure) and figure != '10 October 2026':
+                if figure == '1.0.2210':
+                    # The version the home demo shows, not a measurement: the demo was re-recorded on 1.0.2210
+                    # after BASE (the page clock set past the sale, 2026-12-01), so it cannot exist at BASE. It is
+                    # pinned instead to the home recording's own caption, and BASE must still name the old take.
+                    self.assertIn('Crisp 1.0.2210 opens empty', (ROOT / 'index.html').read_text(), 'home caption')
+                    self.assertIn('1.0.2083', original, 'the earlier take must exist at base')
+                elif re.search(r'\d', figure) and figure != '10 October 2026':
                     self.assertIn(figure, original, 'measurement must exist at base')
         measured.check_answer(self.pages[PAGES[1]], measured.PAGES[PAGES[1]])
 

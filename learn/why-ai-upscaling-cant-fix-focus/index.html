@@ -22,128 +22,13 @@
 <meta name="twitter:description" content="Upscalers reconstruct detail from detail that survived. A soft-focus shot has none to work from, so what comes back is invention.">
 <meta name="twitter:image" content="https://crispvideo.app/og.png?v=20261102">
 <link rel="stylesheet" href="/style.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Why AI upscaling can't rescue a shot that missed focus","description":"Upscalers reconstruct detail from detail that survived. A soft-focus shot has none to work from, so what comes back is invention.","author":{"@type":"Organization","name":"Crisp Video"},"publisher":{"@type":"Organization","name":"Crisp Video"},"datePublished":"2026-08-10","dateModified":"2026-11-23"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Why AI upscaling can't rescue a shot that missed focus","description":"Upscalers reconstruct detail from detail that survived. A soft-focus shot has none to work from, so what comes back is invention.","author":{"@type":"Organization","name":"Crisp Video"},"publisher":{"@type":"Organization","name":"Crisp Video"},"datePublished":"2026-08-10","dateModified":"2026-12-03"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can any tool fix out-of-focus video?","acceptedAnswer":{"@type":"Answer","text":"Nothing recovers the original detail, because it was never recorded. Tools that claim otherwise are generating plausible detail rather than restoring real detail. That can look acceptable on unfamiliar subjects and tends to look wrong on faces you know."}},{"@type":"Question","name":"Why does the sharpened version look strange rather than just sharp?","acceptedAnswer":{"@type":"Answer","text":"Because the fine detail is invented. Your eye is very good at faces specifically, so small errors in the arrangement of features read as uncanny even when you can't articulate what changed. On landscapes or textures the same invention usually passes unnoticed."}},{"@type":"Question","name":"Is a slightly soft shot worth upscaling at all?","acceptedAnswer":{"@type":"Answer","text":"Often yes, if the softness is mild and the resolution is genuinely low. Upscaling addresses resolution, not focus, and a low-resolution in-focus shot has real structure to work from. Just don't expect the upscale to change how sharply focused it looks."}},{"@type":"Question","name":"Does shooting at a higher resolution protect against this?","acceptedAnswer":{"@type":"Answer","text":"It protects against resolution problems, not focus problems. A 4K shot that missed focus contains four times as many pixels of the same blur. Nail focus first; resolution is the easier thing to fix afterwards."}},{"@type":"Question","name":"Does Crisp check whether a shot is in focus before upscaling it?","acceptedAnswer":{"@type":"Answer","text":"No. Crisp refuses several things it genuinely cannot do (softening or defocusing a picture, blurring the whole frame, sharpening without enlarging) and its stabiliser measures your clip and declines when deshaking would make it worse. There is no equivalent check for focus anywhere in the engine. The upscale will run, take the render time and produce a file. Deciding whether the invented detail is acceptable on that particular shot is left to you."}}]}</script>
 <script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Crisp", "item": "https://crispvideo.app/"}, {"@type": "ListItem", "position": 2, "name": "Learn", "item": "https://crispvideo.app/learn/"}, {"@type": "ListItem", "position": 3, "name": "Focus and upscaling", "item": "https://crispvideo.app/learn/why-ai-upscaling-cant-fix-focus/"}]}</script>
 <!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end --></head>
 <body>
 <div data-founding data-code="FOUNDINGCRISP" data-now="$9.99" data-then="$29" data-ends="2026-12-03T07:59:59Z"></div>
-<script>(function () {
-  if (window.__kcFounding) return;
-  window.__kcFounding = true;
-  (function () {
-    var m = document.querySelector("[data-founding]");
-    var ends = m && m.getAttribute("data-ends");
-    var endMs = Date.parse(ends);
-    if (!ends || isNaN(endMs)) return;
-    var timer;
-    var now = function () { return (typeof window.__kcNow === "number") ? window.__kcNow : Date.now(); };
-    window.__kcFoundingEnded = now() >= endMs;
-    var update = function () {
-      var left = endMs - now();
-      var countdowns = document.querySelectorAll("[data-sale-countdown]");
-      if (left <= 0) {
-        window.__kcFoundingEnded = true;
-        var prices = document.querySelectorAll("[data-launch-price]");
-        for (var j = 0; j < prices.length; j++) prices[j].textContent = prices[j].getAttribute("data-full-price");
-        var els = document.querySelectorAll(".pbox-found, .founding-note, [data-founding-copy]");
-        for (var i = 0; i < els.length; i++) els[i].style.display = "none";
-        for (var k = 0; k < countdowns.length; k++) countdowns[k].hidden = true;
-        if (bar) { bar.remove(); publishHeight(); }
-        if (timer) window.clearInterval(timer);
-        return;
-      }
-      var days = Math.floor(left / 86400000);
-      var hours = Math.floor(left % 86400000 / 3600000);
-      var minutes = Math.ceil(left / 60000);
-      var text = left < 3600000 ? minutes + (minutes === 1 ? " minute" : " minutes") :
-        days + (days === 1 ? " day " : " days ") + hours + (hours === 1 ? " hour" : " hours");
-      for (var n = 0; n < countdowns.length; n++) {
-        countdowns[n].textContent = "Sale ends in " + text;
-        countdowns[n].hidden = false;
-      }
-    };
-    var start = function () {
-      update();
-      if (!window.__kcFoundingEnded && typeof window.setInterval === "function") timer = window.setInterval(update, 60000);
-    };
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
-  })();
-  if (window.__kcFoundingEnded) return;
-
-  var KEY  = "kc-founding-dismissed";
-  try {
-    var when = Number(localStorage.getItem(KEY));
-    if (when && ((typeof window.__kcNow === "number") ? window.__kcNow : Date.now()) - when < 7 * 24 * 60 * 60 * 1000) return;
-  } catch (e) {}
-
-  var mount = document.querySelector("[data-founding]");
-  if (!mount) return;
-  if (document.body && document.body.hasAttribute("data-no-sale-bar")) return;
-  var sale = mount.getAttribute("data-now");
-  var full = mount.getAttribute("data-then");
-  var ends = Date.parse(mount.getAttribute("data-ends"));
-  if (!sale || !full || isNaN(ends)) return;
-  var lastDay = new Date(ends).toLocaleDateString("en-US", {
-    timeZone: "America/Los_Angeles", month: "long", day: "numeric"
-  });
-  var copy = ["Black Friday sale", sale + " once through " + lastDay + ". Then " + full + "."].join(": ");
-
-  var bar = document.createElement("div");
-  bar.id = "kc-founding-bar";
-  bar.style.cssText = "position:sticky;top:0;left:0;right:0;z-index:2147482000;width:100%";
-  var root = bar.attachShadow ? bar.attachShadow({ mode: "open" }) : bar;
-
-  root.innerHTML = [
-    '<style>',
-    ':host{all:initial;display:block;color:inherit}',
-    '*{box-sizing:border-box;font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}',
-    '.bar{display:flex;align-items:center;justify-content:center;gap:.55rem;flex-wrap:wrap;',
-    '  padding:.4rem 2.2rem .4rem .9rem;background:#100D08;color:#EDE6D6;',
-    '  font-size:.795rem;line-height:1.3;position:relative;overflow:hidden;',
-    '  border-bottom:1px solid rgba(240,180,41,.22)}',
-    '.bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;',
-    '  background:linear-gradient(90deg,transparent,rgba(240,180,41,.5),transparent)}',
-    '.tag{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.66rem;',
-    '  color:#F0B429;white-space:nowrap;flex:none}',
-    '.dot{width:3px;height:3px;border-radius:50%;background:rgba(237,230,214,.3);flex:none}',
-    '.txt{font-weight:500;white-space:normal;text-align:center}',
-    '.now{font-weight:700;color:#F0B429}',
-    '.x{position:absolute;right:.15rem;top:50%;transform:translateY(-50%);border:0;background:none;',
-    '  cursor:pointer;color:#EDE6D6;opacity:.4;font-size:1rem;line-height:1;min-width:44px;min-height:38px}',
-    '.x:hover{opacity:.9}',
-    '@media(max-width:700px){.bar{font-size:.735rem;padding:.38rem 2rem .38rem .6rem;gap:.4rem}',
-    '  .dot{display:none}}',
-    '@media(max-width:480px){.tag{display:none}',
-    '  .bar{flex-wrap:wrap;row-gap:.2rem}.txt{white-space:normal;text-align:center}}',
-    '</style>',
-    '<div class="bar" role="region" aria-label="Black Friday sale">',
-    '  <span class="tag">Crisp Pro</span>',
-    '  <span class="dot"></span>',
-    '  <span class="txt">' + copy + ' The Buy button applies the sale price.</span>',
-    '  <button class="x" type="button" aria-label="Dismiss this offer">&times;</button>',
-    '</div>'
-  ].join("");
-
-  root.querySelector(".x").addEventListener("click", function () {
-    bar.remove();
-    publishHeight();
-    try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
-  });
-
-  function publishHeight() {
-    try { document.documentElement.style.setProperty("--kc-bar-h", (bar.isConnected ? bar.offsetHeight : 0) + "px"); } catch (e) {}
-  }
-  function place() {
-    if (!document.body) return setTimeout(place, 50);
-    document.body.insertBefore(bar, document.body.firstChild);
-    if (mount) mount.remove();
-    publishHeight();
-    window.addEventListener("resize", publishHeight);
-    if (window.ResizeObserver) new ResizeObserver(publishHeight).observe(bar);
-  }
-  place();
-})();</script>
+<script src="/founding.js" defer></script>
 <nav><div class="wrap nav-inner">
   <a class="nav-brand" href="https://crispvideo.app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/></svg> Crisp Video</a>
   <a class="btn" data-track="nav-download" href="https://crispvideo.app/download/?src=nav-download">Download</a>
@@ -152,7 +37,7 @@
 <article><div class="wrap">
   <div class="crumb"><a href="https://crispvideo.app/">Crisp</a> &rsaquo; <a href="https://crispvideo.app/learn/">Learn</a> &rsaquo; Focus and upscaling</div>
   <h1>Why AI upscaling can't rescue a shot that missed focus</h1>
-  <div class="updated">Crisp · built in Grand Rapids · published 2026-08-10 · last updated 2026-11-23</div>
+  <div class="updated">Crisp · built in Grand Rapids · published 2026-08-10 · last updated 2026-12-03</div>
 
   <div class="quick"><strong>Quick answer</strong><p class="lede">It can't, and the reason is
   physical: an out-of-focus lens never records the detail, so there is nothing in the file to
@@ -160,7 +45,7 @@
   plausible texture, which is not the texture that was there. Resolution, compression damage and
   noise do respond. Focus doesn't. Crisp will still run the job (it has no focus measurement) so
   the check is yours.</p></div>
-      <aside class="pbox" data-pbox="top"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$29">$9.99</span> once</p><p class="pbox-found">Black Friday sale: $9.99 once through December 2. Then $29. The Buy button applies the sale price.</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-top" href="https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=learn-why-ai-upscaling-cant-fix-focus-pbox-top&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-top-buy" href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/crisp?src=learn-why-ai-upscaling-cant-fix-focus-pbox-top" rel="nofollow">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="learn-why-ai-upscaling-cant-fix-focus-pbox-top-windows" href="https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=learn-why-ai-upscaling-cant-fix-focus-pbox-top-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2193-x64-setup.exe" rel="nofollow">Download Crisp 1.0.2193 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
+      <aside class="pbox" data-pbox="top"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$29">$29</span> once</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-top" href="https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=learn-why-ai-upscaling-cant-fix-focus-pbox-top&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-top-buy" href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/crisp?src=learn-why-ai-upscaling-cant-fix-focus-pbox-top" rel="nofollow">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="learn-why-ai-upscaling-cant-fix-focus-pbox-top-windows" href="https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=learn-why-ai-upscaling-cant-fix-focus-pbox-top-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2193-x64-setup.exe" rel="nofollow">Download Crisp 1.0.2193 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
 
   <p>People try this constantly, and it's worth explaining why it disappoints. You have a shot that
   matters, it's slightly out of focus, and an AI upscaler seems like exactly the tool. You run it, the
@@ -291,7 +176,7 @@
     <li><a href="https://crispvideo.app/learn/what-is-ai-video-upscaling/#what-an-enhancer-does">What a video enhancer does: bigger, cleaner, sharper</a></li>
   </ul>
 
-  <aside class="pbox" data-pbox="end"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$29">$9.99</span> once</p><p class="pbox-found">Black Friday sale: $9.99 once through December 2. Then $29. The Buy button applies the sale price.</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-end" href="https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=learn-why-ai-upscaling-cant-fix-focus-pbox-end&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-end-buy" href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/crisp?src=learn-why-ai-upscaling-cant-fix-focus-pbox-end" rel="nofollow">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="learn-why-ai-upscaling-cant-fix-focus-pbox-end-windows" href="https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=learn-why-ai-upscaling-cant-fix-focus-pbox-end-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2193-x64-setup.exe" rel="nofollow">Download Crisp 1.0.2193 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
+  <aside class="pbox" data-pbox="end"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$29">$29</span> once</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-end" href="https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=learn-why-ai-upscaling-cant-fix-focus-pbox-end&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-end-buy" href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/crisp?src=learn-why-ai-upscaling-cant-fix-focus-pbox-end" rel="nofollow">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="learn-why-ai-upscaling-cant-fix-focus-pbox-end-windows" href="https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=learn-why-ai-upscaling-cant-fix-focus-pbox-end-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2193-x64-setup.exe" rel="nofollow">Download Crisp 1.0.2193 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
 </div></article>
 
 <footer><div class="wrap">
