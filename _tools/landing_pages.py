@@ -189,8 +189,11 @@ def alternates(slug: str) -> str:
                    for lang, route in routes)
 
 
-def page(slug: str, title: str, desc: str, h1: str, lede: str, src: str, buy_first: bool, extra: str = "") -> str:
+def page(slug: str, title: str, desc: str, h1: str, lede: str, src: str, buy_first: bool, extra: str = "",
+         *, show_maker: bool = False) -> str:
     url = f"{llms_txt.BASE}/{slug}/"
+    maker_line = ('  <p class="lede">I&rsquo;m Matthew Kerr, and I make Crisp in Grand Rapids, Michigan.</p>\n'
+                  if show_maker else "")
     bar = sitewide_chrome.founding_tag()
     if bar:
         bar += "\n"
@@ -222,7 +225,7 @@ def page(slug: str, title: str, desc: str, h1: str, lede: str, src: str, buy_fir
 <article><div class="wrap">
   <h1>{h1}</h1>
   <p class="lede">{lede}</p>
-  {box(src, buy_first, platform_swap=True)}{extra}  <p>Everything Pro adds, the licence terms and the answers to the usual questions are on the <a href="{llms_txt.BASE}/#buy">home page</a>.</p>
+{maker_line}  {box(src, buy_first, platform_swap=True)}{extra}  <p>Everything Pro adds, the licence terms and the answers to the usual questions are on the <a href="{llms_txt.BASE}/#buy">home page</a>.</p>
 </div></article>
 
 <footer><div class="wrap">
@@ -255,13 +258,13 @@ def pages() -> dict[Path, str]:
             f"export. Pro is one payment. "
             f"{llms_txt.price_markup(f)} {f['updates'].replace(' included', ' is included').capitalize()}. "
             f'<a href="{BUNDLE_URL}?src=crisp-pricing" rel="nofollow" data-track="pricing-page-bundle">All three apps, Crisp, Check Engine SEO and Outlier. {llms_txt.price_markup(bundle_facts())}</a>',
-            "pricing-page", True, llms_txt.free_pro_html(f["cap"]) + "\n"),
+            "pricing-page", True, llms_txt.free_pro_html(f["cap"]) + "\n", show_maker=True),
         SITE / "download" / "index.html": page(
             "download", "Download Crisp for Mac and Windows",
             f"Download Crisp Video for Mac and Windows. Free to use: enhanced exports up to {f['cap']} seconds, everything else at full length.",
             "Download Crisp for Mac and Windows",
             f"{download_intro} Free to use: {llms_txt.free_tier(f['cap'], '&ldquo;', '&rdquo;')}; Pro removes the mark and the limit.",
-            "download-page", False, speed + MAX_NEEDS),
+            "download-page", False, speed + MAX_NEEDS, show_maker=True),
         # THE ADDRESS ON THE FREE MARK (CEO, 2026-11-05): every free video export carries "crispvideo.app" and, under it,
         # "crispvideo.app/w" (crisp scripts/make_watermark.py). This is that door: what Crisp is, and the download tagged
         # src=watermark, so the visits and downloads the mark sends can be counted.
