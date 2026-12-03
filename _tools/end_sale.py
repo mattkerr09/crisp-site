@@ -47,10 +47,6 @@ NOT_OUR_SALE = {
     "how-to/add-watermark-to-video-mac/index.html": ("Free; Pro $19.99/mo",),
     "how-to/convert-vhs-to-digital-mac/index.html": ("$19.99 per tape in SD, $29.99 in Full HD, $39.99 in 4K, any length",),
     "how-to/reverse-video-mac/index.html": ("Free; Pro $19.99/mo",),
-    "learn/is-topaz-video-ai-free/index.html": (
-        "The sale prices below are what the page showed on that date.",
-        "sale price shown",
-    ),
     "vs/davinci-resolve-super-scale-vs-topaz/index.html": (
         "A sale price can end without notice, so check it before you buy.",
     ),
@@ -58,6 +54,15 @@ NOT_OUR_SALE = {
         "Pro at $4.99 a month, $19.99 a year or $49.99 lifetime",
         "Free with ads; Pro $4.99/mo, $19.99/yr or $49.99 lifetime",
         "InShot Pro is $4.99 a month, $19.99 a year or $49.99 lifetime",
+    ),
+}
+# These rival sale sentences left the live site on 2026-12-03 in job 0931.
+# Mask them for test_reviewed_pages_survive_sale_end.py, which replays commit 97340d61.
+# Skip stale checks for this list. Add live copy to NOT_OUR_SALE.
+RETIRED_NOT_OUR_SALE = {
+    "learn/is-topaz-video-ai-free/index.html": (
+        "The sale prices below are what the page showed on that date.",
+        "sale price shown",
     ),
 }
 SALE_PRICE_CHECK = r"\bsale[\s\-‐‑]+price(\s+check\b)"
@@ -90,7 +95,8 @@ def public_paths(site):
 
 
 def mask_not_our_sale(path, text):
-    for phrase in NOT_OUR_SALE.get(path.as_posix(), ()):
+    name = path.as_posix()
+    for phrase in NOT_OUR_SALE.get(name, ()) + RETIRED_NOT_OUR_SALE.get(name, ()):
         text = text.replace(phrase, " ")
     return text
 
