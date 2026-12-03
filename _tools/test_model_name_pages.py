@@ -59,7 +59,7 @@ class ModelNamePages(unittest.TestCase):
                 self.assertRegex(measured[1], r'<time datetime="\d{4}-\d{2}-\d{2}">')
 
                 self.assertCountEqual(BOX.findall(raw), ["top", "end"], 'Expected one data-pbox of each kind')
-                # The job requires the existing hidden founding mount verbatim.
+                # The founding mount was retired when the sale ended (2026-12-03); strip one if a page still has it.
                 article = BOX.sub("", FOUNDING_MOUNT.sub("", raw, count=1))
                 self.assertNotRegex(unescape(article), CURRENCY)
                 self.assertEqual(link_count(hub, route), 1)
