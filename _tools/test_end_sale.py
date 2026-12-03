@@ -21,6 +21,7 @@ import llms_txt
 import page_dates
 import sale_clock
 import sitemap_dates
+import sitewide_chrome
 
 TEXT_SUFFIXES = {".html", ".txt", ".json", ".js", ".xml", ".css"}
 PRICE_TESTS = ("test_december_prices.py", "test_free_copy.py", "test_launch_prices.py", "test_home_proof.py")
@@ -110,6 +111,7 @@ def static_checks(site, sale, before):
         relative = path.relative_to(site)
         text = COMMENT.sub("", path.read_text(encoding="utf-8"))
         if path.suffix == ".html":
+            assert not sitewide_chrome.has_founding_markup(text), f"{relative} still carries founding markup"
             doc = Document(text)
             local = sale.languages.get(sale.lang_for(doc))
             once = local.words.BOX["once"] if local else "once"
@@ -124,12 +126,6 @@ def static_checks(site, sale, before):
                 amount, unit = node.children[:2]
                 assert amount.attrs.get("class") == "pbox-amt" and amount.text() == expected_price, message
                 assert unit.raw == f" {once}", message
-            # The hidden runtime mount is the source for the expiry switch.
-            crisp = sale.products["crisp"]
-            old = llms_txt.money(crisp["now"])
-            mount = re.compile(r"<div data-founding\b[^>]*></div>")
-            text = mount.sub(lambda match: match[0].replace(f' data-now="{old}"', "")
-                             .replace(f' data-code="{sale.state["code"]}"', ""), text)
         match = sale.banned.search(mask_not_our_sale(relative, unescape(text)))
         assert match is None, f"{relative} still contains {match.group() if match else ''}"
         if path.suffix == ".json":
@@ -230,6 +226,16 @@ def split_checks(sale):
                 assert after == source.replace(line, expected), (lang, slug, after)
 
 
+def bar_checks(site, sale):
+    mount = llms_txt.read_founding_mount((site / "index.html").read_text(), site) + "</div>"
+    for script in (f"<script>{sale.inline_script}</script>", sitewide_chrome.FOUNDING_SRC,
+                   '<script src="/founding.js"></script>'):
+        source = f"<body>\n{mount}\n{script}\n<p>Regular copy.</p>\n</body>\n"
+        update = Rewrite(sale, Path("bar-test.html"), source)
+        assert update.run() == "<body>\n<p>Regular copy.</p>\n</body>\n"
+        assert not update.unknown, update.unknown
+
+
 def main():
     source_sale = Sale(SITE)
     end = source_sale.end
@@ -243,6 +249,7 @@ def main():
         allowed_before = {file: (site / file).read_bytes() for file in NOT_OUR_SALE}
         family_before = (site / FAMILY_PAGE).read_text(encoding="utf-8")
         split_checks(sale)
+        bar_checks(site, sale)
         before_hash = {path: content_hash.hash_of(path.read_text(encoding="utf-8"))
                        for path in public_paths(site) if path.name == "index.html"}
         original = hashes(site)
@@ -283,7 +290,7 @@ def main():
             ("gate_privacy_words.py", ()),
             ("shipped_comments.py", ("--check",)),
         ):
-            run(site, script, *options, today=later if script in {"de_pages.py", "gate_de.py"} else None)
+            run(site, script, *options, today=later if script in {"de_pages.py", "gate_de.py", "gate_price_words.py"} else None)
         clean = hashes(site)
         second = run(site, "end_sale.py", "--apply", "--site", site, "--today", later.isoformat())
         assert "Updated 0 files." in second and hashes(site) == clean, "second apply changed a file"

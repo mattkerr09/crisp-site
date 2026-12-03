@@ -173,7 +173,9 @@ def json_problems(value, in_offer=False) -> list[str]:
     return bad
 
 
-def problems(site: Path, allowlist=RIVAL_QUOTES) -> list[str]:
+def problems(site: Path, allowlist=RIVAL_QUOTES, *, sale_active=True) -> list[str]:
+    from sitewide_chrome import is_founding_script
+
     paths = sorted(p for p in site.rglob('*.html')
                    if not any(part.startswith(('.', '_')) or part == 'node_modules'
                               for part in p.relative_to(site).parts[:-1]))
@@ -201,6 +203,9 @@ def problems(site: Path, allowlist=RIVAL_QUOTES) -> list[str]:
             for node in doc.root.walk():
                 if {'data-november', 'data-percent', 'data-sale-copy'} & node.attrs.keys():
                     bad.append(f'{name}: obsolete sale comparison attributes')
+                if not sale_active and ('data-founding' in node.attrs or
+                                        node.tag == 'script' and is_founding_script(node.attrs.get('src'), node.text())):
+                    bad.append(f'{name}: founding markup after the sale')
                 if not PRICE.search(normal(node.text())):
                     continue
                 if node.tag in {'s', 'del'} or STRIKE.search(node.attrs.get('style') or '') or any(matches(node, s) for s in selectors):
@@ -285,7 +290,10 @@ def selftest() -> None:
             page.write_text('<p>' + form + '</p>')
             assert problems(site), f'unapproved strike accepted: {form}'
         page.write_text('<div data-founding data-code="FOUNDINGCRISP"></div>')
-        assert not problems(site), 'internal attributes rejected'
+        assert not problems(site, sale_active=True), 'internal attributes rejected during the sale'
+        assert problems(site, sale_active=False), 'expired founding mount accepted'
+        page.write_text('<script src="/founding.js"></script>')
+        assert not problems(site, sale_active=True) and problems(site, sale_active=False)
         for quote in RIVAL_SALE_QUOTES:
             page.write_text('<p>Topaz Video: $299/yr, ' + quote + '.</p>')
             assert not problems(site), 'dated Topaz sale quote rejected'
@@ -331,7 +339,11 @@ def main() -> int:
     if args.selftest:
         selftest()
         return 0
-    bad = problems(args.site)
+    from gate_founding import mount
+    import sale_clock
+
+    sale_active = sale_clock.now() < sale_clock.parse(mount(args.site)['ends'])
+    bad = problems(args.site, sale_active=sale_active)
     if bad:
         print('\n'.join('FAIL: ' + message for message in bad))
         return 1

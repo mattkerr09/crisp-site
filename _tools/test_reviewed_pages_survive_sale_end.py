@@ -70,11 +70,11 @@ class ReviewedPagesSurviveSaleEnd(unittest.TestCase):
                         expected = round_one.check_reviewed_copy(self, name, source)
                         for text in ("Black Friday", "through December 2"):
                             self.assertFalse(text in expected, f"{name}: still contains {text!r}")
-                        # The tool keeps the hidden mount for the runtime switch.
-                        mounts = re.findall(MOUNT, expected)
-                        self.assertEqual(len(mounts), 1, name)
-                        self.assertIn(' data-now="$9.99"', mounts[0], name)
-                        self.assertEqual(expected.count("$9.99"), 1, name)
+                        # The tool removes the hidden mount and its script once the sale ends.
+                        self.assertEqual(re.findall(MOUNT, expected), [], name)
+                        self.assertNotIn("$9.99", expected, name)
+                        self.assertNotIn("/founding.js", expected, name)
+                        self.assertNotIn("FOUNDINGCRISP", expected, name)
 
                 self.reject_edit(site, sale, "c. Non-sale word edit",
                                  ">blurry or pixelated video</span></h1>",

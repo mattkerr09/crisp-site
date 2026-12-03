@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 from faq_jsonld import visible_faq
 from gate_price_words import Document, Node, normal
 from schema_matches_page import blocks, problems, text_of, visible
+import sitewide_chrome
 
 SITE = Path(__file__).resolve().parents[1]
 BASE = 'https://crispvideo.app/'
@@ -134,10 +135,15 @@ class NeroDvdfabComparisonTests(unittest.TestCase):
             self.assertIn(phrase, shown)
 
     def test_price_markup_has_no_unguarded_crisp_price(self):
+        tag = sitewide_chrome.founding_tag()
         for slug, page in self.pages.items():
             with self.subTest(page=slug):
                 self.assertEqual(unguarded_prices(page, self.reference), PAGES[slug]['prices'])
-                self.assertIn(re.search(r'<div data-founding[^>]*></div>', self.reference)[0], page)
+                if tag:
+                    self.assertIn(re.search(r'<div data-founding[^>]*></div>', self.reference)[0], page)
+                else:
+                    self.assertFalse(sitewide_chrome.has_founding_markup(self.reference))
+                    self.assertFalse(sitewide_chrome.has_founding_markup(page))
                 for location in ('top', 'end'):
                     self.assertIn('data-pbox="' + location + '"', page)
 

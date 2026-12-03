@@ -69,8 +69,9 @@ def text_errors(raw):
 
 
 class Attributes(HTMLParser):
-    def __init__(self):
+    def __init__(self, active):
         super().__init__(convert_charrefs=True)
+        self.active = active
         self.errors = []
         self.descriptions = []
 
@@ -89,7 +90,9 @@ class Attributes(HTMLParser):
         if {"data-november", "data-percent", "data-sale-copy"} & attrs.keys():
             self.errors.append("obsolete sale comparison attributes")
         if "data-founding" in attrs:
-            if amounts(attrs.get("data-now", "")) != [Decimal("9.99")]:
+            if not self.active:
+                self.errors.append("expired sale mount")
+            elif amounts(attrs.get("data-now", "")) != [Decimal("9.99")]:
                 self.errors.append("sale mount lost $9.99")
         for key in ("data-ends", "data-price-ends", "data-until"):
             if key in attrs and attrs[key] != ENDS:
@@ -125,7 +128,7 @@ def schema_errors(value, context="", active=True):
 
 def page_errors(raw, active=True, products=None):
     errors = text_errors(raw)
-    attrs = Attributes()
+    attrs = Attributes(active)
     attrs.feed(raw)
     attrs.close()
     errors += attrs.errors
@@ -170,6 +173,8 @@ def selftest():
     assert not page_errors('<meta name="description" content="' + "x" * 165 + '">')
     for attr in ("data-then", "data-full-price", "data-was"):
         assert page_errors(f'<span {attr}="$19">$14.50</span>'), attr
+    mount = '<div data-founding data-now="$9.99"></div>'
+    assert not page_errors(mount) and page_errors(mount, active=False)
     assert page_errors('<script type="application/ld+json">{"@type":"Offer","priceSpecification":{"price":"19.00"}}</script>')
     assert page_errors('<aside class="pbox"><span class="pbox-amt" data-full-price="$29">$9.50</span></aside>')
     assert page_errors('<p>Aiarty costs $165; Crisp costs $19.</p>')
@@ -236,6 +241,7 @@ def facts_checks():
     from unittest.mock import Mock, patch
     import llms_txt
     from sale_test_facts import ENGINE_SOURCE
+    from sitewide_chrome import has_bar
 
     # The exact new names work without the old PRICE_AFTER_LAUNCH_USD alias.
     for source in (ENGINE_SOURCE, ENGINE_SOURCE.replace('= 29\n', '= Decimal("29")\n')
@@ -249,10 +255,16 @@ def facts_checks():
                       'NOVEMBER_PRICE_USD = "unused"\nSALE_PERCENT_OFF = "unused"\n'))):
         assert llms_txt.facts() == facts, "engine comparison fields affected site facts"
 
+    # Keep testing engine disagreement with a published mount even after it retires.
+    read = llms_txt.read
+    home = read('/')
+    if not has_bar(home):
+        home += llms_txt.founding_mount_from_facts(llms_txt.SITE, ENGINE_SOURCE)
     for old, new, message in (('= 19.01\n', '= 9\n', 'sale price'),
                               ('= 29\n', '= 20\n', 'full price'),
                               ('2026-12-03T07:59:59Z', '2026-12-02T07:59:59Z', 'LAUNCH_ENDS')):
-        with patch.object(llms_txt, "ENGINE", Mock(read_text=Mock(return_value=ENGINE_SOURCE.replace(old, new)))):
+        with patch.object(llms_txt, "ENGINE", Mock(read_text=Mock(return_value=ENGINE_SOURCE.replace(old, new)))), \
+                patch.object(llms_txt, "read", side_effect=lambda rel: home if rel == '/' else read(rel)):
             try:
                 llms_txt.facts()
             except SystemExit as error:

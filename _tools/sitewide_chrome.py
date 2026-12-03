@@ -27,6 +27,8 @@ import re
 import sys
 from pathlib import Path
 
+from llms_txt import MOUNT_OPEN, founding_mount_from_facts
+
 SITE = Path(__file__).resolve().parents[1]
 
 MSVALIDATE = '<meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />'
@@ -99,26 +101,36 @@ def is_arm(p: Path) -> bool:
 # page whose copy differs. The mount has no margin: at the top of the page an empty mount (a visitor who closed the bar, or
 # after the offer ends) must take no room. Measured and recorded in ~/ops/launch/crisp/cls-founding-bar-2026-11-10.md.
 FOUNDING_JS = SITE / "founding.js"
-MOUNT = r'<div data-founding[^>]*></div>'
+MOUNT = MOUNT_OPEN + r'</div>'
 INLINE_START = "(function () {\n  if (window.__kcFounding) return;"
 #: any version of the inline bar (a stale copy is replaced by apply())
 FOUNDING_RE = re.compile(MOUNT + r'\n<script>\(function \(\) \{\n  if \(window\.__kcFounding\) return;.*?</script>\n?', re.S)
 #: the earlier placements, migrated by apply(): deferred before </body> (until 10 Nov) and blocking src first in <body> (66a86761)
-FOUNDING_OLD_RE = re.compile(r'\n?' + MOUNT + r'\n<script src="/founding\.js" defer></script>')
 FOUNDING_SRC_RE = re.compile(MOUNT + r'\n<script src="/founding\.js"></script>\n?')
-#: what a page carries once the sale has ended (founding_tag, end_sale.py). Deferred on purpose, decided 1 Dec 2026:
-#: after the end an on-time device draws no bar, so there is nothing to draw before the first paint, and the blocking
-#: form above is the one this file measured as the slowest (87, LCP 4.0 s, against 91 and 3.5 s inline). The 0.069
-#: shift measured for the deferred form came from the bar arriving late; with no bar there is nothing to shift.
-#: founding.js runs the same deferred: it reads document.readyState before it waits for DOMContentLoaded.
-#: mount + this tag is exactly what FOUNDING_OLD_RE matches, so apply() still finds and replaces it.
+#: The deferred pair used to stay in retired pages. Keep the newline before it when retiring it.
 FOUNDING_SRC = '<script src="/founding.js" defer></script>'
+FOUNDING_OLD_RE = re.compile(r'(?P<before>\n?)' + MOUNT + r'\n' + re.escape(FOUNDING_SRC) + r'(?P<after>\n?)')
 BODY_OPEN = re.compile(r'<body[^>]*>\n?')
+REDIRECT_STUB = re.compile(r'<meta\s+http-equiv="refresh"\s+content="0;\s*url=', re.I)
 
 
 def has_bar(s: str) -> bool:
     """The page carries the bar's mount (an inline copy of founding.js reads selectors like [data-founding-copy] too)."""
     return re.search(r'<div data-founding[\s>]', s) is not None
+
+
+def is_founding_script(src: str | None, text: str) -> bool:
+    return src == "/founding.js" or "window.__kcFounding" in text
+
+
+def has_founding_markup(s: str) -> bool:
+    if has_bar(s):
+        return True
+    from gate_price_words import Document
+
+    return any(n.tag == "div" and "data-founding" in n.attrs
+               or n.tag == "script" and is_founding_script(n.attrs.get("src"), n.text())
+               for n in Document(s).root.walk())
 
 
 def founding_script(path: Path | None = None) -> str:
@@ -133,33 +145,42 @@ def founding_script(path: Path | None = None) -> str:
 
 
 def founding_mount() -> str:
-    """The homepage's mount, verbatim: the single place the offer's figures are written."""
+    """Return the home mount verbatim, or rebuild it from the offer's facts."""
     home = (SITE / "index.html").read_text()
-    m = re.search(MOUNT + r'\n<script', home)
-    assert m, "homepage: the founding mount moved; update founding_mount()"
-    return m.group(0)[:-len("\n<script")]
+    if m := re.search(MOUNT, home):
+        return m.group(0)
+    return founding_mount_from_facts(SITE)
 
 
 def founding_tag() -> str:
     import sale_clock
     mount = founding_mount()
     end = sale_clock.parse(re.search(r'data-ends="([^"]+)"', mount).group(1))
-    script = "<script>" + founding_script() + "</script>" if sale_clock.now() < end else FOUNDING_SRC
-    return mount + "\n" + script
+    if sale_clock.now() >= end:
+        return ""
+    return mount + "\n<script>" + founding_script() + "</script>"
 
 
 def founding_first_in_body(s: str) -> bool:
     """The bar's mount + its current inline script are the first thing in <body>, so the bar is drawn before the page below."""
     b = BODY_OPEN.search(s)
-    return bool(b) and s.startswith(founding_tag(), b.end())
+    return bool(b and (tag := founding_tag()) and s.startswith(tag, b.end()))
+
+
+def _strip_founding(s: str, *, ended: bool) -> str:
+    s = FOUNDING_OLD_RE.sub(r'\g<before>' if ended else r'\g<after>', s)
+    for rx in (FOUNDING_SRC_RE, FOUNDING_RE):
+        s = rx.sub("", s)
+    return s
 
 
 def _founding_current(s: str, p: Path) -> str:
     tag = founding_tag()
+    if not tag:
+        return _strip_founding(s, ended=True)
     if s.count(tag) == 1 and founding_first_in_body(s):
         return s
-    for rx in (FOUNDING_OLD_RE, FOUNDING_SRC_RE, FOUNDING_RE):
-        s = rx.sub("", s)
+    s = _strip_founding(s, ended=False)
     assert not has_bar(s), f"{p}: a founding mount this tool does not recognise is still on the page"
     b = BODY_OPEN.search(s)
     assert b and s.count("<body") == 1, f"{p}: expected one <body>"
@@ -243,10 +264,15 @@ def wants_row_headers(p: Path) -> bool:
 
 
 def pages() -> list[Path]:
-    # a redirect stub (instant meta refresh: how a merged page is retired on GitHub Pages) is not a page that carries the chrome
-    stub = re.compile(r'<meta\s+http-equiv="refresh"\s+content="0;\s*url=', re.I)
-    return sorted(p for p in SITE.rglob("*.html") if ".git" not in p.parts and "_tools" not in p.parts
-                  and not stub.search(p.read_text(errors="replace")))
+    # A redirect stub only needs cleanup if it still has founding markup after the sale.
+    out = []
+    for p in SITE.rglob("*.html"):
+        if ".git" in p.parts or "_tools" in p.parts:
+            continue
+        source = p.read_text(errors="replace")
+        if not REDIRECT_STUB.search(source) or (has_founding_markup(source) and not founding_tag()):
+            out.append(p)
+    return sorted(out)
 
 
 def has_footer(s: str) -> bool:
@@ -255,6 +281,12 @@ def has_footer(s: str) -> bool:
 
 def apply(p: Path) -> bool:
     s = o = p.read_text()
+    if REDIRECT_STUB.search(s):
+        if has_founding_markup(s) and not founding_tag():
+            s = _strip_founding(s, ended=True)
+        if s != o:
+            p.write_text(s)
+        return s != o
     if MSVALIDATE not in s:
         m = re.search(r'<meta name="viewport"[^>]*>\n?', s)
         assert m, f"{p}: no viewport meta to anchor the verification tag"
@@ -275,11 +307,12 @@ def apply(p: Path) -> bool:
     # the Download/Buy events, on every page with a body (moved out of the homepage 2026-09-28)
     if "</body>" in s and TRACK not in s:
         s = s.replace("</body>", TRACK + "\n</body>")
-    if language(p):
-        for rx in (FOUNDING_OLD_RE, FOUNDING_SRC_RE, FOUNDING_RE):
-            s = rx.sub("", s)
     if wants_founding(p, s) or p == SITE / "index.html":
         s = _founding_current(s, p)
+    elif has_bar(s):
+        ended = not founding_tag()
+        if ended or language(p):
+            s = _strip_founding(s, ended=ended)
     if wants_row_headers(p):
         s = row_headers(s)
     # the bar and the footer for a PC too; an experiment arm keeps its copy and links as they are
@@ -298,6 +331,8 @@ def apply(p: Path) -> bool:
 def missing(p: Path) -> list[str]:
     s = p.read_text()
     out = []
+    if REDIRECT_STUB.search(s):
+        return ["founding markup after the sale"] if has_founding_markup(s) and not founding_tag() else out
     head = s[:s.find("</head>")] if "</head>" in s else ""
     if head.count(MSVALIDATE) != 1:
         out.append("msvalidate")
@@ -307,14 +342,23 @@ def missing(p: Path) -> list[str]:
         out.append("stale kco footer")
     if "</body>" in s and s.count(TRACK) != 1:
         out.append("track.js")
-    if wants_founding(p, s) and s.count(founding_tag()) != 1:
-        out.append("founding bar")
-    elif wants_founding(p, s) and not founding_first_in_body(s):
-        out.append("founding bar not first in body")
-    if p == SITE / "index.html" and not (s.count(founding_tag()) == 1 and founding_first_in_body(s)):
-        out.append("founding bar on the home page is stale or not first in body")
-    if not wants_founding(p, s) and p != SITE / "index.html" and has_bar(s):
-        out.append("founding bar where it must not be")
+    wants_bar, is_home = wants_founding(p, s), p == SITE / "index.html"
+    has_markup = has_founding_markup(s)
+    if wants_bar or is_home or has_markup:
+        tag = founding_tag()
+        if not tag:
+            if has_markup:
+                out.append("founding markup after the sale")
+        elif wants_bar:
+            if s.count(tag) != 1:
+                out.append("founding bar")
+            elif not founding_first_in_body(s):
+                out.append("founding bar not first in body")
+        elif is_home:
+            if not (s.count(tag) == 1 and founding_first_in_body(s)):
+                out.append("founding bar on the home page is stale or not first in body")
+        elif has_bar(s):
+            out.append("founding bar where it must not be")
     if wants_row_headers(p) and row_headers(s) != s:
         out.append("table rows without row headers")
     if not is_arm(p):
