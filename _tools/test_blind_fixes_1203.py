@@ -20,6 +20,8 @@ class BlindFixes(unittest.TestCase):
         assistant = (SITE / "assistant.js").read_text()
         self.assertRegex(assistant, r'var hero = document\.querySelector\("\.hero"\)')
         self.assertRegex(assistant, r'\.observe\(hero\)')
+        # Touching edges count as intersecting. At #pricing, the hero bottom is 0 on 390 px phones.
+        self.assertRegex(assistant, r'\}\s*,\s*\{\s*rootMargin:\s*"-[1-9]\d*px[^"\n]*"\s*\}\)\.observe\(hero\)')
 
     def test_low_res_does_not_wrap(self):
         self.assertRegex(self.home, r'<h1\b[^>]*>[^\n]*<span class="nowrap">low-res</span>')

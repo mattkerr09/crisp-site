@@ -80,12 +80,12 @@
   if (hero && window.IntersectionObserver && window.matchMedia) {
     narrow = window.matchMedia("(max-width:640px)");
     var bounds = hero.getBoundingClientRect();
-    heroInView = bounds.bottom > 0 && bounds.top < window.innerHeight;
+    heroInView = bounds.bottom > 1 && bounds.top < window.innerHeight;
     updateLauncher();
     new IntersectionObserver(function (entries) {
       heroInView = entries[0].isIntersecting;
       updateLauncher();
-    }).observe(hero);
+    }, { rootMargin: "-1px 0px 0px 0px" }).observe(hero);
     if (narrow.addEventListener) narrow.addEventListener("change", updateLauncher);
     else narrow.addListener(updateLauncher);
   }
