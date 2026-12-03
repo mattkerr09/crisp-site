@@ -34,6 +34,8 @@ def link_count(raw, route):
 class ModelNamePages(unittest.TestCase):
     def test_articles(self):
         hub = (SITE / "learn/index.html").read_text()
+        footer = re.compile(rb"<footer>.*?</footer>", re.S)
+        reference_footer, = footer.findall((SITE / "learn/what-is-frame-interpolation/index.html").read_bytes())
         locs = [node.text for node in ET.parse(SITE / "sitemap.xml").findall(f".//{DATE_NS}loc")]
         for slug, (term, parent) in PAGES.items():
             route = f"/learn/{slug}/"
@@ -41,7 +43,11 @@ class ModelNamePages(unittest.TestCase):
             path = SITE / route.lstrip("/") / "index.html"
             with self.subTest(page=route):
                 self.assertTrue(path.is_file(), f"Missing page {route}")
-                raw = path.read_text()
+                page = path.read_bytes()
+                self.assertEqual(page.count(b"</footer>"), 1, "Expected one footer")
+                self.assertEqual(page.count(b"data-kco"), 1, "Expected one company block")
+                self.assertEqual(footer.findall(page), [reference_footer])
+                raw = page.decode("utf-8")
                 title, = re.findall(r"<title>(.*?)</title>", raw, re.S)
                 h1, = re.findall(r"<h1\b[^>]*>(.*?)</h1>", raw, re.S)
                 self.assertIn(term, visible(title).text)
