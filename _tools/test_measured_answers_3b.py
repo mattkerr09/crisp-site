@@ -27,8 +27,7 @@ PAGES = {
 }
 
 
-# Vendor re-reads of 30 November and 1 December 2026 (crisp/rereads-20261201): the reviewed page with only these
-# dated read changes, sale-price wording and the removed Trustpilot and watermark claims applied.
+# Vendor re-reads of 30 November, 1 December and 3 December 2026.
 REREAD_20261201 = {
     'vs/topaz-alternative-mac/index.html': [   (   'es. For a large catalogue of specialised pro models (Topaz Video lists more than 20, read 2 '
             'November 2026) and plugin pipelines, Topaz still has more, we\'re honest about that."}}\n'
@@ -41,15 +40,16 @@ REREAD_20261201 = {
         ('/a>, read 15 October 2026).', '/a>, read 30 November 2026).'),
         ('/a>, read 19 October 2026) ', '/a>, read 30 November 2026) '),
         ('ear, read 11 Nov 2026)', 'ear, read 30 Nov 2026)'),
-        ('ion (read 15 Oct 2026)</td', 'ion (read 30 Nov 2026)</td'),
+        ("Subscription only: Topaz Video $299/yr, $254 first year in Topaz Video's sale, read 11 Nov 2026, "
+         'or $59/mo; no one-time option (read 15 Oct 2026)',
+         'Subscription only: Topaz Video $299/yr or $59/mo; no one-time option (read 3 Dec 2026)'),
         (   'Watermark-free exports</th><td class="yes">With Pro</td><td class="yes">Yes</td></tr>\n'
             '      <tr><th scope="row">',
             ''),
         ('s re-read 19 October 2026 o', 's re-read 30 November 2026 o'),
         ('s checked 15 October 2026 f', 's checked 30 November 2026 f'),
         (   '399/yr, so &ldquo;more for the suite&rdquo; is $1',
-            "499/yr regular price, $299 first year in Topaz's sale, read 1 Dec 2026, so at regular prices "
-            '&ldquo;more for the suite&rdquo; is $2'),
+            '499/yr, read 3 Dec 2026, so &ldquo;more for the suite&rdquo; is $2'),
         ('d read on 15 October 2026 o', 'd read on 30 November 2026 o'),
         (   '. Trustpilot shows Topaz Labs at 3.7 from 56,621 reviews (<a '
             'href="https://www.trustpilot.com/review/www.topazlabs.com" rel="nofollow">read the same day</a>), a '
@@ -62,7 +62,17 @@ REREAD_20261201 = {
             ' ',
             'es. For a large catalogue of specialised pro models (Topaz Video lists more than 20, read 30 '
             "November 2026) and plugin pipelines, Topaz still has more, we're honest about that.</p>\n"
-            ' ')],
+            ' '),
+        ("Topaz Video is $299 a year, or $254 for the first year in Topaz Video's sale, read 11 Nov 2026,",
+         'Topaz Video is $299 a year, read 3 Dec 2026,'),
+        ("Topaz Video is <strong>$299 a year, or $254 for the first year in Topaz Video's sale, read 11 Nov 2026</strong>",
+         'Topaz Video is <strong>$299 a year, read 3 Dec 2026</strong>'),
+        ("around $299/year, $254 first year in Topaz Video's sale, read 11 Nov 2026 for Video AI",
+         '$299/year for Video AI, read 3 Dec 2026'),
+        ('>topazlabs.com/pricing</a> the same day: '
+         "<strong>Topaz Video is $299/yr, $254 first year in Topaz Video's sale, read 11 Nov 2026</strong>",
+         '>topazlabs.com/pricing</a>: <strong>Topaz Video is $299/yr, read 3 Dec 2026</strong>'),
+        round_two.TOPAZ_PERSONAL_RECEIPT_EDIT],
 }
 
 
