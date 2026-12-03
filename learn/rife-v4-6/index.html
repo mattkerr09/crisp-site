@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
+<title>RIFE v4.6 files and the custom frame count error</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="See which RIFE v4.6 files work with PyTorch, ONNX, and ncnn. Fix the custom frame count error, and see how Crisp uses v4.6.">
+<meta name="theme-color" content="#060810">
+<link rel="canonical" href="https://crispvideo.app/learn/rife-v4-6/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="RIFE v4.6 files and the custom frame count error">
+<meta property="og:description" content="See which RIFE v4.6 files work with PyTorch, ONNX, and ncnn. Fix the custom frame count error, and see how Crisp uses v4.6.">
+<meta property="og:url" content="https://crispvideo.app/learn/rife-v4-6/">
+<meta property="og:site_name" content="Crisp">
+<meta property="og:image" content="https://crispvideo.app/og.png?v=20261102">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RIFE v4.6 files and the custom frame count error">
+<meta name="twitter:description" content="See which RIFE v4.6 files work with PyTorch, ONNX, and ncnn. Fix the custom frame count error, and see how Crisp uses v4.6.">
+<meta name="twitter:image" content="https://crispvideo.app/og.png?v=20261102">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"RIFE v4.6 files and the custom frame count error","description":"See which RIFE v4.6 files work with PyTorch, ONNX, and ncnn. Fix the custom frame count error, and see how Crisp uses v4.6.","author":{"@type":"Organization","name":"Crisp Video"},"publisher":{"@type":"Organization","name":"Crisp Video"},"datePublished":"2026-12-03","dateModified":"2026-12-03"}</script>
+<script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Crisp", "item": "https://crispvideo.app/"}, {"@type": "ListItem", "position": 2, "name": "Learn", "item": "https://crispvideo.app/learn/"}, {"@type": "ListItem", "position": 3, "name": "RIFE v4.6", "item": "https://crispvideo.app/learn/rife-v4-6/"}]}</script>
+<!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end --></head>
+<body>
+<div data-founding data-code="FOUNDINGCRISP" data-now="$9.99" data-then="$29" data-ends="2026-12-03T07:59:59Z"></div>
+<script src="/founding.js" defer></script>
+<nav><div class="wrap nav-inner">
+  <a class="nav-brand" href="https://crispvideo.app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/></svg> Crisp Video</a>
+  <a class="btn" data-track="nav-download" href="https://crispvideo.app/download/?src=nav-download">Download</a>
+</div></nav>
+
+<article><div class="wrap">
+  <div class="crumb"><a href="https://crispvideo.app/">Crisp</a> &rsaquo; <a href="https://crispvideo.app/learn/">Learn</a> &rsaquo; RIFE v4.6</div>
+  <h1>RIFE v4.6 files and the custom frame count error</h1>
+  <div class="updated">Crisp Video &middot; published 2026-12-03 &middot; last updated 2026-12-03</div>
+
+  <div class="quick">
+    <p class="lede">RIFE v4.6 makes new frames between the ones your camera shot. Use a <code>.pth</code> checkpoint with matching PyTorch code, an <code>.onnx</code> export with an ONNX runtime, or the matching <code>.param</code> and <code>.bin</code> files with ncnn. Crisp uses the ncnn pair for Slow motion and Smooth motion. You can try both with the free download.</p>
+  </div>
+
+  <h2 id="custom-frame-count-error">"only rife-v4 model support custom numframe and timestep"</h2>
+  <p>Choose a v4 model such as <code>rife-v4.6</code> if you need a custom frame count or timestep. With an older model such as <code>rife-anime</code>, leave out <code>-n</code> for the default 2× frame count. Leave <code>-s</code> at its default midpoint when you are feeding the worker one pair of pictures.</p>
+  <p>In the ncnn worker, <code>-n</code> asks for a total number of output frames from a folder of images. A timestep is where to place an invented frame between two originals. The older model can make the midpoint. The v4 model can make frames at other points too.</p>
+  <p>This same message used to come from Crisp's Anime preset. Crisp was passing an explicit <code>-n</code> to the older worker model. The video pipeline now uses <code>rife-v4.6</code> for Smooth motion with that preset too.</p>
+
+  <section id="what-we-measured">
+    <h2>What we measured</h2>
+    <!-- backend-crisp-engine-interpolate-py-line-185:begin -->
+    <p>On <time datetime="2026-12-03">December 3, 2026</time>, we gave Crisp's bundled ncnn worker two 32 by 32 PNGs and asked for six outputs with <code>-n 6</code>. With <code>rife-anime</code> it printed the error above, exited with code 255 and wrote zero frames. With <code>rife-v4.6</code> it exited with code 0 and wrote six PNGs. We also tried the older model with the default count. That run wrote four PNGs and exited with code 0.</p>
+    <p>The worker ran on the CPU for this check. The sandbox had no Metal access. The frame counts show which request the worker accepts.</p>
+    <!-- backend-crisp-engine-interpolate-py-line-185:end -->
+  </section>
+
+  <h2>Which file should I use?</h2>
+  <ul>
+    <li>A <code>.pth</code> file is a PyTorch checkpoint. Pair it with the model code it was saved for. Practical-RIFE uses <code>--multi</code> to set the interpolation multiplier. Upstream README checked December 2, 2026. <a href="https://github.com/hzwer/Practical-RIFE">Practical-RIFE</a>.</li>
+    <li>An <code>.onnx</code> file is a model export for an ONNX runtime. Use it with a tool that expects that export.</li>
+    <li>In ncnn, <code>.param</code> describes the model and <code>.bin</code> holds its weights. Crisp's Mac bundle keeps <code>flownet.param</code> and <code>flownet.bin</code> together in the <code>rife-v4.6</code> folder.</li>
+  </ul>
+  <p>When using the bundled worker directly, point <code>-m</code> at the model folder. In Crisp's motion tool, the engine finds that folder beside <code>rife-ncnn-vulkan</code> and sends the frame count itself.</p>
+
+  <h2>Make it smoother or make it slower</h2>
+  <p>Say you have a two-second clip shot at 30 frames per second. Smooth motion at 2× makes a two-second clip at 60 frames per second. Slow motion at 2× plays the extra frames at the original rate, so it takes four seconds. If you keep the sound in Slow motion, Crisp slows it by the same amount and keeps its pitch.</p>
+  <p>At 4×, Crisp can ask RIFE v4.6 for the frames a quarter, halfway and three quarters of the way between two originals in one pass. Each new frame uses the original pair. This is how Crisp can stretch a clip 4× without feeding the first round of made-up frames to the model again.</p>
+
+  <p>See <a href="/learn/what-is-frame-interpolation/">what frame interpolation does</a> for the kinds of shots where extra frames can make movement look worse.</p>
+
+  <h2>Related</h2>
+  <ul>
+    <li><a href="https://crispvideo.app/learn/what-is-a-keyframe/">What is a keyframe?</a></li>
+    <li><a href="https://crispvideo.app/learn/what-is-a-video-codec/">What is a video codec?</a></li>
+    <li><a href="https://crispvideo.app/learn/what-is-ai-video-upscaling/">What AI video upscaling is, and what a video enhancer does</a></li>
+  </ul>
+
+</div></article>
+<script src="/track.js" defer></script>
+</body>
+</html>

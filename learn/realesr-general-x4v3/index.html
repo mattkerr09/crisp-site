@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
+<title>realesr-general-x4v3 and WDN in Crisp</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Pick between realesr-general-x4v3 and realesr-general-wdn-x4v3, see which one Crisp runs, and learn how the PyTorch denoise flag differs.">
+<meta name="theme-color" content="#060810">
+<link rel="canonical" href="https://crispvideo.app/learn/realesr-general-x4v3/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="realesr-general-x4v3 and WDN in Crisp">
+<meta property="og:description" content="Pick between realesr-general-x4v3 and realesr-general-wdn-x4v3, see which one Crisp runs, and learn how the PyTorch denoise flag differs.">
+<meta property="og:url" content="https://crispvideo.app/learn/realesr-general-x4v3/">
+<meta property="og:site_name" content="Crisp">
+<meta property="og:image" content="https://crispvideo.app/og.png?v=20261102">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="realesr-general-x4v3 and WDN in Crisp">
+<meta name="twitter:description" content="Pick between realesr-general-x4v3 and realesr-general-wdn-x4v3, see which one Crisp runs, and learn how the PyTorch denoise flag differs.">
+<meta name="twitter:image" content="https://crispvideo.app/og.png?v=20261102">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"realesr-general-x4v3 and WDN in Crisp","description":"Pick between realesr-general-x4v3 and realesr-general-wdn-x4v3, see which one Crisp runs, and learn how the PyTorch denoise flag differs.","author":{"@type":"Organization","name":"Crisp Video"},"publisher":{"@type":"Organization","name":"Crisp Video"},"datePublished":"2026-12-03","dateModified":"2026-12-03"}</script>
+<script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Crisp", "item": "https://crispvideo.app/"}, {"@type": "ListItem", "position": 2, "name": "Learn", "item": "https://crispvideo.app/learn/"}, {"@type": "ListItem", "position": 3, "name": "Real-ESRGAN x4v3 and WDN", "item": "https://crispvideo.app/learn/realesr-general-x4v3/"}]}</script>
+<!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end --></head>
+<body>
+<div data-founding data-code="FOUNDINGCRISP" data-now="$9.99" data-then="$29" data-ends="2026-12-03T07:59:59Z"></div>
+<script src="/founding.js" defer></script>
+<nav><div class="wrap nav-inner">
+  <a class="nav-brand" href="https://crispvideo.app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/></svg> Crisp Video</a>
+  <a class="btn" data-track="nav-download" href="https://crispvideo.app/download/?src=nav-download">Download</a>
+</div></nav>
+
+<article><div class="wrap">
+  <div class="crumb"><a href="https://crispvideo.app/">Crisp</a> &rsaquo; <a href="https://crispvideo.app/learn/">Learn</a> &rsaquo; Real-ESRGAN x4v3 and WDN</div>
+  <h1>realesr-general-x4v3 and WDN in Crisp</h1>
+  <div class="updated">Crisp Video &middot; published 2026-12-03 &middot; last updated 2026-12-03</div>
+
+  <p class="lede"><code>realesr-general-x4v3</code> and <code>realesr-general-wdn-x4v3</code> are small Real-ESRGAN models for enlarging everyday footage. In Crisp, start with x4v3 when a clip already looks clean or when you want to keep its grain. Try WDN when speckles from a dim phone shot or a tape transfer are the thing you want to remove.</p>
+  <p>Set Denoise and Crisp picks the model for you. Use the free download to try both settings on a short stretch of your own video.</p>
+
+  <figure>
+    <img src="/howto-upscale-video-mac.jpg" width="1200" height="838" decoding="async"
+         alt="Crisp's Before and After window showing the same shot of a pagoda roof on both sides.">
+    <figcaption>Crisp's Before and After view on a film clip upscaled with WDN. Use the same crop when judging how much texture to keep.</figcaption>
+  </figure>
+
+  <h2>Which model will Crisp use?</h2>
+  <table>
+    <thead>
+      <tr><th scope="col">General video job</th><th scope="col">Model Crisp picks</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">3× or 4× with Denoise below 0.5</th><td>General detail model, the x4v3 model.</td></tr>
+      <tr><th scope="row">2×, 3× or 4× with Denoise at 0.5 or higher</th><td>General clean model, the WDN model.</td></tr>
+      <tr><th scope="row">2× with Denoise below 0.5</th><td>Fast 2× on HD by default. Tape and other sources with 576 displayed lines or fewer use General detail by default. Pick More detail if you want that model on a clean HD clip too.</td></tr>
+    </tbody>
+  </table>
+  <p>A number you set yourself takes priority over Auto's denoise choice on these jobs. Above 0.5, Crisp also runs a cleanup pass before the upscale. To compare the two models on the same 3× or 4× job, try 0 and 0.5. For a noisy clip, pick a section with both a flat area and something textured. A wall shows whether the noise went away. Hair or fabric shows what else went with it.</p>
+
+  <section id="what-we-measured">
+    <h2>What we measured</h2>
+    <!-- backend-crisp-engine-presets-py-line-211:begin -->
+    <p>The tape rule we set on <time datetime="2026-10-21">October 21, 2026</time> came from a check on 13 tape and film clips. The fast 2× model drew shapes that looked like letters on five. The General detail model drew them on zero of the same 13 clips. That's why the default for a 2× tape job uses the detail model when Denoise is low.</p>
+    <!-- backend-crisp-engine-presets-py-line-211:end -->
+    <!-- backend-crisp-engine-presets-py-line-109:begin -->
+    <p>Photos have a rule of their own. In our <time datetime="2026-11-10">November 10, 2026</time> blind review, both reviewers picked WDN on all seven Enlarge 2× comparisons against the old default. Crisp now picks WDN for a 2× photo that would have used Fast 2×. If you explicitly set low denoise it picks detail for that photo. If you explicitly choose Faster it keeps Fast 2×.</p>
+    <!-- backend-crisp-engine-presets-py-line-109:end -->
+    <!-- backend-crisp-engine-upscale-py-line-80:begin -->
+    <p>Both general models make a native 4× image. Crisp can ask for a smaller result. It also takes color from the source and brightness detail from the model for both. In our <time datetime="2026-10-02">October 2, 2026</time> 4× test on three scenes, keeping source color brought each model closer to the original colors. Color noise fell in the grainy samples for both models.</p>
+    <!-- backend-crisp-engine-upscale-py-line-80:end -->
+  </section>
+
+  <h2>How the PyTorch denoise flag works</h2>
+  <p>With the Real-ESRGAN PyTorch tool, use <code>-dn</code> with <code>realesr-general-x4v3</code>. Set it to 0 to keep more noise or 1 for strong denoise. This flag is for that model. The model zoo lists it as a 4× model that can also produce 1×, 2× or 3× output. The release note describes both models as small, and the model zoo notes the tradeoff in how much blur and noise this model can clear. Upstream sources checked December 2, 2026. <a href="https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.3.0">Real-ESRGAN v0.3.0 release notes</a> and <a href="https://github.com/xinntao/Real-ESRGAN/blob/master/docs/model_zoo.md">Real-ESRGAN model zoo</a>.</p>
+  <p>On Crisp's ncnn path, the worker gets one model name and loads its <code>.param</code> and <code>.bin</code> files. A change from detail to clean swaps which set of weights the worker loads.</p>
+
+  <p>See <a href="/learn/what-the-denoise-setting-does/">what the Denoise setting does</a> for the full tests across three levels of video noise.</p>
+
+  <h2>Related</h2>
+  <ul>
+    <li><a href="https://crispvideo.app/learn/rife-v4-6/">RIFE v4.6 files and the custom frame count error</a></li>
+    <li><a href="https://crispvideo.app/learn/what-is-a-keyframe/">What is a keyframe?</a></li>
+    <li><a href="https://crispvideo.app/learn/what-is-a-video-codec/">What is a video codec?</a></li>
+  </ul>
+
+</div></article>
+<script src="/track.js" defer></script>
+</body>
+</html>

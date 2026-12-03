@@ -184,6 +184,7 @@
   <p>And do not go hunting for an ordering control. Crisp runs on your Mac, one model per job, and
   the dial that looks like a filter strength is the model selector.</p>
 
+  <p>See the <a href="/learn/realesr-general-x4v3/">realesr-general-x4v3 and WDN guide</a> to pick a model for your footage.</p>
   <h2>The denoise dial in detail</h2>
   <h3>Should I denoise before or after upscaling in Crisp?</h3>
   <p>Above 0.5, before, and Crisp makes that choice for you. The denoise value selects which upscaling model runs, and above 0.5 it also adds an hqdn3d temporal+spatial pre-pass that runs BEFORE the upscale. At 0.5 and below there is no separate pass at all, so the only thing that changes is the model: below 0.5 at 2× on an HD source you get the Fast 2× model (on tape and SD, 576 lines or fewer, the larger General detail model is the default, for more detail), at 0.5 and above you get the General clean model (it removes noise). Note the thresholds differ by a hair. The model routes at 0.5 and above, the filter only above 0.5.</p>
