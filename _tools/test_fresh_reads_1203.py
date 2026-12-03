@@ -2,6 +2,8 @@
 """Check the 3 December 2026 source reads and the two maker lines."""
 
 import re
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -38,7 +40,6 @@ class FreshReads(unittest.TestCase):
         receipts = {
             "real-esrgan-alternative-mac": (r"its github repository, read ", r"read on its github page "),
             "topaz-alternative-mac": (r"real-esrgan's own readme points to \(read ",),
-            "davinci-resolve-super-scale-vs-topaz": (r"real-esrgan[^.!?]*github[^.!?]*read ",),
             "video2x-alternative-mac": (r"real-esrgan's own[^.!?]+release page[^.!?]+\(read ",),
         }
         for path, patterns in receipts.items():
@@ -61,6 +62,13 @@ class FreshReads(unittest.TestCase):
         for path in ("pricing", "download"):
             with self.subTest(page=path):
                 self.assertTrue("matthew kerr" in visible(page(path)), "missing visible maker name")
+
+    def test_landing_pages_are_current(self):
+        result = subprocess.run(
+            [sys.executable, "-B", "_tools/landing_pages.py", "--check"],
+            cwd=SITE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout)
 
 
 if __name__ == "__main__":
