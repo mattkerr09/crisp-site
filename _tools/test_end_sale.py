@@ -14,7 +14,7 @@ import tempfile
 from xml.etree import ElementTree
 
 import content_hash
-from end_sale import COMMENT, LOCALES, NOT_OUR_SALE, SITE, Rewrite, Sale, mask_not_our_sale, public_paths
+from end_sale import COMMENT, LOCALES, NOT_OUR_SALE, RETIRED_NOT_OUR_SALE, SITE, Rewrite, Sale, mask_not_our_sale, public_paths
 from gate_founding import problems
 from gate_lang import Document
 import llms_txt
@@ -313,6 +313,18 @@ def main():
         unknown = run(extra, "end_sale.py", "--site", extra, expected=1)
         assert "Unknown: 404.html:" in unknown and sentence in unknown, unknown
         path.write_text(source, encoding="utf-8")
+
+        file = "learn/is-topaz-video-ai-free/index.html"
+        path = extra / file
+        source = path.read_bytes()
+        sentence = RETIRED_NOT_OUR_SALE[file][0].encode("utf-8")
+        assert sentence not in source and b"</body>" in source
+        path.write_bytes(source.replace(b"</body>", b"<p>" + sentence + b"</p></body>", 1))
+        dry = run(extra, "end_sale.py", "--site", extra)
+        assert "0 unknown sale texts." in dry, dry
+        path.write_bytes(source)
+        dry = run(extra, "end_sale.py", "--site", extra)
+        assert "0 unknown sale texts." in dry, dry
 
         file, phrases = next(iter(NOT_OUR_SALE.items()))
         phrase = phrases[0]

@@ -32,19 +32,23 @@ PAGES = {
 }
 
 
-# Vendor re-reads of 30 November and 1 December 2026 (crisp/rereads-20261201): the reviewed page with only these
-# dated read changes, sale-price wording and the removed Trustpilot and watermark claims applied.
+# Vendor re-reads of 30 November, 1 December and 3 December 2026.
+TOPAZ_PERSONAL_RECEIPT_EDIT = (
+    '<p class="price-receipts"><strong>Prices checked 11 November 2026 for Topaz Video Personal only.</strong> '
+    'Read on <a href="https://www.topazlabs.com/topaz-video" rel="nofollow">topazlabs.com/topaz-video</a>: '
+    "$299/yr regular price, $254 first year in Topaz Video's sale, read 11 Nov 2026. Billed annually. First year only.</p>",
+    '<p class="price-receipts"><strong>Prices checked 3 December 2026 for Topaz Video Personal only.</strong> '
+    'Read on <a href="https://www.topazlabs.com/pricing" rel="nofollow">topazlabs.com/pricing</a>: '
+    '$299/yr billed annually, $39/mo with an annual commitment, or $59/mo month to month.</p>',
+)
 REREAD_20261201 = {
     'learn/why-topaz-ended-perpetual-licences/index.html': [   ('\n      on 15 October 2026, ', '\n      on 30 November 2026, '),
         (   '399/year, or $45/month billed monthly\n        for 12 months; a $69/month Studio price is also listed '
             'with no commitment wording.',
-            "499/year regular price, $299 first year in Topaz's sale, read 1 Dec 2026; or $49/month regular "
-            'price with an annual commitment,\n'
-            "        $29/month in Topaz's sale; or $79/month on the monthly plan, which says &ldquo;Cancel "
-            'anytime&rdquo;.'),
+            '499/year, read 3 Dec 2026; or $49/month with an annual commitment; or $79/month on the monthly '
+            'plan, which says &ldquo;Cancel anytime&rdquo;.'),
         (   ' $799/year',
-            ": $799/year regular price, $499 first year in Topaz's sale, read 1 Dec 2026; or $79/month regular "
-            'price with an annual commitment, $49/month in the sale'),
+            ': $799/year, read 3 Dec 2026; or $79/month with an annual commitment'),
         ('. Checked 15 October 2026.<', '. Checked 30 November 2026.<'),
         ('nge. Read 15 October 2026; ', 'nge. Read 30 November 2026; '),
         ('  <p>Read 15 October 2026 f', '  <p>Read 30 November 2026 f'),
@@ -56,7 +60,17 @@ REREAD_20261201 = {
             '        15 October 2026). Crisp is new and has nothing like that to show.</li>\n'
             '      ',
             ''),
-        ('15 October 2026; Trustpilot, read 15 Octo', '30 Novem')],
+        ('15 October 2026; Trustpilot, read 15 Octo', '30 Novem'),
+        ("Video AI is now $299 a year, or $254 for the first year in Topaz Video's sale, read 11 Nov 2026.",
+         'Video AI is now $299 a year, read 3 Dec 2026.'),
+        ("$299 a year, or $254 for the first year in Topaz Video's sale, read 11 Nov 2026</strong>. "
+         'At the regular price, the same number',
+         '$299 a year, read 3 Dec 2026</strong>. The same number'),
+        ("$299/year, $254 first year in Topaz Video's sale, read 11 Nov 2026. Month by month",
+         '$299/year, read 3 Dec 2026. Month by month'),
+        ("Topaz Video is $299 a year, or $254 for the first year in Topaz Video's sale, read 11 Nov 2026.",
+         'Topaz Video is $299 a year, read 3 Dec 2026.'),
+        TOPAZ_PERSONAL_RECEIPT_EDIT],
 }
 
 

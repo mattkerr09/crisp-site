@@ -106,9 +106,10 @@ class TopazFreeUpgradeTests(unittest.TestCase):
         before_h2 = self.source.split("<h2>", 1)[0]
         answer = text(re.search(r'<p class="lede">(.*?)</p>', before_h2, re.S)[1])
         self.assertLessEqual(len(answer.split()), 60)
-        for required in ("No free desktop plan", "16 December 2025", "$299.00", "$254.00", "$59.00",
-                         "22 November 2026", "you'll keep access through the end of your billing period"):
+        for required in ("No free desktop plan", "16 December 2025", "$299.00", "$59.00",
+                         "3 December 2026", "you'll keep access through the end of your billing period"):
             self.assertIn(required, answer)
+        self.assertNotIn("$254", answer)
         self.assertLess(before_h2.index('class="updated"'), before_h2.index('class="quick"'))
 
     def test_kept_headings(self):
@@ -125,11 +126,15 @@ class TopazFreeUpgradeTests(unittest.TestCase):
         table = re.search(r'<div class="cmp-wrap"><table>(.*?)</table>', self.source, re.S)[1]
         rows = re.findall(r"<tr>(.*?)</tr>", re.search(r"<tbody>(.*?)</tbody>", table, re.S)[1], re.S)
         self.assertEqual(len(rows), 8)
-        for value in ("$59.00", "$299.00", "$699.00", "$29.00", "$254.00", "$39.00",
-                      "$33.00", "$74.00", "$79.00", "$499.00", "read 22 November 2026"):
+        for value in ("$59.00", "$299.00", "$699.00", "$29.00", "$39.00",
+                      "$74.00", "$79.00", "$499.00", "read 3 December 2026"):
             self.assertIn(value, table)
+        for removed in ("$254", "$33.00", "first year"):
+            self.assertNotIn(removed, table)
         self.assertIn("annual commitment", text(rows[2]))
-        self.assertIn("first year only", text(rows[6]))
+        self.assertIn("annual commitment", text(rows[4]))
+        self.assertIn("for full commercial rights", text(rows[3]))
+        self.assertIn("for full commercial rights", text(rows[4]))
         self.assertTrue(all(len(re.findall(r"<(?:th|td)\b", row)) == 4 for row in rows))
 
     def test_kept_faqs(self):
