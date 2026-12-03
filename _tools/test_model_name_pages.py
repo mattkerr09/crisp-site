@@ -8,6 +8,7 @@ import unittest
 from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 
+from product_box import BOX
 from test_head_terms_1 import jaccard, prose, shingles
 from test_measured_answers import DATE_NS, visible
 
@@ -57,8 +58,10 @@ class ModelNamePages(unittest.TestCase):
                 self.assertRegex(measured[1], SOURCE)
                 self.assertRegex(measured[1], r'<time datetime="\d{4}-\d{2}-\d{2}">')
 
+                self.assertCountEqual(BOX.findall(raw), ["top", "end"], 'Expected one data-pbox of each kind')
                 # The job requires the existing hidden founding mount verbatim.
-                self.assertNotRegex(unescape(FOUNDING_MOUNT.sub("", raw, count=1)), CURRENCY)
+                article = BOX.sub("", FOUNDING_MOUNT.sub("", raw, count=1))
+                self.assertNotRegex(unescape(article), CURRENCY)
                 self.assertEqual(link_count(hub, route), 1)
                 self.assertEqual(locs.count(ORIGIN + route), 1)
                 self.assertEqual(link_count(raw, parent_route), 1)
