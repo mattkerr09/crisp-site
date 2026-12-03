@@ -111,6 +111,54 @@ unittest.main()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("test_first.py  [KNOWN RED]", result.stdout)
 
+    def test_parallel_table_keeps_discovery_order(self):
+        self.script("gate_first.py", """from pathlib import Path
+from time import monotonic, sleep
+
+done = Path.cwd().parent / "second-finished"
+deadline = monotonic() + 10
+while not done.exists() and monotonic() < deadline:
+    sleep(0.01)
+assert done.exists(), "second check did not run alongside the first"
+print("first finished")
+""")
+        self.script("test_first.py", """from pathlib import Path
+
+Path.cwd().parent.joinpath("second-finished").touch()
+print("second finished")
+""")
+        listed = self.run_site("--list")
+        self.assertEqual(listed.returncode, 0, listed.stderr)
+        result = self.run_site("--jobs", "2")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        *rows, wall_time = result.stdout.splitlines()
+        self.assertEqual([line.split("  [", 1)[0].split(maxsplit=2)[2] for line in rows],
+                         listed.stdout.splitlines())
+        self.assertTrue(wall_time.startswith("Total wall time: "), wall_time)
+
+    def test_parallel_failing_check_fails_the_run(self):
+        self.script("test_first.py", "raise SystemExit('new failure')")
+        result = self.run_site("--jobs", "4")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("test_first.py  [ERROR: unlisted failure]  new failure", result.stdout)
+
+    def test_parallel_recovered_known_red_fails_the_run(self):
+        self.known_red("test_first.py")
+        result = self.run_site("--jobs", "4")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("test_first.py  [ERROR: passed, remove it from the list]  first passed", result.stdout)
+
+    def test_parallel_worker_crash_keeps_other_results(self):
+        self.script("test_crash.py", "import os, signal\nos.kill(os.getpid(), signal.SIGKILL)")
+        self.script("test_later.py", "print('later check passed')")
+        table = self.folder / "crash.json"
+        result = self.run_site("--jobs", "4", "--json", str(table))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        rows = {row["check"]: row for row in json.loads(table.read_text())}
+        self.assertLess(rows["test_crash.py"]["exit_code"], 0)
+        self.assertEqual(rows["test_crash.py"]["status"], "ERROR: unlisted failure")
+        self.assertIn("test_later.py  [PASS]  later check passed", result.stdout)
+
     def test_json_cannot_change_the_site_tree(self):
         result = self.run_site("--json", str(self.site / "report.json"))
         self.assertEqual(result.returncode, 2)
