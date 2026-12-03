@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
+<title>yadif vs bwdif: measured frame quality and speed</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="See PSNR, SSIM and wall time for yadif and bwdif in frame-rate and field-rate modes on the same moving source.">
+<meta name="theme-color" content="#060810">
+<link rel="canonical" href="https://crispvideo.app/vs/yadif-vs-bwdif/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="yadif vs bwdif: measured frame quality and speed">
+<meta property="og:description" content="See PSNR, SSIM and wall time for yadif and bwdif in frame-rate and field-rate modes on the same moving source.">
+<meta property="og:url" content="https://crispvideo.app/vs/yadif-vs-bwdif/">
+<meta property="og:site_name" content="Crisp">
+<meta property="og:image" content="https://crispvideo.app/og.png?v=20261102">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="yadif vs bwdif: measured frame quality and speed">
+<meta name="twitter:description" content="See PSNR, SSIM and wall time for yadif and bwdif in frame-rate and field-rate modes on the same moving source.">
+<meta name="twitter:image" content="https://crispvideo.app/og.png?v=20261102">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"yadif vs bwdif: measured frame quality and speed","description":"See PSNR, SSIM and wall time for yadif and bwdif in frame-rate and field-rate modes on the same moving source.","datePublished":"2026-12-03","dateModified":"2026-12-03","author":{"@type":"Person","name":"Matthew Kerr","url":"https://crispvideo.app/about/"},"publisher":{"@type":"Organization","name":"Crisp","url":"https://crispvideo.app/"},"mainEntityOfPage":"https://crispvideo.app/vs/yadif-vs-bwdif/"}</script>
+<script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Crisp","item":"https://crispvideo.app/"},{"@type":"ListItem","position":2,"name":"Compared","item":"https://crispvideo.app/vs/"},{"@type":"ListItem","position":3,"name":"yadif vs bwdif","item":"https://crispvideo.app/vs/yadif-vs-bwdif/"}]}</script>
+<!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end --></head>
+<body>
+<div data-founding data-code="FOUNDINGCRISP" data-now="$9.99" data-then="$29" data-ends="2026-12-03T07:59:59Z"></div>
+<script src="/founding.js" defer></script>
+<nav><div class="wrap nav-inner">
+  <a class="nav-brand" href="https://crispvideo.app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/></svg> Crisp Video</a>
+  <a class="btn" data-track="nav-download" href="https://crispvideo.app/download/?src=nav-download">Download</a>
+</div></nav>
+
+<article><div class="wrap">
+  <div class="crumb"><a href="https://crispvideo.app/">Crisp</a> &rsaquo; <a href="https://crispvideo.app/vs/">Compared</a> &rsaquo; yadif vs bwdif</div>
+  <h1>yadif vs bwdif: measured frame quality and speed</h1>
+  <div class="updated">By Matthew Kerr, who makes Crisp in Grand Rapids · published 2026-12-03 · last updated 2026-12-03</div>
+
+  <div class="quick"><strong>Quick answer</strong><p class="lede">In my yadif vs bwdif test, yadif matched the original moving test frames more closely. bwdif finished faster in all four pairs. With either filter, use mode <code>1</code> to keep one frame for each field moment or mode <code>0</code> to keep the input frame rate.</p></div>
+
+  <section id="what-we-measured">
+    <h2>What we measured</h2>
+    <p>Measured December 3, 2026, on a Mac with Apple M1 Ultra. Both filters received the same two 720 by 480 weaves from the <a href="/how-to/read-ffmpeg-idet-output/">idet test</a>, one top first and one bottom first. Each was 3.003 seconds long. The plain progressive original supplied a full frame for every field moment.</p>
+    <div class="cmp-wrap"><table>
+      <caption>Frame match and time on the top-first weave</caption>
+      <thead><tr><th scope="col">Filter and mode</th><th scope="col">Output frames</th><th scope="col">PSNR in dB</th><th scope="col">SSIM</th><th scope="col">Median seconds</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>yadif=0</code></th><td>90</td><td>35.060926</td><td>0.984751</td><td>0.074488</td></tr>
+        <tr><th scope="row"><code>yadif=1</code></th><td>180</td><td>35.064114</td><td>0.984873</td><td>0.121185</td></tr>
+        <tr><th scope="row"><code>bwdif=0</code></th><td>90</td><td>34.419471</td><td>0.982255</td><td>0.056651</td></tr>
+        <tr><th scope="row"><code>bwdif=1</code></th><td>180</td><td>34.416085</td><td>0.982348</td><td>0.073395</td></tr>
+      </tbody>
+    </table></div>
+    <div class="cmp-wrap"><table>
+      <caption>Frame match and time on the bottom-first weave</caption>
+      <thead><tr><th scope="col">Filter and mode</th><th scope="col">Output frames</th><th scope="col">PSNR in dB</th><th scope="col">SSIM</th><th scope="col">Median seconds</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>yadif=0</code></th><td>90</td><td>35.078447</td><td>0.984846</td><td>0.074357</td></tr>
+        <tr><th scope="row"><code>yadif=1</code></th><td>180</td><td>35.071591</td><td>0.984894</td><td>0.116716</td></tr>
+        <tr><th scope="row"><code>bwdif=0</code></th><td>90</td><td>34.429281</td><td>0.982334</td><td>0.055191</td></tr>
+        <tr><th scope="row"><code>bwdif=1</code></th><td>180</td><td>34.421767</td><td>0.982367</td><td>0.073842</td></tr>
+      </tbody>
+    </table></div>
+    <p>PSNR measures pixel error. SSIM measures how closely the picture structure matches. Higher is closer on both. I scored mode <code>1</code> against all 180 source frames. For mode <code>0</code>, I used every other source frame starting with frame zero. Both filters had the correct parity and both got the same reference times for a given mode.</p>
+    <details>
+      <summary>Run the same commands</summary>
+      <p>Use <code>progressive.y4m</code>, <code>tff.y4m</code> and <code>bff.y4m</code> from the linked test. Render the output once for scoring. Then time the filter to a null output three times. The timing includes launching ffmpeg and reading the clip, with no output file to encode.</p>
+      <pre><code>ffmpeg version 8.1.2 Copyright (c) 2000-2026 the FFmpeg developers
+
+# Set clip to tff or bff, filter to yadif or bwdif, and mode to 0 or 1.
+clip=tff
+filter=yadif
+mode=0
+vf="$filter=$mode:parity=$clip"
+ffmpeg -hide_banner -nostdin -y -i "$clip.y4m" -vf "$vf" "filtered.y4m"
+
+# Mode 0 uses every other reference frame and a step of 2.
+# Mode 1 uses select='' and step=1.
+select='select=not(mod(n\,2)),'
+step=2
+clock="settb=1001/60000,setpts=$step*N"
+for metric in psnr ssim; do
+  ffmpeg -hide_banner -nostdin -i filtered.y4m -i progressive.y4m \
+    -filter_complex "[0:v]${clock}[test];[1:v]${select}${clock}[ref];[test][ref]${metric}=shortest=1" \
+    -f null -
+done
+
+# Repeat three times and take the middle wall time.
+time ffmpeg -hide_banner -nostdin -v error -i "$clip.y4m" -vf "$vf" -f null -</code></pre>
+    </details>
+  </section>
+
+  <h2>Which difference can you see?</h2>
+  <p>Start with the rate. The field-rate output can show all the steps of motion in a pan or a ball game. The frame-rate output has half as many steps and fits an edit already running at that rate. Watch a moving edge at normal speed, then step through to check whether it ever moves backward. A wrong field order can be more jarring than a small change in the edge itself.</p>
+  <p>Both scores came from the same short, clean pattern. The moving block and sharp edges give the filters something to rebuild, but the test has no tape noise. The scores also tell you how well each result matches the reference, without telling you which one you will prefer on a big screen. The time numbers describe this filter pass on this Mac. A real export also has to write a new video. QTGMC is a script for AviSynth and VapourSynth and is outside this test.</p>
+
+  <h2>Why Crisp uses bwdif</h2>
+  <p>Crisp uses <code>bwdif</code> to take the comb out of true interlaced video before upscaling. In an upscaled timeline export, the filter runs on clips the check calls interlaced. It runs at frame rate before scaling and before the edit sets a common rate. At that point, dropping frames as an inverse telecine would interfere with the timeline's rate step.</p>
+  <p>The whole-file enhancement path can undo film pulldown when its sample passes the film test. For video that needs deinterlacing, it uses frame rate by default. It can keep both field moments when the tape-motion option is on and the clip passes the motion and order checks.</p>
+  <p>The montage path leaves the filter off. Crisp's engine notes record that applying <code>bwdif</code> to a clean progressive clip softened the picture. An ordinary montage has no upscale that would sharpen the comb, so that path leaves the fields alone.</p>
+  <p>The <a href="/how-to/deinterlace-video-mac/">guide to deinterlacing on a Mac</a> shows how to spot comb teeth and choose the right fix.</p>
+  <h2>Related</h2>
+  <ul>
+    <li><a href="https://crispvideo.app/vs/aiarty-video-enhancer-alternative-mac/">Aiarty Video Enhancer alternatives for Mac</a></li>
+    <li><a href="https://crispvideo.app/vs/avclabs-video-enhancer-alternative-mac/">An AVCLabs Video Enhancer AI alternative for Mac</a></li>
+    <li><a href="https://crispvideo.app/vs/davinci-resolve-super-scale-vs-topaz/">DaVinci Resolve Super Scale vs Topaz Video on a Mac</a></li>
+  </ul>
+
+</div></article>
+
+<footer><div class="wrap">
+  <p>◆ <strong style="color:var(--text-mid)">Crisp</strong>: offline AI video &amp; photo upscaler and auto-editor for Mac, and a video upscaler and editor for Windows. <a href="https://crispvideo.app/">crispvideo.app</a> &middot; <a href="https://crispvideo.app/about/">About</a></p>
+  <div class="kco" data-kco><ul class="kco-list"><li><a href="https://kerrandcompanyholdings.com/">Made by Kerr &amp; Company</a></li></ul></div>
+</div></footer>
+<script src="/track.js" defer></script>
+</body>
+</html>
