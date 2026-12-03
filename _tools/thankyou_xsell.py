@@ -17,6 +17,12 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+    from _writer_args import flags
+
+    flags()
+
 HERE = Path(__file__).resolve().parent
 SITE = HERE.parent
 sys.path.insert(0, str(HERE))

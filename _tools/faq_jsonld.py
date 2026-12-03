@@ -177,8 +177,17 @@ def _explain(info: dict):
 
 
 def main(argv: list[str]) -> int:
-    write, check = "--write" in argv, "--check" in argv
-    site = Path(argv[argv.index("--site") + 1]).resolve() if "--site" in argv else SITE
+    from _writer_args import WriterParser
+
+    parser = WriterParser()
+    parser.add_argument("--write", action="store_true")
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--site", action="append", type=Path, metavar="PATH")
+    if any(arg.startswith("--site=") for arg in argv):
+        parser.error("pass --site and its path separately")
+    args = parser.parse_args(argv)
+    write, check = args.write, args.check
+    site = args.site[0].resolve() if args.site else SITE
     changed, totals = [], {"rebuilt": 0, "dropped": 0, "unchanged": 0}
     for f in sorted(site.rglob("*.html")):
         rel = f.relative_to(site)
@@ -212,4 +221,5 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
+    sys.dont_write_bytecode = True
     sys.exit(main(sys.argv[1:]))

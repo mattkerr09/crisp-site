@@ -329,6 +329,10 @@ def selftest() -> int:
 
 
 if __name__ == "__main__":
-    if "--selftest" in sys.argv:
+    sys.dont_write_bytecode = True
+    from _writer_args import flags
+
+    args = flags("--check", "--write", "--selftest")
+    if args.selftest:
         sys.exit(selftest())
-    sys.exit(run("--write" in sys.argv))
+    sys.exit(run(args.write))

@@ -28,6 +28,12 @@ from datetime import timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+    from _writer_args import flags
+
+    _args = flags("--sources", "--baseline")
+
 from page_dates import LONG_DAY, parse_day
 from utc_date import utc_today
 
@@ -445,7 +451,7 @@ def _head_only_self_check() -> None:
         raise SystemExit("the self-check did not restore the page it edited")
 
 
-def main():
+def main(args):
     _self_check()          # prove the instrument before believing what it reports
     _date_self_check()
     _unsourced_self_check()
@@ -469,7 +475,7 @@ def main():
         print("\nThe head is what a crawler quotes first. Correct both copies or neither.")
         return 1
     print("every page's head and body agree on price")
-    if "--sources" in sys.argv:
+    if args.sources:
         n = 0
         for page in sorted((SITE / "vs").glob("*/index.html")):
             rows = unsourced_figures(page)
@@ -483,7 +489,7 @@ def main():
         print("Each is one of: derived arithmetic, a rounding, or a vendor the block never names.")
         return 0
     gaps = survey()
-    if "--baseline" in sys.argv:
+    if args.baseline:
         BASELINE.write_text(json.dumps(gaps, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         u = unsourced_report()
         UNSOURCED_BASELINE.write_text(json.dumps(u, indent=2, sort_keys=True) + "\n",
@@ -515,7 +521,7 @@ def main():
     # this is a different defect from "no block at all" and mixing them would let a fix to one
     # mask a regression in the other.
     unsourced = unsourced_report()
-    if "--baseline" not in sys.argv:
+    if not args.baseline:
         known_u = (json.loads(UNSOURCED_BASELINE.read_text(encoding="utf-8"))
                    if UNSOURCED_BASELINE.exists() else {})
         new_u = []
@@ -545,4 +551,4 @@ def main():
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(_args))

@@ -94,8 +94,15 @@ def problems(text: str) -> list[str]:
 
 
 def main() -> int:
-    args = sys.argv[1:]
-    if args and args[0] == "--check":
+    from _writer_args import WriterParser
+
+    parser = WriterParser(usage="%(prog)s [-h] [--check | PATH ...]")
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("paths", nargs="*")
+    args = parser.parse_args()
+    if args.check:
+        if args.paths:
+            parser.error("--check takes no paths")
         bad, n = [], 0
         for page in sorted(SITE.rglob("index.html")):
             if "_tools" in page.parts:
@@ -108,13 +115,14 @@ def main() -> int:
         print(f"byline: {n} pages say 'By {NAME}'; {len(bad)} disagree with their JSON-LD author")
         return 1 if bad else 0
     changed = 0
-    for a in args:
+    for a in args.paths:
         p = (SITE / a) if not Path(a).is_absolute() else Path(a)
         p = p / "index.html" if p.is_dir() else p
         changed += convert(p)
-    print(f"byline: {changed} of {len(args)} pages converted")
+    print(f"byline: {changed} of {len(args.paths)} pages converted")
     return 0
 
 
 if __name__ == "__main__":
+    sys.dont_write_bytecode = True
     raise SystemExit(main())

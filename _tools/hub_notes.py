@@ -99,7 +99,9 @@ def rewrite(html):
 
 
 def main():
-    check = "--check" in sys.argv
+    from _writer_args import flags
+
+    check = flags("--check").check
     html = HUB.read_text(encoding="utf-8")
     new, added, unknown = rewrite(html)
 
@@ -118,4 +120,5 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.dont_write_bytecode = True
     raise SystemExit(main())

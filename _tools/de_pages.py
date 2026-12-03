@@ -2,6 +2,12 @@
 """Legacy German entry point for the shared language generator."""
 import sys
 
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+    from _writer_args import flags
+
+    _args = flags("--check")
+
 from lang_pages import LanguagePages
 
 _generator = LanguagePages("de")
@@ -21,4 +27,4 @@ def write(check: bool = False) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(write(check="--check" in sys.argv[1:]))
+    raise SystemExit(write(check=_args.check))

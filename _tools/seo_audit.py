@@ -75,6 +75,9 @@ def buckets() -> tuple[set[str], set[str]]:
 
 
 def main() -> int:
+    from _writer_args import flags
+
+    args = flags("--stdout")
     crawled, never = buckets()
     pages: dict[str, dict] = {}
     for f in sorted(SITE.rglob("index.html")):
@@ -188,7 +191,7 @@ def main() -> int:
           "contains the home page and the legal pages, which are unique by their nature and would",
           "score low whatever Google did with them. The comparison to trust is within one family."]
     text = "\n".join(L) + "\n"
-    if "--stdout" in sys.argv:
+    if args.stdout:
         print(text)
         return 0
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -198,4 +201,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    sys.dont_write_bytecode = True
     raise SystemExit(main())

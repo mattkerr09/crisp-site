@@ -189,8 +189,8 @@ def process(path: Path, apply: bool):
 
 
 def main():
-    root = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
-    apply = "--apply" in sys.argv
+    from _writer_args import root_and_apply
+    root, apply = root_and_apply()
     rows = []
     tot_w = tot_before = tot_after = 0
     for p in sorted(root.glob("**/index.html")):
@@ -213,6 +213,6 @@ def main():
           f"(target <{TARGET_PER_1K:.0f})")
     print("REPORT ONLY — pass --apply to write" if not apply else "APPLIED")
 
-
 if __name__ == "__main__":
+    sys.dont_write_bytecode = True
     main()

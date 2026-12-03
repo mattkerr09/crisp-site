@@ -32,6 +32,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+
 from utc_date import utc_today_iso
 
 SITE = Path(__file__).resolve().parent.parent
@@ -134,9 +137,12 @@ def _self_check() -> int:
 
 
 def main() -> int:
-    if "--self-check" in sys.argv:
+    from _writer_args import flags
+
+    args = flags("--check", "--self-check")
+    if args.self_check:
         return _self_check()
-    check = "--check" in sys.argv
+    check = args.check
     stale = audit()
     if not stale:
         n = sum(1 for p in SITE.rglob("index.html")

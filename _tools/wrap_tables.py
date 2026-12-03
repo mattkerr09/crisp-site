@@ -49,7 +49,9 @@ def wrap(text: str) -> tuple[str, int]:
 
 
 def main() -> int:
-    check = "--check" in sys.argv
+    from _writer_args import flags
+
+    check = flags("--check").check
     touched, total = [], 0
     for page in sorted(SITE.rglob("index.html")):
         if "_tools" in page.parts:
@@ -76,4 +78,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    sys.dont_write_bytecode = True
     raise SystemExit(main())
