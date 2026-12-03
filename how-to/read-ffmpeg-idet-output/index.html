@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
+<title>How to read ffmpeg idet output</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Read ffmpeg idet&#x27;s single-frame, multi-frame and repeated-field counts with measured examples from five test clips.">
+<meta name="theme-color" content="#060810">
+<link rel="canonical" href="https://crispvideo.app/how-to/read-ffmpeg-idet-output/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to read ffmpeg idet output">
+<meta property="og:description" content="Read ffmpeg idet&#x27;s single-frame, multi-frame and repeated-field counts with measured examples from five test clips.">
+<meta property="og:url" content="https://crispvideo.app/how-to/read-ffmpeg-idet-output/">
+<meta property="og:site_name" content="Crisp">
+<meta property="og:image" content="https://crispvideo.app/og.png?v=20261102">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How to read ffmpeg idet output">
+<meta name="twitter:description" content="Read ffmpeg idet&#x27;s single-frame, multi-frame and repeated-field counts with measured examples from five test clips.">
+<meta name="twitter:image" content="https://crispvideo.app/og.png?v=20261102">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How to read ffmpeg idet output","description":"Read ffmpeg idet's single-frame, multi-frame and repeated-field counts with measured examples from five test clips.","datePublished":"2026-12-03","dateModified":"2026-12-03","author":{"@type":"Person","name":"Matthew Kerr","url":"https://crispvideo.app/about/"},"publisher":{"@type":"Organization","name":"Crisp","url":"https://crispvideo.app/"},"mainEntityOfPage":"https://crispvideo.app/how-to/read-ffmpeg-idet-output/"}</script>
+<script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Crisp","item":"https://crispvideo.app/"},{"@type":"ListItem","position":2,"name":"How-to","item":"https://crispvideo.app/how-to/"},{"@type":"ListItem","position":3,"name":"Read idet output","item":"https://crispvideo.app/how-to/read-ffmpeg-idet-output/"}]}</script>
+<!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end --></head>
+<body>
+<nav><div class="wrap nav-inner">
+  <a class="nav-brand" href="https://crispvideo.app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/></svg> Crisp Video</a>
+  <a class="btn" data-track="nav-download" href="https://crispvideo.app/download/?src=nav-download">Download</a>
+</div></nav>
+
+<article><div class="wrap">
+  <div class="crumb"><a href="https://crispvideo.app/">Crisp</a> &rsaquo; <a href="https://crispvideo.app/how-to/">How-to</a> &rsaquo; Read idet output</div>
+  <h1>How to read ffmpeg idet output</h1>
+  <div class="updated">By Matthew Kerr, who makes Crisp in Grand Rapids · published 2026-12-03 · last updated 2026-12-03</div>
+
+  <div class="quick"><strong>Quick answer</strong><p class="lede">Read the last <code>Multi frame detection</code> line in ffmpeg idet. Start with its strongest count, then check the repeated fields and a moving shot. In this test a clean progressive clip and a film-style transfer both drew interlaced votes.</p></div>
+      <aside class="pbox" data-pbox="top"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$29">$29</span> once</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-top" href="https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=how-to-read-ffmpeg-idet-output-pbox-top&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-top-buy" href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/crisp?src=how-to-read-ffmpeg-idet-output-pbox-top" rel="nofollow">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="how-to-read-ffmpeg-idet-output-pbox-top-windows" href="https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=how-to-read-ffmpeg-idet-output-pbox-top-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2193-x64-setup.exe" rel="nofollow">Download Crisp 1.0.2193 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
+
+  <h2>What each line is counting</h2>
+  <dl>
+    <dt><strong>Repeated Fields</strong></dt>
+    <dd>Did the top or bottom field look like a repeat of the same field in the previous frame? <code>Neither</code> counts frames where the filter found no repeat. A steady pattern of repeats can be a clue that a film transfer added fields.</dd>
+    <dt><strong>Single frame detection</strong></dt>
+    <dd>The filter's local call for each frame. A few odd votes can show up at a cut or in a shot with little motion.</dd>
+    <dt><strong>Multi frame detection</strong></dt>
+    <dd>The filter also keeps a short history of calls. This line counts the verdict after that history is taken into account. It can smooth out brief changes and can also carry a wrong call forward.</dd>
+  </dl>
+  <p><code>TFF</code> means top field first and <code>BFF</code> means bottom field first. The first field is the earlier half of the motion. <code>Progressive</code> means idet saw a whole picture at one moment. <code>Undetermined</code> means the evidence was too weak for a call. Lots of those votes are a reason to try a moving shot. A blue screen at the start of a tape tells you little about the picture after it.</p>
+
+  <section id="what-we-measured">
+    <h2>What we measured</h2>
+    <p>Measured December 3, 2026. I made a short 720 by 480 source with a moving white block. The two weaves combine lines from two different moments. The telecine filter starts with whole frames and repeats fields in a 2:3 pattern. The DV sample was encoded from the bottom-first weave.</p>
+    <pre><code>ffmpeg version 8.1.2 Copyright (c) 2000-2026 the FFmpeg developers
+
+ffmpeg -hide_banner -nostdin -y -f lavfi \
+  -i 'testsrc2=size=720x480:rate=60000/1001' \
+  -f lavfi -i 'color=white:size=96x64:rate=60000/1001' \
+  -filter_complex '[0:v][1:v]overlay=x=40+120*t:y=64+48*t:eval=frame' \
+  -frames:v 180 -an -pix_fmt yuv420p progressive.y4m
+for order in tff bff; do
+  ffmpeg -hide_banner -nostdin -y -i progressive.y4m \
+    -vf "interlace=scan=$order:lowpass=off,setfield=$order" "$order.y4m"
+done
+ffmpeg -hide_banner -nostdin -y -i progressive.y4m \
+  -vf 'fps=24000/1001,telecine=pattern=23,setfield=tff' telecine.y4m
+ffmpeg -hide_banner -nostdin -y -i bff.y4m \
+  -c:v dvvideo -pix_fmt yuv411p -flags +ildct+ilme -field_order bb tape.dv
+
+for clip in progressive.y4m tff.y4m bff.y4m telecine.y4m tape.dv; do
+  ffmpeg -i "$clip" -vf idet -f null -
+done</code></pre>
+    <p>These are the final three lines for each file, with the filter's address prefix removed. The same text can appear earlier with zero counts. Read the final group after the run ends.</p>
+    <pre><code>progressive.y4m
+Repeated Fields: Neither:   180 Top:     0 Bottom:     0
+Single frame detection: TFF:    93 BFF:    69 Progressive:    14 Undetermined:     4
+Multi frame detection: TFF:    96 BFF:    66 Progressive:    18 Undetermined:     0
+
+tff.y4m
+Repeated Fields: Neither:    90 Top:     0 Bottom:     0
+Single frame detection: TFF:    90 BFF:     0 Progressive:     0 Undetermined:     0
+Multi frame detection: TFF:    90 BFF:     0 Progressive:     0 Undetermined:     0
+
+bff.y4m
+Repeated Fields: Neither:    90 Top:     0 Bottom:     0
+Single frame detection: TFF:     0 BFF:    90 Progressive:     0 Undetermined:     0
+Multi frame detection: TFF:     0 BFF:    90 Progressive:     0 Undetermined:     0
+
+telecine.y4m
+Repeated Fields: Neither:    54 Top:    18 Bottom:    18
+Single frame detection: TFF:    81 BFF:     4 Progressive:     5 Undetermined:     0
+Multi frame detection: TFF:    90 BFF:     0 Progressive:     0 Undetermined:     0
+
+tape.dv
+Repeated Fields: Neither:    90 Top:     0 Bottom:     0
+Single frame detection: TFF:     0 BFF:    90 Progressive:     0 Undetermined:     0
+Multi frame detection: TFF:     0 BFF:    90 Progressive:     0 Undetermined:     0</code></pre>
+  </section>
+
+  <h2>Three ways the counts can send you down the wrong path</h2>
+  <ul>
+    <li><strong>A firm vote can still be wrong.</strong> idet gave my progressive pattern 162 interlaced votes in the multi-frame line. I built that file from whole frames. Check the moving edge before running a filter that rebuilds lines.</li>
+    <li><strong>Top first can still mean film.</strong> The telecined sample drew 90 top-first votes, just like the top-first weave. The repeated-fields line tells them apart here. Step through a moving shot to see if the comb teeth come and go in a steady pattern.</li>
+    <li><strong>An unknown tag can still have a clear order.</strong> The raw DV file drew 90 bottom-first votes in both lists. Its stream-level field order was unknown. A frame check can help settle that.</li>
+  </ul>
+  <p>On the enhancement path, Crisp samples across the clip so it can see beyond a blank leader. When those samples point to interlacing and the rate fits film pulldown, Crisp tries inverse telecine on a short sample. It checks whether the combing is gone. The detector can say unknown after a clean match, so the code accepts that result after the other checks. A drop in the frame count alone cannot settle it.</p>
+  <p>For the next step, see the <a href="/how-to/deinterlace-video-mac/">Mac guide to fixing combed video</a>.</p>
+  <aside class="pbox" data-pbox="end"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$29">$29</span> once</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-end" href="https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=how-to-read-ffmpeg-idet-output-pbox-end&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-end-buy" href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/crisp?src=how-to-read-ffmpeg-idet-output-pbox-end" rel="nofollow">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="how-to-read-ffmpeg-idet-output-pbox-end-windows" href="https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=how-to-read-ffmpeg-idet-output-pbox-end-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2193-x64-setup.exe" rel="nofollow">Download Crisp 1.0.2193 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
+  <h2>Related</h2>
+  <ul>
+    <li><a href="https://crispvideo.app/how-to/remove-background-noise-video-mac/">How to remove background and wind noise from a video on a Mac</a></li>
+    <li><a href="https://crispvideo.app/how-to/remove-noise-from-video-mac/">How to remove noise and grain from a video on a Mac</a></li>
+    <li><a href="https://crispvideo.app/how-to/remove-watermark-from-video-mac/">How to remove a watermark from a video on a Mac</a></li>
+  </ul>
+
+</div></article>
+
+<footer><div class="wrap">
+  <p>◆ <strong style="color:var(--text-mid)">Crisp</strong>: offline AI video &amp; photo upscaler and auto-editor for Mac, and a video upscaler and editor for Windows. <a href="https://crispvideo.app/">crispvideo.app</a> &middot; <a href="https://crispvideo.app/about/">About</a></p>
+  <div class="kco" data-kco><ul class="kco-list"><li><a href="https://kerrandcompanyholdings.com/">Made by Kerr &amp; Company</a></li></ul></div>
+</div></footer>
+<script src="/track.js" defer></script>
+</body>
+</html>
