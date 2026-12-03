@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Check the 3 December 2026 source reads and the two maker lines."""
+
+import re
+import unittest
+from pathlib import Path
+
+from schema_matches_page import visible
+
+
+SITE = Path(__file__).resolve().parents[1]
+FRESH = "3 december 2026"
+OLD = "2 november 2026"
+
+
+def page(path):
+    return (SITE / path / "index.html").read_text(encoding="utf-8")
+
+
+class FreshReads(unittest.TestCase):
+    def test_inshot_sources_and_measurement(self):
+        words = visible(page("vs/inshot-alternative-mac"))
+        measurement = f"crisp 1.0.1777, {OLD}"
+        self.assertIn(measurement, words)
+        for sentence in re.split(r"(?<=[.!?])\s+", words.replace(measurement, "")):
+            if not any(source in sentence for source in ("inshot", "app store", "both read")):
+                continue
+            with self.subTest(sentence=sentence):
+                self.assertNotIn(OLD, sentence)
+        receipts = (
+            "both read", "inshot's app store listing, read", "prices checked",
+            "features read", "inshot.com, read", "app store listing (read",
+        )
+        for receipt in receipts:
+            self.assertTrue(f"{receipt} {FRESH}" in words, f"missing fresh InShot date for {receipt}")
+
+    def test_real_esrgan_sources(self):
+        receipts = {
+            "real-esrgan-alternative-mac": (r"its github repository, read ", r"read on its github page "),
+            "topaz-alternative-mac": (r"real-esrgan's own readme points to \(read ",),
+            "davinci-resolve-super-scale-vs-topaz": (r"real-esrgan[^.!?]*github[^.!?]*read ",),
+            "video2x-alternative-mac": (r"real-esrgan's own[^.!?]+release page[^.!?]+\(read ",),
+        }
+        for path, patterns in receipts.items():
+            words = visible(page(f"vs/{path}"))
+            for pattern in patterns:
+                with self.subTest(page=path, source=pattern):
+                    self.assertTrue(re.search(pattern + FRESH, words), "missing fresh Real-ESRGAN read")
+
+    def test_waifu2x_sources(self):
+        source = page("vs/waifu2x-alternative-mac")
+        receipts = re.findall(r"<p\b[^>]*>.*?</p>", source, re.S)
+        self.assertTrue(any(
+            'href="https://github.com/nagadomi/waifu2x"' in receipt
+            and 'href="https://github.com/nihui/waifu2x-ncnn-vulkan"' in receipt
+            and f"read {FRESH}" in visible(receipt)
+            for receipt in receipts
+        ), "expected both waifu2x GitHub links in the dated read")
+
+    def test_maker_is_visible(self):
+        for path in ("pricing", "download"):
+            with self.subTest(page=path):
+                self.assertTrue("matthew kerr" in visible(page(path)), "missing visible maker name")
+
+
+if __name__ == "__main__":
+    unittest.main()
