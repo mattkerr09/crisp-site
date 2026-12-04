@@ -15,9 +15,9 @@ import sys
 from tempfile import TemporaryDirectory
 
 from gate_lang import Document
+import llms_txt
 from run_site_checks import DEFAULT_JOBS, SPELLING_JOBS
 from sale_clock import parse
-from sale_test_facts import ENGINE_SOURCE
 from test_end_sale import copy_site, hashes
 from us_spelling import SITE, Words, spelling_lines
 
@@ -439,7 +439,7 @@ def main():
         copy_fixture(before, after)
         engine = folder / "backend/crisp_engine/entitlement.py"
         engine.parent.mkdir(parents=True)
-        engine.write_text(ENGINE_SOURCE)
+        engine.write_text(llms_txt.engine_source(), encoding="utf-8")
         start = hashes(before)
         needs_probe = b"restoring and colour exports" in (before / "_tools/llms_txt.py").read_bytes()
         rejected_generator = missing_writes = None

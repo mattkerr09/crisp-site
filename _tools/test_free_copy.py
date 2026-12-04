@@ -10,12 +10,12 @@ import landing_pages
 import llms_txt
 from end_sale import parse_args
 import sale_clock
-from sale_test_facts import sale_site
+from test_end_sale import site_at
 
 
 def main() -> None:
     args = parse_args(__doc__).parse_args()
-    with sale_site(args.site.resolve(), args.today):
+    with site_at(args.site.resolve(), args.today):
         facts = llms_txt.facts()
         cap = facts["cap"]
         lists = llms_txt.free_pro_html(cap)

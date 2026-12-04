@@ -33,7 +33,7 @@ class ReviewedPagesSurviveSaleEnd(unittest.TestCase):
         path.write_text(changed, encoding="utf-8")
         try:
             with self.assertRaisesRegex(AssertionError, re.escape(message) + "$") as rejected:
-                round_one.check_reviewed_copy(self, CONTROL_PAGE, path.read_text(encoding="utf-8"))
+                round_one.check_reviewed_copy(self, CONTROL_PAGE, path.read_text(encoding="utf-8"), sale=sale)
         finally:
             path.write_text(source, encoding="utf-8")
         print(f"{case}: {str(rejected.exception).splitlines()[-1]}", flush=True)
@@ -54,7 +54,7 @@ class ReviewedPagesSurviveSaleEnd(unittest.TestCase):
                 for name in PAGES:
                     with self.subTest(state="before", page=name):
                         source = (site / name).read_text(encoding="utf-8")
-                        round_one.check_reviewed_copy(self, name, source)
+                        round_one.check_reviewed_copy(self, name, source, sale=sale)
 
                 self.reject_edit(site, sale, "d. Half-applied price", sale_line, regular_line,
                                  sale_copy_remains=True)
@@ -67,7 +67,7 @@ class ReviewedPagesSurviveSaleEnd(unittest.TestCase):
                 for name in PAGES:
                     with self.subTest(state="after", page=name):
                         source = (site / name).read_text(encoding="utf-8")
-                        expected = round_one.check_reviewed_copy(self, name, source)
+                        expected = round_one.check_reviewed_copy(self, name, source, sale=sale)
                         for text in ("Black Friday", "through December 2"):
                             self.assertFalse(text in expected, f"{name}: still contains {text!r}")
                         # The tool removes the hidden mount and its script once the sale ends.

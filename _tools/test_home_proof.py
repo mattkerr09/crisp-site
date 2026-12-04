@@ -11,7 +11,7 @@ from gate_lang import Document
 import landing_pages
 import lang_pages
 import llms_txt
-from sale_test_facts import sale_site
+from test_end_sale import site_at
 import sitewide_chrome
 
 QUESTION = "Is Crisp Video the Crisp phone app?"
@@ -188,5 +188,5 @@ def main():
 
 if __name__ == "__main__":
     args = parse_args(__doc__).parse_args()
-    with sale_site(args.site.resolve(), args.today):
+    with site_at(args.site.resolve(), args.today):
         main()

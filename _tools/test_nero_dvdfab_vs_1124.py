@@ -7,6 +7,7 @@ import xml.etree.ElementTree as ET
 
 from faq_jsonld import visible_faq
 from gate_price_words import Document, Node, normal
+import llms_txt
 from schema_matches_page import blocks, problems, text_of, visible
 import sitewide_chrome
 
@@ -189,8 +190,11 @@ class NeroDvdfabComparisonTests(unittest.TestCase):
         page = self.pages['nero-ai-video-upscaler-alternative']
         changed = page.replace('</article>', '<p>Crisp costs $29 once.</p></article>')
         self.assertNotEqual(unguarded_prices(changed, self.reference), PAGES['nero-ai-video-upscaler-alternative']['prices'])
+        price = llms_txt.facts()['price']
+        anchor = f'data-full-price="{llms_txt.money(price)} once."'
+        self.assertIn(anchor, page)
         with self.assertRaises(AssertionError):
-            unguarded_prices(page.replace('data-full-price="$29 once."', 'data-full-price="$30 once."'), self.reference)
+            unguarded_prices(page.replace(anchor, f'data-full-price="{llms_txt.money(price + 1)} once."'), self.reference)
 
     def test_capability_guard_rejects_positive_claims(self):
         page = self.pages['dvdfab-enlarger-ai-alternative']

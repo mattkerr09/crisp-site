@@ -12,8 +12,12 @@ import subprocess
 import sys
 import tempfile
 from xml.etree import ElementTree
+from contextlib import ExitStack, contextmanager
+from unittest.mock import patch
 
 import content_hash
+import landing_pages
+import thankyou_xsell
 from end_sale import COMMENT, LOCALES, NOT_OUR_SALE, RETIRED_NOT_OUR_SALE, SITE, Rewrite, Sale, mask_not_our_sale, public_paths
 from gate_founding import problems
 from gate_lang import Document
@@ -25,6 +29,21 @@ import sitewide_chrome
 
 TEXT_SUFFIXES = {".html", ".txt", ".json", ".js", ".xml", ".css"}
 PRICE_TESTS = ("test_december_prices.py", "test_free_copy.py", "test_launch_prices.py", "test_home_proof.py")
+
+
+@contextmanager
+def site_at(site, today):
+    """Check published copy using the engine next to the checkout or test copy."""
+    engine = site.parent / "backend" / "crisp_engine" / "entitlement.py"
+    with ExitStack() as stack:
+        for module in (llms_txt, landing_pages, sitewide_chrome, thankyou_xsell):
+            stack.enter_context(patch.object(module, "SITE", site))
+        stack.enter_context(patch.object(llms_txt, "ENGINE", engine))
+        stack.enter_context(patch.object(sitewide_chrome, "FOUNDING_JS", site / "founding.js"))
+        stack.enter_context(patch.object(thankyou_xsell, "FACTS", site / "_tools" / "december_prices.json"))
+        if today is not None:
+            stack.enter_context(sale_clock.at(today))
+        yield
 
 
 def copy_site(source, target):
@@ -51,11 +70,11 @@ def run(site, script, *args, expected=0, today=None):
     path = (SITE if script == "end_sale.py" else site) / "_tools" / script
     command = [sys.executable, "-B", str(path), *map(str, args)]
     if today is not None:
-        # Run the copy's own CLI with fixture engine facts and a fixed clock.
+        # Run the copy's own CLI with the copied engine facts and a fixed clock.
         setup = (
-            "import runpy, sys; import sale_clock; from sale_test_facts import sale_engine\n"
+            "import runpy, sys; import sale_clock\n"
             "when = sale_clock.parse(sys.argv.pop(1)); sys.argv.pop(0)\n"
-            "with sale_engine(), sale_clock.at(when):\n"
+            "with sale_clock.at(when):\n"
             "    runpy.run_path(sys.argv[0], run_name='__main__')\n"
         )
         command = [sys.executable, "-B", "-c", setup, today.isoformat(), str(path), *map(str, args)]
@@ -243,6 +262,9 @@ def main():
     later = end + timedelta(seconds=1)
     with tempfile.TemporaryDirectory(prefix="crisp-end-sale-") as folder:
         site, extra = (Path(folder) / name for name in ("site", "unknown"))
+        engine = Path(folder) / "backend" / "crisp_engine" / "entitlement.py"
+        engine.parent.mkdir(parents=True)
+        engine.write_text(llms_txt.engine_source(), encoding="utf-8")
         copy_site(SITE, site)
         sale = Sale(site)
         before = before_pages(site, sale)

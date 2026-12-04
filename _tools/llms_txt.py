@@ -213,6 +213,10 @@ def future_day(f: dict) -> str:
 
 PRICE_ONCE = "{price} once."
 
+# The day the current price took effect, for the regular Offer's validFrom. Matthew chose $19 once on 2026-12-04
+# (card answer about 19:43Z); the Dodo checkout charges $19.00 since 19:45:48Z. Move this with the next price change.
+PRICE_FROM = "2026-12-04"
+
 
 def price_copy(f: dict) -> str:
     if not founding_live(f):
@@ -241,9 +245,13 @@ def pro_offers(f: dict) -> list[dict]:
     import datetime as dt
     from zoneinfo import ZoneInfo
     end = dt.datetime.fromisoformat(f['ends'].replace('Z', '+00:00')).astimezone(ZoneInfo('America/Los_Angeles'))
+    after_sale = (end + dt.timedelta(seconds=1)).date().isoformat()
+    live = founding_live(f)
+    # During the sale the regular price was set to start the day after it (the reviewed sale pages say so); once the
+    # sale is over, the current price starts on PRICE_FROM.
     regular = {"@type": "Offer", "name": "Pro", "price": f'{f["price"]:.2f}', "priceCurrency": "USD",
-               "validFrom": (end + dt.timedelta(seconds=1)).date().isoformat()}
-    if not founding_live(f):
+               "validFrom": after_sale if live else max(after_sale, PRICE_FROM)}
+    if not live:
         return [regular]
     sale = {"@type": "Offer", "name": "Pro", "price": f'{f["now"]:.2f}', "priceCurrency": "USD",
             "priceValidUntil": end.date().isoformat()}

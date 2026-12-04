@@ -1,6 +1,6 @@
 {
   "version": "1.0.2193",
-  "notes": "When you trim a clip and press Enhance, Crisp now cuts the original while it enhances instead of saving a re-encoded trim first, so fine detail like lettering and window lines comes through. Trims and other quick edits also keep more of the source's detail. $29 once.",
+  "notes": "When you trim a clip and press Enhance, Crisp now cuts the original while it enhances instead of saving a re-encoded trim first, so fine detail like lettering and window lines comes through. Trims and other quick edits also keep more of the source's detail. $19 once.",
   "pub_date": "2026-11-23T23:31:20Z",
   "platforms": {
     "windows-x86_64": {
