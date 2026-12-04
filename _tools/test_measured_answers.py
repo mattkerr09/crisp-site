@@ -14,7 +14,9 @@ from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 
 from end_sale import Rewrite, Sale
+import llms_txt
 import sale_clock
+from sale_test_facts import sale_engine
 import schema_matches_page as schema
 from utc_date import utc_today
 
@@ -162,18 +164,28 @@ def without_update_dates(source):
         lambda m: re.sub(r"(last updated )" + DATE_TEXT, r"\1DATE", m[0]), source)
 
 
-def check_reviewed_copy(test, name, source, edits=()):
+def check_reviewed_copy(test, name, source, edits=(), *, sale=None):
     approved = git("show", f"{REVIEWED}:{name}")
     # Later reviewed edits, applied to the reviewed page: each must land exactly once.
     for old, new in edits:
         test.assertEqual(approved.count(old), 1, f"{name}: re-pinned edit does not land once: {old[:60]!r}")
         approved = approved.replace(old, new)
-    sale = Sale(ROOT)
+    with sale_engine():
+        reviewed_sale = Sale(ROOT)
+    sale = sale if sale is not None else Sale(ROOT)
     path = Path(name)
     # If any sale edits remain, the whole page must still match the original review.
     with sale_clock.at(sale.end):
-        if Rewrite(sale, path, source).run() == source:
-            approved = Rewrite(sale, path, approved).run()
+        if Rewrite(sale, path, source).run() == Rewrite(reviewed_sale, path, source).run() == source:
+            approved = Rewrite(reviewed_sale, path, approved).run()
+            old = llms_txt.money(reviewed_sale.products["crisp"]["price"])
+            new = llms_txt.money(sale.products["crisp"]["price"])
+            # These forms belong to Crisp in the reviewed English pages.
+            approved = approved.replace(f'data-full-price="{old}"', f'data-full-price="{new}"')
+            approved = approved.replace(f'data-full-price="{old} once."', f'data-full-price="{new} once."')
+            approved = approved.replace(f'>{old}</span> once', f'>{new}</span> once')
+            approved = approved.replace(f'{old} once.', f'{new} once.')
+            approved = approved.replace(f'one-time purchase for Mac at {old}.', f'one-time purchase for Mac at {new}.')
     test.assertEqual(without_update_dates(approved), without_update_dates(source),
                      f"{name}: copy differs from reviewed page")
     return approved

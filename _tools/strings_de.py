@@ -174,7 +174,7 @@ def gate_cases(generator, origin, lastmod, win_version, en_desc):
         ("unmapped nav link", "de/download/index.html", ORIGIN + '/de/download/?src=nav-download', ORIGIN + '/download/?src=nav-download', "generated German page is stale", True),
         ("unmapped home link", "de/download/index.html", 'href="/de/"', 'href="/"', "generated German page is stale", True),
         ("altered download", "de/download/index.html", 'Crisp.dmg', 'Other.dmg', "generated German page is stale", True),
-        ("changed price", "de/preise/index.html", 'data-full-price="29 $"', 'data-full-price="30 $"', "generated German page is stale", True),
+        ("changed price", "de/preise/index.html", f'data-full-price="{amount}"', 'data-full-price="30 $"', "generated German page is stale", True),
         ("changed JSON price", "de/index.html", f'"price": "{facts[key]:.2f}"', '"price": "30"', "fixed value", True),
         ("unmarked JSON prose", "de/index.html", '"name": "TODO-DE: Crisp Video"', '"name": "Crisp Video"', "unmarked English", True),
         ("invalid JSON", "de/index.html", '"@context": "https://schema.org",', '"@context": ,', "invalid JSON-LD", True),

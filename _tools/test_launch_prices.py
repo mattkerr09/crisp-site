@@ -15,7 +15,7 @@ import thankyou_xsell
 from end_sale import parse_args
 from lang_pages import LanguagePages
 import sale_clock
-from sale_test_facts import sale_site
+from test_end_sale import site_at
 
 
 def shipped_surfaces(active):
@@ -197,5 +197,5 @@ for (const surface of surfaces) for (const now of (active ? [end - 1, end, end +
 
 if __name__ == '__main__':
     args = parse_args(__doc__).parse_args()
-    with sale_site(args.site.resolve(), args.today):
+    with site_at(args.site.resolve(), args.today):
         main()
