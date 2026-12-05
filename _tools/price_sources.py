@@ -25,6 +25,7 @@ import json
 import re
 import sys
 from datetime import timedelta
+from functools import cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -34,11 +35,22 @@ if __name__ == "__main__":
 
     _args = flags("--sources", "--baseline")
 
+import landing_pages
+import llms_txt
+import sale_clock
+from lang_pages import LanguagePages
 from page_dates import LONG_DAY, parse_day
 from utc_date import utc_today
 
 SITE = Path(__file__).resolve().parent.parent
 BASELINE = Path(__file__).resolve().parent / "price_sources_baseline.json"
+
+
+@cache
+def _price_facts() -> dict:
+    landing_pages.prepare_facts()
+    return llms_txt.facts()
+
 
 # Crisp's own price is not a rival's price and needs no external source.
 # The fixed founding discount and both prices' four-payment quarters come from the same facts reader.
@@ -47,10 +59,7 @@ def _ours() -> set:
     entitlement.PRICE_USD, FOUNDING_OFF_USD and the founding mount and refuses a mismatch): both prices,
     the bundle's prices and their four-payment quarters. Typed, this set kept $129
     as "ours" after the 2026-11-02 halving, so a stale "Crisp is $129" would have passed."""
-    import llms_txt
-    import landing_pages
-    landing_pages.prepare_facts()
-    f = llms_txt.facts()
+    f = _price_facts()
     prices = {f["price"], f["now"], landing_pages.BUNDLE_USD, landing_pages.BUNDLE_FOUNDING_USD}
     figs = prices | {llms_txt.quarter(price) for price in prices}
     out = {"0"}
@@ -85,6 +94,16 @@ def _visible_markup(raw: str) -> str:
     return re.sub(r"(?is)<(script|style|head|nav|footer|template)\b.*?</\1>", " ", raw)
 
 
+def _approved_change_copy() -> list[str]:
+    f = _price_facts()
+    when = sale_clock.now()
+    if not llms_txt.change_live(f, when):
+        return []
+    with sale_clock.at(when):
+        return [llms_txt.price_copy(f), llms_txt.change_note(f),
+                *(LanguagePages(lang).price_copy(f) for lang in ("de", "es", "pt-br", "ja"))]
+
+
 def _text(p: Path) -> str:
     """Body copy PLUS every description, which is where the stale price hid last time.
 
@@ -97,7 +116,11 @@ def _text(p: Path) -> str:
     """
     t = p.read_text(encoding="utf-8", errors="replace")
     descs = " ".join(m.group(1) or m.group(2) or "" for m in DESCRIPTIONS.finditer(t))
-    return _plain(_visible_markup(t) + " " + descs)
+    txt = _plain(_visible_markup(t) + " " + descs)
+    for copy in _approved_change_copy():
+        # A period followed by a digit can be part of a price such as $29.99.
+        txt = re.sub(rf"(?<![\w.,]){re.escape(_plain(copy))}(?!\d)", " ", txt)
+    return txt
 
 
 def _checked_date(pattern: re.Pattern, text: str) -> re.Match | None:
@@ -294,6 +317,30 @@ def _date_self_check() -> None:
             raise SystemExit(f"price-date self-check expected {expected}, got {gaps}")
 
 
+def _change_self_check() -> None:
+    f = _price_facts()
+    ends = sale_clock.parse(f["change"]["ends"])
+    before = ends - timedelta(seconds=1)
+    # The flags test also runs this tool against a seed with an older engine price.
+    if not llms_txt.change_live(f, before):
+        return
+    price = llms_txt.money(f["change"]["then"])
+    figure = price.removeprefix("$")
+    with TemporaryDirectory(prefix="crisp-price-change-") as directory:
+        site = Path(directory)
+        with sale_clock.at(before):
+            note = f"<p>{llms_txt.change_note(f)}</p>"
+            for slug, extra in (("approved", ""), ("rival", f"<p>Topaz Video AI costs {price} a month.</p>")):
+                page = site / "vs" / slug / "index.html"
+                page.parent.mkdir(parents=True)
+                page.write_text(note + extra, encoding="utf-8")
+            if (gaps := survey(site)) != {"rival": [figure]}:
+                raise SystemExit(f"price-change self-check expected only the rival price, got {gaps}")
+        with sale_clock.at(ends):
+            if figure not in survey(site).get("approved", []):
+                raise SystemExit("price-change self-check missed the expired price line")
+
+
 UNSOURCED_BASELINE = Path(__file__).resolve().parent / "price_unsourced_baseline.json"
 
 
@@ -454,6 +501,7 @@ def _head_only_self_check() -> None:
 def main(args):
     _self_check()          # prove the instrument before believing what it reports
     _date_self_check()
+    _change_self_check()
     _unsourced_self_check()
     _ours_self_check()
     _head_only_self_check()
