@@ -108,10 +108,12 @@ def box(src: str, buy_first: bool, platform_swap: bool = False) -> str:
                 f'Also on the <a href="{llms_txt.MS_STORE}" data-track="{src}-ms-store" rel="nofollow">Microsoft Store</a>.</p>') if win else ""
     found = (f'<p class="pbox-found">{llms_txt.price_copy(f)} '
              'The Buy button applies the sale price.</p>') if live else ""
+    note = llms_txt.change_note(f)
+    change = f'<p class="pbox-change">{note}</p>' if note else ""
     return (f'<aside class="pbox" data-landing-box>'
             f'<p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p>'
             f'<p class="pbox-price">{price_span} once{split}</p>'
-            f'{found}'
+            f'{change}{found}'
             f'<p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p>'
             f'<p class="pbox-actions">{win_dl}{buy + " " + dl if buy_first else dl + " " + buy}</p>'
             f'{windows_line(src)}'
@@ -296,11 +298,34 @@ WIN_STEP = re.compile(r"<!-- windows-step:begin -->.*?<!-- windows-step:end -->"
 HOME_TIER_LISTS = {"Free": "free-list", "Pro adds": "pro-list"}
 
 
+def home_price_change(source: str, f: dict) -> str:
+    if llms_txt.founding_live(f):
+        return source
+    from faq_jsonld import rebuild
+
+    # Refresh only the three hand-placed price lines and the FAQ that mirrors one.
+    price = llms_txt.money(f["price"])
+    regular = llms_txt.PRICE_ONCE.format(price=price)
+    copy = llms_txt.price_copy(f)
+    for start in ('<p class="lede-price">', '<summary>What does it cost?</summary>'):
+        pattern = (r'(' + re.escape(start) + r'[^\n]*?<span data-launch-price[^>]*? data-full-price=")'
+                   r'[^"]+(">)[^<]+(</span>)')
+        source = re.sub(pattern, lambda m: m[1] + regular + m[2] + copy + m[3], source, count=1)
+    note = llms_txt.change_note(f)
+    pattern = (r'(<div class="name">Crisp Pro</div><div class="price grad-price">'
+               r'<span data-launch-price data-full-price=")[^"]+(">)[^<]+(</span> <small>once</small></div>\n)'
+               r'(?: *<p class="price-change">[^<]*</p>\n)?')
+    change = f'        <p class="price-change">{note}</p>\n' if note else ""
+    source = re.sub(pattern, lambda m: m[1] + price + m[2] + price + m[3] + change, source, count=1)
+    return rebuild(source)[0]
+
+
 def home(s: str) -> str:
     for rx, name in ((WIN_HOME, "windows-download"), (WIN_HERO, "windows-hero"), (WIN_FINE, "windows-fine"), (WIN_STEP, "windows-step")):
         assert rx.search(s), f"index.html: the {name} markers are gone"
     f = llms_txt.facts()
     cap = f["cap"]
+    s = home_price_change(s, f)
     s = llms_txt.home_offer_schema(s, f)
     for title, items in llms_txt.free_pro_lists(cap):
         name = HOME_TIER_LISTS[title]

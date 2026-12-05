@@ -15,6 +15,7 @@ import thankyou_xsell
 from end_sale import parse_args
 from lang_pages import LanguagePages
 import sale_clock
+from test_december_prices import approved_change_copies
 from test_end_sale import site_at
 
 
@@ -26,6 +27,7 @@ def shipped_surfaces(active):
                        if 'data-founding' in node.attrs), None)
     if active:
         assert home_mount is not None, 'home has no sale mount'
+    approved = approved_change_copies(llms_txt.facts())
     surfaces = []
     for path in sorted(llms_txt.SITE.rglob('index.html')):
         if '_tools' in path.parts:
@@ -50,6 +52,8 @@ def shipped_surfaces(active):
         check(doc.root)
         prices = [dict(text=normal(node.text()), full=node.attrs['data-full-price'])
                   for node in doc.root.walk() if 'data-launch-price' in node.attrs]
+        # The approved January copy has its own build cutoff. Probe the founding prices here.
+        prices = [price for price in prices if price['text'] not in approved]
         mount = next((node.attrs for node in doc.root.walk() if 'data-founding' in node.attrs), None)
         localized_expiry = 'data-price-ends' in source
         if active and mount:
@@ -109,7 +113,7 @@ def main():
             assert offers[-1]['price'] == f"{facts['price']:.2f}"
     _, note = llms_txt.page_meta('/vs/aiarty-video-enhancer-alternative-mac/')
     # The llms.txt summary must include the regular-price sentence after the sale line.
-    assert note.endswith(llms_txt.price_copy(facts)), 'llms.txt cut off the applicable price sentence'
+    assert note.endswith(llms_txt.price_short(facts)), 'llms.txt cut off the price sentence from metadata'
     # Execute the real scripts with a small DOM stub. No browser, network, app or sound.
     probe = r'''
 const vm = require('node:vm');

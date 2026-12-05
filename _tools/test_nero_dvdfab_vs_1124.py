@@ -7,6 +7,7 @@ import xml.etree.ElementTree as ET
 
 from faq_jsonld import visible_faq
 from gate_price_words import Document, Node, normal
+from gate_read_dates import sentences
 import llms_txt
 from schema_matches_page import blocks, problems, text_of, visible
 import sitewide_chrome
@@ -42,6 +43,7 @@ def unguarded_prices(source, reference):
                 for node in reference_doc.root.walk()
                 if 'data-launch-price' in node.attrs
                 or 'pbox-found' in (node.attrs.get('class') or '').split()]
+    change_sentences = set(sentences(llms_txt.change_note(llms_txt.facts())))
     found = []
 
     def walk(node):
@@ -58,7 +60,9 @@ def unguarded_prices(source, reference):
             if isinstance(child, Node):
                 walk(child)
             else:
-                found.extend(MONEY.findall(child))
+                for sentence in sentences(child):
+                    if sentence not in change_sentences:
+                        found.extend(MONEY.findall(sentence))
 
     walk(Document(source).root)
     return set(found)

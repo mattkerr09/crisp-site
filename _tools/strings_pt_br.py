@@ -50,6 +50,7 @@ SHORT_MONTHS = tuple(month[:3] for month in MONTHS)
 DATE_FORMAT = "{day} de {month}"
 SHORT_DATE_FORMAT = "{day} de {month}."
 PRICE_ONCE = "{price}, em pagamento único."
+CHANGE_COPY = "{price} em pagamento único até {ends}. Depois, {then}."
 PRICE_COPY = 'Promoção Black Friday: {now} em pagamento único até {ends}. Depois, {price}.'
 PRICE_SHORT = PRICE_COPY
 SALE_META = PRICE_COPY.replace("{price}", "{then}")

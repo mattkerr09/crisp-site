@@ -245,6 +245,7 @@ pre{max-width:100%;overflow-x:auto;}
 .pbox-amt{font-family:var(--head);font-size:2rem;font-weight:600;color:var(--white);letter-spacing:-.02em;}
 .pbox-split{font-family:var(--head);font-size:.9rem;font-weight:600;color:var(--white);white-space:nowrap;}
 .pbox-found{font-size:.9rem;color:var(--grey);}
+.pbox .pbox-change{font-size:.9rem;color:var(--grey);margin:0 0 .5rem;}
 .pbox-found strong{color:var(--white);}
 .pbox .pbox-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.95rem 0 .75rem;}
 .btn-ghost{background:rgba(255,255,255,.03);color:var(--white);border-color:var(--hair-lit);box-shadow:none;}

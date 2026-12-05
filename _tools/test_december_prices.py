@@ -35,6 +35,16 @@ def amounts(text):
     return out
 
 
+def approved_change_copies(f):
+    import llms_txt
+    from lang_pages import LanguagePages
+
+    if not llms_txt.change_live(f):
+        return ()
+    return (llms_txt.price_copy(f), llms_txt.change_note(f),
+            *(LanguagePages(lang).price_copy(f) for lang in ("de", "es", "pt-br", "ja")))
+
+
 def text_errors(raw, regular_price=FIXTURE_PRICE):
     """Use the read-date gate's claims and table columns to preserve rival prices.
 
@@ -47,12 +57,20 @@ def text_errors(raw, regular_price=FIXTURE_PRICE):
     for claim in claims:
         by_block.setdefault(claim.block, []).append(claim.text)
     errors = []
+    approved = None
     for block in blocks:
         units = block.cells if block.tag == "tr" else reads.sentences(block.text)
         ours = containers.get(block.container, {}).get("ours", set()) if block.tag == "tr" else set()
         for i, text in enumerate(units):
             old = set(amounts(text)) & (STALE_PRICES - {regular_price})
             if not old:
+                continue
+            if approved is None:
+                import llms_txt
+
+                approved = {sentence for copy in approved_change_copies(llms_txt.facts())
+                            for sentence in reads.sentences(copy)}
+            if text.strip() in approved:
                 continue
             rival = (i not in ours and bool(by_block.get(block.idx)) if block.tag == "tr" else
                      text in by_block.get(block.idx, []))
@@ -145,11 +163,13 @@ def page_errors(raw, active=True, products=None, valid_from="2026-12-03"):
     crisp_price = products["crisp"]["now" if active else "price"] if products else Decimal("9.99")
     bundle = products["bundle"] if products else {"now": Decimal("34.99"), "price": Decimal("79")}
     expected_bundle = [bundle["now"], bundle["price"]] if active else [bundle["price"]]
+    changes = approved_change_copies(products["crisp"])[2:] if products else ()
     for box in PBOX.findall(raw):
         price = re.search(r'<span\b[^>]*class="pbox-amt"[^>]*>(.*?)</span>', box, re.S)
         if not price or amounts(price.group(1)) != [crisp_price]:
             errors.append(f"product box should show {crisp_price}")
-        if 'data-full-price=' not in box:
+        has_change = any(f'</p><p><small>{copy}</small></p>' in box for copy in changes)
+        if 'data-full-price=' not in box and not has_change:
             errors.append("product box lost its December price")
         for split in re.findall(r'<span class="pbox-split">(.*?)</span>', box, re.S):
             if amounts(split) != [quarter(crisp_price)]:

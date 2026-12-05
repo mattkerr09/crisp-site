@@ -132,9 +132,13 @@ class LanguagePages:
         return self.words.DATE_FORMAT.format(day=label, month=self.words.MONTHS[day.month - 1])
 
     def price_copy(self, f: dict) -> str:
-        if not llms_txt.founding_live(f):
-            return self.words.PRICE_ONCE.format(price=self.words.money(f["price"]))
-        return self.sale_copy(f)
+        if llms_txt.founding_live(f):
+            return self.sale_copy(f)
+        if llms_txt.change_live(f):
+            change = f["change"]
+            return self.words.CHANGE_COPY.format(price=self.words.money(f["price"]), ends=self.last_day(change["ends"]),
+                                                then=self.words.money(change["then"]))
+        return self.words.PRICE_ONCE.format(price=self.words.money(f["price"]))
 
     def sale_copy(self, f: dict) -> str:
         v = dict(price=self.words.money(f["price"]), now=self.words.money(f["now"]),
@@ -142,8 +146,8 @@ class LanguagePages:
         return self.words.PRICE_COPY.format(**v)
 
     def price_markup(self, f: dict) -> str:
-        copy = self.price_copy(f)
         regular = self.words.PRICE_ONCE.format(price=self.words.money(f["price"]))
+        copy = self.sale_copy(f) if llms_txt.founding_live(f) else regular
         return (f'<span data-launch-price data-price-ends="{f["ends"]}" '
                 f'data-full-price="{regular}">{copy}</span>')
 
@@ -168,13 +172,15 @@ class LanguagePages:
                     future=self.future_day(f["ends"]), price_copy=self.price_markup(f), price_short=self.price_short(f),
                     os=self.words.fact(f["os"]), chip=self.words.fact(f["chip"]))
 
-    def box(self, src: str, buy_first: bool = False, f: dict | None = None) -> str:
+    def box(self, src: str, buy_first: bool = False, f: dict | None = None, *, show_change: bool = False) -> str:
         landing.prepare_facts()
         f = f if f is not None else llms_txt.facts()
         v = self.values(f)
         live = llms_txt.founding_live(f)
         amount = f["now"] if live else f["price"]
-        price_attrs = f' data-launch-price data-price-ends="{f["ends"]}" data-full-price="{v["price"]}"'
+        change = show_change and llms_txt.change_live(f)
+        # While the new line is up, this box can show the current price directly.
+        price_attrs = "" if change else f' data-launch-price data-price-ends="{f["ends"]}" data-full-price="{v["price"]}"'
         price_span = f'<span class="pbox-amt"{price_attrs}>{self.words.money(amount)}</span>'
         dl = (f'<a class="btn{" btn-ghost" if buy_first else ""}" data-track="{src}" '
               f'href="{llms_txt.dl_url(src)}" rel="nofollow">{self.words.BOX["download_mac"]}</a>')
@@ -189,10 +195,11 @@ class LanguagePages:
                    f'<span class="win-gpu">{self.words.BOX["windows_gpu"]}</span></p>') if win else ""
         split = (f'<span class="pbox-split"> · {self.words.SPLIT.format(amount=self.words.money(llms_txt.quarter(amount)))}</span>'
                  if llms_txt.bnpl_on(f, amount) else "")
+        note = f'<p><small>{self.price_copy(f)}</small></p>' if change else ""
         return (f'<!-- {self.lang}-box:begin --><aside class="pbox" data-landing-box>'
                 f'<p class="pbox-name">{self.words.BOX["name"]}</p>'
                 f'<p class="pbox-price">{price_span} {self.words.BOX["once"]}{split}</p>'
-                f'{found}<p class="pbox-cur">{self.words.CURRENCY}</p>'
+                f'{note}{found}<p class="pbox-cur">{self.words.CURRENCY}</p>'
                 f'<p class="pbox-actions">{buy + " " + dl if buy_first else dl + " " + buy}</p>{windows}'
                 f'<p class="pbox-fine">{self.words.BOX["fine"].format(**v)}</p></aside>'
                 f'{PRICE_SCRIPT}{EXPIRY_SCRIPT}<!-- {self.lang}-box:end -->')
@@ -253,7 +260,7 @@ class LanguagePages:
         source = source.replace(f'href="{llms_txt.BASE}/"', f'href="{llms_txt.BASE}{self.routes["/"]}"')
         source = source.replace(f'{llms_txt.BASE}/download/?src=nav-download', f'{llms_txt.BASE}{self.routes["/download/"]}?src=nav-download')
         source = source.replace('>Download</a>', f'>{self.words.NAV_DOWNLOAD}</a>')
-        source = PBOX.sub(lambda m: self.box(src, not download, f), source)
+        source = PBOX.sub(lambda m: self.box(src, not download, f, show_change=True), source)
         source = re.sub(r'  <p>Everything Pro adds,.*?</p>', lambda m: f'  <p>{copy["more"]}</p>', source)
         footer = (f'{self.words.CONTACT}\n<footer><div class="wrap">\n'
                   f'  <p>&#9670; {self.words.FOOTER["line"]} <a href="{llms_txt.BASE}{self.routes["/"]}">crispvideo.app</a> &middot; '

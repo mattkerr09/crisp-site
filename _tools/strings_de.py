@@ -109,6 +109,7 @@ SHORT_MONTHS = tuple(month[:3] for month in MONTHS)
 DATE_FORMAT = "{day}. {month}"
 SHORT_DATE_FORMAT = "{day}. {month}."
 PRICE_ONCE = "{price} einmalig."
+CHANGE_COPY = "{price} einmalig bis {ends}. Danach {then}."
 PRICE_COPY = 'Black Friday Angebot: {now} einmalig bis {ends}. Danach {price}.'
 PRICE_SHORT = PRICE_COPY
 SALE_META = PRICE_COPY.replace("{price}", "{then}")
@@ -149,6 +150,8 @@ def gate_cases(generator, origin, lastmod, win_version, en_desc):
     bundle_amount = words.money(generator.landing.bundle_facts()[key])
     sentence = generator.price_copy(facts)
     home_amount = generator.llms_txt.money(facts[key])
+    changed_price = (f'>{amount}</span>', f'>{wrong_amount}</span>') if generator.llms_txt.change_live(facts) else (
+        f'data-full-price="{amount}"', f'data-full-price="{wrong_amount}"')
     return [
         ("missing page", "de/download/index.html", None, None, "No such file", True),
         ("wrong language", "de/index.html", 'lang="de"', 'lang="en"', "lang=de", True),
@@ -174,7 +177,7 @@ def gate_cases(generator, origin, lastmod, win_version, en_desc):
         ("unmapped nav link", "de/download/index.html", ORIGIN + '/de/download/?src=nav-download', ORIGIN + '/download/?src=nav-download', "generated German page is stale", True),
         ("unmapped home link", "de/download/index.html", 'href="/de/"', 'href="/"', "generated German page is stale", True),
         ("altered download", "de/download/index.html", 'Crisp.dmg', 'Other.dmg', "generated German page is stale", True),
-        ("changed price", "de/preise/index.html", f'data-full-price="{amount}"', 'data-full-price="30 $"', "generated German page is stale", True),
+        ("changed price", "de/preise/index.html", *changed_price, "generated German page is stale", True),
         ("changed JSON price", "de/index.html", f'"price": "{facts[key]:.2f}"', '"price": "30"', "fixed value", True),
         ("unmarked JSON prose", "de/index.html", '"name": "TODO-DE: Crisp Video"', '"name": "Crisp Video"', "unmarked English", True),
         ("invalid JSON", "de/index.html", '"@context": "https://schema.org",', '"@context": ,', "invalid JSON-LD", True),

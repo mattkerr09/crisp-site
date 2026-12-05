@@ -85,7 +85,7 @@ def main() -> None:
                 rendered = landing_pages.pages()[llms_txt.SITE / "pricing/index.html"]
                 assert lists in rendered
         _, note = llms_txt.page_meta("/vs/aiarty-video-enhancer-alternative-mac/")
-        assert note.endswith(llms_txt.price_copy(facts))
+        assert note.endswith(llms_txt.price_short(facts))
 
     print("free copy: three pages and llms.txt share the lists, FAQ matches JSON-LD, descriptions fit, price expiry passes")
 

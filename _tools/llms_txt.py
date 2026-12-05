@@ -33,7 +33,7 @@ import html
 import json
 import re
 import sys
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from pathlib import Path
 from textwrap import indent
 
@@ -48,6 +48,7 @@ import sale_clock
 
 SITE = Path(__file__).resolve().parents[1]
 ENGINE = SITE.parent / "backend" / "crisp_engine" / "entitlement.py"
+PRICE_CHANGE = SITE / "_tools" / "price_change.json"
 BASE = "https://crispvideo.app"
 MOUNT_OPEN = r'<div data-founding(?=[\s>])[^>]*>'
 
@@ -212,6 +213,8 @@ def future_day(f: dict) -> str:
 
 
 PRICE_ONCE = "{price} once."
+CHANGE_COPY = "{price} once {through}. Then {then}."
+CHANGE_NOTE = "{Through}. Then {then}."
 
 # The day the current price took effect, for the regular Offer's validFrom. Matthew chose $19 once on 2026-12-04
 # (card answer about 19:43Z); the Dodo checkout charges $19.00 since 19:45:48Z. Move this with the next price change.
@@ -219,9 +222,20 @@ PRICE_FROM = "2026-12-04"
 
 
 def price_copy(f: dict) -> str:
-    if not founding_live(f):
-        return PRICE_ONCE.format(price=money(f["price"]))
-    return sale_copy(f)
+    if founding_live(f):
+        return sale_copy(f)
+    if change_live(f):
+        return CHANGE_COPY.format(price=money(f["price"]), through=offer_last_day(f["change"]),
+                                  then=money(f["change"]["then"]))
+    return PRICE_ONCE.format(price=money(f["price"]))
+
+
+def change_note(f: dict) -> str:
+    if not change_live(f):
+        return ""
+    change = f["change"]
+    through = offer_last_day(change)
+    return CHANGE_NOTE.format(Through=through[0].upper() + through[1:], then=money(change["then"]))
 
 
 def sale_copy(f: dict) -> str:
@@ -230,8 +244,10 @@ def sale_copy(f: dict) -> str:
 
 
 def price_short(f: dict) -> str:
-    """Use the same plain sale sentence in metadata and on the page."""
-    return price_copy(f)
+    """Keep the current price in metadata after the founding price ends."""
+    if founding_live(f):
+        return sale_copy(f)
+    return PRICE_ONCE.format(price=money(f["price"]))
 
 
 def price_markup(f: dict) -> str:
@@ -319,6 +335,37 @@ def founding_live(f: dict, when=None) -> bool:
     return (when or sale_clock.now()) < sale_clock.parse(f["ends"])
 
 
+def price_change() -> dict:
+    try:
+        record = json.loads(PRICE_CHANGE.read_text())
+    except (OSError, ValueError) as error:
+        raise SystemExit(f"Could not read {PRICE_CHANGE.name}: {error}") from error
+    if not isinstance(record, dict) or not {"now", "then", "ends", "approved"} <= record.keys():
+        raise SystemExit(f"{PRICE_CHANGE.name} needs now, then, ends and approved.")
+    for key in ("now", "then"):
+        try:
+            amount = Decimal(str(record[key]))
+        except InvalidOperation as error:
+            raise SystemExit(f"{PRICE_CHANGE.name}: {key} must be a decimal amount.") from error
+        if not amount.is_finite():
+            raise SystemExit(f"{PRICE_CHANGE.name}: {key} must be a finite decimal amount.")
+        record[key] = amount
+    if record["then"] <= record["now"]:
+        raise SystemExit(f"{PRICE_CHANGE.name}: then must be greater than now.")
+    try:
+        sale_clock.parse(record["ends"])
+    except (AttributeError, ValueError, OverflowError) as error:
+        raise SystemExit(f"{PRICE_CHANGE.name}: ends must be a valid date and time.") from error
+    return record
+
+
+def change_live(f: dict, when=None) -> bool:
+    change = f.get("change")
+    when = when or sale_clock.now()
+    return bool(change and f["price"] == change["now"] and not founding_live(f, when)
+                and when < sale_clock.parse(change["ends"]))
+
+
 def mount_prices(mount: str) -> dict:
     """Read the published prices and end from the site's shared mount."""
     return {
@@ -349,6 +396,7 @@ def facts() -> dict:
     published = mount_prices(mount)
     f = {
         "price": price,
+        "change": price_change(),
         # A future price, not a saving against an uncharged reference price. Read legacy data-was too,
         # so reverting a mount cannot silently drop the December-price check.
         "then": published["price"],

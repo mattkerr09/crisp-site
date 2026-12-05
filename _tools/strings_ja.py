@@ -28,6 +28,7 @@ MONTHS = tuple(f"{month}月" for month in range(1, 13))
 SHORT_MONTHS = MONTHS
 DATE_FORMAT = SHORT_DATE_FORMAT = "{month}{day}日"
 PRICE_ONCE = "{price}の買い切りです。"
+CHANGE_COPY = "{price}の買い切り。{ends}まで。その後は{then}です。"
 PRICE_COPY = 'Black Friday セール：{now}の買い切り。{ends}まで。その後は{price}です。'
 PRICE_SHORT = PRICE_COPY
 SALE_META = PRICE_COPY.replace("{price}", "{then}")

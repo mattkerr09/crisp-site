@@ -76,6 +76,8 @@ def box(where: str, page: str = "") -> str:
     # not a dash (content standard, 2026-10-05). No founding line at all once the offer has ended (data-ends).
     found = (f'<p class="pbox-found">{llms_txt.price_copy(f)} '
              'The Buy button applies the sale price.</p>') if live else ""
+    note = llms_txt.change_note(f)
+    change = f'<p class="pbox-change">{note}</p>' if note else ""
     # THE WINDOWS PAGE LEADS WITH WINDOWS (CEO, 2026-11-22, the first RULES 76 growth check): /windows/'s main button was this box's
     # "Download free for Mac", so a PC reader of the one Windows page was handed the .dmg. There, the main button is the Windows
     # installer (the hub's Windows route, the same URL as the Windows line), its requirement sits under it, and the Mac download
@@ -92,7 +94,7 @@ def box(where: str, page: str = "") -> str:
     return (f'<aside class="pbox" data-pbox="{where}">'
             f'<p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p>'
             f'<p class="pbox-price">{price_span} once{split}</p>'
-            f'{found}'
+            f'{change}{found}'
             # THE CURRENCY, TRUE (CEO sales audit, 2026-11-07): 6 of 8 November buyers paid in their own currency, 4 with tax added.
             f'<p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p>'
             f'<p class="pbox-actions">{lead}'
