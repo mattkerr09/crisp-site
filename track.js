@@ -133,7 +133,9 @@ function crispNextSteps(a, win) {
       'border-radius:12px;background:rgba(255,255,255,.04);color:var(--white,#f2f4f7);font-size:.95rem;line-height:1.5;}' +
       '.crisp-next strong{display:block;margin-bottom:.35rem;font-weight:650;}' +
       '.crisp-next ol{margin:0;padding-left:1.25rem;color:var(--grey,#b4bbc6);}.crisp-next li{margin:.2rem 0;}' +
-      '.crisp-next li span{color:var(--white,#f2f4f7);}';
+      '.crisp-next li span{color:var(--white,#f2f4f7);}' +
+      '.crisp-next p.crisp-next-pro{margin:.55rem 0 0;font-size:inherit;color:var(--white,#f2f4f7);}' +
+      '.crisp-next-pro a{color:var(--ice,#a8e4ff);text-decoration:underline;}';
     document.head.appendChild(st);
   }
   var steps = win
@@ -158,6 +160,28 @@ function crispNextSteps(a, win) {
     ol.appendChild(li);
   }
   box.appendChild(ol);
+  var checkout = document.querySelector('a[href*="//kerr-affiliate-hub.kerrco.workers.dev/buy/crisp"]');
+  if (checkout) {
+    var amount = document.querySelector('.pbox-amt[data-launch-price]');
+    var change = document.querySelector('.pbox-change');
+    if (!amount) {
+      amount = document.querySelector('.tier.pro .price [data-launch-price]');
+      change = document.querySelector('.tier.pro .price-change');
+    }
+    var price = amount ? amount.textContent.trim() : '';
+    var note = change ? change.textContent.trim() : '';
+    var pro = document.createElement('p');
+    pro.className = 'crisp-next-pro';
+    pro.textContent = 'Want full-length exports with no mark? ' +
+      (price ? price + ' once. ' + (note ? note + ' ' : '') : 'Pro is paid once. ');
+    var buy = document.createElement('a');
+    var src = win ? 'src=cd-20261205-crisp-next-win' : 'src=cd-20261205-crisp-next';
+    buy.href = new URL('/buy/crisp?' + src, checkout.href).href;
+    buy.rel = 'nofollow';
+    buy.textContent = 'Unlock Pro';
+    pro.appendChild(buy);
+    box.appendChild(pro);
+  }
   host.parentNode.insertBefore(box, host.nextSibling);
 }
 /* next-steps:end */
