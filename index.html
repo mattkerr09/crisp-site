@@ -598,6 +598,27 @@ h2.sub-label{margin:0;}
 </style>
 <script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
 <!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end -->
+<script data-bundle-sale>
+document.addEventListener("DOMContentLoaded", function () {
+  var SALES = [
+    { name: "Holiday sale", code: "HOLIDAY", bp: 5000,
+      starts: Date.UTC(2026, 11, 6, 8, 16, 44), ends: Date.UTC(2027, 0, 1, 4, 59, 59),
+      endsText: "December 31 at midnight Eastern" },
+    { name: "New Year sale", code: "NEWYEAR", bp: 3300,
+      starts: Date.UTC(2027, 0, 1, 5, 0, 0), ends: Date.UTC(2027, 1, 1, 4, 59, 59),
+      endsText: "January 31 at midnight Eastern" }
+  ];
+  var now = Date.now();
+  var sale = SALES.find(function (entry) { return now >= entry.starts && now <= entry.ends; });
+  var price = document.querySelector("[data-bundle-price]");
+  if (!sale || !price) return;
+  var cents = [1900, 3900, 3900].reduce(function (total, list) {
+    return total + list - Math.round(list * sale.bp / 10000);
+  }, 0);
+  price.textContent = "$" + (cents / 100).toFixed(2) + " once with code " + sale.code +
+    ", applied at checkout until " + sale.endsText;
+});
+</script>
 <script src="/sale-bar.js" data-app="crisp" defer></script>
 </head>
 <body data-no-sale-bar>
@@ -739,7 +760,7 @@ h2.sub-label{margin:0;}
       <div class="tier pro rv d2">
         <div class="name">Crisp Pro</div><div class="price grad-price"><span data-launch-price data-full-price="$19">$19</span> <small>once</small></div>
         <p class="price-change">Through January 31. Then $29.</p>
-        <p class="founding-note"><a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=crisp-home" rel="nofollow" data-track="pricing-bundle">All three apps, Crisp, Check Engine SEO and Outlier. $79 once.</a></p>
+        <p class="founding-note"><a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=crisp-home" rel="nofollow" data-track="pricing-bundle">All three apps, Crisp, Check Engine SEO and Outlier. <span data-bundle-price>$79 once</span>.</a></p>
         <p class="blurb">Everything in Free, without the mark or the 15-second limit, plus batch, and on a Mac the generative Max lane.</p>
         <ul>
           <!-- pro-list:begin -->
