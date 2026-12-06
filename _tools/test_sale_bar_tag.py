@@ -32,7 +32,8 @@ class SaleBarTag(unittest.TestCase):
                 checked += 1
                 self.assertEqual(source.count("sale-bar.js"), 1)
                 self.assertEqual(source.count(TAG), 1)
-                self.assertRegex(source, r"(?m)^" + re.escape(TAG) + r"\n[ \t]*(?i:</head>)")
+                # on its own line just above </head>, or inline right before a </head> that shares a line with other markup
+                self.assertRegex(source, r"(?m)(?:^" + re.escape(TAG) + r"\n[ \t]*|" + re.escape(TAG) + r")(?i:</head>)")
         self.assertGreater(checked, 0, "no published pages checked")
 
 

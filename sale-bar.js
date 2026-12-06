@@ -27,6 +27,12 @@
     adplaybook:     ["AdPlaybook Pro", 3900]
   };
 
+  var OPENS = {
+    bedsidereader: [Date.UTC(2026, 11, 10, 0, 0, 0), "December 10"]
+  };
+
+  var NOT_ON_SALE = { stitchograph: true, grammarnest: true, adplaybook: true, mindtheminutes: true };
+
   function money(cents) { return "$" + (cents / 100).toFixed(2); }
   function priceWith(cents, bp) { return cents - Math.round(cents * bp / 10000); }
 
@@ -49,12 +55,13 @@
 
   function state(now, app) {
     var s = current(now), a = APPS[app];
-    if (!s || !a) { return null; }
+    if (!s || !a || NOT_ON_SALE[app]) { return null; }
     var price = money(priceWith(a[1], s.bp));
+    var o = OPENS[app], soon = !!(o && now < o[0]);
     return {
-      name: s.name, code: s.code, app: a[0], price: price, ends: s.ends, endsText: s.endsText,
-      lead: s.name + ": " + a[0] + " is " + price + " with code",
-      tail: "at checkout. Ends " + s.endsText + ".",
+      name: s.name, code: s.code, app: a[0], price: price, ends: s.ends, endsText: s.endsText, soon: soon,
+      lead: s.name + ": " + a[0] + (soon ? " will be " : " is ") + price + " with code",
+      tail: (soon ? "when it comes out " + o[1] : "at checkout") + ". Ends " + s.endsText + ".",
       left: leftText(s.ends + 1000 - now)
     };
   }
@@ -69,9 +76,15 @@
 
     function hiddenKey(code) { return "kc-sale-hidden-" + code; }
 
+    function ownBars(show) {
+      var own = doc.querySelectorAll("[data-sale-bar]");
+      for (var i = 0; i < own.length; i++) { css(own[i], { display: show ? "" : "none" }); }
+    }
+
     function render() {
       var st = state(Date.now(), app);
       if (bar) { bar.parentNode && bar.parentNode.removeChild(bar); bar = null; }
+      ownBars(!st);
       if (!st) { if (timer) { win.clearInterval(timer); timer = null; } return; }
       try { if (win.sessionStorage.getItem(hiddenKey(st.code))) { return; } } catch (e) {}
 
@@ -138,5 +151,5 @@
     timer = win.setInterval(tick, 30000);
   }
 
-  return { SALES: SALES, APPS: APPS, state: state, leftText: leftText, priceWith: priceWith, money: money, mount: mount };
+  return { SALES: SALES, APPS: APPS, OPENS: OPENS, NOT_ON_SALE: NOT_ON_SALE, state: state, leftText: leftText, priceWith: priceWith, money: money, mount: mount };
 });

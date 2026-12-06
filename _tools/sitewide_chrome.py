@@ -287,8 +287,10 @@ def add_sale_bar(source: str) -> str:
     if end is None or SALE_BAR in source or META_REFRESH.search(source):
         return source
     before = source[:end.start()]
-    newline = "" if before.endswith("\n") else "\n"
-    return before + newline + SALE_BAR + "\n" + source[end.start():]
+    if not before.endswith("\n"):
+        # </head> shares a line with other markup: put the tag on that same line, so the page changes by the tag alone.
+        return before + SALE_BAR + source[end.start():]
+    return before + SALE_BAR + "\n" + source[end.start():]
 
 
 def excludes_sale_bar(p: Path) -> bool:
@@ -358,7 +360,8 @@ def missing(p: Path) -> list[str]:
         if "sale-bar.js" in s:
             out.append("sale-bar.js on an excluded page")
     elif (end := HEAD_END.search(s)) and not META_REFRESH.search(s):
-        if s.count("sale-bar.js") != 1 or not s[:end.start()].endswith("\n" + SALE_BAR + "\n"):
+        before = s[:end.start()]
+        if s.count("sale-bar.js") != 1 or not (before.endswith("\n" + SALE_BAR + "\n") or before.endswith(SALE_BAR)):
             out.append("sale-bar.js before </head>")
     head = s[:s.find("</head>")] if "</head>" in s else ""
     if head.count(MSVALIDATE) != 1:
