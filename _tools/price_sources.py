@@ -319,12 +319,15 @@ def _date_self_check() -> None:
 
 def _change_self_check() -> None:
     f = _price_facts()
-    ends = sale_clock.parse(f["change"]["ends"])
+    change = f.get("change")
+    if not change:
+        return
+    ends = sale_clock.parse(change["ends"])
     before = ends - timedelta(seconds=1)
     # The flags test also runs this tool against a seed with an older engine price.
     if not llms_txt.change_live(f, before):
         return
-    price = llms_txt.money(f["change"]["then"])
+    price = llms_txt.money(change["then"])
     figure = price.removeprefix("$")
     with TemporaryDirectory(prefix="crisp-price-change-") as directory:
         site = Path(directory)

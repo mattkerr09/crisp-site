@@ -93,6 +93,11 @@ def money(d: Decimal) -> str:
     return f"${d:.2f}".replace(".00", "") if d == d.to_integral() else f"${d:.2f}"
 
 
+def discounted_price(price: Decimal, percent: int) -> str:
+    amount = price * (100 - percent) / 100
+    return f"${amount.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP):.2f}"
+
+
 def engine_amount(engine: str, name: str) -> Decimal:
     return Decimal(one(rf"(?m)^{name}\s*=\s*(?:Decimal\([\"'])?(\d+(?:\.\d+)?)[\"']?\)?[ \t]*(?:#[^\n]*)?$",
                        engine, name))
@@ -216,9 +221,8 @@ PRICE_ONCE = "{price} once."
 CHANGE_COPY = "{price} once {through}. Then {then}."
 CHANGE_NOTE = "{Through}. Then {then}."
 
-# The day the current price took effect, for the regular Offer's validFrom. Matthew chose $19 once on 2026-12-04
-# (card answer about 19:43Z); the Dodo checkout charges $19.00 since 19:45:48Z. Move this with the next price change.
-PRICE_FROM = "2026-12-04"
+# Matthew Kerr restored the $29 list price on 2026-12-06, with sale codes applied at checkout.
+PRICE_FROM = "2026-12-06"
 
 
 def price_copy(f: dict) -> str:
@@ -335,9 +339,11 @@ def founding_live(f: dict, when=None) -> bool:
     return (when or sale_clock.now()) < sale_clock.parse(f["ends"])
 
 
-def price_change() -> dict:
+def price_change() -> dict | None:
     try:
         record = json.loads(PRICE_CHANGE.read_text())
+    except FileNotFoundError:
+        return None
     except (OSError, ValueError) as error:
         raise SystemExit(f"Could not read {PRICE_CHANGE.name}: {error}") from error
     if not isinstance(record, dict) or not {"now", "then", "ends", "approved"} <= record.keys():
@@ -584,8 +590,8 @@ def build() -> str:
         f"- [Pricing]({BASE}/#pricing): Free: the full editor, the full preview and the standard enhancement lanes; "
         f"{CAPPED_LANES} stop at {f['cap']} seconds, everything else runs at full length, and every video export carries a small “crispvideo.app” mark. Pro: {price_copy(f)} {f['updates'].capitalize()}; removes the mark and the limit and adds "
         f"batch processing and, on a Mac, the generative Max lane",
-        "Holiday sale: 50% off Crisp Pro with code HOLIDAY at checkout, so it costs $9.50, through December 31, 2026 at midnight Eastern.",
-        "New Year sale: 33% off Crisp Pro with code NEWYEAR at checkout, so it costs $12.73, January 1 to January 31, 2027 at midnight Eastern.",
+        f"Holiday sale: 50% off Crisp Pro with code HOLIDAY at checkout, so it costs {discounted_price(p, 50)}, through December 31, 2026 at midnight Eastern.",
+        f"New Year sale: 33% off Crisp Pro with code NEWYEAR at checkout, so it costs {discounted_price(p, 33)}, January 1 to January 31, 2027 at midnight Eastern.",
     ]
     if founding_live(f):
         out.append(f"- [Black Friday sale]({BASE}/#buy): {price_copy(f)} The Buy button applies the sale price.")

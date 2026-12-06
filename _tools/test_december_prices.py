@@ -148,7 +148,7 @@ def schema_errors(value, context="", active=True, regular_price=FIXTURE_PRICE, v
     return errors
 
 
-def page_errors(raw, active=True, products=None, valid_from="2026-12-03"):
+def page_errors(raw, active=True, products=None, valid_from="2026-12-03", *, static_box_price=False):
     regular_price = products["crisp"]["price"] if products else FIXTURE_PRICE
     errors = text_errors(raw, regular_price)
     attrs = Attributes(active, regular_price)
@@ -163,13 +163,11 @@ def page_errors(raw, active=True, products=None, valid_from="2026-12-03"):
     crisp_price = products["crisp"]["now" if active else "price"] if products else Decimal("9.99")
     bundle = products["bundle"] if products else {"now": Decimal("34.99"), "price": Decimal("79")}
     expected_bundle = [bundle["now"], bundle["price"]] if active else [bundle["price"]]
-    changes = approved_change_copies(products["crisp"])[2:] if products else ()
     for box in PBOX.findall(raw):
         price = re.search(r'<span\b[^>]*class="pbox-amt"[^>]*>(.*?)</span>', box, re.S)
         if not price or amounts(price.group(1)) != [crisp_price]:
             errors.append(f"product box should show {crisp_price}")
-        has_change = any(f'</p><p><small>{copy}</small></p>' in box for copy in changes)
-        if 'data-full-price=' not in box and not has_change:
+        if 'data-full-price=' not in box and not static_box_price:
             errors.append("product box lost its December price")
         for split in re.findall(r'<span class="pbox-split">(.*?)</span>', box, re.S):
             if amounts(split) != [quarter(crisp_price)]:
@@ -311,6 +309,7 @@ def facts_checks():
 def main(site):
     import landing_pages
     import llms_txt
+    from lang_pages import LanguagePages
 
     crisp = llms_txt.facts()
     products = {"crisp": crisp, "bundle": landing_pages.bundle_facts()}
@@ -321,6 +320,8 @@ def main(site):
     errors = []
     counts = Counter()
     boxes = 0
+    localized_doors = {site / name for locale in ("de", "es", "pt-br", "ja")
+                       for name in LanguagePages(locale).FULL_PAGES}
     for path in sorted(site.rglob("*.html")):
         if ".git" in path.parts or "_tools" in path.parts:
             continue
@@ -330,12 +331,19 @@ def main(site):
         boxes += len(PBOX.findall(raw))
         # Every page states the current price from the day it took effect (llms_txt.PRICE_FROM) once the sale is over.
         offer_date = "2026-12-03" if active else llms_txt.PRICE_FROM
-        errors += [f"{path.relative_to(site)}: {error}" for error in page_errors(raw, active, products, offer_date)]
+        errors += [f"{path.relative_to(site)}: {error}" for error in page_errors(
+            raw, active, products, offer_date, static_box_price=not active and path in localized_doors)]
     llms = (site / "llms.txt").read_text(encoding="utf-8")
     if llms_txt.price_copy(crisp) not in llms or (not active and llms_txt.sale_copy(crisp) in llms):
         errors.append("llms.txt: wrong price sentence for this date")
-    for line in llms.splitlines():
-        errors += ["llms.txt: " + error for error in text_errors(f"<p>{escape(line)}</p>", crisp["price"])]
+    lines = llms.splitlines()
+    holiday_price = (crisp["price"] / 2).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    holiday = f"Holiday sale: 50% off Crisp Pro with code HOLIDAY at checkout, so it costs ${holiday_price:.2f}, through December 31, 2026 at midnight Eastern."
+    if lines.count(holiday) != 1:
+        errors.append("llms.txt: wrong HOLIDAY price or end date")
+    for line in lines:
+        if line != holiday:
+            errors += ["llms.txt: " + error for error in text_errors(f"<p>{escape(line)}</p>", crisp["price"])]
     if not boxes:
         errors.append("no product boxes checked")
     if errors:

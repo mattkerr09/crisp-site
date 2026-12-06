@@ -192,7 +192,9 @@ def main():
         seed_hero_label(seed)
         for source in (SITE / "_tools").glob("*.py"):
             shutil.copyfile(source, seed / "_tools" / source.name)
-        shutil.copyfile(SITE / "_tools" / "price_change.json", seed / "_tools" / "price_change.json")
+        record = SITE / "_tools" / "price_change.json"
+        if record.is_file():
+            shutil.copyfile(record, seed / "_tools" / record.name)
         failures = [failure for case in cases() if (failure := check_case(seed, environment, *case))]
     if failures:
         print("FAIL writer flags | " + " | ".join(failures))

@@ -52,7 +52,7 @@ def shipped_surfaces(active):
         check(doc.root)
         prices = [dict(text=normal(node.text()), full=node.attrs['data-full-price'])
                   for node in doc.root.walk() if 'data-launch-price' in node.attrs]
-        # The approved January copy has its own build cutoff. Probe the founding prices here.
+        # The approved price change has its own build cutoff. Probe the founding prices here.
         prices = [price for price in prices if price['text'] not in approved]
         mount = next((node.attrs for node in doc.root.walk() if 'data-founding' in node.attrs), None)
         localized_expiry = 'data-price-ends' in source

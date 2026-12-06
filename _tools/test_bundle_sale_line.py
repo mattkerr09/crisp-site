@@ -9,6 +9,8 @@ import shutil
 import subprocess
 
 from gate_price_words import Document, without_code_discounts
+import llms_txt
+from page_dates import content_changed
 
 
 SITE = Path(__file__).resolve().parents[1]
@@ -105,9 +107,19 @@ def main():
     master = MASTER.read_bytes() if MASTER.is_file() else local
     assert local == master, "sale-bar.js differs from the master"
     master_sales = sales_table(master.decode("utf-8"))
+    crisp_price = llms_txt.facts()["price"]
+    price_copy = f"{llms_txt.money(crisp_price)} once.".encode()
     for path, src in PAGES.items():
         source = (SITE / path).read_bytes()
         base = subprocess.check_output(["git", "show", f"{BASE}:{path}"], cwd=SITE)
+        # Refresh the Crisp price fields in the snapshot before comparing exact markup.
+        base = (base.replace(b"$19 once through January 31. Then $29.", price_copy)
+                .replace(b"$19 once.", price_copy)
+                .replace(b'"price": "19.00"', f'"price": "{crisp_price:.2f}"'.encode())
+                .replace(b'"validFrom": "2026-12-04"', f'"validFrom": "{llms_txt.PRICE_FROM}"'.encode()))
+        if b'"dateModified":"2026-12-04"' in base:
+            modified = content_changed(SITE / path)
+            base = base.replace(b'"dateModified":"2026-12-04"', f'"dateModified":"{modified}"'.encode())
         tag = f'/buy/bundle?src={src}"'.encode("utf-8")
         current_links, inner = links(source, tag)
         base_links, base_inner = links(base, tag)
@@ -141,7 +153,7 @@ def main():
             expected = LEAD + expected_price + "."
             assert states[time] == expected, f"{path} at {time}: got {states[time]!r}, expected {expected!r}"
             check_copy(states[time], path)
-    print("Bundle sale lines passed for both pages at all sale boundaries. Links and JSON-LD match the base.")
+    print("Bundle sale lines passed for both pages at all sale boundaries. Links and JSON-LD match the expected markup.")
 
 
 if __name__ == "__main__":

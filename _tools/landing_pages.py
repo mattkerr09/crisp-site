@@ -60,7 +60,7 @@ def buy_base() -> str:
 
 #: THE THREE-APP BUNDLE (Matthew approved 2026-11-19): Crisp + Check Engine SEO + Outlier for $34.99 once through December 2
 #: (expires 2026-12-03T07:59:59Z), then $79 (ALLTHREE). Plain copy approved 2026-11-20.
-#: December's separate prices are $19 + $39 + $39 = $97. Names only, no
+#: December's separate prices are $29 + $39 + $39 = $107. Names only, no
 #: sister-site URL: the link goes to the hub (RULES 52).
 BUNDLE_URL = "https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle"
 BUNDLE_FOUNDING_USD, BUNDLE_USD = Decimal("34.99"), Decimal("79")
