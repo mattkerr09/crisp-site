@@ -9,6 +9,7 @@ import shutil
 import subprocess
 
 from gate_price_words import Document, without_code_discounts
+import llms_txt
 
 SITE = Path(__file__).resolve().parent.parent
 PAGE = "thank-you/index.html"
@@ -101,6 +102,10 @@ def main():
     assert LINK.findall(source) == LINK.findall(base), "thank-you links changed"
     before, block, after = BLOCK.split(source)
     base_before, base_block, base_after = BLOCK.split(base)
+    base_before = base_before.replace(b"og.png?v=20261204", b"og.png?v=20261206")
+    price = llms_txt.facts()["price"]
+    base_after = (base_after.replace(b"purchase(19)", f"purchase({price})".encode())
+                  .replace(b"amt <= 19 ? amt : 19);   ", f"amt <= {price} ? amt : {price});".encode()))
     assert (before, after) == (base_before, base_after), "page changed outside the offer block"
 
     html = block.decode("utf-8")

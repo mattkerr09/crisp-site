@@ -179,8 +179,9 @@ class LanguagePages:
         live = llms_txt.founding_live(f)
         amount = f["now"] if live else f["price"]
         change = show_change and llms_txt.change_live(f)
-        # While the new line is up, this box can show the current price directly.
-        price_attrs = "" if change else f' data-launch-price data-price-ends="{f["ends"]}" data-full-price="{v["price"]}"'
+        # The generated download and pricing boxes show a static price after the founding sale.
+        price_attrs = (f' data-launch-price data-price-ends="{f["ends"]}" data-full-price="{v["price"]}"'
+                       if live or not show_change else "")
         price_span = f'<span class="pbox-amt"{price_attrs}>{self.words.money(amount)}</span>'
         dl = (f'<a class="btn{" btn-ghost" if buy_first else ""}" data-track="{src}" '
               f'href="{llms_txt.dl_url(src)}" rel="nofollow">{self.words.BOX["download_mac"]}</a>')

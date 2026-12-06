@@ -150,8 +150,7 @@ def gate_cases(generator, origin, lastmod, win_version, en_desc):
     bundle_amount = words.money(generator.landing.bundle_facts()[key])
     sentence = generator.price_copy(facts)
     home_amount = generator.llms_txt.money(facts[key])
-    changed_price = (f'>{amount}</span>', f'>{wrong_amount}</span>') if generator.llms_txt.change_live(facts) else (
-        f'data-full-price="{amount}"', f'data-full-price="{wrong_amount}"')
+    changed_price = (f'>{amount}</span>', f'>{wrong_amount}</span>')
     return [
         ("missing page", "de/download/index.html", None, None, "No such file", True),
         ("wrong language", "de/index.html", 'lang="de"', 'lang="en"', "lang=de", True),

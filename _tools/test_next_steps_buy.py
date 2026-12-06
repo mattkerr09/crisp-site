@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Check the Pro line in the download next-steps box without a browser."""
+import json
 from pathlib import Path
 import re
 from shutil import which
 import subprocess
+
+import llms_txt
 
 
 FAKE_DOCUMENT = r"""
@@ -62,13 +65,15 @@ function checkLine(prices, win, expectedPrice) {
 const note = 'Through January 31. Then $29.';
 checkLine({'.pbox-amt[data-launch-price]': '$19', '.pbox-change': note}, false, '$19 once. ' + note);
 checkLine({'.tier.pro .price [data-launch-price]': '$19', '.tier.pro .price-change': note}, false, '$19 once. ' + note);
-checkLine({'.pbox-amt[data-launch-price]': '$29'}, true, '$29 once.');
+checkLine({'.pbox-amt[data-launch-price]': listPrice}, true, listPrice + ' once.');
+checkLine({'.tier.pro .price [data-launch-price]': listPrice}, false, listPrice + ' once.');
 checkLine({}, true, 'Pro is paid once.');
 """
 
 
 def main():
-    source = (Path(__file__).resolve().parents[1] / "track.js").read_text(encoding="utf-8")
+    site = Path(__file__).resolve().parents[1]
+    source = (site / "track.js").read_text(encoding="utf-8")
     match = re.search(r"/\* next-steps:begin \*/(.*?)/\* next-steps:end \*/", source, re.S)
     assert match, "missing next-steps block"
     block = match.group(1)
@@ -85,9 +90,17 @@ def main():
         assert not banned.search(literal[2]), f"banned wording or style in {literal[0]}"
     assert not re.search(r"createElement\(\s*['\"](?:s|del|strike)['\"]", block, re.I), "crossed-out text"
 
+    price = llms_txt.money(llms_txt.facts()["price"])
+    download = llms_txt.read("/download/")
+    assert f'<span class="pbox-amt" data-launch-price data-full-price="{price}">{price}</span>' in download
+    assert 'class="pbox-change"' not in download
+    home = llms_txt.read("/")
+    assert f'<div class="price grad-price"><span data-launch-price data-full-price="{price}">{price}</span>' in home
+    assert 'class="price-change"' not in home
     node = which("node")
     if node:
-        subprocess.run([node, "-"], input=block + FAKE_DOCUMENT, text=True, check=True)
+        probe = f"const listPrice = {json.dumps(price)};\n" + FAKE_DOCUMENT
+        subprocess.run([node, "-"], input=block + probe, text=True, check=True)
         print("Next-steps Buy link checks passed")
     else:
         print("node missing, static checks only")
