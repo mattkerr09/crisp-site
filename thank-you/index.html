@@ -84,10 +84,30 @@
 <!-- xsell:begin (written by _tools/thankyou_xsell.py) -->
   <h2 style="margin-top:2.4rem">Also from Kerr &amp; Company</h2>
   <ul class="lede" style="padding-left:1.2rem;text-align:left">
-    <li><strong>Check Engine SEO.</strong> Audits your whole website on your own computer and tells you what to fix first. <span data-until="2026-12-03T07:59:59Z" data-product="docket" data-regular-price="$39 once.">$39 once.</span> <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/docket?src=ty-crisp-xsell" rel="nofollow" data-track="ty-xsell-docket">See Check Engine SEO</a></li>
-    <li><strong>Outlier.</strong> Runs AI models on your Mac with no cloud and no subscription. <span data-until="2026-12-03T07:59:59Z" data-product="outlier" data-regular-price="$39 once.">$39 once.</span> <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/outlier?src=ty-crisp-xsell" rel="nofollow" data-track="ty-xsell-outlier">See Outlier</a></li>
+    <li><strong>Check Engine SEO.</strong> Audits your whole website on your own computer and tells you what to fix first. <span data-xsell-cents="3900" data-product="docket" data-regular-price="$39 once.">$39 once.</span> <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/docket?src=ty-crisp-xsell" rel="nofollow" data-track="ty-xsell-docket">See Check Engine SEO</a></li>
+    <li><strong>Outlier.</strong> Runs AI models on your Mac with no cloud and no subscription. <span data-xsell-cents="3900" data-product="outlier" data-regular-price="$39 once.">$39 once.</span> <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/outlier?src=ty-crisp-xsell" rel="nofollow" data-track="ty-xsell-outlier">See Outlier</a></li>
   </ul>
-  <script>(function(){var n=Date.now();document.querySelectorAll('[data-until]').forEach(function(e){if(Date.parse(e.getAttribute('data-until'))<=n)e.textContent=e.getAttribute('data-regular-price');});})();</script>
+  <script>
+(function () {
+  var SALES = [
+    { name: "Holiday sale", code: "HOLIDAY", bp: 5000,
+      starts: 1796545004000, ends: 1798779599000,
+      endsText: "December 31 at midnight Eastern" },
+    { name: "New Year sale", code: "NEWYEAR", bp: 3300,
+      starts: 1798779600000, ends: 1801457999000,
+      endsText: "January 31 at midnight Eastern" }
+  ];
+  var now = Date.now();
+  var sale = SALES.find(function (entry) { return now >= entry.starts && now <= entry.ends; });
+  if (!sale) return;
+  document.querySelectorAll('[data-xsell-cents]').forEach(function (price) {
+    var cents = Number(price.getAttribute('data-xsell-cents'));
+    var total = cents - Math.round(cents * sale.bp / 10000);
+    price.textContent = sale.name + ': $' + (total / 100).toFixed(2) + ' with code ' + sale.code +
+      ', applied at checkout. Ends ' + sale.endsText + '.';
+  });
+})();
+</script>
 <!-- xsell:end -->
 
   <p style="margin-top:2.6rem"><a class="btn" href="/download/">Download Crisp</a>

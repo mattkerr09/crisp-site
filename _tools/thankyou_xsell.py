@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""Write the "Also from Kerr & Company" block on /thank-you/ (the CEO, 2026-11-07: Crisp's thank-you page was the only one of the
-three without the cross-sell, and Crisp makes 7 of 8 sales). It sits BELOW the key and the activation steps, never above them. Prices are read, never
-typed in the template: The sale and regular prices come from december_prices.json, Matthew's
-20 November plain sale copy decision.
-No bundle: the bundle is a cart of all three apps, so it would charge a Crisp buyer for Crisp again (CEO, sales
-audit, 7 Nov). The sale lines carry data-until and switch to the regular price after it,
-because this page does not load founding.js. Every link to a sister app is rel="nofollow" (RULES 52) and the page stays noindex.
+"""Write the "Also from Kerr & Company" block below the activation steps.
+
+List prices come from december_prices.json. The inline script follows the
+sale-bar master's UTC windows. The bundle would charge the buyer for Crisp again.
 
     python3 site/_tools/thankyou_xsell.py
+    python3 site/_tools/thankyou_xsell.py --check
 """
 from __future__ import annotations
 
@@ -21,7 +19,7 @@ if __name__ == "__main__":
     sys.dont_write_bytecode = True
     from _writer_args import flags
 
-    flags()
+    _args = flags("--check")
 
 HERE = Path(__file__).resolve().parent
 SITE = HERE.parent
@@ -30,12 +28,30 @@ import landing_pages  # noqa: E402
 
 FACTS = HERE / "december_prices.json"
 HUB = "https://kerr-affiliate-hub.kerrco.workers.dev/buy"
-ENDS = landing_pages.BUNDLE_FOUNDING_ENDS          # every sale ends together: 2026-12-03 07:59:59Z
 APPS = [("Check Engine SEO", "docket", "Audits your whole website on your own computer and tells you what to fix first."),
         ("Outlier", "outlier", "Runs AI models on your Mac with no cloud and no subscription.")]
-EXPIRY_SCRIPT = ("<script>(function(){var n=Date.now();document.querySelectorAll('[data-until]').forEach(function(e){"
-                 "if(Date.parse(e.getAttribute('data-until'))<=n)e.textContent=e.getAttribute('data-regular-price');"
-                 "});})();</script>")
+# test_launch_prices imports this script under its original name.
+EXPIRY_SCRIPT = """<script>
+(function () {
+  var SALES = [
+    { name: "Holiday sale", code: "HOLIDAY", bp: 5000,
+      starts: 1796545004000, ends: 1798779599000,
+      endsText: "December 31 at midnight Eastern" },
+    { name: "New Year sale", code: "NEWYEAR", bp: 3300,
+      starts: 1798779600000, ends: 1801457999000,
+      endsText: "January 31 at midnight Eastern" }
+  ];
+  var now = Date.now();
+  var sale = SALES.find(function (entry) { return now >= entry.starts && now <= entry.ends; });
+  if (!sale) return;
+  document.querySelectorAll('[data-xsell-cents]').forEach(function (price) {
+    var cents = Number(price.getAttribute('data-xsell-cents'));
+    var total = cents - Math.round(cents * sale.bp / 10000);
+    price.textContent = sale.name + ': $' + (total / 100).toFixed(2) + ' with code ' + sale.code +
+      ', applied at checkout. Ends ' + sale.endsText + '.';
+  });
+})();
+</script>"""
 
 
 def money(d: Decimal) -> str:
@@ -69,14 +85,11 @@ def product_facts(slug: str, path: Path = FACTS) -> dict:
 def block() -> str:
     rows = []
     for name, slug, line in APPS:
-        f = product_facts(slug, FACTS)
-        full = f["price"]
-        copy = landing_pages.llms_txt.price_copy(f)
+        full = product_facts(slug, FACTS)["price"]
+        copy = f"{money(full)} once."
         rows.append(
             f'    <li><strong>{name}.</strong> {line} '
-            # The whole sale line switches to the regular price. Not data-full-price: the
-            # page's own amount reader takes the first data-full-price it finds, which would then be another app's price.
-            f'<span data-until="{ENDS}" data-product="{slug}" data-regular-price="{money(full)} once.">{copy}</span> '
+            f'<span data-xsell-cents="{int(full * 100)}" data-product="{slug}" data-regular-price="{copy}">{copy}</span> '
             f'<a href="{HUB}/{slug}?src=ty-crisp-xsell" rel="nofollow" data-track="ty-xsell-{slug}">See {name}</a></li>')
     return "\n".join([
         "<!-- xsell:begin (written by _tools/thankyou_xsell.py) -->",
@@ -86,19 +99,27 @@ def block() -> str:
         "<!-- xsell:end -->"])
 
 
-def main() -> int:
+def main(check: bool = False) -> int:
     p = SITE / "thank-you" / "index.html"
-    s = p.read_text(encoding="utf-8")
+    source = p.read_bytes().decode("utf-8")
+    s = source
     if "<!-- xsell:begin" in s:
-        s = re.sub(r"<!-- xsell:begin.*?<!-- xsell:end -->", lambda m: block(), s, flags=re.S)
+        s, replaced = re.subn(r"<!-- xsell:begin.*?<!-- xsell:end -->", lambda m: block(), s, flags=re.S)
+        assert replaced == 1, "expected one marked cross-sell block"
     else:
         anchor = '  <p style="margin-top:2.6rem"><a class="btn" href="/#download">Download Crisp</a>'
         assert s.count(anchor) == 1, "the thank-you page's last block moved"
         s = s.replace(anchor, block() + "\n\n" + anchor)
-    p.write_text(s, encoding="utf-8")
+    if check:
+        if s != source:
+            print(f"Cross-sell block in {p.relative_to(SITE)} needs regeneration")
+            return 1
+        print(f"Cross-sell block in {p.relative_to(SITE)} matches the generator")
+        return 0
+    p.write_bytes(s.encode("utf-8"))
     print(f"wrote the cross-sell into {p.relative_to(SITE)}")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(_args.check))
