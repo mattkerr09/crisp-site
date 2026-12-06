@@ -23,8 +23,8 @@ Pro adds
 - Already bought? Click Unlock Pro in Crisp and paste the key from your email. If Unlock Pro doesn't open, choose Crisp > Enter Your Key… from the menu bar on a Mac, or Help > Enter Your Key… on Windows.
 - [Crisp Video](https://crispvideo.app/): what it does, real before/after clips, and the free download
 - [Pricing](https://crispvideo.app/#pricing): Free: the full editor, the full preview and the standard enhancement lanes; upscaling, restoring and colour exports stop at 15 seconds, everything else runs at full length, and every video export carries a small “crispvideo.app” mark. Pro: $19 once through January 31. Then $29. Every 1.x update included; removes the mark and the limit and adds batch processing and, on a Mac, the generative Max lane
-Holiday sale: Crisp Pro is $9.50 with code HOLIDAY at checkout, through December 31, 2026 at midnight Eastern.
-New Year sale: Crisp Pro is $12.73 with code NEWYEAR at checkout, January 1 to January 31, 2027 at midnight Eastern.
+Holiday sale: 50% off Crisp Pro with code HOLIDAY at checkout, so it costs $9.50, through December 31, 2026 at midnight Eastern.
+New Year sale: 33% off Crisp Pro with code NEWYEAR at checkout, so it costs $12.73, January 1 to January 31, 2027 at midnight Eastern.
 - [System requirements](https://crispvideo.app/#download): Mac: macOS 14.0 or later, Apple Silicon (M1 or later); Windows: Windows 10 or 11, 64-bit; AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI
 - [Licence terms](https://crispvideo.app/legal/terms/): one Pro licence runs on up to 3 computers at a time, Mac or Windows
 - [Refunds](https://crispvideo.app/legal/refunds/): email within 30 days of purchase for a refund, no reason needed

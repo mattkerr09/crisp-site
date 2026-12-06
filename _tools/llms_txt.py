@@ -507,7 +507,7 @@ def windows_hero_button(src: str) -> str:
         return ""
     return (f'<a class="btn btn-primary win-btn" data-track="hero-windows" href="{dl_win_url(src)}" rel="nofollow">'
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" '
-            'style="width:17px;height:17px"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>Download free for Windows</a>')
+            'style="width:17px;height:17px"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>Download for Windows</a>')
 
 
 #: Crisp's live Microsoft Store listing (read 2026-11-07: live, 1.0.1853)
@@ -584,8 +584,8 @@ def build() -> str:
         f"- [Pricing]({BASE}/#pricing): Free: the full editor, the full preview and the standard enhancement lanes; "
         f"{CAPPED_LANES} stop at {f['cap']} seconds, everything else runs at full length, and every video export carries a small “crispvideo.app” mark. Pro: {price_copy(f)} {f['updates'].capitalize()}; removes the mark and the limit and adds "
         f"batch processing and, on a Mac, the generative Max lane",
-        "Holiday sale: Crisp Pro is $9.50 with code HOLIDAY at checkout, through December 31, 2026 at midnight Eastern.",
-        "New Year sale: Crisp Pro is $12.73 with code NEWYEAR at checkout, January 1 to January 31, 2027 at midnight Eastern.",
+        "Holiday sale: 50% off Crisp Pro with code HOLIDAY at checkout, so it costs $9.50, through December 31, 2026 at midnight Eastern.",
+        "New Year sale: 33% off Crisp Pro with code NEWYEAR at checkout, so it costs $12.73, January 1 to January 31, 2027 at midnight Eastern.",
     ]
     if founding_live(f):
         out.append(f"- [Black Friday sale]({BASE}/#buy): {price_copy(f)} The Buy button applies the sale price.")

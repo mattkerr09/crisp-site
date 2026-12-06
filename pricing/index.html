@@ -37,10 +37,8 @@ document.addEventListener("DOMContentLoaded", function () {
   var sale = SALES.find(function (entry) { return now >= entry.starts && now <= entry.ends; });
   var price = document.querySelector("[data-bundle-price]");
   if (!sale || !price) return;
-  var cents = [1900, 3900, 3900].reduce(function (total, list) {
-    return total + list - Math.round(list * sale.bp / 10000);
-  }, 0);
-  price.textContent = "$" + (cents / 100).toFixed(2) + " once with code " + sale.code +
+  var pct = Math.round(sale.bp / 100) + "%";
+  price.textContent = pct + " off with code " + sale.code +
     ", applied at checkout until " + sale.endsText;
 });
 </script>

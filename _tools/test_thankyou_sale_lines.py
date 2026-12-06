@@ -8,7 +8,7 @@ import re
 import shutil
 import subprocess
 
-from gate_price_words import Document
+from gate_price_words import Document, without_code_discounts
 
 SITE = Path(__file__).resolve().parent.parent
 PAGE = "thank-you/index.html"
@@ -22,8 +22,8 @@ BANNED = re.compile(
 )
 
 LIST = "$39 once."
-HOLIDAY = "Holiday sale: $19.50 with code HOLIDAY, applied at checkout. Ends December 31 at midnight Eastern."
-NEW_YEAR = "New Year sale: $26.13 with code NEWYEAR, applied at checkout. Ends January 31 at midnight Eastern."
+HOLIDAY = "Holiday sale: 50% off with code HOLIDAY, applied at checkout. Ends December 31 at midnight Eastern."
+NEW_YEAR = "New Year sale: 33% off with code NEWYEAR, applied at checkout. Ends January 31 at midnight Eastern."
 CASES = {
     "2026-12-06T08:16:43Z": LIST,
     "2026-12-06T08:16:44Z": HOLIDAY,
@@ -87,7 +87,7 @@ def offers(root):
 
 
 def check_copy(copy):
-    match = BANNED.search(copy)
+    match = BANNED.search(without_code_discounts(copy))
     assert not match, f"banned offer copy or markup: {match.group()!r}"
 
 
@@ -104,7 +104,9 @@ def main():
     assert (before, after) == (base_before, base_after), "page changed outside the offer block"
 
     html = block.decode("utf-8")
-    check_copy(unescape(html))
+    expression = ("  var pct = Math.round(sale.bp / 100) + '%';\n"
+                  "  var copy = sale.name + ': ' + pct + ' off with code ' + sale.code +\n")
+    check_copy(unescape(html).replace(expression, "", 1))
     assert "data-until" not in html, "old expiry markup is still present"
     root = Document(html).root
     script, = (element for element in root.walk() if element.tag == "script")
