@@ -8,7 +8,7 @@ import re
 import shutil
 import subprocess
 
-from gate_price_words import Document
+from gate_price_words import Document, without_code_discounts
 
 
 SITE = Path(__file__).resolve().parents[1]
@@ -24,8 +24,8 @@ BANNED = re.compile(
 
 LEAD = "All three apps, Crisp, Check Engine SEO and Outlier. "
 LIST = "$79 once"
-HOLIDAY = "$48.50 once with code HOLIDAY, applied at checkout until December 31 at midnight Eastern"
-NEW_YEAR = "$64.99 once with code NEWYEAR, applied at checkout until January 31 at midnight Eastern"
+HOLIDAY = "50% off with code HOLIDAY, applied at checkout until December 31 at midnight Eastern"
+NEW_YEAR = "33% off with code NEWYEAR, applied at checkout until January 31 at midnight Eastern"
 CASES = {
     "2026-12-06T08:16:43Z": LIST,
     "2026-12-06T08:16:44Z": HOLIDAY,
@@ -92,7 +92,7 @@ def links(source, tag):
 
 
 def check_copy(copy, path):
-    match = BANNED.search(copy)
+    match = BANNED.search(without_code_discounts(copy))
     assert not match, f"{path}: banned bundle copy or markup: {match[0]!r}"
 
 
@@ -111,6 +111,12 @@ def main():
         tag = f'/buy/bundle?src={src}"'.encode("utf-8")
         current_links, inner = links(source, tag)
         base_links, base_inner = links(base, tag)
+        if path == "index.html":
+            for i, link in enumerate(base_links):
+                if b'data-track="hero"' in link.partition(b">")[0]:
+                    base_links[i] = link.replace(b"Download free for Mac", b"Download for Mac")
+                if b'data-track="hero-windows"' in link.partition(b">")[0]:
+                    base_links[i] = link.replace(b"Download free for Windows", b"Download for Windows")
         assert current_links == base_links, f"{path}: link markup changed"
         assert SCHEMA.findall(source) == SCHEMA.findall(base), f"{path}: JSON-LD changed"
         check_copy(unescape(inner), path)

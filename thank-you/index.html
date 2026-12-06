@@ -100,11 +100,11 @@
   var now = Date.now();
   var sale = SALES.find(function (entry) { return now >= entry.starts && now <= entry.ends; });
   if (!sale) return;
+  var pct = Math.round(sale.bp / 100) + '%';
+  var copy = sale.name + ': ' + pct + ' off with code ' + sale.code +
+    ', applied at checkout. Ends ' + sale.endsText + '.';
   document.querySelectorAll('[data-xsell-cents]').forEach(function (price) {
-    var cents = Number(price.getAttribute('data-xsell-cents'));
-    var total = cents - Math.round(cents * sale.bp / 10000);
-    price.textContent = sale.name + ': $' + (total / 100).toFixed(2) + ' with code ' + sale.code +
-      ', applied at checkout. Ends ' + sale.endsText + '.';
+    price.textContent = copy;
   });
 })();
 </script>

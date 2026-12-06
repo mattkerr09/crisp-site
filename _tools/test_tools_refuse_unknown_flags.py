@@ -116,6 +116,15 @@ def seed_sale_bar(site):
             path.write_text(tagged, encoding="utf-8")
 
 
+def seed_hero_label(site):
+    home = site / "index.html"
+    source = home.read_text(encoding="utf-8")
+    old = "Download free for Windows</a><!-- windows-hero:end -->"
+    new = "Download for Windows</a><!-- windows-hero:end -->"
+    assert source.count(old) == 1, "missing historical Windows hero label"
+    home.write_text(source.replace(old, new, 1), encoding="utf-8")
+
+
 def snapshot(site):
     return {str(path.relative_to(site)): (sha256(path.read_bytes()).digest(), path.stat().st_mtime_ns)
             for path in site.rglob("*") if path.is_file()}
@@ -180,6 +189,7 @@ def main():
         seed, environment = seed_site(Path(folder))
         plant_stale_inputs(seed)
         seed_sale_bar(seed)
+        seed_hero_label(seed)
         for source in (SITE / "_tools").glob("*.py"):
             shutil.copyfile(source, seed / "_tools" / source.name)
         shutil.copyfile(SITE / "_tools" / "price_change.json", seed / "_tools" / "price_change.json")

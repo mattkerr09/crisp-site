@@ -15,7 +15,7 @@
   ];
 
   var APPS = {
-    crisp:          ["Crisp Pro", 1900],
+    crisp:          ["Crisp Pro", 2900],
     outlier:        ["Outlier", 3900],
     checkengine:    ["Check Engine SEO", 3900],
     gridhound:      ["Grid Hound Pro", 1900],
@@ -57,10 +57,11 @@
     var s = current(now), a = APPS[app];
     if (!s || !a || NOT_ON_SALE[app]) { return null; }
     var price = money(priceWith(a[1], s.bp));
+    var pct = Math.round(s.bp / 100) + "%";
     var o = OPENS[app], soon = !!(o && now < o[0]);
     return {
-      name: s.name, code: s.code, app: a[0], price: price, ends: s.ends, endsText: s.endsText, soon: soon,
-      lead: s.name + ": " + a[0] + (soon ? " will be " : " is ") + price + " with code",
+      name: s.name, code: s.code, app: a[0], pct: pct, price: price, ends: s.ends, endsText: s.endsText, soon: soon,
+      lead: s.name + ": " + pct + " off " + a[0] + " with code",
       tail: (soon ? "when it comes out " + o[1] : "at checkout") + ". Ends " + s.endsText + ".",
       left: leftText(s.ends + 1000 - now)
     };

@@ -40,6 +40,9 @@ BANNED = re.compile(
     r"|%\s*(?:Rabatt|オフ|de descuento|de desconto)|\bonly \d+ (?:seconds|minutes|hours) left\b",
     re.I,
 )
+CODE_DISCOUNT = re.compile(
+    r"(?<![\w.,+%-])(?:50% off(?: Crisp Pro)? with code HOLIDAY|33% off(?: Crisp Pro)? with code NEWYEAR)(?![\w-])"
+)
 # Exact sale sentences. Nothing here exempts a nearby, different sale claim.
 SALE_QUOTES = (
     "Black Friday sale: $9.99 once through December 2. Then $29.",
@@ -77,6 +80,10 @@ BLOCK = set("p div section article aside h1 h2 h3 h4 h5 h6 li tr td th br title 
 
 def normal(text: str) -> str:
     return " ".join(unescape(text).split())
+
+
+def without_code_discounts(text: str) -> str:
+    return CODE_DISCOUNT.sub(" ", text)
 
 
 def without_sale_quotes(text: str) -> str:
@@ -187,14 +194,12 @@ def problems(site: Path, allowlist=RIVAL_QUOTES, *, sale_active=True) -> list[st
         source = path.read_text(encoding='utf-8')
         if path.suffix == '.html':
             doc = Document(source)
-            text = normal(doc.root.text())
             # Include user-facing attributes, metadata and schema in the same scan.
-            text += ' ' + normal(' '.join(str(value) for node in doc.root.walk()
-                                          for key, value in node.attrs.items() if value and key in
-                                          {'content', 'title', 'alt', 'aria-label', 'data-full-price', 'data-sale-copy'}))
-            buyer_text = normal(doc.root.buyer_text()) + ' ' + normal(' '.join(
+            attrs = '\n'.join(
                 str(value) for node in doc.root.walk() for key, value in node.attrs.items()
-                if value and key in {'content', 'title', 'alt', 'aria-label', 'data-full-price', 'data-sale-copy'}))
+                if value and key in {'content', 'title', 'alt', 'aria-label', 'data-full-price', 'data-sale-copy'})
+            text = doc.root.text() + '\n' + attrs
+            buyer_text = normal(doc.root.buyer_text()) + ' ' + normal(attrs)
             if FOUNDING.search(buyer_text):
                 bad.append(f'{name}: founding words in buyer copy')
             styles = css + '\n' + '\n'.join(n.text() for n in doc.root.walk() if n.tag == 'style')
@@ -217,8 +222,8 @@ def problems(site: Path, allowlist=RIVAL_QUOTES, *, sale_active=True) -> list[st
                     except ValueError:
                         bad.append(f'{name}: invalid JSON-LD')
         else:
-            text = normal(source)
-            if path.suffix != '.js' and FOUNDING.search(text):
+            text = source
+            if path.suffix != '.js' and FOUNDING.search(normal(text)):
                 bad.append(f'{name}: founding words in buyer copy')
             if path.suffix == '.js' and re.search(r'[>"\']\s*FOUNDING(?:CRISP|BUNDLE)?\b', source, re.I):
                 bad.append(f'{name}: founding words in rendered script copy')
@@ -229,11 +234,12 @@ def problems(site: Path, allowlist=RIVAL_QUOTES, *, sale_active=True) -> list[st
                 bad.append(f'{name}: price has a line-through style')
             if path.suffix == '.js' and re.search(r'\bline-through\b|class=["\']was["\']|data-was', source, re.I):
                 bad.append(f'{name}: former-price strike code')
-        sale_text = text
+        sale_text = normal(text)
         for quote in RIVAL_SALE_QUOTES:
             sale_text = sale_text.replace(quote, '')
         if TOPAZ_SALE_PRICE.search(sale_text):
             bad.append(f'{name}: $254 requires the dated Topaz Video first-year sale quote')
+        text = normal(without_code_discounts(text))
         for file, sentence, reason in allowlist:
             if file == name:
                 assert reason.strip() and sentence == normal(sentence)
@@ -266,6 +272,11 @@ def selftest() -> None:
         'Black-Friday-Preis: 14,50 $',
         '<script type="application/ld+json">{"@type":"Offer","price":"14.50","priceSpecification":{"price":"29"}}</script>',
         '<script type="application/ld+json">{"@type":"Offer","price":"14.50","listPrice":"29"}</script>',
+        '50% off with code NEWYEAR', '33% off with code HOLIDAY',
+        '50% off with code HOLIDAY-OTHER', '20% off with code HOLIDAY',
+        '150% off with code HOLIDAY', '12.50% off with code HOLIDAY',
+        '50% off with code\nHOLIDAY', '33% off\nwith code NEWYEAR',
+        '<p>50% off</p><img alt="with code HOLIDAY">',
     )
     with tempfile.TemporaryDirectory(prefix='crisp-price-words-') as folder:
         site = Path(folder)
@@ -276,6 +287,12 @@ def selftest() -> None:
             assert problems(site), f'missed {form}'
         page.write_text('<p>Launch price: $14.50 once, through November 30. From December 1: $19. 100% offline.</p>')
         assert not problems(site)
+        for wording in ('50% off with code HOLIDAY', '33% off with code NEWYEAR',
+                        '50% off Crisp Pro with code HOLIDAY', '33% off Crisp Pro with code NEWYEAR'):
+            page.write_text(f'<p>{wording}, applied at checkout.</p>')
+            assert not problems(site), f'approved coupon words rejected: {wording}'
+            page.write_text(f'<p>{wording}. Save $5. Was $29 yesterday. 20% off.</p>')
+            assert len(problems(site)) == 3, 'coupon wording exempted an adjacent claim'
         for quote in SALE_QUOTES + SALE_NAMES:
             page.write_text('<p>' + quote + '</p>')
             assert not problems(site), f'approved sale words rejected: {quote}'

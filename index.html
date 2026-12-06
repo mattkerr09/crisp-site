@@ -612,10 +612,8 @@ document.addEventListener("DOMContentLoaded", function () {
   var sale = SALES.find(function (entry) { return now >= entry.starts && now <= entry.ends; });
   var price = document.querySelector("[data-bundle-price]");
   if (!sale || !price) return;
-  var cents = [1900, 3900, 3900].reduce(function (total, list) {
-    return total + list - Math.round(list * sale.bp / 10000);
-  }, 0);
-  price.textContent = "$" + (cents / 100).toFixed(2) + " once with code " + sale.code +
+  var pct = Math.round(sale.bp / 100) + "%";
+  price.textContent = pct + " off with code " + sale.code +
     ", applied at checkout until " + sale.endsText;
 });
 </script>
@@ -675,10 +673,10 @@ document.addEventListener("DOMContentLoaded", function () {
     <p class="lede">Crisp Video restores, denoises and upscales footage up to 4K <strong>offline</strong>, then lets you edit it on a real timeline.</p>
     <p class="lede-price"><strong>Free to use.</strong> Crisp Pro: <span data-launch-price data-full-price="$19 once.">$19 once through January 31. Then $29.</span> <span data-sale-countdown data-founding-copy hidden></span></p>
     <div class="cta">
-      <!-- windows-hero:begin --><a class="btn btn-primary win-btn" data-track="hero-windows" href="https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=home-hero-win&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2193-x64-setup.exe" rel="nofollow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" style="width:17px;height:17px"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>Download free for Windows</a><!-- windows-hero:end -->
+      <!-- windows-hero:begin --><a class="btn btn-primary win-btn" data-track="hero-windows" href="https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=home-hero-win&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2193-x64-setup.exe" rel="nofollow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" style="width:17px;height:17px"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>Download for Windows</a><!-- windows-hero:end -->
       <a class="btn btn-primary" data-track="hero" href="https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=home-hero&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" style="width:17px;height:17px"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>
-        Download free for Mac
+        Download for Mac
       </a>
       <a class="btn btn-ghost" href="#ba4">See a phone clip restored</a>
     </div>
