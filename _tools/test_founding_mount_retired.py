@@ -19,7 +19,8 @@ MOUNT = f'<div data-founding data-code="FOUNDINGCRISP" data-now="$9.99" data-the
 INLINE = '<script>(function () {\n  if (window.__kcFounding) return;\n})();</script>'
 DEFERRED = '<script src="/founding.js" defer></script>'
 BLOCKING = '<script src="/founding.js"></script>'
-CLEAN = f'<html><head>\n{chrome.MSVALIDATE}\n</head>\n<body>\n<p>First line.</p>\n<p>Second line.</p>\n{chrome.TRACK}\n</body></html>\n'
+CLEAN = f'<html><head>\n{chrome.MSVALIDATE}\n{chrome.SALE_BAR}\n</head>\n<body>\n<p>First line.</p>\n<p>Second line.</p>\n{chrome.TRACK}\n</body></html>\n'
+EXCLUDED = {'thank-you/index.html', '404.html'}
 FACTS = {"price": Decimal("29"), "now": Decimal("9.99"), "ends": ENDS,
          "os": "macOS 15 or later", "chip": "Apple Silicon", "cap": 15}
 
@@ -51,7 +52,10 @@ def main():
         def page(relative, markup=None):
             path = site / relative
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(CLEAN if markup is None else with_bar(markup))
+            source = CLEAN if markup is None else with_bar(markup)
+            if relative in EXCLUDED:
+                source = source.replace(chrome.SALE_BAR + '\n', '')
+            path.write_text(source)
             return path
 
         def applies(path, expected):
@@ -75,7 +79,8 @@ def main():
                 ('deferred on localized page', DEFERRED, 'es/index.html'),
             ):
                 path = page(relative, MOUNT + '\n' + script)
-                check(f'at end, apply removes {form} without a blank line', lambda: applies(path, CLEAN))
+                expected = CLEAN.replace(chrome.SALE_BAR + '\n', '') if relative in EXCLUDED else CLEAN
+                check(f'at end, apply removes {form} without a blank line', lambda: applies(path, expected))
 
         with sale_site(site, END + timedelta(seconds=1)):
             # Keep the old home facts for the remaining tests so failures are independent of the fallback.

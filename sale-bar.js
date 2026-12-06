@@ -1,0 +1,142 @@
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) { module.exports = api; }
+  else if (root && root.document) { api.mount(root); }
+})(typeof window !== "undefined" ? window : this, function () {
+  "use strict";
+
+  var SALES = [
+    { name: "Holiday sale", code: "HOLIDAY", bp: 5000,
+      starts: Date.UTC(2026, 11, 6, 8, 16, 44), ends: Date.UTC(2027, 0, 1, 4, 59, 59),
+      endsText: "December 31 at midnight Eastern" },
+    { name: "New Year sale", code: "NEWYEAR", bp: 3300,
+      starts: Date.UTC(2027, 0, 1, 5, 0, 0), ends: Date.UTC(2027, 1, 1, 4, 59, 59),
+      endsText: "January 31 at midnight Eastern" }
+  ];
+
+  var APPS = {
+    crisp:          ["Crisp Pro", 1900],
+    outlier:        ["Outlier", 3900],
+    checkengine:    ["Check Engine SEO", 3900],
+    gridhound:      ["Grid Hound Pro", 1900],
+    stitchograph:   ["Stitchograph Pro", 1900],
+    bedsidereader:  ["Bedside Reader Pro", 1900],
+    cardlifeboat:   ["Card Lifeboat", 2900],
+    grammarnest:    ["Grammarnest Pro", 2900],
+    mindtheminutes: ["Mind the Minutes", 3900],
+    adplaybook:     ["AdPlaybook Pro", 3900]
+  };
+
+  function money(cents) { return "$" + (cents / 100).toFixed(2); }
+  function priceWith(cents, bp) { return cents - Math.round(cents * bp / 10000); }
+
+  function current(now) {
+    for (var i = 0; i < SALES.length; i++) {
+      if (now >= SALES[i].starts && now <= SALES[i].ends) { return SALES[i]; }
+    }
+    return null;
+  }
+
+  function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+
+  function leftText(ms) {
+    var mins = Math.max(0, Math.floor(ms / 60000));
+    var d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+    if (d >= 1) { return plural(d, "day") + " " + plural(h, "hour") + " left"; }
+    if (h >= 1) { return plural(h, "hour") + " " + plural(m, "minute") + " left"; }
+    return plural(Math.max(m, 1), "minute") + " left";
+  }
+
+  function state(now, app) {
+    var s = current(now), a = APPS[app];
+    if (!s || !a) { return null; }
+    var price = money(priceWith(a[1], s.bp));
+    return {
+      name: s.name, code: s.code, app: a[0], price: price, ends: s.ends, endsText: s.endsText,
+      lead: s.name + ": " + a[0] + " is " + price + " with code",
+      tail: "at checkout. Ends " + s.endsText + ".",
+      left: leftText(s.ends + 1000 - now)
+    };
+  }
+
+  function css(el, styles) { for (var k in styles) { el.style[k] = styles[k]; } return el; }
+
+  function mount(win) {
+    var doc = win.document;
+    var tag = doc.currentScript || doc.querySelector('script[src*="sale-bar"][data-app]');
+    var app = tag && tag.getAttribute("data-app");
+    var bar = null, timer = null;
+
+    function hiddenKey(code) { return "kc-sale-hidden-" + code; }
+
+    function render() {
+      var st = state(Date.now(), app);
+      if (bar) { bar.parentNode && bar.parentNode.removeChild(bar); bar = null; }
+      if (!st) { if (timer) { win.clearInterval(timer); timer = null; } return; }
+      try { if (win.sessionStorage.getItem(hiddenKey(st.code))) { return; } } catch (e) {}
+
+      bar = css(doc.createElement("div"), {
+        background: "#111827", color: "#ffffff", font: "15px/1.45 system-ui, -apple-system, Segoe UI, sans-serif",
+        padding: "9px 44px 9px 14px", textAlign: "center", position: "relative", zIndex: "50"
+      });
+      bar.className = "kc-sale";
+      bar.setAttribute("role", "region");
+      bar.setAttribute("aria-label", st.name);
+
+      var lead = doc.createElement("span");
+      lead.textContent = st.lead + " ";
+      var code = css(doc.createElement("strong"), {
+        fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", letterSpacing: "0.06em",
+        border: "1px dashed #fbbf24", borderRadius: "4px", padding: "1px 6px", color: "#fbbf24"
+      });
+      code.textContent = st.code;
+      var copy = css(doc.createElement("button"), {
+        marginLeft: "6px", font: "inherit", fontSize: "13px", padding: "1px 9px", borderRadius: "4px",
+        border: "1px solid #fbbf24", background: "transparent", color: "#fbbf24", cursor: "pointer"
+      });
+      copy.type = "button";
+      copy.textContent = "Copy";
+      copy.setAttribute("aria-label", "Copy code " + st.code);
+      copy.addEventListener("click", function () {
+        var done = function () { copy.textContent = "Copied"; };
+        try { win.navigator.clipboard.writeText(st.code).then(done, done); } catch (e) { done(); }
+      });
+      var tail = doc.createElement("span");
+      tail.textContent = " " + st.tail + " ";
+      var left = css(doc.createElement("span"), { fontWeight: "600", whiteSpace: "nowrap" });
+      left.className = "kc-sale-left";
+      left.textContent = st.left;
+      var close = css(doc.createElement("button"), {
+        position: "absolute", right: "8px", top: "50%", transform: "translateY(-50%)", font: "inherit",
+        fontSize: "18px", lineHeight: "1", padding: "4px 8px", border: "0", background: "transparent",
+        color: "#ffffff", cursor: "pointer"
+      });
+      close.type = "button";
+      close.textContent = "\u00d7";
+      close.setAttribute("aria-label", "Hide the sale bar");
+      close.addEventListener("click", function () {
+        try { win.sessionStorage.setItem(hiddenKey(st.code), "1"); } catch (e) {}
+        if (bar && bar.parentNode) { bar.parentNode.removeChild(bar); }
+        bar = null;
+      });
+
+      bar.appendChild(lead); bar.appendChild(code); bar.appendChild(copy);
+      bar.appendChild(tail); bar.appendChild(left); bar.appendChild(close);
+      doc.body.insertBefore(bar, doc.body.firstChild);
+    }
+
+    function tick() {
+      var st = state(Date.now(), app);
+      var shown = bar && bar.getAttribute("aria-label");
+      if (!st || !bar || shown !== st.name) { render(); return; }
+      var left = bar.querySelector(".kc-sale-left");
+      if (left) { left.textContent = st.left; }
+    }
+
+    if (!app || !APPS[app]) { return; }
+    if (doc.readyState === "loading") { doc.addEventListener("DOMContentLoaded", render); } else { render(); }
+    timer = win.setInterval(tick, 30000);
+  }
+
+  return { SALES: SALES, APPS: APPS, state: state, leftText: leftText, priceWith: priceWith, money: money, mount: mount };
+});
