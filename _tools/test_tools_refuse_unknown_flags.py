@@ -102,6 +102,20 @@ def plant_stale_inputs(site):
     (folder / "index.html").write_text("<p>" + sentence * 3 + "</p>\n", encoding="utf-8")
 
 
+def seed_sale_bar(site):
+    """Add the current shared tag to the historical pages used by the writers."""
+    from sitewide_chrome import add_sale_bar, excludes_sale_bar
+
+    for path in site.rglob("*.html"):
+        relative = path.relative_to(site)
+        if {".git", "_tools"}.intersection(relative.parts) or excludes_sale_bar(relative):
+            continue
+        source = path.read_text(encoding="utf-8")
+        tagged = add_sale_bar(source)
+        if tagged != source:
+            path.write_text(tagged, encoding="utf-8")
+
+
 def snapshot(site):
     return {str(path.relative_to(site)): (sha256(path.read_bytes()).digest(), path.stat().st_mtime_ns)
             for path in site.rglob("*") if path.is_file()}
@@ -165,6 +179,7 @@ def main():
     with TemporaryDirectory(prefix="crisp-writer-flags-") as folder:
         seed, environment = seed_site(Path(folder))
         plant_stale_inputs(seed)
+        seed_sale_bar(seed)
         for source in (SITE / "_tools").glob("*.py"):
             shutil.copyfile(source, seed / "_tools" / source.name)
         shutil.copyfile(SITE / "_tools" / "price_change.json", seed / "_tools" / "price_change.json")

@@ -52,6 +52,9 @@ HOME_SIBLING = re.compile(r'  <div class="wrap foot foot-sibling">\n.*?\n  </div
 
 #: Plausible custom events ("Download" on every Crisp.dmg link, "Buy" on every checkout link) — first-party
 TRACK = '<script src="/track.js" defer></script>'
+SALE_BAR = '<script src="/sale-bar.js" data-app="crisp" defer></script>'
+HEAD_END = re.compile(r'^[ \t]*</head>|</head>', re.I | re.M)
+META_REFRESH = re.compile(r'''<meta\b[^>]*\shttp-equiv\s*=\s*(?:"refresh"|'refresh'|refresh(?=[\s/>]))''', re.I)
 
 
 KCO_BLOCK = re.compile(r'<div class="kco" data-kco>.*?</ul></div>', re.S)
@@ -279,6 +282,24 @@ def has_footer(s: str) -> bool:
     return "</footer>" in s
 
 
+def add_sale_bar(source: str) -> str:
+    end = HEAD_END.search(source)
+    if end is None or SALE_BAR in source or META_REFRESH.search(source):
+        return source
+    before = source[:end.start()]
+    if not before.endswith("\n"):
+        # </head> shares a line with other markup: put the tag on that same line, so the page changes by the tag alone.
+        return before + SALE_BAR + source[end.start():]
+    return before + SALE_BAR + "\n" + source[end.start():]
+
+
+def excludes_sale_bar(p: Path) -> bool:
+    relative = p.relative_to(SITE) if p.is_relative_to(SITE) else p
+    return p.name.lower() == "404.html" or any(
+        part.lower().removesuffix(".html") in {"thank-you", "thankyou", "thanks"} for part in relative.parts
+    )
+
+
 def apply(p: Path) -> bool:
     s = o = p.read_text()
     if REDIRECT_STUB.search(s):
@@ -322,6 +343,8 @@ def apply(p: Path) -> bool:
             s = s.replace(NAV_OLD, NAV_NEW)
         for old, new in FOOTER_OLD_NEW.items():
             s = s.replace(old, new)
+    if not excludes_sale_bar(p):
+        s = add_sale_bar(s)
     if s != o:
         p.write_text(s)
         return True
@@ -333,6 +356,13 @@ def missing(p: Path) -> list[str]:
     out = []
     if REDIRECT_STUB.search(s):
         return ["founding markup after the sale"] if has_founding_markup(s) and not founding_tag() else out
+    if excludes_sale_bar(p):
+        if "sale-bar.js" in s:
+            out.append("sale-bar.js on an excluded page")
+    elif (end := HEAD_END.search(s)) and not META_REFRESH.search(s):
+        before = s[:end.start()]
+        if s.count("sale-bar.js") != 1 or not (before.endswith("\n" + SALE_BAR + "\n") or before.endswith(SALE_BAR)):
+            out.append("sale-bar.js before </head>")
     head = s[:s.find("</head>")] if "</head>" in s else ""
     if head.count(MSVALIDATE) != 1:
         out.append("msvalidate")

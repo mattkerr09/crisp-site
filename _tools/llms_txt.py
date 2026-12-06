@@ -584,6 +584,8 @@ def build() -> str:
         f"- [Pricing]({BASE}/#pricing): Free: the full editor, the full preview and the standard enhancement lanes; "
         f"{CAPPED_LANES} stop at {f['cap']} seconds, everything else runs at full length, and every video export carries a small “crispvideo.app” mark. Pro: {price_copy(f)} {f['updates'].capitalize()}; removes the mark and the limit and adds "
         f"batch processing and, on a Mac, the generative Max lane",
+        "Holiday sale: Crisp Pro is $9.50 with code HOLIDAY at checkout, through December 31, 2026 at midnight Eastern.",
+        "New Year sale: Crisp Pro is $12.73 with code NEWYEAR at checkout, January 1 to January 31, 2027 at midnight Eastern.",
     ]
     if founding_live(f):
         out.append(f"- [Black Friday sale]({BASE}/#buy): {price_copy(f)} The Buy button applies the sale price.")
