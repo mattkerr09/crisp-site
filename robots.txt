@@ -4,7 +4,7 @@ Allow: /
 # NOT PAGES, AND THEY WERE BEING OFFERED AS PAGES. GitHub Pages serves this repository
 # verbatim — .nojekyll is present, so the usual "underscore directories are private"
 # convention does not apply here — and every one of these returned 200 to a crawler:
-# ten build scripts in /_tools/, the git pre-push hook, and two working documents.
+# ten build scripts in /_tools/ and the git pre-push hook.
 #
 # That matters more than tidiness on this site specifically. 59 of its URLs sit in Search
 # Console as "Discovered – currently not indexed": Google knows they exist and has not
@@ -16,7 +16,6 @@ Allow: /
 Disallow: /_tools/
 Disallow: /.githooks/
 Disallow: /README.md
-Disallow: /STUDY-THE-BAR.md
 
 # NOT listed: /thank-you/. It carries a noindex, and a page Google is forbidden to fetch
 # is a page whose noindex Google can never read.
@@ -26,69 +25,59 @@ Allow: /
 Disallow: /_tools/
 Disallow: /.githooks/
 Disallow: /README.md
-Disallow: /STUDY-THE-BAR.md
 
 User-agent: Bingbot
 Allow: /
 Disallow: /_tools/
 Disallow: /.githooks/
 Disallow: /README.md
-Disallow: /STUDY-THE-BAR.md
 
 User-agent: Applebot
 Allow: /
 Disallow: /_tools/
 Disallow: /.githooks/
 Disallow: /README.md
-Disallow: /STUDY-THE-BAR.md
 
 User-agent: GPTBot
 Allow: /
 Disallow: /_tools/
 Disallow: /.githooks/
 Disallow: /README.md
-Disallow: /STUDY-THE-BAR.md
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /_tools/
 Disallow: /.githooks/
 Disallow: /README.md
-Disallow: /STUDY-THE-BAR.md
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /_tools/
 Disallow: /.githooks/
 Disallow: /README.md
-Disallow: /STUDY-THE-BAR.md
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /_tools/
 Disallow: /.githooks/
 Disallow: /README.md
-Disallow: /STUDY-THE-BAR.md
 
 User-agent: Claude-SearchBot
 Allow: /
 Disallow: /_tools/
 Disallow: /.githooks/
 Disallow: /README.md
-Disallow: /STUDY-THE-BAR.md
 
 User-agent: Claude-User
 Allow: /
 Disallow: /_tools/
 Disallow: /.githooks/
 Disallow: /README.md
-Disallow: /STUDY-THE-BAR.md
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /_tools/
 Disallow: /.githooks/
 Disallow: /README.md
-Disallow: /STUDY-THE-BAR.md
 
 Sitemap: https://crispvideo.app/sitemap.xml

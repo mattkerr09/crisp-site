@@ -1,3 +1,6 @@
 # Python bytecode from importing _tools/ in the crisp tests — never site content (it would be served: .nojekyll)
 __pycache__/
 *.pyc
+
+# _tools/seo_audit.py writes here. With .nojekyll, every committed file is public.
+docs/
