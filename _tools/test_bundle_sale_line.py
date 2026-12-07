@@ -28,6 +28,7 @@ LEAD = "All three apps, Crisp, Check Engine SEO and Outlier. "
 LIST = "$79 once"
 HOLIDAY = "50% off with code HOLIDAY, applied at checkout until December 31 at midnight Eastern"
 NEW_YEAR = "33% off with code NEWYEAR, applied at checkout until January 31 at midnight Eastern"
+SAME_CODE = "Same code, applied at checkout"
 CASES = {
     "2026-12-06T08:16:43Z": LIST,
     "2026-12-06T08:16:44Z": HOLIDAY,
@@ -43,7 +44,7 @@ CASES = {
 PROBE = r"""
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const {script, pageSales, masterSales, bundle, times} = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+const {script, pageSales, masterSales, bundle, times, home} = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
 
 function readSales(table) {
   return JSON.parse(vm.runInNewContext(table + '\nJSON.stringify(SALES)', {}, {timeout: 1000}));
@@ -52,15 +53,35 @@ assert.deepEqual(readSales(pageSales), readSales(masterSales), 'sale table diffe
 
 const states = {};
 for (const time of times) {
+  let proNote;
+  const card = {contains: el => el === proNote};
+  const proPrice = {
+    insertAdjacentElement(position, el) {
+      assert.equal(position, 'afterend');
+      proNote = el;
+      return el;
+    }
+  };
   const price = {
     textContent: bundle.price,
+    closest(selector) {
+      assert.equal(selector, '.tier.pro');
+      return home ? card : null;
+    },
     set innerHTML(_) { throw new Error('bundle price must use textContent'); }
   };
   let ready;
   const document = {
     querySelector(selector) {
+      if (selector === '.tier.pro .price') return home ? proPrice : null;
+      if (selector === '.pbox-price') return home ? null : proPrice;
+      if (selector === '.tier.pro .price-change' || selector === '.pbox-change') return proNote || null;
       assert.match(selector, /^\[data-[\w-]+\]$/);
       return Object.hasOwn(bundle.attrs, selector.slice(1, -1)) ? price : null;
+    },
+    createElement(tag) {
+      assert.equal(tag, 'p');
+      return {setAttribute() {}};
     },
     addEventListener(event, callback) {
       assert.equal(event, 'DOMContentLoaded');
@@ -145,11 +166,13 @@ def main():
         script = page_script.text()
         payload = dict(script=script, pageSales=sales_table(script), masterSales=master_sales,
                        bundle=dict(before=before, price=price.text(), after=after, attrs=price.attrs),
-                       times=list(CASES))
+                       times=list(CASES), home=path == "index.html")
         result = subprocess.run([node, "-e", PROBE], input=json.dumps(payload), text=True,
                                 stdout=subprocess.PIPE, check=True)
         states = json.loads(result.stdout)
         for time, expected_price in CASES.items():
+            if path == "index.html" and expected_price != LIST:
+                expected_price = SAME_CODE
             expected = LEAD + expected_price + "."
             assert states[time] == expected, f"{path} at {time}: got {states[time]!r}, expected {expected!r}"
             check_copy(states[time], path)
