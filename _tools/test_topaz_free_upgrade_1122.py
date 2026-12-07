@@ -38,8 +38,8 @@ KEPT_HREFS = {
     'https://crispvideo.app/vs/switch-from-topaz-video-ai-to-crisp/',
     'https://crispvideo.app/vs/topaz-alternative-mac/',
     'https://crispvideo.app/vs/unifab-vs-topaz-vs-crisp/',
-    'https://kerr-affiliate-hub.kerrco.workers.dev/buy/crisp?src=learn-is-topaz-video-ai-free-pbox-end',
-    'https://kerr-affiliate-hub.kerrco.workers.dev/buy/crisp?src=learn-is-topaz-video-ai-free-pbox-top',
+    'https://crispvideo.app/buy/crisp?src=learn-is-topaz-video-ai-free-pbox-end',
+    'https://crispvideo.app/buy/crisp?src=learn-is-topaz-video-ai-free-pbox-top',
     'https://kerrandcompanyholdings.com/',
     'https://www.topazlabs.com/pricing',
     'https://www.topazlabs.com/topaz-video',
@@ -47,10 +47,10 @@ KEPT_HREFS = {
 
 DOWNLOAD_PREFIXES = (
     'https://crispvideo.app/download/?src=nav-download',
-    'https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=learn-is-topaz-video-ai-free-pbox-end&to=https://github.com/mattkerr09/crisp-site/releases/download/',
-    'https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=learn-is-topaz-video-ai-free-pbox-end-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/',
-    'https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=learn-is-topaz-video-ai-free-pbox-top&to=https://github.com/mattkerr09/crisp-site/releases/download/',
-    'https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=learn-is-topaz-video-ai-free-pbox-top-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/',
+    'https://crispvideo.app/dl/crisp?src=learn-is-topaz-video-ai-free-pbox-end&to=https://github.com/mattkerr09/crisp-site/releases/download/',
+    'https://crispvideo.app/dl/crisp?src=learn-is-topaz-video-ai-free-pbox-end-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/',
+    'https://crispvideo.app/dl/crisp?src=learn-is-topaz-video-ai-free-pbox-top&to=https://github.com/mattkerr09/crisp-site/releases/download/',
+    'https://crispvideo.app/dl/crisp?src=learn-is-topaz-video-ai-free-pbox-top-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/',
 )
 
 FAQ = "Does Topaz Video still work after I cancel?"

@@ -18,10 +18,10 @@ TITLE = "How to loop a video on a Mac: repeat a clip N times"
 H1 = 'How to <span class="grad">loop a video</span> on a Mac'
 PBOX_COUNT = 2
 DL_PREFIXES = [
-    "https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=how-to-loop-video-mac-pbox-top&to=",
-    "https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=how-to-loop-video-mac-pbox-top-windows&to=",
-    "https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=how-to-loop-video-mac-pbox-end&to=",
-    "https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=how-to-loop-video-mac-pbox-end-windows&to=",
+    "https://crispvideo.app/dl/crisp?src=how-to-loop-video-mac-pbox-top&to=",
+    "https://crispvideo.app/dl/crisp?src=how-to-loop-video-mac-pbox-top-windows&to=",
+    "https://crispvideo.app/dl/crisp?src=how-to-loop-video-mac-pbox-end&to=",
+    "https://crispvideo.app/dl/crisp?src=how-to-loop-video-mac-pbox-end-windows&to=",
 ]
 KEPT_HREFS = {
     "/download/#macos-speed",
@@ -31,8 +31,8 @@ KEPT_HREFS = {
     "https://crispvideo.app/how-to/make-a-photo-slideshow-mac/",
     "https://crispvideo.app/how-to/reverse-video-mac/",
     "https://crispvideo.app/how-to/trim-video-mac/",
-    "https://kerr-affiliate-hub.kerrco.workers.dev/buy/crisp?src=how-to-loop-video-mac-pbox-end",
-    "https://kerr-affiliate-hub.kerrco.workers.dev/buy/crisp?src=how-to-loop-video-mac-pbox-top",
+    "https://crispvideo.app/buy/crisp?src=how-to-loop-video-mac-pbox-end",
+    "https://crispvideo.app/buy/crisp?src=how-to-loop-video-mac-pbox-top",
     "https://support.apple.com/guide/imovie/welcome/mac",
     "https://support.apple.com/guide/quicktime-player/open-and-play-a-file-qtp6cee0761b/mac",
 }

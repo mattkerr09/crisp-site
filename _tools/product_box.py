@@ -56,8 +56,8 @@ def arms() -> set[str]:
     return {m.group(1) for m in re.finditer(r"^crispvideo\.app \| (/\S+/) \|", ARMS_FILE.read_text(), re.M)}
 
 
-#: the hub's counting Buy route (opens the Dodo checkout with the founding code applied; src = the page)
-BUY = "https://kerr-affiliate-hub.kerrco.workers.dev/buy/crisp"
+#: Crisp's Buy route redirects to the hub with a 302 and keeps the page's src value.
+BUY = "https://crispvideo.app/buy/crisp"
 
 
 def box(where: str, page: str = "") -> str:

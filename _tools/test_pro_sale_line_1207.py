@@ -62,7 +62,7 @@ for (const {path, script, amount, checkout, priceSelector, amountSelector, noteS
         if (selector === priceSelector) return price;
         if (selector === amountSelector) return amountEl;
         if (selector === noteSelector) return note();
-        if (selector === 'a[href*="//kerr-affiliate-hub.kerrco.workers.dev/buy/crisp"]') {
+        if (selector === 'a[href*="//crispvideo.app/buy/crisp"]') {
           return {href: checkout};
         }
         return null;
@@ -105,7 +105,7 @@ def page(path, price_selector, amount_selector, note_selector):
               and any("data-launch-price" in child.attrs for child in el.walk()))
     amount, = (el.text() for el in price.walk() if "data-launch-price" in el.attrs)
     checkout = next(el.attrs["href"] for el in root.walk()
-                    if "//kerr-affiliate-hub.kerrco.workers.dev/buy/crisp" in el.attrs.get("href", ""))
+                    if "//crispvideo.app/buy/crisp" in el.attrs.get("href", ""))
     return dict(path=path, script=script, amount=amount, checkout=checkout, priceSelector=price_selector,
                 amountSelector=amount_selector, noteSelector=note_selector, noteClass=note_selector.split(".")[-1])
 

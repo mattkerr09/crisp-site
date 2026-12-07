@@ -489,6 +489,9 @@ def check() -> int:
             href = link.attrs.get('href', '')
             target = urlsplit(urljoin(ORIGIN + path, href))
             if target.netloc == 'crispvideo.app':
+                # The live site redirects these two routes. They have no local HTML files.
+                if href.startswith(ORIGIN + '/') and target.path in {'/dl/crisp', '/buy/crisp'}:
+                    continue
                 translated = dict(generator.words.ROUTES).get(target.path)
                 contact_link = any(link in list(n.walk()) for n in doc.elements('section') if n.attrs.get('class') == generator.words.CONTACT_CLASS)
                 if translated and target.path != translated and not contact_link:
@@ -502,9 +505,7 @@ def check() -> int:
                     peer = Document(local.read_text())
                     if target.fragment not in {n.attrs.get('id') for n in peer.root.walk()}:
                         fail(path, 'missing link fragment: ' + href)
-            elif 'kerr' in target.netloc and not (
-                    link in company_links or
-                    target.netloc == 'kerr-affiliate-hub.kerrco.workers.dev' and target.path in {'/dl/crisp', '/buy/crisp'}):
+            elif 'kerr' in target.netloc and link not in company_links:
                 fail(path, 'link to another Kerr domain: ' + href)
         matches = [u for u in urls if u.findtext(DATE_NS + 'loc') == ORIGIN + path]
         if len(matches) != 1:

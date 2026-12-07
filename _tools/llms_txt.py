@@ -446,10 +446,10 @@ def facts() -> dict:
     return f
 
 
-#: The hub's counting download route (CEO, 2026-09-28): counts people, not robots, stores no IP or user agent,
-#: then 302s to the file. It accepts crisp-site release URLs only; `to=` stays LAST and UNENCODED so the href
-#: still ends in Crisp.dmg — track.js's Plausible "Download" event and verify_ship.sh both key on that.
-DL_BASE = "https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp"
+#: Crisp's download route redirects to the hub with a 302 and keeps the query.
+#: Keep `to=` last and unencoded so the href ends in Crisp.dmg or the Windows setup .exe.
+#: Download tracking reads that ending, and verify_ship.sh checks the Mac link.
+DL_BASE = "https://crispvideo.app/dl/crisp"
 DMG = "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg"
 
 
@@ -529,7 +529,8 @@ def windows_hero_fine(cap: int, src: str) -> str:
             # The price is said once on the first screen, in the hero's own price line by the button (10 Nov, both blind
             # reviewers: four times was too many), so this line starts at the refund.
             f'<br>30-day refund · '
-            f'<a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/crisp?src={src}" data-track="hero-buy-windows" rel="nofollow">Buy Pro</a>'
+            # Crisp's Buy route redirects to the hub with a 302 and keeps src.
+            f'<a href="https://crispvideo.app/buy/crisp?src={src}" data-track="hero-buy-windows" rel="nofollow">Buy Pro</a>'
             # a second way in, never instead of the direct download (CEO, 2026-11-08): the same app on the Microsoft Store
             f' · or get it from the <a href="{MS_STORE}" data-track="hero-ms-store" rel="nofollow">Microsoft Store</a></p>')
 

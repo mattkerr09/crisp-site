@@ -109,17 +109,12 @@ ALLOWED_ON_LOAD_EXACT = {
 #: occurs, and the day the host DOES appear for real it is pre-approved. If
 #: github.com ever shows up as a genuine load, this gate should fail loudly and
 #: somebody should decide about it then.
-#: Keyed by the SITE-RELATIVE path ("index.html" is the homepage, never every page that is an index.html):
-#: keyed by basename, the hub entry below would also excuse the hub on thank-you/index.html, where it is
-#: a real /paid fetch that must keep passing its own CONDITIONAL marker (2026-10-01).
+#: Use the path from the site root so the homepage rule does not apply to other index.html files.
 NAVIGATION_FROM_JS = {
     ("checkout.dodopayments.com", "index.html"):
         "CRISP_CHECKOUT_URL — assigned to the Buy button's href, so it is where a "
         "click SENDS you. Nothing is fetched from Dodo to render this page.",
-    ("kerr-affiliate-hub.kerrco.workers.dev", "index.html"):
-        "CRISP_BUY_VIA — the Buy buttons' href, the hub's /buy/crisp, which opens the same Dodo "
-        "checkout with the founding code applied. It is where a click SENDS you; nothing is "
-        "fetched from the hub to render this page.",
+    # CRISP_BUY_VIA uses crispvideo.app. The hub bundle link is an ordinary anchor.
     # ("www.producthunt.com", "founding.js") lived here from launch day (CEO 2026-10-03) for the bar's "We're live on
     # Product Hunt" link. REMOVED 2026-11-10 with that line: its window (3-4 Oct) had passed, and founding.js's text is
     # now written inline into every page that carries the bar (sitewide_chrome.py), where a leftover URL would have read

@@ -35,14 +35,14 @@ class Element {
 
 function checkLine(prices, win, expectedPrice) {
   let box;
-  const checkout = 'https://kerr-affiliate-hub.kerrco.workers.dev/buy/crisp';
+  const checkout = 'https://crispvideo.app/buy/crisp';
   global.document = {
     documentElement: {lang: 'en', classList: {contains: () => false}},
     head: new Element('head'),
     getElementById: () => null,
     createElement: tag => new Element(tag),
     querySelector(selector) {
-      if (selector === 'a[href*="//kerr-affiliate-hub.kerrco.workers.dev/buy/crisp"]') {
+      if (selector === 'a[href*="//crispvideo.app/buy/crisp"]') {
         return {href: checkout + '?src=page-buy#checkout'};
       }
       return selector in prices ? {textContent: prices[selector]} : null;
@@ -79,7 +79,7 @@ def main():
     block = match.group(1)
     for expected in (
         "crisp-next-pro", "src=cd-20261205-crisp-next", "src=cd-20261205-crisp-next-win",
-        "kerr-affiliate-hub.kerrco.workers.dev/buy/crisp", "Unlock Pro",
+        "crispvideo.app/buy/crisp", "Unlock Pro",
         ".pbox-amt[data-launch-price]", ".pbox-change", "Pro is paid once.",
     ):
         assert expected in block, f"missing {expected} in next-steps block"

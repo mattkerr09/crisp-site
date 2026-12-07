@@ -9,7 +9,7 @@ document.addEventListener("click", function (e) {
     try { crispNextSteps(a, /\.exe(?:[&#?]|$)/.test(href)); } catch (err) {}
   } else if (/^(?:https:\/\/crispvideo\.app)?\/download\/(?:\?|$)/.test(href) && a.getAttribute("data-track")) {
     window.plausible("Download Page", { props: { button: name } });
-  } else if (/^https:\/\/(checkout\.dodopayments\.com\/|kerr-affiliate-hub\.kerrco\.workers\.dev\/buy\/)/.test(href)) {
+  } else if (/^https:\/\/(checkout\.dodopayments\.com\/|kerr-affiliate-hub\.kerrco\.workers\.dev\/buy\/|crispvideo\.app\/buy\/)/.test(href)) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === "_blank" || e.button !== 0) {
       window.plausible("Buy", { props: { button: name } });
       return;
@@ -160,7 +160,7 @@ function crispNextSteps(a, win) {
     ol.appendChild(li);
   }
   box.appendChild(ol);
-  var checkout = document.querySelector('a[href*="//kerr-affiliate-hub.kerrco.workers.dev/buy/crisp"]');
+  var checkout = document.querySelector('a[href*="//crispvideo.app/buy/crisp"]');
   if (checkout) {
     var amount = document.querySelector('.pbox-amt[data-launch-price]');
     var change = document.querySelector('.pbox-change');

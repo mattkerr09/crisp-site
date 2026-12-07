@@ -36,8 +36,8 @@ KEPT_HREFS = {
     'https://crispvideo.app/learn/',
     'https://crispvideo.app/learn/why-topaz-ended-perpetual-licences/',
     'https://digitalproduction.com/2025/10/02/topaz-drops-perpetual-licences-bets-on-subscriptions-with-studio-launch/',
-    'https://kerr-affiliate-hub.kerrco.workers.dev/buy/crisp?src=learn-why-topaz-ended-perpetual-licences-pbox-end',
-    'https://kerr-affiliate-hub.kerrco.workers.dev/buy/crisp?src=learn-why-topaz-ended-perpetual-licences-pbox-top',
+    'https://crispvideo.app/buy/crisp?src=learn-why-topaz-ended-perpetual-licences-pbox-end',
+    'https://crispvideo.app/buy/crisp?src=learn-why-topaz-ended-perpetual-licences-pbox-top',
     'https://kerrandcompanyholdings.com/',
     'https://news.adobe.com/news/2026/06/adobe-to-acquire-topaz-labs',
     'https://www.cgchannel.com/2025/09/topaz-labs-to-end-perpetual-licenses-of-its-software/',
@@ -47,10 +47,10 @@ KEPT_HREFS = {
 }
 DOWNLOAD_PREFIXES = (
     'https://crispvideo.app/download/?src=nav-download',
-    'https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=learn-why-topaz-ended-perpetual-licences-pbox-end&to=https://github.com/mattkerr09/crisp-site/releases/download/',
-    'https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=learn-why-topaz-ended-perpetual-licences-pbox-end-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/',
-    'https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=learn-why-topaz-ended-perpetual-licences-pbox-top&to=https://github.com/mattkerr09/crisp-site/releases/download/',
-    'https://kerr-affiliate-hub.kerrco.workers.dev/dl/crisp?src=learn-why-topaz-ended-perpetual-licences-pbox-top-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/',
+    'https://crispvideo.app/dl/crisp?src=learn-why-topaz-ended-perpetual-licences-pbox-end&to=https://github.com/mattkerr09/crisp-site/releases/download/',
+    'https://crispvideo.app/dl/crisp?src=learn-why-topaz-ended-perpetual-licences-pbox-end-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/',
+    'https://crispvideo.app/dl/crisp?src=learn-why-topaz-ended-perpetual-licences-pbox-top&to=https://github.com/mattkerr09/crisp-site/releases/download/',
+    'https://crispvideo.app/dl/crisp?src=learn-why-topaz-ended-perpetual-licences-pbox-top-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/',
 )
 FAQ = "Can I still use Topaz Video AI if I own it?"
 DOCS = "https://docs.topazlabs.com/topaz-video/tvai-vs-tv"
