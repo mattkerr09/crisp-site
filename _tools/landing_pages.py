@@ -84,13 +84,29 @@ def bundle_sale_script() -> str:
     return f'''{BUNDLE_SCRIPT_TAG}
 document.addEventListener("DOMContentLoaded", function () {{
 {sales[0]}
-  var now = Date.now();
-  var sale = SALES.find(function (entry) {{ return now >= entry.starts && now <= entry.ends; }});
-  var price = document.querySelector("[data-bundle-price]");
-  if (!sale || !price) return;
+  var time = Date.now();
+  var sale = SALES.find(function (entry) {{ return time >= entry.starts && time <= entry.ends; }});
+  if (sale === undefined) return;
   var pct = Math.round(sale.bp / 100) + "%";
-  price.textContent = pct + " off with code " + sale.code +
+  var copy = pct + " off with code " + sale.code +
     ", applied at checkout until " + sale.endsText;
+  var homePrice = document.querySelector(".tier.pro .price");
+  var proPrice = homePrice || document.querySelector(".pbox-price");
+  var noteSelector = homePrice ? ".tier.pro .price-change" : ".pbox-change";
+  var proSale;
+  if (proPrice && document.querySelector(noteSelector) === null) {{
+    var p = document.createElement("p");
+    p.className = homePrice ? "price-change" : "pbox-change";
+    p.setAttribute("data-pro-sale", "");
+    p.textContent = copy + ".";
+    proSale = proPrice.insertAdjacentElement("afterend", p);
+  }}
+  var bundlePrice = document.querySelector("[data-bundle-price]");
+  if (bundlePrice) {{
+    var card = bundlePrice.closest(".tier.pro");
+    bundlePrice.textContent = card && proSale && card.contains(proSale)
+      ? "Same code, applied at checkout" : copy;
+  }}
 }});
 </script>
 '''
