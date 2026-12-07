@@ -139,6 +139,8 @@ run_gate "third-party-hosts" python3 "$(dirname "$0")/../_tools/gate_thirdparty.
 # Check for internal files before they reach the site.
 run_gate "public-files" python3 "$(dirname "$0")/../_tools/gate_public_files.py"
 run_gate "public-files-selftest" python3 "$(dirname "$0")/../_tools/gate_public_files.py" --selftest
+# The deploy runs the stager. Stop the push here if the stager finds an unknown file kind.
+run_gate "public-stage" python3 "$(dirname "$0")/../_tools/stage_public.py" --check
 
 # Privacy claims describe the media, since the app sends anonymous counts.
 run_gate "privacy-words" python3 "$(dirname "$0")/../_tools/gate_privacy_words.py"

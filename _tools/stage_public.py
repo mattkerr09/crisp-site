@@ -70,7 +70,8 @@ def candidate_files(root):
 
 
 def stage(root, out):
-    if out.is_symlink() or (out.exists() and (not out.is_dir() or any(out.iterdir()))):
+    if out is not None and (out.is_symlink() or
+                            (out.exists() and (not out.is_dir() or any(out.iterdir())))):
         raise ValueError(f"OUT must be missing or an empty directory: {out}")
 
     serve = []
@@ -98,6 +99,10 @@ def stage(root, out):
         source = root / name
         if source.resolve() != source or not source.is_file():
             raise ValueError(f"expected a regular file without symlinks: {name}")
+
+    if out is None:
+        print(f"would stage {len(serve)} files, skip {skipped}")
+        return 0
 
     out.mkdir(parents=True, exist_ok=True)
     for name in serve:
@@ -128,8 +133,17 @@ def selftest():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(name.encode("utf-8") + b"\x00\xff\r\n")
 
-        command = [sys.executable, str(Path(__file__).resolve()), str(out),
-                   "--root", str(root)]
+        base_command = [sys.executable, str(Path(__file__).resolve()), "--root", str(root)]
+        check_command = base_command + ["--check"]
+        paths_before = set(Path(directory).rglob("*"))
+        result = subprocess.run(check_command, capture_output=True, text=True)
+        summary = f"would stage {len(served)} files, skip {len(skipped)}"
+        if result.returncode != 0 or result.stdout.strip() != summary:
+            raise ValueError(f"selftest check of clean source failed: {result.stdout}{result.stderr}")
+        if set(Path(directory).rglob("*")) != paths_before:
+            raise ValueError("selftest check wrote files on a clean source")
+
+        command = base_command + [str(out)]
         result = subprocess.run(command, capture_output=True, text=True)
         if result.returncode != 0:
             raise ValueError(f"selftest could not stage public files: {result.stderr}")
@@ -146,12 +160,14 @@ def selftest():
         for name in ("data.json", "notes.txt", "secrets.env", "tools/x.sh", "a.xyz"):
             path = root / name
             path.write_text("test fixture\n", encoding="utf-8")
-            result = subprocess.run(command, capture_output=True, text=True)
             message = f"unknown kind, not published: {name} (add it to SERVE or SKIP with a reason)"
-            if result.returncode != 1 or message not in result.stderr.splitlines():
-                raise ValueError(f"selftest failed to report unknown file: {name}")
-            if any(out.iterdir()):
-                raise ValueError(f"selftest wrote files despite unknown file: {name}")
+            paths_before = set(Path(directory).rglob("*"))
+            for test_command in (command, check_command):
+                result = subprocess.run(test_command, capture_output=True, text=True)
+                if result.returncode != 1 or message not in result.stderr.splitlines():
+                    raise ValueError(f"selftest failed to report unknown file: {name}")
+                if set(Path(directory).rglob("*")) != paths_before:
+                    raise ValueError(f"selftest wrote files despite unknown file: {name}")
             path.unlink()
     print("selftest ok")
     return 0
@@ -159,12 +175,12 @@ def selftest():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("out", nargs="?", type=Path, metavar="OUT")
     parser.add_argument("--root", type=Path, default=SITE, metavar="ROOT")
-    parser.add_argument("--selftest", action="store_true")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("out", nargs="?", type=Path, metavar="OUT")
+    mode.add_argument("--check", action="store_true", help="check public files without copying")
+    mode.add_argument("--selftest", action="store_true")
     args = parser.parse_args()
-    if args.selftest == (args.out is not None):
-        parser.error("provide OUT or --selftest")
     try:
         if args.selftest:
             return selftest()
