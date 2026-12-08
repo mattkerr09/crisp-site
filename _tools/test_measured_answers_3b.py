@@ -27,7 +27,7 @@ PAGES = {
 }
 
 
-# Vendor re-reads of 30 November, 1 December and 3 December 2026.
+# Source re-reads of 30 November, 1 December and 3 December 2026.
 REREAD_20261201 = {
     'vs/topaz-alternative-mac/index.html': [   (   'es. For a large catalogue of specialised pro models (Topaz Video lists more than 20, read 2 '
             'November 2026) and plugin pipelines, Topaz still has more, we\'re honest about that."}}\n'
@@ -72,6 +72,8 @@ REREAD_20261201 = {
         ('>topazlabs.com/pricing</a> the same day: '
          "<strong>Topaz Video is $299/yr, $254 first year in Topaz Video's sale, read 11 Nov 2026</strong>",
          '>topazlabs.com/pricing</a>: <strong>Topaz Video is $299/yr, read 3 Dec 2026</strong>'),
+        ('own README</a> points to (read 2 November 2026)',
+         'own README</a> points to (read 3 December 2026)'),
         round_two.TOPAZ_PERSONAL_RECEIPT_EDIT],
 }
 

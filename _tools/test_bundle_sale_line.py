@@ -11,6 +11,7 @@ import subprocess
 from gate_price_words import Document, without_code_discounts
 import llms_txt
 from page_dates import content_changed
+from test_first_party_links_1207 import BUY, DOWNLOAD, HUB, ORIGIN
 
 
 SITE = Path(__file__).resolve().parents[1]
@@ -144,6 +145,10 @@ def main():
         tag = f'/buy/bundle?src={src}"'.encode("utf-8")
         current_links, inner = links(source, tag)
         base_links, base_inner = links(base, tag)
+        for route in (BUY, DOWNLOAD):
+            old = f'href="{HUB}{route}?'.encode()
+            new = f'href="{ORIGIN}{route}?'.encode()
+            base_links = [link.replace(old, new) for link in base_links]
         if path == "index.html":
             for i, link in enumerate(base_links):
                 if b'data-track="hero"' in link.partition(b">")[0]:

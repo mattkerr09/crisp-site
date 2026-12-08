@@ -12,6 +12,7 @@ from end_sale import SITE, Sale, parse_args
 from gate_lang import Document, VOID
 import llms_txt
 from test_end_sale import copy_site, run
+from test_first_party_links_1207 import BUY, DOWNLOAD, HUB, ORIGIN
 
 BASE = "6a1b87e919402ffae0fee50f49c781b47bdee69f"
 LINK_ATTRS = ("href", "data-track", "data-crisp-checkout", "rel")
@@ -68,6 +69,8 @@ def check_links(site, base_card):
 
 
 def check_card(source, base, cap):
+    for route in (BUY, DOWNLOAD):
+        base = base.replace(f'href="{HUB}{route}?', f'href="{ORIGIN}{route}?')
     doc, original = Document(source), Document(base)
     body = one(doc.elements("body"), "body")
     siblings = [node for node in body.children if node.tag != "#text"]
@@ -101,16 +104,16 @@ def check_card(source, base, cap):
             one((node for node in doc.elements("li") if node.text() == item), f"list point {item!r}")
     figure = one((node for node in columns[0].children if has_class(node, "price")), "Free price")
     assert figure.text() == "Free"
+    refund = one((node for node in columns[1].walk() if has_class(node, "tier-refund")), "Pro refund")
+    assert refund.tag == "p" and refund.text() == "30-day refund.", "Pro refund must say 30-day refund."
 
     wrap = one((node for node in card.children if has_class(node, "wrap")), "pricing wrapper")
     content = [node for node in wrap.children if node.tag != "#text"]
     fine = one((node for node in content if has_class(node, "pricing-fine")), "pricing fine print")
     assert fine.tag == "p" and content[-2:] == [grid, fine], "fine print must sit directly under the columns"
     req = one((node for node in base_hero.walk() if has_class(node, "hero-req")), "base hero requirements")
-    proof = one((node for node in base_hero.walk() if has_class(node, "hero-proof")), "base hero proof")
-    refund = proof.text().rsplit(". ", 1)[1]
-    assert source[fine.open_end:fine.close_start] == refund + " " + base[req.open_end:req.close_start], \
-        "pricing fine print must copy the refund and all three sets of requirements"
+    assert source[fine.open_end:fine.close_start] == base[req.open_end:req.close_start], \
+        "pricing fine print must copy all three sets of requirements"
     return base_card
 
 
