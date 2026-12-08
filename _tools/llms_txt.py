@@ -62,6 +62,8 @@ HOWTOS = [
     "/how-to/deinterlace-video-mac/",   # the merged interlacing explainer is a section here
     "/how-to/compress-video-on-mac/",
     "/how-to/convert-mov-to-mp4-mac/",
+    "/how-to/play-mkv-in-quicktime-mac/",
+    "/how-to/mkv-dts-audio-to-mp4/",
     "/how-to/restore-old-photos-mac/",
 ]
 BEST = ["/best/ai-video-enhancer-mac/", "/best/image-upscaler-mac/", "/best/photo-enhancer-mac/"]

@@ -159,17 +159,28 @@ class ExportSymptomPages(unittest.TestCase):
                     )
                 self.assertNotIn("channel_layout=unknown", convert[1])
 
-    def test_dts_reader_instructions_tag_only_hevc(self):
-        source = index(DTS).read_text()
+    def assert_dts_reader_instructions_tag_only_hevc(self, source):
         measured = MEASUREMENTS.search(source)
         self.assertIsNotNone(measured)
-        self.assertRegex(source[:measured.start()], r"HEVC video[^.]*-tag:v hvc1")
+        self.assertRegex(source[:measured.start()], r"HEVC video[^.]*-tag:v hvc1",
+                         "HEVC instructions must include -tag:v hvc1")
         for name, args in commands(source):
-            if name == "ffmpeg" and "-tag:v" in args and "-i" in args:
+            if name == "ffmpeg" and "-i" in args:
                 video_input = args[args.index("-i") + 1]
-                self.assertNotEqual(video_input, "in.mkv", "reader examples are for H.264 by default")
-                self.assertFalse(video_input.startswith("h264-"), args)
-                self.assertNotIn("libx264", args)
+                if "libx264" in args or video_input == "in.mkv" or video_input.startswith("h264-"):
+                    self.assertNotIn("-tag:v", args, "H.264 commands must not set a video tag")
+
+    def test_dts_reader_instructions_tag_only_hevc(self):
+        source = index(DTS).read_text()
+        self.assert_dts_reader_instructions_tag_only_hevc(source)
+
+        missing_hevc_tag = source.replace("-tag:v hvc1", "", 1)
+        with self.assertRaisesRegex(AssertionError, "HEVC instructions must include"):
+            self.assert_dts_reader_instructions_tag_only_hevc(missing_hevc_tag)
+
+        tagged_h264 = source.replace("-c:v copy -c:a aac", "-c:v libx264 -tag:v hvc1 -c:a aac", 1)
+        with self.assertRaisesRegex(AssertionError, "H.264 commands must not set"):
+            self.assert_dts_reader_instructions_tag_only_hevc(tagged_h264)
 
     def test_probe_reads_outputs_created_on_the_same_page(self):
         for route in GUIDES:
@@ -177,10 +188,12 @@ class ExportSymptomPages(unittest.TestCase):
                 outputs = set()
                 probed = set()
                 for name, args in commands(index(route).read_text()):
-                    if name == "ffmpeg" and "-i" in args and args[-2] != "-i":
+                    if name == "ffmpeg" and "-i" in args and args[-2] != "-i" and args[-1].endswith(VIDEO_EXTENSIONS):
                         outputs.add(args[-1])
                     if name == "avconvert" and "--output" in args:
-                        outputs.add(args[args.index("--output") + 1])
+                        output = args[args.index("--output") + 1]
+                        if output.endswith(VIDEO_EXTENSIONS):
+                            outputs.add(output)
                     if name == "media-probe":
                         inputs = {arg for arg in args if arg.endswith(VIDEO_EXTENSIONS)}
                         self.assertFalse(inputs - outputs, f"probe inputs lack an earlier output command: {inputs - outputs}")
