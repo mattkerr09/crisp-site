@@ -173,6 +173,14 @@ def check_all_prices(raw):
     # Compare table prices plus any money in prose or receipts. Blocks have to
     # attribute a price to the most recently named vendor. Boxes are generated.
     body = product_box.BOX.sub('', faq_jsonld.ARTICLE.search(raw)[1])
+    # The reviewed first paragraph quotes Crisp's own price. Check it against
+    # the product box, then run the vendor checks on the rest of the article.
+    for paragraph in measured.CRISP_CASE_20261208.values():
+        if body.count(paragraph) == 1:
+            box = product_box.BOX.search(raw)
+            price = re.search(r'data-full-price="([^"]+)"', box[0]) if box else None
+            assert price and MONEY.findall(paragraph) == [price[1].removeprefix('$')]
+            body = body.replace(paragraph, '', 1)
     for match in re.finditer(r'<(p|tr|li)\b[^>]*>(.*?)</\1>', body, re.S):
         text = schema.text_of(match[2])
         mentions = sorted((m.start(), name) for name in VENDORS

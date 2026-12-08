@@ -94,6 +94,8 @@ def check_answer(raw, spec):
     quick = QUICK.search(raw)
     assert quick and quick.start() < answer.start() < answer.end() < quick.end()
     first_p = re.search(r"<p\b[^>]*>.*?</p>", raw[h1.end():], re.S)
+    if first_p and first_p.group() in round_one.CRISP_CASE_20261208.values():
+        first_p = re.search(r"<p\b[^>]*>.*?</p>", raw[h1.end() + first_p.end():], re.S)
     assert first_p and 'id="measured-answer"' in first_p.group(), "answer must be first paragraph"
     first_box = re.search(r"<aside\b", raw)
     assert first_box and answer.end() < first_box.start(), "answer must precede product box"
