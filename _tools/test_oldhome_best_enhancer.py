@@ -12,7 +12,6 @@ from gate_price_words import Document, normal
 import landing_pages
 import llms_txt
 from schema_matches_page import text_of
-from test_measured_answers import CRISP_CASE_20261208
 
 SITE = Path(__file__).resolve().parents[1]
 FAMILY = 'for/family-archivists/index.html'
@@ -168,12 +167,7 @@ class OldHomeAndEnhancer(unittest.TestCase):
             self.assertTrue(any(n.get('@type') == 'FAQPage' for n in json_nodes(source)))
             self.assertEqual(len([n for n in nodes(source, 'aside') if n.attrs.get('data-pbox')]), 2)
             # Inspect the actual article, rather than class-like strings in the sale banner's JS.
-            class_source = source
-            if source == self.best:
-                paragraph = CRISP_CASE_20261208[BEST]
-                self.assertEqual(source.count(paragraph), 1)
-                class_source = source.replace(paragraph, paragraph.replace(' class="crisp-case"', '', 1), 1)
-            for node in article(class_source).walk():
+            for node in article(source).walk():
                 for cls in (node.attrs.get('class') or '').split():
                     self.assertRegex(css, r'\.' + re.escape(cls) + r'(?![\w-])', cls)
             self.assertNotRegex(article(source).text(), '[\u2013\u2014]')

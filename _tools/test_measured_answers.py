@@ -51,33 +51,32 @@ REREAD_20261201 = {
 # Reviewed first paragraphs from 8 December 2026.
 CRISP_CASE_20261208 = {
     "best/ai-video-enhancer-mac/index.html": (
-        '<p class="crisp-case">Crisp runs offline on your own Mac or Windows computer, sharpens video and '
+        '<p data-crisp-case>Crisp runs offline on your own Mac or Windows computer, sharpens video and '
         'uses AI to upscale it on supported hardware, and offers a free version or Pro for $29 once.</p>'
     ),
     "best/free-video-upscaler-mac/index.html": (
-        '<p class="crisp-case">Crisp upscales video offline on your own Mac or Windows computer, with up '
-        'to 15 seconds per AI export in the free version and full-length AI exports in Pro for $29 '
-        'once.</p>'
+        '<p data-crisp-case>Crisp upscales video offline on your own Mac or Windows computer and has a '
+        'free version with Pro available for $29 once.</p>'
     ),
     "best/image-upscaler-mac/index.html": (
-        '<p class="crisp-case">Crisp enlarges photos on Mac and edits video on Windows, works offline on '
-        'your own computer, and offers a free version or Pro for $29 once.</p>'
+        '<p data-crisp-case>Crisp works offline to enlarge photos on Mac and upscale video, not photos, '
+        'on Windows, and it has a free version with Pro available for $29 once.</p>'
     ),
     "best/index.html": (
-        '<p class="crisp-case">Crisp restores, denoises and upscales video up to 4K offline on your own '
+        '<p data-crisp-case>Crisp restores, denoises and upscales video up to 4K offline on your own '
         'Mac or Windows computer, and it has a free version with Pro available for $29 once.</p>'
     ),
     "best/photo-enhancer-mac/index.html": (
-        '<p class="crisp-case">Crisp reduces grain and sharpens photos on Mac and edits video on Windows, '
-        'works offline on your own computer, and offers a free version or Pro for $29 once.</p>'
+        '<p data-crisp-case>Crisp works offline to reduce grain and sharpen photos on Mac and upscale '
+        'video, not photos, on Windows, and it has a free version with Pro available for $29 once.</p>'
     ),
     "best/video-compressor-for-mac/index.html": (
-        '<p class="crisp-case">Crisp compresses full-length videos offline on your own Mac or Windows '
-        'computer in the free version, and Pro costs $29 once.</p>'
+        '<p data-crisp-case>Crisp compresses videos offline on your own Mac or Windows computer and has '
+        'a free version with Pro available for $29 once.</p>'
     ),
     "best/video-converter-for-mac/index.html": (
-        '<p class="crisp-case">Crisp converts full-length videos offline on your own Mac or Windows '
-        'computer in the free version, and Pro costs $29 once.</p>'
+        '<p data-crisp-case>Crisp converts videos offline on your own Mac or Windows computer and has '
+        'a free version with Pro available for $29 once.</p>'
     ),
 }
 

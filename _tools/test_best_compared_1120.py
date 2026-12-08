@@ -292,10 +292,7 @@ class ComparedPages(unittest.TestCase):
                 self.assertEqual(sitewide_chrome.missing(path), [])
                 article = faq_jsonld.ARTICLE.search(raw)
                 self.assertLess(article[0].index('data-pbox="top"'), len(article[0]) / 2)
-                paragraph = measured.CRISP_CASE_20261208[name]
-                self.assertEqual(raw.count(paragraph), 1)
-                class_source = raw.replace(paragraph, paragraph.replace(' class="crisp-case"', '', 1), 1)
-                for node in Document(class_source).root.walk():
+                for node in Document(raw).root.walk():
                     for cls in node.attrs.get('class', '').split():
                         self.assertRegex(css + raw, r'\.' + re.escape(cls) + r'(?![\w-])', cls)
                 editorial = product_box.BOX.sub('', article[1])
