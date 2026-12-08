@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2210",
-  "notes": "Scrolling text in screen recordings and rolling credits is no longer softened by mistake: Crisp now checks that footage is really interlaced before it rebuilds frames. Smooth motion has a 4x setting, so a 30 fps clip can play at 120 fps. You can save your Enhance settings as your own presets and pick them again later. The Jobs list stays readable in a narrow window, and the Denoise menu says what Auto will do for the preset you chose.",
-  "pub_date": "2026-11-25T07:20:07Z",
+  "version": "1.0.2265",
+  "notes": "The Unlock window now shows the current offer: 50% off Crisp Pro with code HOLIDAY through December 31, then 33% off with code NEWYEAR through January 31, applied at checkout. Every button and menu now answers the moment you click it, and one you cannot use yet says why. The full-screen player always fills the window, even when zoomed in. When messages pile up, the oldest waiting one makes way so you see the newest. The open-source notices now name both video encoders Crisp uses, x264 and x265.",
+  "pub_date": "2026-12-08T23:47:11Z",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUxWa1BETEswLzE2MENaZlZjK0ZUOGdHMy9BUEZWbjFOYVhtTkY4TnZLOFNFKzB5SVB0NHVmMjl3QlpYSk42UFZVbEFsT3paRTFNY1poR0VBRS9pK1FzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1NTQyNTUwCWZpbGU6Q3Jpc3AuYXBwLnRhci5nego3MUsxc1lKeUI2Qi94VVEvQ2dxbUxjVGVHK3o0V2tYNEV3ZHdKRWk2STNkYXBrdDJQQXBkS2o1M254Z2dCa1FSUnFUbzl2cXUyMGpxNHN6YXdNMmtDQT09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2210.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUFrOFAvUGszajF0eGlYQlcyUUZnMDNaUTA0bWtsL05JUkt0Y3VnWHIxL2M2QStiVzZxekhtU043dDZtVlh2OG90QTNvWDUvWHBPSFJILzZvZ0orcUFVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzczNTU0CWZpbGU6Q3Jpc3AuYXBwLnRhci5negpiZ0hhb1hvWUFXRHhqV2QxTXc4bHFOdVdna0swdy8wdjlsZHlUS0xhaTZ4Z3p1bG9qQmRlTE83QmhjSDF6MzZhOVhBa0ZUVStJQVREbTNQQVZkZ0VCdz09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2265.app.tar.gz"
     }
   }
 }
