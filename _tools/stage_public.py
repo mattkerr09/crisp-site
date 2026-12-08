@@ -78,8 +78,13 @@ def stage(root, out):
     skipped = 0
     unknown = []
     for name in candidate_files(root):
-        extension = PurePosixPath(name).suffix
-        if name.startswith(SKIP_DIRS) or name in SKIP_FILES or name.endswith(".md"):
+        path = PurePosixPath(name)
+        extension = path.suffix
+        if (name.startswith("tools/background-remover/")
+                and (extension in {".mjs", ".wasm", ".bin", ".json"}
+                     or path.name == "LICENSE" or path.name.startswith("LICENSE-"))):
+            serve.append(name)
+        elif name.startswith(SKIP_DIRS) or name in SKIP_FILES or name.endswith(".md"):
             skipped += 1
         elif (extension in SERVE_EXTENSIONS or name in SERVE_FILES
               or INDEXNOW_KEY.fullmatch(name)
@@ -119,11 +124,15 @@ def selftest():
         "updater-gh.json", "updater-windows.json", "updater-windows-gh.json",
         "latest.json", "robots.txt", "llms.txt", "0123456789abcdef" * 2 + ".txt",
         "fonts/OFL-X.txt", "tools/a/index.html", "tools/a/x.js",
+        "tools/background-remover/vendor/x.mjs", "tools/background-remover/vendor/x.wasm",
+        "tools/background-remover/vendor/LICENSE", "tools/background-remover/models/LICENSE-x",
+        "tools/background-remover/vendor/LICENSE-x.md",
+        "tools/background-remover/models/x.bin", "tools/background-remover/models/x.json",
     }
     skipped = {
         "_tools/x.py", "tools/shoot-hero.sh", ".githooks/pre-push",
         ".github/workflows/x.yml", "docs/a.md", "docs/private.html", "README.md",
-        "notes.md", "fonts/README.md", ".gitignore", ".nojekyll",
+        "notes.md", "fonts/README.md", "tools/a/LICENSE-x.md", ".gitignore", ".nojekyll",
     }
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory) / "source"
@@ -157,8 +166,11 @@ def selftest():
 
         shutil.rmtree(out)
         out.mkdir()
-        for name in ("data.json", "notes.txt", "secrets.env", "tools/x.sh", "a.xyz"):
+        for name in ("data.json", "notes.txt", "secrets.env", "tools/x.sh", "a.xyz",
+                     "tools/a/x.json", "tools/a/x.wasm", "tools/a/LICENSE",
+                     "tools/a/LICENSE-x", "tools/a/x.bin", "tools/a/x.mjs"):
             path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("test fixture\n", encoding="utf-8")
             message = f"unknown kind, not published: {name} (add it to SERVE or SKIP with a reason)"
             paths_before = set(Path(directory).rglob("*"))

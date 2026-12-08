@@ -73,6 +73,7 @@ New Year sale: 33% off Crisp Pro with code NEWYEAR at checkout, so it costs $19.
 
 ## Tools
 - [Will your video fit? Discord, email and WhatsApp limits](https://crispvideo.app/tools/fit-video-to-size/): Check a video against Discord, email, WhatsApp or Slack size limits.
+- [Free Background Remover for People](https://crispvideo.app/tools/background-remover/): Remove the background from a photo of a person for free.
 
 ## Who it is for
 - [Crisp Video for weddings, churches, teachers and more (Mac)](https://crispvideo.app/for/): by kind of work
