@@ -48,6 +48,39 @@ REREAD_20261201 = {
         (': Sale $236.00 one-time, regular $295; ', ': $295 one-time; '),
     ),
 }
+# Reviewed first paragraphs from 8 December 2026.
+CRISP_CASE_20261208 = {
+    "best/ai-video-enhancer-mac/index.html": (
+        '<p class="crisp-case">Crisp runs offline on your own Mac or Windows computer, sharpens video and '
+        'uses AI to upscale it on supported hardware, and offers a free version or Pro for $29 once.</p>'
+    ),
+    "best/free-video-upscaler-mac/index.html": (
+        '<p class="crisp-case">Crisp upscales video offline on your own Mac or Windows computer, with up '
+        'to 15 seconds per AI export in the free version and full-length AI exports in Pro for $29 '
+        'once.</p>'
+    ),
+    "best/image-upscaler-mac/index.html": (
+        '<p class="crisp-case">Crisp enlarges photos on Mac and edits video on Windows, works offline on '
+        'your own computer, and offers a free version or Pro for $29 once.</p>'
+    ),
+    "best/index.html": (
+        '<p class="crisp-case">Crisp restores, denoises and upscales video up to 4K offline on your own '
+        'Mac or Windows computer, and it has a free version with Pro available for $29 once.</p>'
+    ),
+    "best/photo-enhancer-mac/index.html": (
+        '<p class="crisp-case">Crisp reduces grain and sharpens photos on Mac and edits video on Windows, '
+        'works offline on your own computer, and offers a free version or Pro for $29 once.</p>'
+    ),
+    "best/video-compressor-for-mac/index.html": (
+        '<p class="crisp-case">Crisp compresses full-length videos offline on your own Mac or Windows '
+        'computer in the free version, and Pro costs $29 once.</p>'
+    ),
+    "best/video-converter-for-mac/index.html": (
+        '<p class="crisp-case">Crisp converts full-length videos offline on your own Mac or Windows '
+        'computer in the free version, and Pro costs $29 once.</p>'
+    ),
+}
+
 PAGES = {
     "how-to/restore-old-film-footage-mac/index.html": (
         "/vs/video2x-alternative-mac/", "newsreel test",
@@ -279,7 +312,11 @@ class MeasuredAnswers(unittest.TestCase):
                     self.assertEqual(dated["datePublished"], original["datePublished"])
                 # e56761a8 and 5614d4cf rewrote the upscale guide titles;
                 # 15c8ef19 includes the subsequent shared page updates.
-                check_reviewed_page(self, name, "2026-11-20", REREAD_20261201.get(name, ()))
+                edits = REREAD_20261201.get(name, ())
+                if name in CRISP_CASE_20261208:
+                    quick = '<div class="quick">'
+                    edits += ((quick, CRISP_CASE_20261208[name] + '\n' + quick),)
+                check_reviewed_page(self, name, "2026-11-20", edits)
 
     # 20 Nov 2026 (Article Studio review): the per-job scope check was removed. It diffed the whole tree against one
     # commit, so any later edit to the site would fail it; the Codex runner already enforces each job's allowed paths.
