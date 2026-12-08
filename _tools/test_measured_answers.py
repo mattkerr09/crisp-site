@@ -18,6 +18,7 @@ import llms_txt
 import sale_clock
 from sale_test_facts import sale_engine
 import schema_matches_page as schema
+from test_first_party_links_1207 import BUY, DOWNLOAD, HUB, ORIGIN
 from utc_date import utc_today
 
 # 20 Nov 2026 (Article Studio): find the reviewed compared-pages commit by its subject, not its hash, so a rebase keeps
@@ -164,7 +165,7 @@ def without_update_dates(source):
         lambda m: re.sub(r"(last updated )" + DATE_TEXT, r"\1DATE", m[0]), source)
 
 
-def check_reviewed_copy(test, name, source, edits=(), *, sale=None):
+def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls=False):
     approved = git("show", f"{REVIEWED}:{name}")
     # Later reviewed edits, applied to the reviewed page: each must land exactly once.
     for old, new in edits:
@@ -186,6 +187,12 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None):
             approved = approved.replace(f'>{old}</span> once', f'>{new}</span> once')
             approved = approved.replace(f'{old} once.', f'{new} once.')
             approved = approved.replace(f'one-time purchase for Mac at {old}.', f'one-time purchase for Mac at {new}.')
+    if current_urls:
+        # Update only the URL pins on the historical copy. Keep comparing all page markup.
+        approved = approved.replace('"https://crispvideo.app/og.png?v=20261102"',
+                                    '"https://crispvideo.app/og.png?v=20261206"')
+        for route in (BUY, DOWNLOAD):
+            approved = approved.replace(f'href="{HUB}{route}?', f'href="{ORIGIN}{route}?')
     test.assertEqual(without_update_dates(approved), without_update_dates(source),
                      f"{name}: copy differs from reviewed page")
     return approved
@@ -193,7 +200,7 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None):
 
 def check_reviewed_page(test, name, minimum, edits=()):
     source = (ROOT / name).read_text(encoding="utf-8")
-    check_reviewed_copy(test, name, source, edits)
+    check_reviewed_copy(test, name, source, edits, current_urls=True)
     check_page_dates(test, ROOT, name, source, minimum)
 
 

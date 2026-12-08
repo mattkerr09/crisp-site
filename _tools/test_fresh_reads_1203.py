@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the 3 December 2026 source reads and the two maker lines."""
+"""Check the December 2026 source reads and the two maker lines."""
 
 import re
 import subprocess
@@ -38,15 +38,16 @@ class FreshReads(unittest.TestCase):
 
     def test_real_esrgan_sources(self):
         receipts = {
-            "real-esrgan-alternative-mac": (r"its github repository, read ", r"read on its github page "),
-            "topaz-alternative-mac": (r"real-esrgan's own readme points to \(read ",),
-            "video2x-alternative-mac": (r"real-esrgan's own[^.!?]+release page[^.!?]+\(read ",),
+            "real-esrgan-alternative-mac": (r"its github repository, read " + FRESH,
+                                          r"read on its github page " + FRESH),
+            "topaz-alternative-mac": (r"real-esrgan's own readme points to \(read " + FRESH,),
+            "video2x-alternative-mac": (r"real-esrgan's own[^.!?]+release page[^.!?]+\(read 8 december 2026\)",),
         }
         for path, patterns in receipts.items():
             words = visible(page(f"vs/{path}"))
             for pattern in patterns:
                 with self.subTest(page=path, source=pattern):
-                    self.assertTrue(re.search(pattern + FRESH, words), "missing fresh Real-ESRGAN read")
+                    self.assertTrue(re.search(pattern, words), "missing fresh Real-ESRGAN read")
 
     def test_waifu2x_sources(self):
         source = page("vs/waifu2x-alternative-mac")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check writer arguments on private copies of the job's base site."""
+"""Check writer arguments on private copies of the historical and current site."""
 from hashlib import sha256
 import json
 import os
@@ -9,6 +9,10 @@ import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+
+from landing_pages import prepare_facts
+import llms_txt
+from test_end_sale import copy_site
 
 
 SITE = Path(__file__).resolve().parent.parent
@@ -54,6 +58,7 @@ WRITERS = {
 }
 BASE_READ_CODES = {"byline.py": 1, "dateline.py": 1, "page_dates.py": 1,
                    "related_links.py": 1, "sitemap_dates.py": 1, "wrap_tables.py": 1}
+CURRENT_READS = {"de_pages.py", "landing_pages.py", "lang_pages.py", "llms_txt.py", "product_box.py"}
 
 
 def seed_site(folder):
@@ -82,6 +87,16 @@ def seed_site(folder):
             shutil.copyfile(source, home / search / name)
     return seed, dict(os.environ, HOME=str(home), GIT_OPTIONAL_LOCKS="0",
                       SITE_TODAY="2026-12-02", CRISP_ALLOW_STALE_READS="0")
+
+
+def seed_current_site(folder):
+    seed = folder / "site"
+    copy_site(SITE, seed)
+    prepare_facts()
+    engine = folder / "backend/crisp_engine/entitlement.py"
+    engine.parent.mkdir(parents=True)
+    shutil.copyfile(llms_txt.ENGINE, engine)
+    return seed
 
 
 def plant_stale_inputs(site):
@@ -172,10 +187,11 @@ def is_usage(output):
     return len(lines) == 1 and lines[0].startswith(b"usage: ")
 
 
-def check_case(seed, environment, script, args, mode, expected):
-    result, before, after, wrote = run_case(seed, environment, script, args, at_base_time=mode == "read")
+def check_case(seed, environment, script, args, mode, expected, *, historical=True):
+    base_read = historical and mode == "read"
+    result, before, after, wrote = run_case(seed, environment, script, args, at_base_time=base_read)
     valid = (result.returncode == expected and before == after
-             and (mode == "read" or not wrote)
+             and (base_read or not wrote)
              and (mode != "help" or (result.stdout.startswith(b"usage: ") and not result.stderr))
              and (mode != "error" or (is_usage(result.stderr) and not result.stdout)))
     if not valid:
@@ -187,6 +203,9 @@ def check_case(seed, environment, script, args, mode, expected):
 def main():
     with TemporaryDirectory(prefix="crisp-writer-flags-") as folder:
         seed, environment = seed_site(Path(folder))
+        current = seed_current_site(Path(folder) / "current")
+        current_environment = environment.copy()
+        current_environment.pop("SITE_TODAY")
         plant_stale_inputs(seed)
         seed_sale_bar(seed)
         seed_hero_label(seed)
@@ -195,7 +214,14 @@ def main():
         record = SITE / "_tools" / "price_change.json"
         if record.is_file():
             shutil.copyfile(record, seed / "_tools" / record.name)
-        failures = [failure for case in cases() if (failure := check_case(seed, environment, *case))]
+        failures = []
+        for script, args, mode, expected in cases():
+            if mode == "read" and script in CURRENT_READS:
+                failure = check_case(current, current_environment, script, args, mode, expected, historical=False)
+            else:
+                failure = check_case(seed, environment, script, args, mode, expected)
+            if failure:
+                failures.append(failure)
     if failures:
         print("FAIL writer flags | " + " | ".join(failures))
         return 1
