@@ -59,16 +59,16 @@ CRISP_CASE_20261208 = {
         'free version with Pro available for $29 once.</p>'
     ),
     "best/image-upscaler-mac/index.html": (
-        '<p data-crisp-case>Crisp works offline to enlarge photos on Mac and upscale video, not photos, '
-        'on Windows, and it has a free version with Pro available for $29 once.</p>'
+        '<p data-crisp-case>Crisp works offline to enlarge photos and upscale video on Mac, and to '
+        'upscale video, not photos, on Windows, with a free version and Pro for $29 once.</p>'
     ),
     "best/index.html": (
         '<p data-crisp-case>Crisp restores, denoises and upscales video up to 4K offline on your own '
         'Mac or Windows computer, and it has a free version with Pro available for $29 once.</p>'
     ),
     "best/photo-enhancer-mac/index.html": (
-        '<p data-crisp-case>Crisp works offline to reduce grain and sharpen photos on Mac and upscale '
-        'video, not photos, on Windows, and it has a free version with Pro available for $29 once.</p>'
+        '<p data-crisp-case>Crisp works offline to sharpen photos, reduce their grain and upscale '
+        'video on Mac, and to upscale video, not photos, on Windows, with a free version and Pro for $29 once.</p>'
     ),
     "best/video-compressor-for-mac/index.html": (
         '<p data-crisp-case>Crisp compresses videos offline on your own Mac or Windows computer and has '
