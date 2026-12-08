@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2193",
-  "notes": "When you trim a clip and press Enhance, Crisp now cuts the original while it enhances instead of saving a re-encoded trim first, so fine detail like lettering and window lines comes through. Trims and other quick edits also keep more of the source's detail. $29 once.",
-  "pub_date": "2026-11-23T23:31:20Z",
+  "version": "1.0.2263",
+  "notes": "The Unlock window now shows the current offer: 50% off Crisp Pro with code HOLIDAY through December 31, then 33% off with code NEWYEAR through January 31, applied at checkout. Every button and menu now answers the moment you click it, and one you cannot use yet says why. The full-screen player always fills the window, even when zoomed in. When messages pile up, the oldest waiting one makes way so you see the newest. The open-source notices now name both video encoders Crisp uses, x264 and x265.",
+  "pub_date": "2026-12-08T22:00:39Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUF0dUkvZEpEeUtjQ2R6K1NLRzlFa3dQdTdGRWVnUCs0NUxITkh1NEFraGR2RzRZZUE3TncySWRMM2YrakVxK2ZYeDE2cEtiR2NPSzVsRSs2b3JDckFrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1NDc2Njc5CWZpbGU6Q3Jpc3AtMS4wLjIxOTMteDY0LXNldHVwLmV4ZQp4N29LTVpKVXVwSnVtSWwrR3lxMmZWUVN2d3I1SnZCR1dPRlBWT0c4SmN2TXFpb1YyQkxxWDE0bGRINDVJaGxkWTAwVUNSQUFtdmkzajJaWmo2QnZBdz09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2193-x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUxaRmVFb09OY1VkS1dNM0JSM0o1ZzR3WjVSVWplQkhjc25lV25oVUxQb0JRbXhBUWs3bW5xNURQU1Yxa3lENDJVR2RKMTJidVJtbUp2aGV5K2EwT0E4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzY3MjM5CWZpbGU6Q3Jpc3AtMS4wLjIyNjMteDY0LXNldHVwLmV4ZQo2Q25sSmQzdlVoUHd5bTVNRWFpYTROMEpuVEJkY3FtSC92cVkzN2htSmxoajhFd2lrRlVwMHcrNGZSemh2clhTb3BjUTVUNTc3YXJPZUdlRGVYN2RCZz09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2263-x64-setup.exe"
     }
   }
 }
