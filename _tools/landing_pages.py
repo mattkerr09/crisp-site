@@ -308,7 +308,8 @@ def pages() -> dict[Path, str]:
             f"Download Crisp Video for Mac and Windows. Free to use: enhanced exports up to {f['cap']} seconds, everything else at full length.",
             "Download Crisp for Mac and Windows",
             f"{download_intro} Free to use: {llms_txt.free_tier(f['cap'], '&ldquo;', '&rdquo;')}; Pro removes the mark and the limit.",
-            "download-page", False, speed + MAX_NEEDS, show_maker=True),
+            "download-page", False, speed + MAX_NEEDS, show_maker=True,
+            inline_script="" if founding_bundle else bundle_sale_script()),
         # THE ADDRESS ON THE FREE MARK (CEO, 2026-11-05): every free video export carries "crispvideo.app" and, under it,
         # "crispvideo.app/w" (crisp scripts/make_watermark.py). This is that door: what Crisp is, and the download tagged
         # src=watermark, so the visits and downloads the mark sends can be counted.
@@ -318,7 +319,8 @@ def pages() -> dict[Path, str]:
             "You saw &ldquo;crispvideo.app&rdquo; on a video",
             "That mark is on every free export from Crisp Video. Crisp restores, denoises and upscales old and low-res video up to 4K "
             "on your own Mac or Windows PC, offline: your videos never leave your computer. It is free to use, and Pro removes the mark.",
-            "watermark", False),
+            "watermark", False,
+            inline_script="" if founding_bundle else bundle_sale_script()),
     }
 
 
