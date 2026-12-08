@@ -193,6 +193,10 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls
                                     '"https://crispvideo.app/og.png?v=20261206"')
         for route in (BUY, DOWNLOAD):
             approved = approved.replace(f'href="{HUB}{route}?', f'href="{ORIGIN}{route}?')
+    # Allow the shared sale bar only in its exact form at the end of the reviewed head.
+    sale_bar = '<script src="/sale-bar.js" data-app="crisp" defer></script>'
+    if sale_bar in source:
+        approved = approved.replace("</head>", sale_bar + "</head>", 1)
     test.assertEqual(without_update_dates(approved), without_update_dates(source),
                      f"{name}: copy differs from reviewed page")
     return approved

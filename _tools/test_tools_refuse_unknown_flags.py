@@ -206,6 +206,8 @@ def main():
         current = seed_current_site(Path(folder) / "current")
         current_environment = environment.copy()
         current_environment.pop("SITE_TODAY")
+        # These five read cases check flag handling. Other checks cover freshness.
+        current_environment["CRISP_ALLOW_STALE_READS"] = "1"
         plant_stale_inputs(seed)
         seed_sale_bar(seed)
         seed_hero_label(seed)
