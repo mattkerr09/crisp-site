@@ -67,6 +67,8 @@ New Year sale: 33% off Crisp Pro with code NEWYEAR at checkout, so it costs $19.
 - [Deinterlace video on a Mac, and what interlacing is](https://crispvideo.app/how-to/deinterlace-video-mac/): Deinterlace video on a Mac, and what interlacing is: how to tell comb teeth from look-alikes, the ffmpeg check, and why a file's flag can lie after re-encoding.
 - [How to compress a video on a Mac: free, offline, no upload](https://crispvideo.app/how-to/compress-video-on-mac/): Compress a video on a Mac to shrink the file for email or upload, in one tap.
 - [How to convert MOV to MP4 on a Mac (2026): free, no upload](https://crispvideo.app/how-to/convert-mov-to-mp4-mac/): Convert MOV to MP4 on a Mac in one tap, 100% offline, usually losslessly with Pro.
+- [How to play MKV in QuickTime Player on a Mac](https://crispvideo.app/how-to/play-mkv-in-quicktime-mac/): QuickTime won't open your MKV?
+- [How to convert MKV DTS audio to AAC in MP4](https://crispvideo.app/how-to/mkv-dts-audio-to-mp4/): Fix an MKV with DTS and no sound.
 - [Photo restoration on Mac: restore old photos in a folder](https://crispvideo.app/how-to/restore-old-photos-mac/): Restore old photos on a Mac with Crisp: clean or enlarge a folder and keep the originals.
 
 ## Tools
