@@ -272,7 +272,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
   return {
    match:async path=>map.get(path)?.clone(),
    addAll:async requests=>{for(const {path} of requests) map.set(path,new Response('installed '+path));},
-   put:async(path,value)=>{if(failWrite)throw Error('cache full');map.set(path,value);}
+   put:async(path,value)=>{if(failWrite)throw Error('cache full');map.set(path,value);},
+   delete:async path=>map.delete(path)
   };
  }
  const context={URL,AbortController,Request:class{constructor(path,options){this.path=path;assert.equal(options.cache,'no-cache');}},
@@ -285,8 +286,20 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
   },
   caches:{open:async name=>getStore(name),keys:async()=>Array.from(stores.keys()),delete:async name=>stores.delete(name)},
   self:{location:{origin:'https://crispvideo.app'},addEventListener:(name,fn)=>handlers[name]=fn,skipWaiting:async()=>{},clients:{claim:async()=>{}}}};
- vm.runInNewContext(fs.readFileSync('./tools/background-remover/sw.js','utf8'),context);
+ vm.createContext(context);
+ context.importScripts=path=>vm.runInContext(fs.readFileSync('.'+path,'utf8'),context);
+ vm.runInContext(fs.readFileSync('./tools/background-remover/sw.js','utf8'),context);
  let install;handlers.install({waitUntil:p=>install=p});await install;
+ const name='crisp-background-verified-v1';
+ const stale=root+'vendor/mediapipe/vision_wasm_internal.mjs';
+ const saved=new Map([
+  [root+'models/verified-'+'a'.repeat(64),new Response('saved model')],
+  [root+'vendor/mediapipe/vision_wasm_internal.js',new Response('current loader')]
+ ]);
+ stores.set(name,new Map([...saved,[stale,new Response('old loader')]]));
+ let activation;handlers.activate({waitUntil:p=>activation=p});await activation;
+ assert.deepEqual(stores.get(name),saved);
+ console.log('PASS: service worker activation removes the old loader and keeps the saved model and current loader');
  async function request(path){
   let response;
   handlers.fetch({request:{url:'https://crispvideo.app'+path,method:'GET'},respondWith:p=>response=p});

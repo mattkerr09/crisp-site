@@ -1,4 +1,6 @@
 'use strict';
+importScripts('/tools/background-remover/resources.js');
+const {CACHE_NAME, RUNTIME_URLS} = BGResources;
 const SHELL_CACHE = 'crisp-background-page-v2';
 const ROOT = '/tools/background-remover/';
 const SHELL = [ROOT, ROOT + 'index.html', ROOT + 'app.js', ROOT + 'core.js', ROOT + 'loader.js', ROOT + 'resources.js', ROOT + 'worker.js', ROOT + 'models/manifest.json', '/style.css'];
@@ -40,7 +42,17 @@ self.addEventListener('install', event => {
   })());
 });
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('crisp-background-page-') && key !== SHELL_CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => key.startsWith('crisp-background-page-') && key !== SHELL_CACHE).map(key => caches.delete(key)));
+    if (keys.includes(CACHE_NAME)) {
+      try {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.delete(RUNTIME_URLS.vendor + 'mediapipe/vision_wasm_internal.mjs');
+      } catch (_) {}
+    }
+    await self.clients.claim();
+  })());
 });
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);

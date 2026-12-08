@@ -24,6 +24,7 @@ from gate_lang import Document
 import llms_txt
 import page_dates
 import sale_clock
+from shipped_comments import VENDOR_LICENCES
 import sitemap_dates
 import sitewide_chrome
 
@@ -54,8 +55,9 @@ def copy_site(source, target):
         parts = relative.parts
         if any(part in {"__pycache__", "node_modules"} or part.startswith(".") for part in parts[1:]):
             continue
+        vendor_licence = relative.parent.parent.name == "vendor" and path.name in VENDOR_LICENCES
         if parts[0] not in {"_tools", ".githooks"} and (
-                parts[0].startswith(".") or path.suffix not in TEXT_SUFFIXES):
+                parts[0].startswith(".") or (path.suffix not in TEXT_SUFFIXES and not vendor_licence)):
             continue
         out = target / relative
         out.parent.mkdir(parents=True, exist_ok=True)
