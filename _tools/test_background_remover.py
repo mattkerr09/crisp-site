@@ -54,6 +54,7 @@ console.log('PASS: 24 MP cap, bilinear logits, threshold, guided edges, softenin
     node(r"""
 const assert=require('node:assert/strict');
 globalThis.crypto=require('node:crypto').webcrypto;
+globalThis.location=new URL('https://crispvideo.app');
 const l=require('./tools/background-remover/loader.js'), r=require('./tools/background-remover/resources.js');
 (async()=>{
  const data=new Uint8Array([1,2,3,4,5]), hash=await l.digest(data);
@@ -61,7 +62,9 @@ const l=require('./tools/background-remover/loader.js'), r=require('./tools/back
  const runtime={bytes:data.length,sha256:hash,url:r.RUNTIME_URLS.mp};
  const modelKey=r.RUNTIME_URLS.models+'verified-'+hash+'.bin';
  const map=new Map();
- const cache={match:async k=>map.get(k)?.clone(),put:async(k,v)=>map.set(k,v.clone()),delete:async k=>map.delete(k)};
+ const cache={match:async k=>map.get(k)?.clone(),put:async(k,v)=>map.set(k,v.clone()),
+  keys:async()=>Array.from(map.keys(),k=>new Request(new URL(k,location.origin))),
+  delete:async k=>map.delete(typeof k==='string'?k:new URL(k.url).pathname)};
  const corrupt=new Uint8Array([9,2,3,4,5]);
  let requests=[];
  const fetcher=async (url,options)=>{
@@ -92,6 +95,25 @@ const l=require('./tools/background-remover/loader.js'), r=require('./tools/back
  assert.deepEqual(requests,[runtime.url]);
  assert.deepEqual(new Uint8Array(updated.bytes),corrupt);
 
+ const newModel={...model,sha256:newHash};
+ const newKey=r.RUNTIME_URLS.models+'verified-'+newHash+'.bin';
+ const otherOldKey=r.RUNTIME_URLS.models+'verified-'+'a'.repeat(64)+'.bin';
+ const unrelatedKey=r.RUNTIME_URLS.models+'verified-other-'+hash+'.bin';
+ map.set(otherOldKey,new Response(data));
+ map.set(unrelatedKey,new Response(data));
+ const newModelFetcher=async url=>new Response(url.endsWith('001.bin')?corrupt.slice(0,2):corrupt.slice(2));
+ await assert.rejects(()=>l.loadModel(newModel,progress,cache,fetcher),/model check failed/);
+ assert.equal(map.has(newKey),false);
+ const fullCache={...cache,put:async()=>{throw Error('storage full');}};
+ assert.equal((await l.loadModel(newModel,progress,fullCache,newModelFetcher)).saved,false);
+ check(await l.loadModel(model,progress,cache,noFetch));
+ assert.equal(map.has(otherOldKey),true);
+ assert.equal((await l.loadModel(newModel,progress,cache,newModelFetcher)).saved,true);
+ assert.deepEqual([...map.keys()].sort(),[newKey,runtime.url,unrelatedKey].sort());
+ const newHit=await l.loadModel(newModel,progress,cache,noFetch);
+ assert.equal(newHit.saved,true);
+ assert.deepEqual(new Uint8Array(newHit.bytes),corrupt);
+
  map.clear();
  await assert.rejects(()=>l.loadRuntime(runtime,progress,cache,async()=>new Response(corrupt)),/runtime check failed/);
  await assert.rejects(()=>l.loadModel(model,progress,cache,async url=>new Response(url.endsWith('001.bin')?corrupt.slice(0,2):data.slice(2))),/model check failed/);
@@ -103,7 +125,7 @@ const l=require('./tools/background-remover/loader.js'), r=require('./tools/back
  for(const asset of [await l.loadRuntime(runtime,progress,blocked,fetcher),await l.loadModel(model,progress,null,fetcher)]){
   assert.deepEqual(new Uint8Array(asset.bytes),data);assert.equal(asset.saved,false);
  }
- console.log('PASS: model and runtime hash checks, stale cache recovery, same-URL runtime update, and loading without storage');
+ console.log('PASS: model and runtime hash checks, stale model cleanup after save, same-URL runtime update, and loading without storage');
 })().catch(e=>{console.error(e);process.exit(1)});
 """)
     contract = json.loads((SITE / '_tools/bg_models/contract.json').read_text())
@@ -241,7 +263,7 @@ function boot(register){
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 (async()=>{
  const stores=new Map(),handlers={};
- let offline=false, failWrite=false;
+ let offline=false, failWrite=false, stalledSignal, onTimeout;
  const root='/tools/background-remover/';
  const currentFiles=new Map();
  function getStore(name){
@@ -253,8 +275,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
    put:async(path,value)=>{if(failWrite)throw Error('cache full');map.set(path,value);}
   };
  }
- const context={URL,Request:class{constructor(path,options){this.path=path;assert.equal(options.cache,'no-cache');}},
-  fetch:async({path})=>{if(offline)throw Error('offline');return new Response(currentFiles.get(path));},
+ const context={URL,AbortController,Request:class{constructor(path,options){this.path=path;assert.equal(options.cache,'no-cache');}},
+  setTimeout:(callback,ms)=>{assert.equal(ms,4000);onTimeout=callback;return 1;},
+  clearTimeout:()=>{onTimeout=undefined;},
+  fetch:async({path},{signal}={})=>{
+   if(offline)throw Error('offline');
+   if(!currentFiles.has(path)){stalledSignal=signal;return new Promise(()=>{});}
+   return new Response(currentFiles.get(path));
+  },
   caches:{open:async name=>getStore(name),keys:async()=>Array.from(stores.keys()),delete:async name=>stores.delete(name)},
   self:{location:{origin:'https://crispvideo.app'},addEventListener:(name,fn)=>handlers[name]=fn,skipWaiting:async()=>{},clients:{claim:async()=>{}}}};
  vm.runInNewContext(fs.readFileSync('./tools/background-remover/sw.js','utf8'),context);
@@ -275,7 +303,17 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
  }
  offline=false;failWrite=true;currentFiles.set(root,'current page');
  assert.equal(await request(root),'current page');
- console.log('PASS: returning visits get fresh page code and manifest, with offline fallback');
+ assert.equal(onTimeout,undefined);
+ currentFiles.delete(root);
+ const stalled=request(root);
+ assert.equal(typeof onTimeout,'function');
+ assert.equal(stalledSignal.aborted,false);
+ onTimeout();
+ const missedFallback=new Promise((_,reject)=>setImmediate(()=>reject(Error('No cached page after timeout.'))));
+ assert.equal(await Promise.race([stalled,missedFallback]),'updated '+root);
+ assert.equal(stalledSignal.aborted,true);
+ assert.equal(onTimeout,undefined);
+ console.log('PASS: returning visits get fresh page code and manifest, with fallback for offline and stalled requests');
 })().catch(e=>{console.error(e);process.exit(1)});
 """)
     manifest = json.loads((TOOL / 'models/manifest.json').read_text())

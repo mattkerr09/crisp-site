@@ -19,7 +19,7 @@ SITE = Path(__file__).resolve().parents[2]
 TOOL = SITE / 'tools/background-remover'
 PART_BYTES = 40000000
 RUNTIME_FILES = {
-    'people': ['mediapipe/vision_bundle.mjs', 'mediapipe/vision_wasm_internal.mjs',
+    'people': ['mediapipe/vision_bundle.mjs', 'mediapipe/vision_wasm_internal.js',
                'mediapipe/vision_wasm_internal.wasm'],
     'object': ['onnxruntime/ort.webgpu.mjs', 'onnxruntime/ort-wasm-simd-threaded.asyncify.mjs',
                'onnxruntime/ort-wasm-simd-threaded.asyncify.wasm'],

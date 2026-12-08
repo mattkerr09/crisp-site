@@ -80,12 +80,12 @@ def stage(root, out):
     for name in candidate_files(root):
         path = PurePosixPath(name)
         extension = path.suffix
-        if (name.startswith("tools/background-remover/")
+        if name.startswith(SKIP_DIRS) or name in SKIP_FILES or name.endswith(".md"):
+            skipped += 1
+        elif (name.startswith("tools/background-remover/")
                 and (extension in {".mjs", ".wasm", ".bin", ".json"}
                      or path.name == "LICENSE" or path.name.startswith("LICENSE-"))):
             serve.append(name)
-        elif name.startswith(SKIP_DIRS) or name in SKIP_FILES or name.endswith(".md"):
-            skipped += 1
         elif (extension in SERVE_EXTENSIONS or name in SERVE_FILES
               or INDEXNOW_KEY.fullmatch(name)
               or (name.startswith("fonts/") and name.endswith(".txt"))):
@@ -126,13 +126,13 @@ def selftest():
         "fonts/OFL-X.txt", "tools/a/index.html", "tools/a/x.js",
         "tools/background-remover/vendor/x.mjs", "tools/background-remover/vendor/x.wasm",
         "tools/background-remover/vendor/LICENSE", "tools/background-remover/models/LICENSE-x",
-        "tools/background-remover/vendor/LICENSE-x.md",
         "tools/background-remover/models/x.bin", "tools/background-remover/models/x.json",
     }
     skipped = {
         "_tools/x.py", "tools/shoot-hero.sh", ".githooks/pre-push",
         ".github/workflows/x.yml", "docs/a.md", "docs/private.html", "README.md",
         "notes.md", "fonts/README.md", "tools/a/LICENSE-x.md", ".gitignore", ".nojekyll",
+        "tools/background-remover/vendor/LICENSE-x.md",
     }
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory) / "source"

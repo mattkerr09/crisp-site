@@ -6,6 +6,32 @@ const EXTRAS = ['/favicon.ico', '/favicon.svg', '/apple-touch-icon.png', '/fonts
 function shellRequest(path) {
   return new Request(path, {credentials: 'omit', cache: 'no-cache'});
 }
+async function refreshShell(path, signal) {
+  const response = await fetch(shellRequest(path), {signal});
+  if (!response.ok) throw Error('The page file could not be loaded.');
+  try {
+    const cache = await caches.open(SHELL_CACHE);
+    if (!signal.aborted) await cache.put(path, response.clone());
+  } catch (_) {}
+  return response;
+}
+async function fetchShell(path) {
+  const controller = new AbortController();
+  let timer;
+  try {
+    return await Promise.race([
+      refreshShell(path, controller.signal),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          reject(Error('The page file took too long to load.'));
+          controller.abort();
+        }, 4000);
+      })
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(SHELL_CACHE);
@@ -23,13 +49,7 @@ self.addEventListener('fetch', event => {
   if (!SHELL.includes(path) && !EXTRAS.includes(path)) return;
   event.respondWith((async () => {
     try {
-      const response = await fetch(shellRequest(path));
-      if (!response.ok) throw Error('The page file could not be loaded.');
-      try {
-        const cache = await caches.open(SHELL_CACHE);
-        await cache.put(path, response.clone());
-      } catch (_) {}
-      return response;
+      return await fetchShell(path);
     } catch (error) {
       const cache = await caches.open(SHELL_CACHE);
       const hit = await cache.match(path);

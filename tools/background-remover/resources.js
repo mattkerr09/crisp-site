@@ -5,7 +5,7 @@
     models: '/tools/background-remover/models/',
     manifest: '/tools/background-remover/models/manifest.json',
     mp: '/tools/background-remover/vendor/mediapipe/vision_bundle.mjs',
-    mpLoader: '/tools/background-remover/vendor/mediapipe/vision_wasm_internal.mjs',
+    mpLoader: '/tools/background-remover/vendor/mediapipe/vision_wasm_internal.js',
     mpWasm: '/tools/background-remover/vendor/mediapipe/vision_wasm_internal.wasm'
   });
   const CACHE_NAME = 'crisp-background-verified-v1';

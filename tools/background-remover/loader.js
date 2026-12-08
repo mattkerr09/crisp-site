@@ -2,6 +2,7 @@
   'use strict';
   const resources = typeof module !== 'undefined' ? require('./resources.js') : root.BGResources;
   const {RUNTIME_URLS, CACHE_NAME, localURL} = resources;
+  const PEOPLE_MODEL_CACHE_PREFIX = RUNTIME_URLS.models + 'verified-';
   async function digest(bytes) {
     return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');
   }
@@ -72,9 +73,16 @@
   }
   async function loadModel(entry, progress, cache, fetcher = fetch) {
     if (!validEntry(entry) || !entry.parts?.length) throw Error('The people model is not ready. Reload the page and try again.');
-    const key = RUNTIME_URLS.models + 'verified-' + entry.sha256 + '.bin';
+    const filename = entry.sha256 + '.bin';
+    const key = PEOPLE_MODEL_CACHE_PREFIX + filename;
     const hit = await readVerified(cache, key, entry);
     if (hit) { progress(entry.bytes); return hit; }
+    let oldCopies = [];
+    try {
+      const prefix = new URL(PEOPLE_MODEL_CACHE_PREFIX, location.origin).href;
+      oldCopies = (await cache?.keys() ?? []).filter(({url}) =>
+        url.startsWith(prefix) && url !== prefix + filename && /^[a-f0-9]{64}\.bin$/.test(url.slice(prefix.length)));
+    } catch (_) {}
     const joined = new Uint8Array(entry.bytes);
     let offset = 0;
     for (const part of entry.parts) {
@@ -84,7 +92,11 @@
       offset += part.bytes;
     }
     if (offset !== entry.bytes || !await matches(joined, entry)) throw Error('The model check failed. Reload the page and try again.');
-    return save(cache, key, joined.buffer);
+    const asset = await save(cache, key, joined.buffer);
+    if (asset.saved) {
+      try { await Promise.all(oldCopies.map(copy => cache.delete(copy))); } catch (_) {}
+    }
+    return asset;
   }
   const api = {digest, metadata, openCache, loadModel, loadRuntime};
   root.BGLoader = api;
