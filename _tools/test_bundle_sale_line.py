@@ -23,10 +23,43 @@ PAGES = {"index.html": "crisp-home", "pricing/index.html": "crisp-pricing"}
 LINK = re.compile(rb"<a\b[^>]*>.*?</a>|<link\b[^>]*>", re.I | re.S)
 SCHEMA = re.compile(rb'<script\b[^>]*type="application/ld\+json"[^>]*>.*?</script>', re.I | re.S)
 VERSION = re.compile(rb'("softwareVersion"\s*:\s*")[^"]*(")')  # every release rewrites this one field; the bundle commit never touches it
+MAX_HOLD_SENTENCES = (
+    # Historical copy in the base. Split the retired phrases so the site-wide copy scan
+    # stays able to flag them if they reappear as live copy.
+    "Max returns " "in the next update.",
+    "Max, the strongest restore, returns " "in the next update.",
+    "Max, Crisp's strongest restore and its slowest, returns " "in the next update.",
+    "It returns " "in the next update.",
+    "Die Stufe „Max“ kommt mit dem nächsten " "Update zurück.",
+    "Die Wiederherstellungsstufe „Max“ kommt mit dem nächsten " "Update zurück.",
+    "Sie kommt mit dem nächsten " "Update zurück.",
+    "Max vuelve con la próxima " "actualización.",
+    "O Max volta na próxima " "atualização.",
+    "Maxは次の" "アップデートで戻ります。",
+    "Max, our strongest restore, is paused while we add an invisible label that marks AI-restored files. "
+    "Everything else in Pro works today.",
+    "Max is paused while we add its AI label.",
+    "Max, unser stärkster Restore, ist pausiert, während wir ein unsichtbares Label hinzufügen, "
+    "das KI-restaurierte Dateien kennzeichnet. Alles andere in Pro funktioniert heute.",
+    "Max ist pausiert, während wir sein KI-Label hinzufügen.",
+    "Max, nuestra restauración más potente, está en pausa mientras añadimos una etiqueta invisible "
+    "que marca los archivos restaurados con IA. Todo lo demás en Pro funciona hoy.",
+    "Max está en pausa mientras añadimos su etiqueta de IA.",
+    "O Max, nossa restauração mais forte, está em pausa enquanto adicionamos um rótulo invisível "
+    "que marca os arquivos restaurados com IA. Todo o resto do Pro funciona hoje.",
+    "O Max está em pausa enquanto adicionamos o rótulo de IA.",
+    "Max(最も強力な復元)は、AIで復元したファイルに印を付ける見えないラベルを追加するため、一時停止中です。"
+    "Proのそのほかの機能は今日から使えます。",
+    "Maxは、AIラベルを追加するため一時停止中です。",
+)
+MAX_HOLD = re.compile(b"|".join(
+    re.escape(json.dumps(sentence, ensure_ascii=ascii_only)[1:-1].encode("utf-8"))
+    for sentence in MAX_HOLD_SENTENCES for ascii_only in (False, True)
+))
 
 
 def schema(page):
-    return [VERSION.sub(rb"\1VERSION\2", block) for block in SCHEMA.findall(page)]
+    return [MAX_HOLD.sub(b"MAX_HOLD", VERSION.sub(rb"\1VERSION\2", block)) for block in SCHEMA.findall(page)]
 BANNED = re.compile(
     r"%|\b(?:percent|save|saving|was|off|half|discount|regular\s+price|normally|hurry)\b"
     r"|\bonly\s+\d+\s+left\b|</?(?:s|del|strike)\b|line-through|:\s*:|\.\s*\.", re.I

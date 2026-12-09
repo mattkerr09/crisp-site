@@ -27,7 +27,7 @@
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"Is there a one-time alternative to Topaz?","acceptedAnswer":{"@type":"Answer","text":"Yes, Crisp is a one-time purchase for Mac at $29. Crisp processes your footage on your Mac and never uploads it. Crisp uses the network for license checks, updates, the price check and two one-time anonymous counts. Max returns in the next update. Its model is an optional download."}},
+{"@type":"Question","name":"Is there a one-time alternative to Topaz?","acceptedAnswer":{"@type":"Answer","text":"Yes, Crisp is a one-time purchase for Mac at $29. Crisp processes your footage on your Mac and never uploads it. Crisp uses the network for license checks, updates, the price check and two one-time anonymous counts. Max is paused while we add its AI label. Its model is an optional download."}},
 {"@type":"Question","name":"Is Crisp as good as Topaz for upscaling?","acceptedAnswer":{"@type":"Answer","text":"For common upscale/denoise/restore jobs it targets strong results offline. For the hardest archival restores and per-model control, Topaz's broader lineup still wins, and we're honest about that."}},
 {"@type":"Question","name":"What can Crisp do that Topaz can't?","acceptedAnswer":{"@type":"Answer","text":"Edit. Beyond enhancing, Crisp trims, reframes, changes speed, grades color, builds montages, adds captions and watermarks, reverses and adjusts audio: a full auto-editor Topaz doesn't include."}},
 {"@type":"Question","name":"Does it upload my video anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. All processing is on-device on your Mac. Your footage never leaves the machine."}},
@@ -97,7 +97,7 @@
       <tr><th scope="row">Fine per-model / per-artifact control</th><td class="no">Deliberately minimal</td><td class="yes">Manual mode with per-model settings</td></tr>
       <tr><th scope="row">Quality ceiling on hard restores</th><td>Strong for common jobs</td><td class="yes">Higher: more specialised models</td></tr>
       <tr><th scope="row">AI upscale · denoise · low-light</th><td class="yes">Yes (2×–16×)</td><td class="yes">Yes</td></tr>
-      <tr><th scope="row">Generative restore</th><td>Max returns in the next update. Its SeedVR2 model runs on your Mac.</td><td class="yes">Yes (Starlight, often cloud)</td></tr>
+      <tr><th scope="row">Generative restore</th><td>Max is paused while we add its AI label. Its SeedVR2 model runs on your Mac.</td><td class="yes">Yes (Starlight, often cloud)</td></tr>
       <tr><th scope="row">Frame interpolation (smooth motion)</th><td class="yes">Yes, 2×/3×</td><td class="yes">Yes (Apollo/Chronos)</td></tr>
       <tr><th scope="row">Auto-editor (trim, reframe, speed, color…)</th><td class="yes">Yes, 21 tools</td><td class="no">No, enhance only</td></tr>
       <tr><th scope="row">Auto-montage / highlight reel</th><td class="yes">Yes, on-device</td><td class="no">No</td></tr>
@@ -161,7 +161,7 @@
   </ul>
 
   <h3>What the upscaler actually is</h3>
-  <p>Being concrete about the enhancement side, since it's the fair comparison to Topaz: Crisp's standard upscaler is <strong>Real-ESRGAN</strong>, run on Apple&rsquo;s Core ML (the GPU) when the Mac has macOS 15 or newer installed, and on macOS 14 as the ncnn/Vulkan build <a href="https://github.com/xinntao/Real-ESRGAN" rel="nofollow">Real-ESRGAN&rsquo;s own README</a> points to (read 3 December 2026), running <strong>2×–16×</strong> on-device, with the large steps reserved for small sources. Under the hood there are a few purpose-built models, the General detail model (RealESRGAN_General_x4_v3), the General clean model (it removes noise; RealESRGAN_General_WDN_x4_v3), the Animation model (realesr-animevideov3), and the Fast 2× model (2x-ParimgCompact) for clean HD→4K passes. You never pick them by hand: <strong>Auto</strong> detects the source (resolution, brightness) and routes to the right one. Max returns in the next update. For badly degraded footage, the separate <strong>Max quality</strong> lane uses a generative, one-step diffusion model that runs fully offline. It is Crisp's answer to Topaz's Starlight, minus the cloud: Topaz&rsquo;s own <a href="https://www.topazlabs.com/topaz-video" rel="nofollow">Topaz Video page</a> says its Starlight Sharp, HQ and Fast models are not supported locally on a Mac. It's slow, Mac only, and works on video and single photos, best left running a while, but it rebuilds detail: on the demo clips on our home page it held 1.2 to 1.9 times the fine detail of a plain resize, and like any AI restore that detail is plausible rather than recovered. Honest limits: this is one upscaler with a handful of models, not Topaz's catalogue of more than 20, and it enhances and restores footage you already have. It won't generate or remove objects, swap faces or replace backgrounds, and it tells you so rather than faking it.</p>
+  <p>Being concrete about the enhancement side, since it's the fair comparison to Topaz: Crisp's standard upscaler is <strong>Real-ESRGAN</strong>, run on Apple&rsquo;s Core ML (the GPU) when the Mac has macOS 15 or newer installed, and on macOS 14 as the ncnn/Vulkan build <a href="https://github.com/xinntao/Real-ESRGAN" rel="nofollow">Real-ESRGAN&rsquo;s own README</a> points to (read 3 December 2026), running <strong>2×–16×</strong> on-device, with the large steps reserved for small sources. Under the hood there are a few purpose-built models, the General detail model (RealESRGAN_General_x4_v3), the General clean model (it removes noise; RealESRGAN_General_WDN_x4_v3), the Animation model (realesr-animevideov3), and the Fast 2× model (2x-ParimgCompact) for clean HD→4K passes. You never pick them by hand: <strong>Auto</strong> detects the source (resolution, brightness) and routes to the right one. Max is paused while we add its AI label. For badly degraded footage, the separate <strong>Max quality</strong> lane uses a generative, one-step diffusion model that runs fully offline. It is Crisp's answer to Topaz's Starlight, minus the cloud: Topaz&rsquo;s own <a href="https://www.topazlabs.com/topaz-video" rel="nofollow">Topaz Video page</a> says its Starlight Sharp, HQ and Fast models are not supported locally on a Mac. It's slow, Mac only, and works on video and single photos, best left running a while, but it rebuilds detail: on the demo clips on our home page it held 1.2 to 1.9 times the fine detail of a plain resize, and like any AI restore that detail is plausible rather than recovered. Honest limits: this is one upscaler with a handful of models, not Topaz's catalogue of more than 20, and it enhances and restores footage you already have. It won't generate or remove objects, swap faces or replace backgrounds, and it tells you so rather than faking it.</p>
 
   <h2>The part Topaz doesn't do: editing</h2>
   <p>Topaz is enhance-only. Crisp adds a whole editor beside the upscaler, driven by the same drop-a-file-in simplicity, and you can steer any of it in plain English. The lanes are real, deterministic ffmpeg/ncnn operations, not a chatbot guessing:</p>
@@ -205,7 +205,7 @@
 
   <h2>Switching from Topaz</h2>
   <h3>Is there a one-time alternative to Topaz?</h3>
-  <p>Yes, Crisp is a one-time purchase for Mac at $29. Crisp processes your footage on your Mac and never uploads it. Crisp uses the network for license checks, updates, the price check and two one-time anonymous counts. Max returns in the next update. Its model is an optional download.</p>
+  <p>Yes, Crisp is a one-time purchase for Mac at $29. Crisp processes your footage on your Mac and never uploads it. Crisp uses the network for license checks, updates, the price check and two one-time anonymous counts. Max is paused while we add its AI label. Its model is an optional download.</p>
   <h3>Is Crisp as good as Topaz for upscaling?</h3>
   <p>For common upscale/denoise/restore jobs it targets strong results offline. For the hardest archival restores and per-model control, Topaz's broader lineup still wins, and we're honest about that.</p>
   <h3>What can Crisp do that Topaz can't?</h3>
@@ -237,7 +237,7 @@
   and colour; <strong>deinterlacing it does not do</strong>, so tape and broadcast material needs
   that pass first, see the
   <a href="https://crispvideo.app/how-to/deinterlace-video-mac/">deinterlacing walkthrough</a>.
-  Max returns in the next update. It checks the source for combing and warns you before the render.</p>
+  Max is paused while we add its AI label. It checks the source for combing and warns you before the render.</p>
   <p>The expensive mistake is upscaling first. An upscaler has no concept of a video field, so
   handed a frame with <a href="https://crispvideo.app/how-to/deinterlace-video-mac/#tell-it-apart">interlacing comb
   teeth</a> it reads the comb as fine detail and sharpens it. Sharpened comb is far harder to

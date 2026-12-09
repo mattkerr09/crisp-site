@@ -128,7 +128,7 @@ def build(page):
     import llms_txt
     landing_pages.prepare_facts()
     hold_question = MAX_HOLD_QUESTIONS.get(page["slug"])
-    faq = [(q, a + " Max returns in the next update." if q == hold_question else a)
+    faq = [(q, a + " Max is paused while we add its AI label." if q == hold_question else a)
            for q, a in page["faq"]]
     faq_html = "\n".join(
         f"  <h3>{q}</h3>\n  <p>{a}</p>" for q, a in faq)
