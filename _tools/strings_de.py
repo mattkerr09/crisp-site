@@ -74,7 +74,8 @@ PRICES = {
              "Sekunden; alles andere, etwa Umwandeln, Stummschalten, Komprimieren und Endlosschleife, läuft in voller Länge. Jeder kostenlose "
              "Videoexport trägt ein kleines &bdquo;crispvideo.app&ldquo;-Wasserzeichen."),
     "pro": ("{price_copy} Kein Abo. Pro entfernt das Wasserzeichen und die {cap}-Sekunden-Grenze und bietet die "
-            "Stapelverarbeitung, auf dem Mac auch die Wiederherstellungsstufe &bdquo;Max&ldquo;. Eine Lizenz gilt für bis zu drei Computer gleichzeitig, Mac oder "
+            "Stapelverarbeitung. Die Wiederherstellungsstufe &bdquo;Max&ldquo; kommt mit dem nächsten Update zurück. "
+            "Eine Lizenz gilt für bis zu drei Computer gleichzeitig, Mac oder "
             "Windows. Alle Updates der Version 1.x sind enthalten, und Sie bekommen {refund_days} Tage lang Ihr Geld zurück, ohne Angabe "
             "von Gründen."),
     # the bundle: {bundle} regular, {apart} the three apps bought separately, {bundle_now} the sale price
