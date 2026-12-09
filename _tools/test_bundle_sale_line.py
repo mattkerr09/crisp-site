@@ -30,16 +30,18 @@ BANNED = re.compile(
 LEAD = "Or all three apps, Crisp, Check Engine SEO and Outlier, "
 END = ". Get the bundle."
 LIST = "$79 once"
-HOLIDAY = "$53.50 once through December 31"
-NEW_YEAR = "$71.69 once through January 31"
+HOLIDAY = "50% off with code HOLIDAY, applied at checkout until December 31 at midnight Eastern"
+NEW_YEAR = "33% off with code NEWYEAR, applied at checkout until January 31 at midnight Eastern"
+BUNDLE_HOLIDAY = "$53.50 once through December 31"
+BUNDLE_NEW_YEAR = "$71.69 once through January 31"
 CASES = {
     "2026-12-06T08:16:43Z": LIST,
-    "2026-12-06T08:16:44Z": HOLIDAY,
-    "2026-12-06T09:00:00Z": HOLIDAY,
-    "2027-01-01T04:59:59Z": HOLIDAY,
+    "2026-12-06T08:16:44Z": BUNDLE_HOLIDAY,
+    "2026-12-06T09:00:00Z": BUNDLE_HOLIDAY,
+    "2027-01-01T04:59:59Z": BUNDLE_HOLIDAY,
     "2027-01-01T04:59:59.001Z": LIST,
-    "2027-01-01T05:00:00Z": NEW_YEAR,
-    "2027-02-01T04:59:59Z": NEW_YEAR,
+    "2027-01-01T05:00:00Z": BUNDLE_NEW_YEAR,
+    "2027-02-01T04:59:59Z": BUNDLE_NEW_YEAR,
     "2027-02-01T04:59:59.001Z": LIST,
     "2027-02-01T05:00:00Z": LIST,
 }
@@ -129,7 +131,7 @@ def main():
         raise SystemExit("Node.js is required to run the bundle sale line test")
 
     holiday_total = Decimal("14.50") + Decimal("19.50") + Decimal("19.50")
-    assert HOLIDAY.split()[0] == f"${holiday_total:.2f}"
+    assert BUNDLE_HOLIDAY.split()[0] == f"${holiday_total:.2f}"
 
     master = MASTER if MASTER.is_file() else SITE / "sale-bar.js"
     master_sales = sales_table(master.read_text(encoding="utf-8"))
