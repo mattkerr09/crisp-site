@@ -601,11 +601,13 @@ h2.sub-label{margin:0;}
 .hero-buy-btn:focus-visible{outline:2px solid var(--violet);outline-offset:2px;}
 @media (min-width:1200px){
   .hero-say .cta{display:grid;grid-template-columns:max-content minmax(0,auto);align-items:center;}
-  .win .hero-say .cta{grid-template-columns:repeat(2,minmax(0,max-content)) minmax(12rem,1fr);}
+  .win .hero-say .cta{grid-template-columns:repeat(2,max-content);}
+  .win .hero-say .cta>.hero-buy-btn{grid-column:1/-1;justify-self:start;margin-top:.8rem;}
   .hero-say .cta>.btn-ghost{grid-column:1/-1;justify-self:start;}
 }
 @media (max-width:640px){
-  .win .hero-say .cta>.hero-buy-btn{order:2;margin-top:.8rem;}
+  :root:not(.handheld) .hero-say .cta>.hero-buy-btn{margin-top:.8rem;}
+  .win .hero-say .cta>.hero-buy-btn{order:2;}
   .handheld .hero-say>.cta{order:4;}
   .handheld .hero-head>.demo{order:5;}
 }
