@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2265",
-  "notes": "The Unlock window now shows the current offer: 50% off Crisp Pro with code HOLIDAY through December 31, then 33% off with code NEWYEAR through January 31, applied at checkout. Every button and menu now answers the moment you click it, and one you cannot use yet says why. The full-screen player always fills the window, even when zoomed in. When messages pile up, the oldest waiting one makes way so you see the newest. The open-source notices now name both video encoders Crisp uses, x264 and x265.",
-  "pub_date": "2026-12-08T23:47:11Z",
+  "version": "1.0.2270",
+  "notes": "Max is paused for a few days. It returns in the next update, and from then on every Max export will carry a label saying it was restored with AI. Everything else works exactly as before.",
+  "pub_date": "2026-12-09T11:32:28Z",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUFrOFAvUGszajF0eGlYQlcyUUZnMDNaUTA0bWtsL05JUkt0Y3VnWHIxL2M2QStiVzZxekhtU043dDZtVlh2OG90QTNvWDUvWHBPSFJILzZvZ0orcUFVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzczNTU0CWZpbGU6Q3Jpc3AuYXBwLnRhci5negpiZ0hhb1hvWUFXRHhqV2QxTXc4bHFOdVdna0swdy8wdjlsZHlUS0xhaTZ4Z3p1bG9qQmRlTE83QmhjSDF6MzZhOVhBa0ZUVStJQVREbTNQQVZkZ0VCdz09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2265.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUVoSk8wUFh1SjJFemlYUFFUeW5obVFMRW12a2dNK3Y3ajlZcXpjdWx6b2hjb0IrbXBPdElsMHVCYUdseDIwc3JuM1lIMTBiOHdpaW4yemFiZERQWGc0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODE1ODc2CWZpbGU6Q3Jpc3AuYXBwLnRhci5negp3R0hYNjY3eXBWRExkSDJIM01DVEM4UFJualJCRlFGNnI5T0NJckhndGRxNEVWZjQrU3Q4bWZhc1MvSkFxckNTK1ZEaGtFSnNPTURVZDhEUEI0M29CQT09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2270.app.tar.gz"
     }
   }
 }
