@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2270",
-  "notes": "Max is paused for a few days. It returns in the next update, and from then on every Max export will carry a label saying it was restored with AI. Everything else works exactly as before.",
-  "pub_date": "2026-12-09T11:32:28Z",
+  "version": "1.0.2274",
+  "notes": "Free video exports now show one small line with a Buy Pro link while they run. You can dismiss it, and it never interrupts or slows an export. Max is still paused and returns in the next update.",
+  "pub_date": "2026-12-09T17:06:50Z",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUVoSk8wUFh1SjJFemlYUFFUeW5obVFMRW12a2dNK3Y3ajlZcXpjdWx6b2hjb0IrbXBPdElsMHVCYUdseDIwc3JuM1lIMTBiOHdpaW4yemFiZERQWGc0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODE1ODc2CWZpbGU6Q3Jpc3AuYXBwLnRhci5negp3R0hYNjY3eXBWRExkSDJIM01DVEM4UFJualJCRlFGNnI5T0NJckhndGRxNEVWZjQrU3Q4bWZhc1MvSkFxckNTK1ZEaGtFSnNPTURVZDhEUEI0M29CQT09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2270.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYU11MEltOFRwL0JEeG1KQnJnYmRzTzlYYzE3K2xsRy9aLzAyZGNQeWYzOW8wNkxOT0Y4d09WY2QvM0MrL0J1RlFweHJYeGVUZDF2KzhnVmxLYklBNndVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODM1OTMzCWZpbGU6Q3Jpc3AuYXBwLnRhci5negpjV2VVUW45WTNCWVNzYnpoSTBwRG1FOTdldHB5b1BUM1A3RVBtNXdSTGpjR3ZWc3JMN2poU3RzMGxQNDh2NncwVDFxQXNYak0zRVl2SkF2Rkx2SGdCUT09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2274.app.tar.gz"
     }
   }
 }
