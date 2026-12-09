@@ -195,7 +195,7 @@ def _referral_line() -> str:
 # on the main path made ordinary Mac owners think Pro would not fit). What Max needs lives here, with the other requirements.
 MAX_NEEDS = (
     '  <h2 id="max">What Max needs (Pro, Mac only)</h2>\n'
-    "  <p>Max, Crisp's strongest restore and its slowest, returns in the next update. When it does, it needs "
+    f"  <p>{llms_txt.MAX_PAUSE} Max needs "
     "a one-time model pack of about 4.6 GB, and for video a Mac "
     "with 48 GB of memory or more. Everything else in Crisp runs on any Mac that meets the requirements at the top of this page.</p>\n")
 

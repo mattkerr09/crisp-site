@@ -95,10 +95,14 @@ PRICE_SCRIPT = (
     "if(Date.parse(e.getAttribute('data-price-ends'))<=n)e.textContent=e.getAttribute('data-full-price');});})();</script>"
 )
 
-# Max is paused until the next update.
+# Keep the pricing copy clear about the Max pause.
 PRO_MAX_HOLD = {
-    "es": (" y, en Mac, el modo de restauración Max.", "Max vuelve con la próxima actualización."),
-    "pt-br": (" e, no Mac, o modo de restauração Max.", "O Max volta na próxima atualização."),
+    "es": (" y, en Mac, el modo de restauración Max.",
+           "Max, nuestra restauración más potente, está en pausa mientras añadimos una etiqueta invisible "
+           "que marca los archivos restaurados con IA. Todo lo demás en Pro funciona hoy."),
+    "pt-br": (" e, no Mac, o modo de restauração Max.",
+              "O Max, nossa restauração mais forte, está em pausa enquanto adicionamos um rótulo invisível "
+              "que marca os arquivos restaurados com IA. Todo o resto do Pro funciona hoje."),
 }
 
 
