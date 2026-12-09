@@ -26,7 +26,7 @@
 {"@context": "https://schema.org", "@type": "Article", "headline": "How to fix blurry or pixelated video", "description": "Fix pixelated or blurry video on a Mac: it is missing detail, so no setting turns it off. Find the best copy, tell which kind you have, rebuild what is recoverable.", "author":{"@type":"Person","name":"Matthew Kerr","url":"https://crispvideo.app/about/"}, "publisher": {"@type": "Organization", "name": "Crisp Video"}, "datePublished": "2026-09-28", "dateModified":"2026-12-09", "mainEntityOfPage": "https://crispvideo.app/how-to/fix-pixelated-video-mac/"}
 </script>
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can you unpixelate a video?", "acceptedAnswer": {"@type": "Answer", "text": "Not literally: the original pixels are gone. An AI upscaler redraws plausible detail where the blocks were. On a deliberately pixelated 176×144 test clip, Crisp's Max lane held 1.93× the fine detail of a plain upscale."}}, {"@type": "Question", "name": "Is there a free way to fix pixelated video on a Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Crisp's Enhance lane is free, with a small “crispvideo.app” mark on video exports. Pro removes the mark. $29 once."}}, {"@type": "Question", "name": "Why does my video only look pixelated when things move?", "acceptedAnswer": {"@type": "Answer", "text": "That is compression rather than resolution. The encoder had too few bits for the parts of the frame that changed, so it spent them in blocks. Start from the least-compressed copy you have before upscaling."}}, {"@type": "Question", "name": "Does fixing pixelation make the file bigger?", "acceptedAnswer": {"@type": "Answer", "text": "Usually, yes. An upscaled video has more pixels, and keeping the rebuilt detail takes more data than the blocky original did."}}]}
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can you unpixelate a video?", "acceptedAnswer": {"@type": "Answer", "text": "Not literally: the original pixels are gone. An AI upscaler redraws plausible detail where the blocks were. On a deliberately pixelated 176×144 test clip, Crisp's Max lane held 1.93× the fine detail of a plain upscale. Max returns in the next update."}}, {"@type": "Question", "name": "Is there a free way to fix pixelated video on a Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Crisp's Enhance lane is free, with a small “crispvideo.app” mark on video exports. Pro removes the mark. $29 once."}}, {"@type": "Question", "name": "Why does my video only look pixelated when things move?", "acceptedAnswer": {"@type": "Answer", "text": "That is compression rather than resolution. The encoder had too few bits for the parts of the frame that changed, so it spent them in blocks. Start from the least-compressed copy you have before upscaling."}}, {"@type": "Question", "name": "Does fixing pixelation make the file bigger?", "acceptedAnswer": {"@type": "Answer", "text": "Usually, yes. An upscaled video has more pixels, and keeping the rebuilt detail takes more data than the blocky original did."}}]}
 </script>
 <script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Crisp", "item": "https://crispvideo.app/"}, {"@type": "ListItem", "position": 2, "name": "How-to", "item": "https://crispvideo.app/how-to/"}, {"@type": "ListItem", "position": 3, "name": "Fix pixelated video", "item": "https://crispvideo.app/how-to/fix-pixelated-video-mac/"}]}</script>
 <!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end --><script src="/sale-bar.js" data-app="crisp" defer></script></head>
@@ -44,8 +44,7 @@
   <div class="quick"><strong>Quick answer</strong><p class="lede" id="measured-answer">To make a blurry or low-quality video clearer on your Mac, start with the best copy and try Crisp's Enhance tool on a short clip. In our <a href="/how-to/upscale-video-on-mac/">demo clip test</a>, Auto upscaled 132 frames in 29 seconds on an M1 Ultra. This can help with low resolution and compression damage, but it cannot recover detail the camera never recorded.</p></div>
   <p class="lede"><strong>To fix pixelated video on a Mac, there is no setting that switches the blocks off,</strong> because pixelated video is missing detail: either find a less-compressed copy of the same video, or rebuild
   the detail with an AI upscaler, which draws plausible texture where the blocks were. On a Mac, Crisp does that
-  offline. The free Enhance lane upscales a small or blocky clip 2× to 16×, and the generative Max lane in Pro
-  takes on the worst cases. Max returns in the next update.</p>
+  offline. The free Enhance lane upscales a small or blocky clip 2× to 16×.</p>
       <figure>
 <img src="/howto-fix-pixelated-video-mac.jpg" width="1200" height="838" decoding="async"
      alt="Crisp's Before/After window: a blocky, heavily compressed frame of a pagoda roof on the left and a cleaner one on the right.">
@@ -83,16 +82,15 @@
     <li><strong>Export.</strong> Crisp upscales, cleans and sharpens on-device and saves a new file beside your
     original. Your videos never leave your computer, and the original is left as it was.</li>
   </ol>
-  <p>For the clips that matter most (the only video of a wedding, a grandparent, a first birthday) the
-  generative <strong>Max</strong> lane in Crisp Pro rebuilds detail far more aggressively. It is slow, and on
-  video it needs a Mac with 48&nbsp;GB of memory or more (a single photo needs 16&nbsp;GB).</p>
+  <p>Max returns in the next update. The generative <strong>Max</strong> lane rebuilds more detail, but it is slow.
+  It needs a Mac with at least 48&nbsp;GB of memory for video or 16&nbsp;GB for a single photo.</p>
 
   <h2>What the rebuild actually recovers, measured</h2>
   <p>To put a number on it we made a pixelated clip on purpose: a sharp public-domain clip reduced to what a
   mid-2000s camera phone recorded (176×144 pixels, 15&nbsp;fps, H.263 at 64&nbsp;kbps) and then restored all
   38 frames of it. Against a plain upscale to the same size, Crisp's Max lane held <strong>1.93×</strong> the
   fine detail. It is on the <a href="https://crispvideo.app/#ba4">home page</a> as a before/after you can drag. The damage was
-  chosen, and real damage is rarely so tidy, which is why the number is a ceiling rather than a promise.</p>
+  chosen, and real damage is rarely so tidy, which is why the number is a ceiling rather than a promise. Max returns in the next update.</p>
   <p>A second measurement, on real frames halved and then upscaled back to full size: a plain resize restored at
   most 64% of the fine detail, and a heavier AI model up to 96%, by drawing it, which is the honest way to say
   what an upscaler does (<a href="https://crispvideo.app/learn/what-is-ai-video-upscaling/">how that was measured</a>). And the
@@ -108,7 +106,7 @@
   blurry apart</a>).</p>
   <h2>Questions people ask</h2>
   <h3>Can you unpixelate a video?</h3>
-  <p>Not literally: the original pixels are gone. An AI upscaler redraws plausible detail where the blocks were. On a deliberately pixelated 176×144 test clip, Crisp's Max lane held 1.93× the fine detail of a plain upscale.</p>
+  <p>Not literally: the original pixels are gone. An AI upscaler redraws plausible detail where the blocks were. On a deliberately pixelated 176×144 test clip, Crisp's Max lane held 1.93× the fine detail of a plain upscale. Max returns in the next update.</p>
   <h3>Is there a free way to fix pixelated video on a Mac?</h3>
   <p>Yes. Crisp's Enhance lane is free, with a small &ldquo;crispvideo.app&rdquo; mark on video exports. Pro removes the mark. <span data-launch-price data-price-ends="2026-12-03T07:59:59Z" data-full-price="$29 once.">$29 once.</span></p>
   <h3>Why does my video only look pixelated when things move?</h3>
