@@ -110,8 +110,9 @@ def main():
     old_home = Links(git("show", f"{BASE}:index.html")).hrefs
     old_src = {src for href in route_links(old_home, HUB, BUY) for src in sources(href)}
     new_src = {src for href in route_links(pages["index.html"], ORIGIN, BUY) for src in sources(href)}
-    if not old_src or old_src != new_src:
-        raise SystemExit(f"Home Buy src values changed from {sorted(old_src)} to {sorted(new_src)}")
+    expected_src = old_src | {"home-hero-btn"}
+    if not old_src or expected_src != new_src:
+        raise SystemExit(f"Home Buy src values changed from {sorted(expected_src)} to {sorted(new_src)}")
 
     other_routes = ("/buy/bundle", "/buy/docket", "/buy/outlier")
     patterns = [arg for route in other_routes for arg in ("-e", HUB + route)]

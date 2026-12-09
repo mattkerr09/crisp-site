@@ -179,6 +179,14 @@ def main():
         tag = f'/buy/bundle?src={src}"'.encode("utf-8")
         current_links, inner = links(source, tag)
         base_links, _ = links(base, tag)
+        if path == "index.html":
+            hero_buy_link = (
+                b'<a class="btn hero-buy-btn" data-crisp-checkout data-track="hero-buy-btn" '
+                b'href="https://crispvideo.app/buy/crisp?src=home-hero-btn" rel="nofollow">'
+                b'Buy Crisp Pro, $29 once<span data-sale-offer hidden></span></a>'
+            )
+            assert current_links.count(hero_buy_link) == 1, f"{path}: expected one hero Buy link"
+            current_links.remove(hero_buy_link)
         assert current_links == base_links, f"{path}: link markup changed"
         assert schema(source) == schema(base), f"{path}: JSON-LD changed"
         check_copy(unescape(inner), path)
