@@ -22,6 +22,11 @@ MASTER = Path("/Users/matthewkerr/ops/kit/sale-bar/sale-bar.js")
 PAGES = {"index.html": "crisp-home", "pricing/index.html": "crisp-pricing"}
 LINK = re.compile(rb"<a\b[^>]*>.*?</a>|<link\b[^>]*>", re.I | re.S)
 SCHEMA = re.compile(rb'<script\b[^>]*type="application/ld\+json"[^>]*>.*?</script>', re.I | re.S)
+VERSION = re.compile(rb'("softwareVersion"\s*:\s*")[^"]*(")')  # every release rewrites this one field; the bundle commit never touches it
+
+
+def schema(page):
+    return [VERSION.sub(rb"\1VERSION\2", block) for block in SCHEMA.findall(page)]
 BANNED = re.compile(
     r"%|\b(?:percent|save|saving|was|off|half|discount|regular\s+price|normally|hurry)\b"
     r"|\bonly\s+\d+\s+left\b|</?(?:s|del|strike)\b|line-through|:\s*:|\.\s*\.", re.I
@@ -142,7 +147,7 @@ def main():
         current_links, inner = links(source, tag)
         base_links, _ = links(base, tag)
         assert current_links == base_links, f"{path}: link markup changed"
-        assert SCHEMA.findall(source) == SCHEMA.findall(base), f"{path}: JSON-LD changed"
+        assert schema(source) == schema(base), f"{path}: JSON-LD changed"
         check_copy(unescape(inner), path)
 
         bundle = Document(inner).root
