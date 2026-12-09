@@ -37,6 +37,7 @@ New Year sale: 33% off Crisp Pro with code NEWYEAR at checkout, so it costs $19.
 - [Topaz Video AI alternative for Mac (2026): offline, one-time](https://crispvideo.app/vs/topaz-alternative-mac/): The best Topaz alternative for Mac: AI upscaling and restore that runs 100% on-device, no subscription, with an editor built in.
 - [Switch from Topaz Video AI to Crisp: pricing](https://crispvideo.app/vs/switch-from-topaz-video-ai-to-crisp/): Topaz went subscription-only in October 2025; Topaz Video costs $299/yr.
 - [UniFab alternative for Mac (2026): native, with a timeline](https://crispvideo.app/vs/unifab-alternative-mac/): UniFab All-In-One: US$219.99 now (US$319.99 standard), 19 tools, 5 computers.
+- [Topaz Video AI alternative for Windows: offline, one-time](https://crispvideo.app/vs/topaz-alternative-windows/): Crisp upscales and restores video offline on a Windows PC with a one-time Pro licence.
 - [Aiarty Video Enhancer vs Crisp on Mac: pricing](https://crispvideo.app/vs/aiarty-video-enhancer-alternative-mac/): Aiarty Video Enhancer is $165 lifetime for 3 machines; $29 once.
 - [DaVinci Resolve Super Scale vs Topaz Video on Mac (2026)](https://crispvideo.app/vs/davinci-resolve-super-scale-vs-topaz/): Super Scale comes with DaVinci Resolve Studio ($295).
 - [Video2X for Mac (2026): no Mac build, and what to use](https://crispvideo.app/vs/video2x-alternative-mac/): Video2X ships for Windows and Linux only, built for x86 chips with AVX2.
@@ -59,6 +60,7 @@ New Year sale: 33% off Crisp Pro with code NEWYEAR at checkout, so it costs $19.
 ## How-to guides
 - [How-to guides for video on a Mac](https://crispvideo.app/how-to/): every guide, by task
 - [How to restore old film footage on a Mac: dust, flicker](https://crispvideo.app/how-to/restore-old-film-footage-mac/): Clean up an old film or video transfer on a Mac: remove single-frame dust and blotches, steady the brightness flicker, and upscale.
+- [How to restore old VHS tapes with AI on a Windows PC](https://crispvideo.app/how-to/restore-vhs-tapes-with-ai-windows/): Capture old VHS tapes on a Windows PC with OBS Studio, then use Crisp to deinterlace, denoise, upscale and export offline.
 - [Fix blurry or pixelated video on a Mac: what works](https://crispvideo.app/how-to/fix-pixelated-video-mac/): Fix pixelated or blurry video on a Mac: it is missing detail, so no setting turns it off.
 - [Upscale video on a Mac: 480p to 1080p, 1080p to 4K, free](https://crispvideo.app/how-to/upscale-video-on-mac/): Upscale video on a Mac: 480p to 1080p, 1080p to 4K, free, offline, no upload.
 - [How to upscale a finished edit up to 4K on a Mac: offline](https://crispvideo.app/how-to/upscale-a-finished-edit-to-4k-mac/): Edit your video on a timeline and upscale the whole finished cut up to 4K in one export with Crisp, Enhance or the generative Max model, 100% offline.

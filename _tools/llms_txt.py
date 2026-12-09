@@ -54,6 +54,7 @@ MOUNT_OPEN = r'<div data-founding(?=[\s>])[^>]*>'
 
 HOWTOS = [
     "/how-to/restore-old-film-footage-mac/",
+    "/how-to/restore-vhs-tapes-with-ai-windows/",
     "/how-to/fix-pixelated-video-mac/",   # Bing 4,367 exact (90d, read 2026-09-28)
     "/how-to/upscale-video-on-mac/",
     "/how-to/upscale-a-finished-edit-to-4k-mac/",
@@ -71,6 +72,7 @@ TOOLS = ["/tools/fit-video-to-size/"]
 if (SITE / "tools/background-remover/index.html").is_file():
     TOOLS.append("/tools/background-remover/")
 COMPARISONS = ["/vs/topaz-alternative-mac/", "/vs/switch-from-topaz-video-ai-to-crisp/", "/vs/unifab-alternative-mac/",
+               "/vs/topaz-alternative-windows/",
                "/vs/aiarty-video-enhancer-alternative-mac/",
                "/vs/davinci-resolve-super-scale-vs-topaz/",   # autocomplete 2026-11-02: "davinci resolve super scale vs topaz"
                "/vs/video2x-alternative-mac/",                # autocomplete 2026-11-02: "video2x for mac", "video2x mac m1"

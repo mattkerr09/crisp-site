@@ -44,6 +44,12 @@ import llms_txt  # noqa: E402
 SITE = Path(__file__).resolve().parents[1]
 ARMS_FILE = Path.home() / "ops" / "search" / "ARMS.md"
 LEGAL_DOCS = {"legal/terms", "legal/privacy", "legal/refunds"}
+# Pages for Windows buyers lead with the Windows installer and show the Mac download below (CEO, 2026-11-22).
+WINDOWS_FIRST_PAGES = (
+    "windows",
+    "vs/topaz-alternative-windows",
+    "how-to/restore-vhs-tapes-with-ai-windows",
+)
 
 OLD_END_CTA = re.compile(
     r'  <p><a class="btn" href="(?:https://crispvideo\.app)?/#download">Download Crisp for Mac</a>[^\n]*?</p>\n')
@@ -78,11 +84,7 @@ def box(where: str, page: str = "") -> str:
              'The Buy button applies the sale price.</p>') if live else ""
     note = llms_txt.change_note(f)
     change = f'<p class="pbox-change">{note}</p>' if note else ""
-    # THE WINDOWS PAGE LEADS WITH WINDOWS (CEO, 2026-11-22, the first RULES 76 growth check): /windows/'s main button was this box's
-    # "Download free for Mac", so a PC reader of the one Windows page was handed the .dmg. There, the main button is the Windows
-    # installer (the hub's Windows route, the same URL as the Windows line), its requirement sits under it, and the Mac download
-    # is the second line. Everywhere else the box is unchanged.
-    win = page.strip("/") == "windows" and llms_txt.windows()
+    win = page.strip("/") in WINDOWS_FIRST_PAGES and llms_txt.windows()
     if win:
         lead = (f'<a class="btn" data-track="pbox-{where}" href="{llms_txt.dl_win_url(src + "-windows")}" rel="nofollow">'
                 'Download free for Windows</a> ')
