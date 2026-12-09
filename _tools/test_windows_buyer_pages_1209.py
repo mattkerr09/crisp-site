@@ -16,6 +16,7 @@ ROUTES = ("/vs/topaz-alternative-windows/",
           "/how-to/restore-vhs-tapes-with-ai-windows/")
 PARAGRAPH = re.compile(r"<p\b[^>]*>(.*?)</p>", re.S | re.I)
 LINK = r"""<a\b[^>]*\shref=["'](?:https://crispvideo\.app)?{}["']"""
+LINK_WITH_TEXT = re.compile(r"""<a\b[^>]*\shref=["']([^"']+)["'][^>]*>(.*?)</a>""", re.S | re.I)
 PRICE_SPAN = re.compile(r"<span\b[^>]*\sdata-launch-price(?=[\s=>])[^>]*>[^<]*</span>", re.I)
 
 
@@ -91,6 +92,20 @@ class WindowsBuyerPages(unittest.TestCase):
                 broken = re.sub(link, '<a href="/missing/"', self.windows)
                 with self.assertRaises(AssertionError):
                     self.assertRegex(broken, link)
+
+    def test_top_product_box_leads_with_windows(self):
+        for route in ROUTES:
+            with self.subTest(route=route):
+                page = self.pages[route]
+                top = re.search(r'<aside\b[^>]*\sdata-pbox="top"[^>]*>(.*?)</aside>', page, re.S)
+                self.assertIsNotNone(top, "Missing top product box")
+                first = LINK_WITH_TEXT.search(top[1])
+                self.assertIsNotNone(first, "Missing link in the top product box")
+                self.assertRegex(first[1], r"/Crisp-[\d.]+-x64-setup\.exe$",
+                                 "First link in the top product box must be the Windows installer")
+                self.assertIn("Windows", text_of(first[2]))
+                self.assertTrue(any(href.endswith("/Crisp.dmg") for href, _ in LINK_WITH_TEXT.findall(page)),
+                                "Missing Mac download link")
 
     def test_no_em_or_en_dash(self):
         for route in ROUTES:
