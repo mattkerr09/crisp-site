@@ -111,8 +111,7 @@
   <p>Crisp's free tier is the whole editor plus 4K AI upscaling, with a small "crispvideo.app"
   watermark on exports. That's enough to run your own comparison on your own footage, which is
   the only test that counts. The Pro license removes the watermark and unlocks batch processing. Max returns in the next update. Max is the slow one. It runs a generative model on every frame, so budget roughly 20 minutes of processing per second of video on a fast Mac. It suits a short clip you're rescuing rather than a whole film.</p>
-  <p>One caveat on Max: it's slow. It's an overnight-batch feature on a long clip, not something
-  you sit and wait for. Use the standard Enhance lane for day-to-day work.</p>
+  <p>Use the standard Enhance lane for day-to-day work.</p>
 
   <h2>The short version</h2>
   <p>If you're a working pro who needs model breadth and interpolation, stay on Topaz. If you
@@ -121,8 +120,8 @@
 
   <h2>Which preset replaces which model</h2>
   <p>This is the part switchers actually get stuck on. Topaz hands you a catalogue and expects you
-  to know which network suits your clip. Crisp has four, plus an automatic mode that is the
-  default, and the honest way to describe the difference is that we made the choice narrower on
+  to know which network suits your clip. Crisp has three manual presets, plus an automatic mode
+  that is the default, and the honest way to describe the difference is that we made the choice narrower on
   purpose rather than that we made it smarter.</p>
   <div class="cmp-wrap"><table>
     <tr><th>Preset</th><th>Network</th><th>Denoise</th><th>The footage it is for</th></tr>
@@ -130,7 +129,6 @@
     <tr><th scope="row">Enhance</th><td>General detail model (RealESRGAN_General_x4_v3)</td><td>0.4</td><td>Ordinary live action that is soft or compressed.</td></tr>
     <tr><th scope="row">Low-light cleanup</th><td>General clean model (it removes noise; RealESRGAN_General_WDN_x4_v3)</td><td>0.85</td><td>Dark, grainy, high-ISO. A different network, trained with denoising.</td></tr>
     <tr><th scope="row">Anime / Cartoon</th><td>Animation model (realesr-animevideov3)</td><td>0</td><td>Drawn line art, where photographic models smear the lines.</td></tr>
-    <tr><th scope="row">Max quality</th><td>Max model (SeedVR2)</td><td>0</td><td>Badly degraded footage worth waiting for. Needs a Mac with 48 GB or more for video (16 GB for a single photo), and the Max pack.</td></tr>
   </table></div>
 
   <h2>What Auto can and cannot work out</h2>
