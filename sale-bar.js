@@ -67,6 +67,10 @@
     };
   }
 
+  function offerText(st) { return st ? st.pct + " off with code " + st.code : ""; }
+
+  function offer(now, app) { return offerText(state(now, app)); }
+
   function css(el, styles) { for (var k in styles) { el.style[k] = styles[k]; } return el; }
 
   function mount(win) {
@@ -84,6 +88,12 @@
 
     function render() {
       var st = state(Date.now(), app);
+      var offers = doc.querySelectorAll("[data-sale-offer]");
+      var text = offerText(st);
+      for (var i = 0; i < offers.length; i++) {
+        offers[i].textContent = text ? ", " + text : "";
+        offers[i].hidden = !text;
+      }
       if (bar) { bar.parentNode && bar.parentNode.removeChild(bar); bar = null; }
       ownBars(!st);
       if (!st) { if (timer) { win.clearInterval(timer); timer = null; } return; }
@@ -152,5 +162,6 @@
     timer = win.setInterval(tick, 30000);
   }
 
-  return { SALES: SALES, APPS: APPS, OPENS: OPENS, NOT_ON_SALE: NOT_ON_SALE, state: state, leftText: leftText, priceWith: priceWith, money: money, mount: mount };
+  return { SALES: SALES, APPS: APPS, OPENS: OPENS, NOT_ON_SALE: NOT_ON_SALE, state: state, leftText: leftText, priceWith: priceWith, money: money, mount: mount,
+    offer: offer };
 });

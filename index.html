@@ -594,6 +594,22 @@ h2.sub-label{margin:0;}
 
 .demo-frame{box-shadow:0 0 0 1px rgba(90,200,250,.18),0 40px 120px -30px rgba(90,200,250,.45),0 30px 60px -20px #000;}
 
+.hero-say .cta .btn.hero-buy-btn{display:inline-block;min-height:44px;max-width:100%;
+  padding:.8rem 1rem;background:#332956;border:1px solid var(--violet);color:var(--white);
+  font-weight:600;text-align:center;text-decoration:none;overflow-wrap:anywhere;}
+.hero-say .cta .btn.hero-buy-btn:hover{background:#44376e;}
+.hero-buy-btn:focus-visible{outline:2px solid var(--violet);outline-offset:2px;}
+@media (min-width:1200px){
+  .hero-say .cta{display:grid;grid-template-columns:max-content minmax(0,auto);align-items:center;}
+  .win .hero-say .cta{grid-template-columns:repeat(2,minmax(0,max-content)) minmax(12rem,1fr);}
+  .hero-say .cta>.btn-ghost{grid-column:1/-1;justify-self:start;}
+}
+@media (max-width:640px){
+  .win .hero-say .cta>.hero-buy-btn{order:2;margin-top:.8rem;}
+  .handheld .hero-say>.cta{order:4;}
+  .handheld .hero-head>.demo{order:5;}
+}
+
 @media (prefers-reduced-motion:reduce){.hero::before{animation:none;}}
 </style>
 <script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
@@ -696,6 +712,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" style="width:17px;height:17px"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>
         Download for Mac
       </a>
+      <a class="btn hero-buy-btn" data-crisp-checkout data-track="hero-buy-btn" href="https://crispvideo.app/buy/crisp?src=home-hero-btn" rel="nofollow">Buy Crisp Pro, $29 once<span data-sale-offer hidden></span></a>
       <a class="btn btn-ghost" href="#ba4">See a phone clip restored</a>
     </div>
     <p class="hero-proof">Free download, about 94 MB, no email or account. Real exports, not previews. 30-day refund on Pro.</p>
@@ -1595,7 +1612,8 @@ var CRISP_BUY_VIA = "https://crispvideo.app/buy/crisp";
   var buys = document.querySelectorAll('[data-crisp-checkout]');
   var via = (typeof CRISP_BUY_VIA === 'string' ? CRISP_BUY_VIA : '').trim();
   for (var i = 0; i < buys.length; i++) {
-    var src = 'home-' + (buys[i].getAttribute('data-track') || 'buy').replace(/[^a-z0-9-]/gi, '');
+    var src = new URL(buys[i].href).searchParams.get('src') ||
+      'home-' + (buys[i].getAttribute('data-track') || 'buy').replace(/[^a-z0-9-]/gi, '');
     buys[i].setAttribute('href', via ? via + '?src=' + encodeURIComponent(src) : url);
     buys[i].removeAttribute('aria-disabled');
   }
