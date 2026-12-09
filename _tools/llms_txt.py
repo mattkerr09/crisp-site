@@ -172,7 +172,7 @@ def free_pro_lists(cap: int) -> tuple[tuple[str, tuple[str, ...]], ...]:
             "Enhanced videos at full length.",
             "No mark.",
             "Batch processing to queue a whole folder. The free version does one at a time.",
-            "Max, the strongest restore, on Macs that can run it. It is slow; what it needs is on the download page.",
+            "Max, the strongest restore, returns in the next update.",
         )),
     )
 

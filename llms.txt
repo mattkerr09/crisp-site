@@ -17,7 +17,7 @@ Pro adds
 - Enhanced videos at full length.
 - No mark.
 - Batch processing to queue a whole folder. The free version does one at a time.
-- Max, the strongest restore, on Macs that can run it. It is slow; what it needs is on the download page.
+- Max, the strongest restore, returns in the next update.
 
 ## Product and pricing
 - Already bought? Click Unlock Pro in Crisp and paste the key from your email. If Unlock Pro doesn't open, choose Crisp > Enter Your Key… from the menu bar on a Mac, or Help > Enter Your Key… on Windows.
