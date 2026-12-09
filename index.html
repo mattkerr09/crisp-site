@@ -617,19 +617,21 @@ document.addEventListener("DOMContentLoaded", function () {
   var homePrice = document.querySelector(".tier.pro .price");
   var proPrice = homePrice || document.querySelector(".pbox-price");
   var noteSelector = homePrice ? ".tier.pro .price-change" : ".pbox-change";
-  var proSale;
   if (proPrice && document.querySelector(noteSelector) === null) {
     var p = document.createElement("p");
     p.className = homePrice ? "price-change" : "pbox-change";
     p.setAttribute("data-pro-sale", "");
     p.textContent = copy + ".";
-    proSale = proPrice.insertAdjacentElement("afterend", p);
+    proPrice.insertAdjacentElement("afterend", p);
   }
   var bundlePrice = document.querySelector("[data-bundle-price]");
   if (bundlePrice) {
-    var card = bundlePrice.closest(".tier.pro");
-    bundlePrice.textContent = card && proSale && card.contains(proSale)
-      ? "Same code, applied at checkout" : copy;
+    var cents = [2900, 3900, 3900].reduce(function (total, price) {
+      return total + (price - Math.round(price * sale.bp / 10000));
+    }, 0);
+    if (cents < 7900) {
+      bundlePrice.textContent = "$" + (cents / 100).toFixed(2) + " once through " + sale.endsText.split(" at ")[0];
+    }
   }
 });
 </script>
@@ -773,7 +775,7 @@ document.addEventListener("DOMContentLoaded", function () {
       </div>
       <div class="tier pro rv d2">
         <div class="name">Crisp Pro</div><div class="price grad-price"><span data-launch-price data-full-price="$29">$29</span> <small>once</small></div>
-        <p class="founding-note"><a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=crisp-home" rel="nofollow" data-track="pricing-bundle">All three apps, Crisp, Check Engine SEO and Outlier. <span data-bundle-price>$79 once</span>.</a></p>
+        <p class="founding-note"><a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=crisp-home" rel="nofollow" data-track="pricing-bundle">Or all three apps, Crisp, Check Engine SEO and Outlier, <span data-bundle-price>$79 once</span>. Get the bundle.</a></p>
         <p class="blurb">Everything in Free, without the mark or the 15-second limit, plus batch. Max returns in the next update.</p>
         <ul>
           <!-- pro-list:begin -->

@@ -1,35 +1,37 @@
 #!/usr/bin/env python3
-"""Check the two English bundle lines against the sale bar and base pages."""
+"""Check the two English bundle lines against the sale schedule and base pages."""
 
+from decimal import Decimal
 from html import unescape
 import json
 from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 
-from gate_price_words import Document, without_code_discounts
-import llms_txt
-from page_dates import content_changed
-from test_first_party_links_1207 import BUY, DOWNLOAD, HUB, ORIGIN
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True
+from gate_price_words import Document  # noqa: E402
+from landing_pages import bundle_sale_script  # noqa: E402
 
 
 SITE = Path(__file__).resolve().parents[1]
-BASE = "f84a835ebfca73ac41d489d4484b5ed3bf00f555"
+BASE = "8562cb344c9b16a399c101ed806545bd24954ced"  # the head this commit sits on: the bundle lines change, the rest of each page does not
 MASTER = Path("/Users/matthewkerr/ops/kit/sale-bar/sale-bar.js")
 PAGES = {"index.html": "crisp-home", "pricing/index.html": "crisp-pricing"}
 LINK = re.compile(rb"<a\b[^>]*>.*?</a>|<link\b[^>]*>", re.I | re.S)
 SCHEMA = re.compile(rb'<script\b[^>]*type="application/ld\+json"[^>]*>.*?</script>', re.I | re.S)
 BANNED = re.compile(
     r"%|\b(?:percent|save|saving|was|off|half|discount|regular\s+price|normally|hurry)\b"
-    r"|\bonly\s+\d+\s+left\b|</?(?:s|del)\b|line-through|\.\s*\.", re.I
+    r"|\bonly\s+\d+\s+left\b|</?(?:s|del|strike)\b|line-through|:\s*:|\.\s*\.", re.I
 )
 
-LEAD = "All three apps, Crisp, Check Engine SEO and Outlier. "
+LEAD = "Or all three apps, Crisp, Check Engine SEO and Outlier, "
+END = ". Get the bundle."
 LIST = "$79 once"
-HOLIDAY = "50% off with code HOLIDAY, applied at checkout until December 31 at midnight Eastern"
-NEW_YEAR = "33% off with code NEWYEAR, applied at checkout until January 31 at midnight Eastern"
-SAME_CODE = "Same code, applied at checkout"
+HOLIDAY = "$53.50 once through December 31"
+NEW_YEAR = "$71.69 once through January 31"
 CASES = {
     "2026-12-06T08:16:43Z": LIST,
     "2026-12-06T08:16:44Z": HOLIDAY,
@@ -50,12 +52,12 @@ const {script, pageSales, masterSales, bundle, times, home} = JSON.parse(require
 function readSales(table) {
   return JSON.parse(vm.runInNewContext(table + '\nJSON.stringify(SALES)', {}, {timeout: 1000}));
 }
-assert.deepEqual(readSales(pageSales), readSales(masterSales), 'sale table differs from the master');
+const sales = readSales(masterSales);
+assert.deepEqual(readSales(pageSales), sales, 'sale table differs from the master');
 
 const states = {};
 for (const time of times) {
   let proNote;
-  const card = {contains: el => el === proNote};
   const proPrice = {
     insertAdjacentElement(position, el) {
       assert.equal(position, 'afterend');
@@ -65,10 +67,6 @@ for (const time of times) {
   };
   const price = {
     textContent: bundle.price,
-    closest(selector) {
-      assert.equal(selector, '.tier.pro');
-      return home ? card : null;
-    },
     set innerHTML(_) { throw new Error('bundle price must use textContent'); }
   };
   let ready;
@@ -94,6 +92,11 @@ for (const time of times) {
   const context = vm.createContext({document, Date: Clock});
   vm.runInContext(script, context, {timeout: 1000});
   if (ready) vm.runInContext('ready()', Object.assign(context, {ready}), {timeout: 1000});
+  const now = Clock.now();
+  const sale = sales.find(entry => now >= entry.starts && now <= entry.ends);
+  const expectedNote = sale && (sale.bp / 100 + '% off with code ' + sale.code +
+    ', applied at checkout until ' + sale.endsText + '.');
+  assert.equal(proNote?.textContent, expectedNote, 'Pro sale line changed');
   states[time] = bundle.before + price.textContent + bundle.after;
 }
 process.stdout.write(JSON.stringify(states));
@@ -116,7 +119,7 @@ def links(source, tag):
 
 
 def check_copy(copy, path):
-    match = BANNED.search(without_code_discounts(copy))
+    match = BANNED.search(copy)
     assert not match, f"{path}: banned bundle copy or markup: {match[0]!r}"
 
 
@@ -125,36 +128,17 @@ def main():
     if not node:
         raise SystemExit("Node.js is required to run the bundle sale line test")
 
-    local = (SITE / "sale-bar.js").read_bytes()
-    master = MASTER.read_bytes() if MASTER.is_file() else local
-    assert local == master, "sale-bar.js differs from the master"
-    master_sales = sales_table(master.decode("utf-8"))
-    crisp_price = llms_txt.facts()["price"]
-    price_copy = f"{llms_txt.money(crisp_price)} once.".encode()
+    holiday_total = Decimal("14.50") + Decimal("19.50") + Decimal("19.50")
+    assert HOLIDAY.split()[0] == f"${holiday_total:.2f}"
+
+    master = MASTER if MASTER.is_file() else SITE / "sale-bar.js"
+    master_sales = sales_table(master.read_text(encoding="utf-8"))
     for path, src in PAGES.items():
         source = (SITE / path).read_bytes()
         base = subprocess.check_output(["git", "show", f"{BASE}:{path}"], cwd=SITE)
-        # Refresh the Crisp price fields in the snapshot before comparing exact markup.
-        base = (base.replace(b"$19 once through January 31. Then $29.", price_copy)
-                .replace(b"$19 once.", price_copy)
-                .replace(b'"price": "19.00"', f'"price": "{crisp_price:.2f}"'.encode())
-                .replace(b'"validFrom": "2026-12-04"', f'"validFrom": "{llms_txt.PRICE_FROM}"'.encode()))
-        if b'"dateModified":"2026-12-04"' in base:
-            modified = content_changed(SITE / path)
-            base = base.replace(b'"dateModified":"2026-12-04"', f'"dateModified":"{modified}"'.encode())
         tag = f'/buy/bundle?src={src}"'.encode("utf-8")
         current_links, inner = links(source, tag)
-        base_links, base_inner = links(base, tag)
-        for route in (BUY, DOWNLOAD):
-            old = f'href="{HUB}{route}?'.encode()
-            new = f'href="{ORIGIN}{route}?'.encode()
-            base_links = [link.replace(old, new) for link in base_links]
-        if path == "index.html":
-            for i, link in enumerate(base_links):
-                if b'data-track="hero"' in link.partition(b">")[0]:
-                    base_links[i] = link.replace(b"Download free for Mac", b"Download for Mac")
-                if b'data-track="hero-windows"' in link.partition(b">")[0]:
-                    base_links[i] = link.replace(b"Download free for Windows", b"Download for Windows")
+        base_links, _ = links(base, tag)
         assert current_links == base_links, f"{path}: link markup changed"
         assert SCHEMA.findall(source) == SCHEMA.findall(base), f"{path}: JSON-LD changed"
         check_copy(unescape(inner), path)
@@ -162,13 +146,13 @@ def main():
         bundle = Document(inner).root
         before, price, after = bundle.children
         assert price.tag == "span" and price.attrs == {"data-bundle-price": None}, path
-        assert bundle.text() == Document(base_inner).root.text() == LEAD + LIST + ".", path
-        assert (before, price.text(), after) == (LEAD, LIST, "."), path
+        assert (before, price.text(), after) == (LEAD, LIST, END), path
 
         page_script, = (element for element in Document(source.decode("utf-8")).root.walk()
                         if element.tag == "script" and "data-bundle-sale" in element.attrs)
         assert page_script.attrs == {"data-bundle-sale": None}, path
         script = page_script.text()
+        assert bundle_sale_script() == f"<script data-bundle-sale>{script}</script>\n", path
         payload = dict(script=script, pageSales=sales_table(script), masterSales=master_sales,
                        bundle=dict(before=before, price=price.text(), after=after, attrs=price.attrs),
                        times=list(CASES), home=path == "index.html")
@@ -176,9 +160,7 @@ def main():
                                 stdout=subprocess.PIPE, check=True)
         states = json.loads(result.stdout)
         for time, expected_price in CASES.items():
-            if path == "index.html" and expected_price != LIST:
-                expected_price = SAME_CODE
-            expected = LEAD + expected_price + "."
+            expected = LEAD + expected_price + END
             assert states[time] == expected, f"{path} at {time}: got {states[time]!r}, expected {expected!r}"
             check_copy(states[time], path)
     print("Bundle sale lines passed for both pages at all sale boundaries. Links and JSON-LD match the expected markup.")

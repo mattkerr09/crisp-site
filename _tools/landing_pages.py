@@ -67,6 +67,8 @@ BUNDLE_FOUNDING_USD, BUNDLE_USD = Decimal("34.99"), Decimal("79")
 BUNDLE_FOUNDING_ENDS = json.loads(Path(__file__).with_name("december_prices.json").read_text())["sale"]["ends"]
 BUNDLE_PRICE = f'<span data-bundle-price>{llms_txt.money(BUNDLE_USD)} once</span>.'
 BUNDLE_SCRIPT_TAG = '<script data-bundle-sale>'
+BUNDLE_LEAD = "Or all three apps, Crisp, Check Engine SEO and Outlier, "
+BUNDLE_ACTION = " Get the bundle."
 
 
 def bundle_facts() -> dict:
@@ -77,10 +79,32 @@ def bundle_copy() -> str:
     return llms_txt.price_copy(bundle_facts())
 
 
-def bundle_sale_script() -> str:
+def bundle_sale_script(*, show_bundle_price: bool = True) -> str:
     source = (SITE / "sale-bar.js").read_text(encoding="utf-8")
     sales = re.search(r"^  var SALES = \[.*?^  \];", source, re.M | re.S)
     assert sales, "sale-bar.js: missing SALES table"
+    if show_bundle_price:
+        pro_sale_var = pro_sale_assignment = ""
+        # Match affiliate-hub checkout by rounding each app's discount in cents.
+        bundle_update = '''  var bundlePrice = document.querySelector("[data-bundle-price]");
+  if (bundlePrice) {
+    var cents = [2900, 3900, 3900].reduce(function (total, price) {
+      return total + (price - Math.round(price * sale.bp / 10000));
+    }, 0);
+    if (cents < 7900) {
+      bundlePrice.textContent = "$" + (cents / 100).toFixed(2) + " once through " + sale.endsText.split(" at ")[0];
+    }
+  }'''
+    else:
+        # Keep the existing script on the download and watermark pages.
+        pro_sale_var = "  var proSale;\n"
+        pro_sale_assignment = "proSale = "
+        bundle_update = '''  var bundlePrice = document.querySelector("[data-bundle-price]");
+  if (bundlePrice) {
+    var card = bundlePrice.closest(".tier.pro");
+    bundlePrice.textContent = card && proSale && card.contains(proSale)
+      ? "Same code, applied at checkout" : copy;
+  }'''
     return f'''{BUNDLE_SCRIPT_TAG}
 document.addEventListener("DOMContentLoaded", function () {{
 {sales[0]}
@@ -93,20 +117,14 @@ document.addEventListener("DOMContentLoaded", function () {{
   var homePrice = document.querySelector(".tier.pro .price");
   var proPrice = homePrice || document.querySelector(".pbox-price");
   var noteSelector = homePrice ? ".tier.pro .price-change" : ".pbox-change";
-  var proSale;
-  if (proPrice && document.querySelector(noteSelector) === null) {{
+{pro_sale_var}  if (proPrice && document.querySelector(noteSelector) === null) {{
     var p = document.createElement("p");
     p.className = homePrice ? "price-change" : "pbox-change";
     p.setAttribute("data-pro-sale", "");
     p.textContent = copy + ".";
-    proSale = proPrice.insertAdjacentElement("afterend", p);
+    {pro_sale_assignment}proPrice.insertAdjacentElement("afterend", p);
   }}
-  var bundlePrice = document.querySelector("[data-bundle-price]");
-  if (bundlePrice) {{
-    var card = bundlePrice.closest(".tier.pro");
-    bundlePrice.textContent = card && proSale && card.contains(proSale)
-      ? "Same code, applied at checkout" : copy;
-  }}
+{bundle_update}
 }});
 </script>
 '''
@@ -301,7 +319,8 @@ def pages() -> dict[Path, str]:
             f"{f['cap']} seconds on the part you care about, trim the clip to it, then run Enhance on it or export with Upscale on "
             f"export. Pro is one payment. "
             f"{llms_txt.price_markup(f)} {f['updates'].replace(' included', ' is included').capitalize()}. "
-            f'<a href="{BUNDLE_URL}?src=crisp-pricing" rel="nofollow" data-track="pricing-page-bundle">All three apps, Crisp, Check Engine SEO and Outlier. {bundle_price}</a>',
+            f'<a href="{BUNDLE_URL}?src=crisp-pricing" rel="nofollow" data-track="pricing-page-bundle">'
+            f'{BUNDLE_LEAD}{bundle_price}{BUNDLE_ACTION}</a>',
             "pricing-page", True, llms_txt.free_pro_html(f["cap"]) + "\n", show_maker=True,
             inline_script="" if founding_bundle else bundle_sale_script()),
         SITE / "download" / "index.html": page(
@@ -310,7 +329,7 @@ def pages() -> dict[Path, str]:
             "Download Crisp for Mac and Windows",
             f"{download_intro} Free to use: {llms_txt.free_tier(f['cap'], '&ldquo;', '&rdquo;')}; Pro removes the mark and the limit.",
             "download-page", False, speed + MAX_NEEDS, show_maker=True,
-            inline_script="" if founding_bundle else bundle_sale_script()),
+            inline_script="" if founding_bundle else bundle_sale_script(show_bundle_price=False)),
         # THE ADDRESS ON THE FREE MARK (CEO, 2026-11-05): every free video export carries "crispvideo.app" and, under it,
         # "crispvideo.app/w" (crisp scripts/make_watermark.py). This is that door: what Crisp is, and the download tagged
         # src=watermark, so the visits and downloads the mark sends can be counted.
@@ -321,7 +340,7 @@ def pages() -> dict[Path, str]:
             "That mark is on every free export from Crisp Video. Crisp restores, denoises and upscales old and low-res video up to 4K "
             "on your own Mac or Windows PC, offline: your videos never leave your computer. It is free to use, and Pro removes the mark.",
             "watermark", False,
-            inline_script="" if founding_bundle else bundle_sale_script()),
+            inline_script="" if founding_bundle else bundle_sale_script(show_bundle_price=False)),
     }
 
 
@@ -344,10 +363,8 @@ HOME_TIER_LISTS = {"Free": "free-list", "Pro adds": "pro-list"}
 
 
 def home_bundle_sale(source: str) -> str:
-    pattern = (rf'(<a href="{re.escape(BUNDLE_URL)}\?src=crisp-home"[^>]*>'
-               r'All three apps, Crisp, Check Engine SEO and Outlier\. )'
-               r'(?:<span data-bundle-price>[^<]*</span>|[^<]*)\.(?=</a>)')
-    source, count = re.subn(pattern, lambda m: m[1] + BUNDLE_PRICE, source)
+    pattern = rf'(<a href="{re.escape(BUNDLE_URL)}\?src=crisp-home"[^>]*>).*?(?=</a>)'
+    source, count = re.subn(pattern, lambda m: m[1] + BUNDLE_LEAD + BUNDLE_PRICE + BUNDLE_ACTION, source)
     assert count == 1, f"index.html: expected one bundle price, found {count}"
     source = re.sub(rf"^{BUNDLE_SCRIPT_TAG}.*?</script>\n", "", source, flags=re.M | re.S)
     tag = sitewide_chrome.SALE_BAR
