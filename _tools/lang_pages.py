@@ -95,6 +95,12 @@ PRICE_SCRIPT = (
     "if(Date.parse(e.getAttribute('data-price-ends'))<=n)e.textContent=e.getAttribute('data-full-price');});})();</script>"
 )
 
+# Max is paused until the next update.
+PRO_MAX_HOLD = {
+    "es": (" y, en Mac, el modo de restauración Max.", "Max vuelve con la próxima actualización."),
+    "pt-br": (" e, no Mac, o modo de restauração Max.", "O Max volta na próxima atualização."),
+}
+
 
 class LanguagePages:
     # Keep the shared readers available to the legacy de_pages callers.
@@ -240,7 +246,11 @@ class LanguagePages:
         src = self.lang + "-" + slug
         lede = copy["lede" if download else "free"].format(**v)
         if not download:
-            lede += f'</p>\n  <p>{copy["pro"].format(**v)}</p>\n  <p>{self.bundle()}'
+            pro = copy["pro"]
+            if self.lang in PRO_MAX_HOLD:
+                old, hold = PRO_MAX_HOLD[self.lang]
+                pro = pro.replace(old, ". " + hold)
+            lede += f'</p>\n  <p>{pro.format(**v)}</p>\n  <p>{self.bundle()}'
         # Reuse the English chrome so assets, nav and analytics cannot drift.
         source = landing.page("download" if download else "pricing", escape(copy["title"].format(**v)),
                               escape(copy["meta"].format(**v), quote=True), copy["h1"], lede,

@@ -46,6 +46,12 @@ PRICE_USD = 29   # Matthew approved 2026-11-19; Black Friday sale facts come fro
 #: equal to entitlement.FREE_EXPORT_CAP_SECONDS (tests/test_the_site_states_the_free_export_cap.py holds the line).
 FREE_EXPORT_CAP_SECONDS = 15
 
+# These starter articles mention Max in an FAQ answer.
+MAX_HOLD_QUESTIONS = {
+    "learn/what-is-frame-interpolation": "Can I interpolate and upscale in the same pass?",
+    "vs/upscayl-alternative-mac": "Is Crisp just a wrapper around Upscayl?",
+}
+
 #: ⚠️ THE ANALYTICS + PIXEL LINE IS PART OF THE TEMPLATE, NOT AN AFTERTHOUGHT.
 #: Until 2026-08-23 this HEAD carried neither, so every page this tool emitted was
 #: born with no Plausible and no Meta pixel. That was survivable while the pixel
@@ -121,8 +127,11 @@ def build(page):
     import landing_pages
     import llms_txt
     landing_pages.prepare_facts()
+    hold_question = MAX_HOLD_QUESTIONS.get(page["slug"])
+    faq = [(q, a + " Max returns in the next update." if q == hold_question else a)
+           for q, a in page["faq"]]
     faq_html = "\n".join(
-        f"  <h3>{q}</h3>\n  <p>{a}</p>" for q, a in page["faq"])
+        f"  <h3>{q}</h3>\n  <p>{a}</p>" for q, a in faq)
     # ⚠️ datePublished WAS THE LITERAL "2026-08-10" FOR EVERY PAGE THIS EVER WROTE. The pages were committed after
     # midnight, on 2026-08-11, so seven of them carried a datePublished one day before the byline under their H1
     # (_tools/schema_matches_page.py, 2026-10-19). A page is published the day it is written; say that day.
