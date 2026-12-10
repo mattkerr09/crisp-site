@@ -62,6 +62,14 @@ New Year sale: 33% off Crisp Pro with code NEWYEAR at checkout, so it costs $19.
 - [Is my video underexposed or meant to look dark?](https://crispvideo.app/learn/low-key-lighting-vs-underexposed-video/): Look at the bright parts of a dark shot before you lift it.
 - [Can I upscale a video and keep its original colors?](https://crispvideo.app/learn/preserve-source-color-in-ai-upscaling/): See how keeping the source color changed three aerial shots in a measured 4x upscale test.
 - [Why does a tool say my progressive video is interlaced?](https://crispvideo.app/learn/why-progressive-video-gets-called-interlaced/): Compare a progressive file flag with what a field detector saw on a PAL clip and software-made credit rolls.
+- [How can I spot smearing after an AI upscale?](https://crispvideo.app/learn/archive-upscale-blind-sample-selection/): Two blind-reviewed archival cuts show why we checked for smearing before choosing an upscaling sample.
+- [Does smoothing fix color flicker in video?](https://crispvideo.app/learn/ddcolor-static-color-flicker-on-phone/): A phone-style test clip shows how smoothing changed color flicker and how the result compared with the color reference.
+- [Can AI upscaling bring back detail in a night shot?](https://crispvideo.app/learn/iss-night-city-16x-still-pair/): See a city-at-night still before and after a 16x test, with the input, intermediate result and display sizes spelled out.
+- [How much bigger is lossless HDR10 than CRF 16?](https://crispvideo.app/learn/lossless-vs-crf16-hdr10-file-cost/): Compare the saved file sizes, decoded light and SDR return error of two HDR10 clips encoded losslessly and at CRF 16.
+- [How long did a 4K upscale take on an M1 Ultra?](https://crispvideo.app/learn/m1-ultra-enhance-footage-vs-test-pattern/): An August Enhance test timed a 10-second 1080p montage cut and a same-size test pattern on one M1 Ultra.
+- [Can AI recover the original colors of old film?](https://crispvideo.app/learn/market-street-colorization-neutral-control/): Three DDColor tests on the same black-and-white Market Street excerpt show how model guesses and smoothing compare with leaving it gray.
+- [What does AI cleanup change in old film?](https://crispvideo.app/learn/san-pietro-repair-and-restore-exports/): Compare a plain resize with a recorded Enhance repair on 50 frames of San Pietro, using the same face and sky crop.
+- [Can lossless HDR encoding still change color?](https://crispvideo.app/learn/sdr-hdr-phone-chroma-subsampling-round-trip/): Three steps of a phone-style clip test show how color error changed with just the map, lossless 4:4:4 and lossless 4:2:0.
 
 ## How-to guides
 - [How-to guides for video on a Mac](https://crispvideo.app/how-to/): every guide, by task
@@ -80,7 +88,7 @@ New Year sale: 33% off Crisp Pro with code NEWYEAR at checkout, so it costs $19.
 - [Photo restoration on Mac: restore old photos in a folder](https://crispvideo.app/how-to/restore-old-photos-mac/): Restore old photos on a Mac with Crisp: clean or enlarge a folder and keep the originals.
 - [How do I check if my video export kept its HDR colors?](https://crispvideo.app/how-to/check-hdr10-mastering-tags-on-mac/): Use ffprobe on a Mac to check HDR10 color tags and mastering data separately, with readings from a real test export.
 - [How do I check if AI changed small text in my video?](https://crispvideo.app/how-to/check-small-text-after-ai-upscaling/): Compare the same frame and crop before and after upscaling to spot new strokes on a sign or license plate.
-- [Why did my smoothed film export at 48 fps instead of 60?](https://crispvideo.app/how-to/inspect-film-frame-rate-after-smoothing/): Check a film export with ffprobe and see why doubling the recovered film rate gave about 48 fps in our newsreel test.
+- [Why did my 24 fps film export at 48 fps after smoothing?](https://crispvideo.app/how-to/inspect-film-frame-rate-after-smoothing/): Check a film export with ffprobe and see why doubling the recovered film rate gave about 48 fps in our newsreel test.
 
 ## Tools
 - [Will your video fit? Discord, email and WhatsApp limits](https://crispvideo.app/tools/fit-video-to-size/): Check a video against Discord, email, WhatsApp or Slack size limits.

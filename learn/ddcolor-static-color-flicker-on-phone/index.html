@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
+<title>Does smoothing fix color flicker in video?</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="A phone-style test clip shows how smoothing changed color flicker and how the result compared with the color reference.">
+<meta name="theme-color" content="#060810">
+<link rel="canonical" href="https://crispvideo.app/learn/ddcolor-static-color-flicker-on-phone/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Does smoothing fix color flicker in video?">
+<meta property="og:description" content="A phone-style test clip shows how smoothing changed color flicker and how the result compared with the color reference.">
+<meta property="og:url" content="https://crispvideo.app/learn/ddcolor-static-color-flicker-on-phone/">
+<meta property="og:site_name" content="Crisp">
+<meta property="og:image" content="https://crispvideo.app/og.png?v=20261206">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Does smoothing fix color flicker in video?">
+<meta name="twitter:description" content="A phone-style test clip shows how smoothing changed color flicker and how the result compared with the color reference.">
+<meta name="twitter:image" content="https://crispvideo.app/og.png?v=20261206">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Does smoothing fix color flicker in video?","description":"A phone-style test clip shows how smoothing changed color flicker and how the result compared with the color reference.","datePublished":"2026-12-10","dateModified":"2026-12-10","author":{"@type":"Person","name":"Matthew Kerr","url":"https://crispvideo.app/about/"},"publisher":{"@type":"Organization","name":"Crisp","url":"https://crispvideo.app/"},"mainEntityOfPage":"https://crispvideo.app/learn/ddcolor-static-color-flicker-on-phone/"}</script>
+<script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Crisp","item":"https://crispvideo.app/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://crispvideo.app/learn/"},{"@type":"ListItem","position":3,"name":"Check color flicker and hue","item":"https://crispvideo.app/learn/ddcolor-static-color-flicker-on-phone/"}]}</script>
+<!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end --><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is a lower flicker score enough to judge the color?","acceptedAnswer":{"@type":"Answer","text":"Use the color reference too. A patch can stay the same shade from one frame to the next and still be a different shade from the reference."}}]}</script>
+<script src="/sale-bar.js" data-app="crisp" defer></script></head>
+<body>
+<nav><div class="wrap nav-inner">
+  <a class="nav-brand" href="https://crispvideo.app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/></svg> Crisp Video</a>
+  <a class="btn" data-track="nav-download" href="https://crispvideo.app/download/?src=nav-download">Download</a>
+</div></nav>
+
+<article><div class="wrap">
+  <div class="crumb"><a href="https://crispvideo.app/">Crisp</a> &rsaquo; <a href="https://crispvideo.app/learn/">Learn</a> &rsaquo; Check color flicker and hue</div>
+  <h1>Does smoothing fix color flicker in video?</h1>
+  <div class="updated">By Matthew Kerr, who makes Crisp in Grand Rapids · published 2026-12-10 · last updated 2026-12-10</div>
+
+  <div class="quick"><strong>Quick answer</strong><p class="lede">Smoothing made color jump less in still parts of this phone-style clip. Some hues still differed from the color reference. The November DDColor test measured those two things separately, so we could see the steadier color and the remaining tint.</p></div>
+
+  <aside class="pbox" data-pbox="top"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$29">$29</span> once</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-top" href="https://crispvideo.app/dl/crisp?src=learn-ddcolor-static-color-flicker-on-phone-pbox-top&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-top-buy" href="https://crispvideo.app/buy/crisp?src=learn-ddcolor-static-color-flicker-on-phone-pbox-top" rel="nofollow">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="learn-ddcolor-static-color-flicker-on-phone-pbox-top-windows" href="https://crispvideo.app/dl/crisp?src=learn-ddcolor-static-color-flicker-on-phone-pbox-top-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2318-x64-setup.exe" rel="nofollow">Download Crisp 1.0.2318 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
+
+  <h2>We had a reference with color</h2>
+  <p>For the November 27, 2026 test, we used a staged phone-style clip that had already been restored for the site. We saved its color frames, then made a gray copy to feed to the model. The cut lasted 2.533 seconds and had 38 frames. The saved color reference had a mean Lab chroma of 18.532, a measure of how far the color is from gray. That gave us a reference for the trees, water and building.</p>
+  <p>DDColor guessed a color for each gray frame on its own. The smoothing pass blended color across nearby frames. We scored how much color changed in areas where the gray picture stayed still. We also scored the distance from the saved colors. Lower scores mean less change or less error, depending on the column.</p>
+  <div class="cmp-wrap"><table>
+    <thead><tr><th scope="col">Model</th><th scope="col">Static change, raw to smoothed</th><th scope="col">Color error, raw to smoothed</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Tiny</th><td>3.524 to 1.106</td><td>10.607 to 10.443</td></tr>
+      <tr><th scope="row">ModelScope</th><td>3.514 to 1.062</td><td>10.658 to 10.354</td></tr>
+      <tr><th scope="row">Paper</th><td>4.390 to 2.128</td><td>11.237 to 10.938</td></tr>
+    </tbody>
+  </table></div>
+  <p>Leaving the input gray gave a color error of 12.380 on this clip. The tiny model cut its static change by 68.62% after smoothing. Its color error fell by 0.164. Both readings improved, by different amounts.</p>
+  <h2>Look at the water and trees</h2>
+  <figure>
+    <a href="phone-color-sheet.jpg"><img src="phone-color-sheet.jpg" width="1280" height="1422" loading="lazy" decoding="async" alt="Five sampled phone frames shown as gray input, raw tiny model color, smoothed color and the saved color reference."></a>
+    <figcaption>The tiny model sheet shows source frames 0, 9, 18, 28 and 37. The color reference is at the right.</figcaption>
+  </figure>
+  <p>The tiny model found green trees and blue-green water. The shade of each, and the tint on the building, differed from the reference after smoothing. The still sheet helps you compare those hues at a few times. The static change score comes from matching still areas across frames. If you have your own color reference, keep it beside the test and look at one patch over several frames.</p>
+  <p class="price-receipts">The clip looks like an old camera phone recording. This is not: a sharp CC0 clip
+      (<em>Die Ewige Welle und Surfers in Augsburg</em>, Wikimedia Commons, public-domain
+      dedication) was deliberately reduced to what a mid-2000s camera phone recorded
+      (cropped to 4:3, 176&times;144, 15fps, H.263 at 64&nbsp;kbps) and then restored, all 38 frames of it.</p>
+
+  <h2>FAQ</h2>
+  <h3>Is a lower flicker score enough to judge the color?</h3>
+  <p>Use the color reference too. A patch can stay the same shade from one frame to the next and still be a different shade from the reference.</p>
+
+  <aside class="pbox" data-pbox="end"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$29">$29</span> once</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-end" href="https://crispvideo.app/dl/crisp?src=learn-ddcolor-static-color-flicker-on-phone-pbox-end&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-end-buy" href="https://crispvideo.app/buy/crisp?src=learn-ddcolor-static-color-flicker-on-phone-pbox-end" rel="nofollow">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="learn-ddcolor-static-color-flicker-on-phone-pbox-end-windows" href="https://crispvideo.app/dl/crisp?src=learn-ddcolor-static-color-flicker-on-phone-pbox-end-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2318-x64-setup.exe" rel="nofollow">Download Crisp 1.0.2318 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
+  <h2>Related</h2>
+  <ul>
+    <li><a href="https://crispvideo.app/learn/market-street-colorization-neutral-control/">What color guesses look like on old black-and-white film</a></li>
+    <li><a href="https://crispvideo.app/learn/preserve-source-color-in-ai-upscaling/">How to check the original colors after upscaling</a></li>
+    <li><a href="https://crispvideo.app/learn/what-is-color-space/">What a video color space tells you</a></li>
+  </ul>
+
+  <p><a href="https://crispvideo.app/download/">Try Crisp free</a> with a short clip and keep a copy of the original colors beside the upscale.</p>
+
+</div></article>
+
+<footer><div class="wrap">
+  <p>&#9670; <strong style="color:var(--text-mid)">Crisp</strong>: offline AI video &amp; photo upscaler and auto-editor for Mac, and a video upscaler and editor for Windows. <a href="https://crispvideo.app/">crispvideo.app</a> &middot; <a href="https://crispvideo.app/about/">About</a></p>
+  <div class="kco" data-kco><ul class="kco-list"><li><a href="https://kerrandcompanyholdings.com/">Made by Kerr &amp; Company</a></li></ul></div>
+</div></footer>
+<script src="/track.js" defer></script>
+</body>
+</html>

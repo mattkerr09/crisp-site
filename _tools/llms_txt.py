@@ -90,6 +90,16 @@ LEARN = ["/learn/is-topaz-video-ai-free/", "/learn/what-is-ai-video-upscaling/",
          "/learn/low-key-lighting-vs-underexposed-video/",
          "/learn/preserve-source-color-in-ai-upscaling/",
          "/learn/why-progressive-video-gets-called-interlaced/"]
+LEARN_EXHIBITS = (
+    "/learn/archive-upscale-blind-sample-selection/",
+    "/learn/ddcolor-static-color-flicker-on-phone/",
+    "/learn/iss-night-city-16x-still-pair/",
+    "/learn/lossless-vs-crf16-hdr10-file-cost/",
+    "/learn/m1-ultra-enhance-footage-vs-test-pattern/",
+    "/learn/market-street-colorization-neutral-control/",
+    "/learn/san-pietro-repair-and-restore-exports/",
+    "/learn/sdr-hdr-phone-chroma-subsampling-round-trip/",
+)
 FOR = ["/for/family-archivists/", "/for/youtubers/"]
 
 
@@ -639,6 +649,7 @@ def build() -> str:
         "## Learn",
         link("/learn/", "how video restoration and upscaling actually work"),
         *[link(r) for r in LEARN],
+        *[link(r) for r in LEARN_EXHIBITS],
         "",
         "## How-to guides",
         link("/how-to/", "every guide, by task"),

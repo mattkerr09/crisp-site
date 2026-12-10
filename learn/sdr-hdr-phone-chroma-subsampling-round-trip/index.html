@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
+<title>Can lossless HDR encoding still change color?</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Three steps of a phone-style clip test show how color error changed with just the map, lossless 4:4:4 and lossless 4:2:0.">
+<meta name="theme-color" content="#060810">
+<link rel="canonical" href="https://crispvideo.app/learn/sdr-hdr-phone-chroma-subsampling-round-trip/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Can lossless HDR encoding still change color?">
+<meta property="og:description" content="Three steps of a phone-style clip test show how color error changed with just the map, lossless 4:4:4 and lossless 4:2:0.">
+<meta property="og:url" content="https://crispvideo.app/learn/sdr-hdr-phone-chroma-subsampling-round-trip/">
+<meta property="og:site_name" content="Crisp">
+<meta property="og:image" content="https://crispvideo.app/og.png?v=20261206">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Can lossless HDR encoding still change color?">
+<meta name="twitter:description" content="Three steps of a phone-style clip test show how color error changed with just the map, lossless 4:4:4 and lossless 4:2:0.">
+<meta name="twitter:image" content="https://crispvideo.app/og.png?v=20261206">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Can lossless HDR encoding still change color?","description":"Three steps of a phone-style clip test show how color error changed with just the map, lossless 4:4:4 and lossless 4:2:0.","datePublished":"2026-12-10","dateModified":"2026-12-10","author":{"@type":"Person","name":"Matthew Kerr","url":"https://crispvideo.app/about/"},"publisher":{"@type":"Organization","name":"Crisp","url":"https://crispvideo.app/"},"mainEntityOfPage":"https://crispvideo.app/learn/sdr-hdr-phone-chroma-subsampling-round-trip/"}</script>
+<script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Crisp","item":"https://crispvideo.app/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://crispvideo.app/learn/"},{"@type":"ListItem","position":3,"name":"Color in a lossless HDR round trip","item":"https://crispvideo.app/learn/sdr-hdr-phone-chroma-subsampling-round-trip/"}]}</script>
+<!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end --><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why start with the lookup tables on their own?","acceptedAnswer":{"@type":"Answer","text":"They show how much the map and its return change the image before video encoding and color sampling enter the comparison."}}]}</script>
+<script src="/sale-bar.js" data-app="crisp" defer></script></head>
+<body>
+<nav><div class="wrap nav-inner">
+  <a class="nav-brand" href="https://crispvideo.app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/></svg> Crisp Video</a>
+  <a class="btn" data-track="nav-download" href="https://crispvideo.app/download/?src=nav-download">Download</a>
+</div></nav>
+
+<article><div class="wrap">
+  <div class="crumb"><a href="https://crispvideo.app/">Crisp</a> &rsaquo; <a href="https://crispvideo.app/learn/">Learn</a> &rsaquo; Color in a lossless HDR round trip</div>
+  <h1>Can lossless HDR encoding still change color?</h1>
+  <div class="updated">By Matthew Kerr, who makes Crisp in Grand Rapids · published 2026-12-10 · last updated 2026-12-10</div>
+
+  <div class="quick"><strong>Quick answer</strong><p class="lede">Yes. In our phone-clip test, the return to SDR measured more color error after the lossless 4:2:0 encode than after the lossless 4:4:4 encode. We used the same direct map so the comparison could show the effect of the steps around the encode.</p></div>
+
+  <aside class="pbox" data-pbox="top"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$29">$29</span> once</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-top" href="https://crispvideo.app/dl/crisp?src=learn-sdr-hdr-phone-chroma-subsampling-round-trip-pbox-top&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-top-buy" href="https://crispvideo.app/buy/crisp?src=learn-sdr-hdr-phone-chroma-subsampling-round-trip-pbox-top" rel="nofollow">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="learn-sdr-hdr-phone-chroma-subsampling-round-trip-pbox-top-windows" href="https://crispvideo.app/dl/crisp?src=learn-sdr-hdr-phone-chroma-subsampling-round-trip-pbox-top-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2318-x64-setup.exe" rel="nofollow">Download Crisp 1.0.2318 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
+
+  <h2>Follow one phone clip through three paths</h2>
+  <p>On November 28, 2026, we converted a 704 × 576 staged phone clip from SDR to HDR and back. Returning it to SDR let us compare against the original at the same size. We used five matching frames in all three paths, covering 2,027,520 pixels. The direct map placed SDR white at HDR reference white. We kept that choice fixed for this comparison.</p>
+  <p>First we applied the lookup tables in floating-point RGB with no video encode. Then we checked a lossless 10-bit HEVC encode with 4:4:4 color and a lossless 10-bit HEVC encode with 4:2:0 color. The 4:4:4 path keeps a color sample at every pixel position. In 4:2:0, each group of four brightness samples shares one sample for each color channel. The encoder preserves the samples it receives in lossless mode. The color sampling step can already have changed those samples.</p>
+  <div class="cmp-wrap"><table>
+    <thead><tr><th scope="col">Direct-map path</th><th scope="col">Mean color error</th><th scope="col">95th-percentile bound</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Float RGB and lookup tables only</th><td>0.03</td><td>0.06</td></tr>
+      <tr><th scope="row">Lossless HEVC 4:4:4</th><td>0.52</td><td>0.81</td></tr>
+      <tr><th scope="row">Lossless HEVC 4:2:0</th><td>0.95</td><td>2.84</td></tr>
+    </tbody>
+  </table></div>
+  <h2>Read the spread as well as the average</h2>
+  <p>The numbers measure color distance in ΔE ITP. The last column is the upper edge of the bin holding the 95th percentile. It grew from 0.81 to 2.84 between the lossless encoding paths, while their mean readings went from 0.52 to 0.95. The mean covers all the samples. The percentile bound helps you see what happened toward the high-error end.</p>
+  <p>Close to a color boundary, adjacent pixels may need very different hues. If you compare your own exports, keep the map and frame size fixed, then look closely at a colored edge and at a broad patch. These readings measure how well this one clip made it back to SDR. A separate comparison on an HDR display would answer how the native HDR version looks.</p>
+  <p class="price-receipts">The clip looks like an old camera phone recording. This is not: a sharp CC0 clip
+      (<em>Die Ewige Welle und Surfers in Augsburg</em>, Wikimedia Commons, public-domain
+      dedication) was deliberately reduced to what a mid-2000s camera phone recorded
+      (cropped to 4:3, 176&times;144, 15fps, H.263 at 64&nbsp;kbps) and then restored, all 38 frames of it.</p>
+
+  <h2>FAQ</h2>
+  <h3>Why start with the lookup tables on their own?</h3>
+  <p>They show how much the map and its return change the image before video encoding and color sampling enter the comparison.</p>
+
+  <aside class="pbox" data-pbox="end"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$29">$29</span> once</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-end" href="https://crispvideo.app/dl/crisp?src=learn-sdr-hdr-phone-chroma-subsampling-round-trip-pbox-end&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-end-buy" href="https://crispvideo.app/buy/crisp?src=learn-sdr-hdr-phone-chroma-subsampling-round-trip-pbox-end" rel="nofollow">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="learn-sdr-hdr-phone-chroma-subsampling-round-trip-pbox-end-windows" href="https://crispvideo.app/dl/crisp?src=learn-sdr-hdr-phone-chroma-subsampling-round-trip-pbox-end-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2318-x64-setup.exe" rel="nofollow">Download Crisp 1.0.2318 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
+  <h2>Related</h2>
+  <ul>
+    <li><a href="https://crispvideo.app/learn/what-is-chroma-subsampling/">What 4:2:0 and 4:4:4 mean</a></li>
+    <li><a href="https://crispvideo.app/learn/lossless-vs-crf16-hdr10-file-cost/">Compare file sizes at fixed picture dimensions</a></li>
+    <li><a href="https://crispvideo.app/how-to/check-hdr10-mastering-tags-on-mac/">How to read HDR10 color and mastering tags</a></li>
+  </ul>
+
+  <p><a href="https://crispvideo.app/download/">Try Crisp free</a> with a short clip and compare one color edge in the export with the source.</p>
+
+</div></article>
+
+<footer><div class="wrap">
+  <p>&#9670; <strong style="color:var(--text-mid)">Crisp</strong>: offline AI video &amp; photo upscaler and auto-editor for Mac, and a video upscaler and editor for Windows. <a href="https://crispvideo.app/">crispvideo.app</a> &middot; <a href="https://crispvideo.app/about/">About</a></p>
+  <div class="kco" data-kco><ul class="kco-list"><li><a href="https://kerrandcompanyholdings.com/">Made by Kerr &amp; Company</a></li></ul></div>
+</div></footer>
+<script src="/track.js" defer></script>
+</body>
+</html>

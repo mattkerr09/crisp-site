@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Give every /how-to/ hub entry a one-line note.
+"""Give every /how-to/ hub entry a one-line note and list measured exhibits on /learn/.
 
 The how-to hub lists 46 guides whose titles all read "How to <x> on a Mac".
 Scanning them tells the reader almost nothing, and it was the only hub without
@@ -12,11 +12,15 @@ nothing needs an account").
 
 Idempotent: an <li> that already has a hub-note is left alone.
 """
+from html import escape
 import re
 import sys
 from pathlib import Path
 
 HUB = Path(__file__).resolve().parent.parent / "how-to" / "index.html"
+LEARN_HUB = HUB.parent.parent / "learn" / "index.html"
+EXHIBITS_START = "  <!-- learn-exhibits:begin -->\n"
+EXHIBITS_END = "  <!-- learn-exhibits:end -->"
 
 NOTES = {
     # Rescue a bad recording
@@ -101,6 +105,24 @@ def rewrite(html):
     return LI.sub(one, html), added, unknown
 
 
+def rewrite_learn(html):
+    before, start, section = html.partition(EXHIBITS_START)
+    _, end, after = section.partition(EXHIBITS_END)
+    if not start and EXHIBITS_END not in html:
+        return html  # Older hubs have no generated exhibit section.
+    if not start or not end:
+        raise ValueError("learn hub: missing exhibit markers")
+
+    from llms_txt import BASE, LEARN_EXHIBITS, page_meta
+
+    entries = []
+    for route in LEARN_EXHIBITS:
+        title, description = page_meta(route)
+        entries.append(f'  <h3><a href="{BASE}{route}">{escape(title)}</a></h3>\n'
+                       f'  <p>{escape(description)}</p>\n')
+    return before + start + "".join(entries) + end + after
+
+
 def main():
     from _writer_args import flags
 
@@ -111,14 +133,20 @@ def main():
     if unknown:
         print(f"no note written for: {', '.join(sorted(set(unknown)))}")
         return 2
-    if new == html:
-        print(f"how-to hub: all {len(NOTES)} entries already have a note")
-        return 0
+    learn = LEARN_HUB.read_text(encoding="utf-8")
+    new_learn = rewrite_learn(learn)
     if check:
-        print(f"how-to hub: {len(added)} entries are missing their note")
-        return 1
-    HUB.write_text(new, encoding="utf-8")
-    print(f"how-to hub: added {len(added)} notes")
+        if new != html:
+            print(f"how-to hub: {len(added)} entries are missing their note")
+        if new_learn != learn:
+            print("learn hub: exhibit entries are stale")
+        return int(new != html or new_learn != learn)
+    if new != html:
+        HUB.write_text(new, encoding="utf-8")
+        print(f"how-to hub: added {len(added)} notes")
+    if new_learn != learn:
+        LEARN_HUB.write_text(new_learn, encoding="utf-8")
+        print("learn hub: updated exhibit entries")
     return 0
 
 
