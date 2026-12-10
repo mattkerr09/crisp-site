@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2318",
-  "notes": "While a free video export runs, Crisp now shows one calm Buy Pro offer you can dismiss. Video Max stays paused until its watermark is reliable.",
-  "pub_date": "2026-12-10T07:35:58Z",
+  "version": "1.0.2332",
+  "notes": "Your first video now opens with a before and after of your own clip, shown before any upgrade message.",
+  "pub_date": "2026-12-10T18:43:14Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUVKY3A0Yzc5S1VJNjViR1NKQjZGU0tKWXA2aUZ6Vk9pcTBUZXI2cTlMbzFuNXZ4YndpeDJ5WnZ6SVJpRDMxcitxaVVmdDlUTDlXdUU1bmpGdk8rT3dzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODg4MTU3CWZpbGU6Q3Jpc3AtMS4wLjIzMTgteDY0LXNldHVwLmV4ZQpmYjF5R0p0M00xRE1yd05vYUxoK1l0TEdsR3E2T09rQ29qREoxNFNhZ3RCM2hVTTliZks2RVBrTWRjZkhHR2xTUXR5eHVGcXoza2pUcUx3RHVFeE5DQT09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2318-x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUZibmszRy9kdEl5L3RsVGJrVVdnbFlrT1doZ2x3WkhwcWlHaHJYWGZzVnRxZUw4U1RUNmJCdVk3S3FlV2lsdXZSWm9VRTdkWWU1ZHFkV3Y0KzFHSmcwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTI4MTkzCWZpbGU6Q3Jpc3AtMS4wLjIzMzIteDY0LXNldHVwLmV4ZQp0d2pETEJCTTFzVXBzaSt3Smt1WndKREtwazFmK0FBTnQ1WW5mYWFEcWExTjRHdlRZOHhadTNLTHFlc01OdndCQTd3RHZLRk0wYk1WNGhFN0lSSXVBUT09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2332-x64-setup.exe"
     }
   }
 }
