@@ -201,7 +201,7 @@ def main():
         else:
             index, = (i for i, link in enumerate(base_links) if b'data-track="pricing-page-buy"' in link)
             base_links[index] = base_links[index].replace(
-                b"Buy Crisp Pro</a>", b"Buy Crisp Pro<span data-sale-offer hidden></span></a>")
+                b"Buy Crisp Pro</a>", b"<span>Buy Crisp Pro<span data-sale-offer hidden></span></span></a>")
         assert current_links == base_links, f"{path}: link markup changed"
         assert schema(source) == schema(base), f"{path}: JSON-LD changed"
         check_copy(unescape(inner), path)

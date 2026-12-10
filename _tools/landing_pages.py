@@ -154,9 +154,11 @@ def box(src: str, buy_first: bool, platform_swap: bool = False, *, sale_offer: b
     split = f'<span class="pbox-split"> · or 4 × {m(q(amount))}</span>' if llms_txt.bnpl_on(f, amount) else ""
     dl = (f'<a class="btn{"" if not buy_first else " btn-ghost"}" data-track="{src}" '
           f'href="{llms_txt.dl_url(src)}" rel="nofollow">Download free for Mac</a>')
-    offer_span = '<span data-sale-offer hidden></span>' if sale_offer else ""
+    buy_label = "Buy Crisp Pro"
+    if sale_offer:
+        buy_label = f'<span>{buy_label}<span data-sale-offer hidden></span></span>'
     buy = (f'<a class="btn{" btn-ghost" if not buy_first else ""}" data-crisp-checkout data-track="{src}-buy" '
-           f'href="{buy_base()}?src={src}" rel="nofollow">Buy Crisp Pro{offer_span}</a>')
+           f'href="{buy_base()}?src={src}" rel="nofollow">{buy_label}</a>')
     win = platform_swap and bool(llms_txt.windows())
     win_dl = (f'<a class="btn win-btn" data-track="{src}-windows" '
               f'href="{llms_txt.dl_win_url(src + "-windows")}" rel="nofollow">Download free for Windows</a> ') if win else ""

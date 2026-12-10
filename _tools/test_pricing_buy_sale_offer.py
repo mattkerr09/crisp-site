@@ -7,6 +7,8 @@ import re
 import subprocess
 import unittest
 
+from gate_price_words import Document, Node
+
 
 SITE = Path(__file__).resolve().parents[1]
 ANCHOR = re.compile(r"<a\b([^>]*)>(.*?)</a>", re.S)
@@ -23,7 +25,10 @@ class PricingBuySaleOffer(unittest.TestCase):
         return labels[0]
 
     def test_pricing_button(self):
-        self.assertEqual(self.pricing_label(), "Buy Crisp Pro" + OFFER_SPAN)
+        label = self.pricing_label()
+        self.assertEqual(label, f"<span>Buy Crisp Pro{OFFER_SPAN}</span>")
+        children = Document(label).root.children
+        self.assertEqual([child.tag for child in children if isinstance(child, Node)], ["span"])
 
     def test_other_pages(self):
         for path in ("download/index.html", "w/index.html", "404.html", "ja/pricing/index.html"):
@@ -62,7 +67,7 @@ class PricingBuySaleOffer(unittest.TestCase):
             cwd=SITE, capture_output=True, text=True,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(label.replace(OFFER_SPAN, result.stdout),
+        self.assertEqual(Document(label.replace(OFFER_SPAN, result.stdout)).root.text(),
                          "Buy Crisp Pro, 50% off, $14.50 until December 31")
 
 
