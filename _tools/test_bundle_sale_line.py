@@ -23,6 +23,10 @@ PAGES = {"index.html": "crisp-home", "pricing/index.html": "crisp-pricing"}
 LINK = re.compile(rb"<a\b[^>]*>.*?</a>|<link\b[^>]*>", re.I | re.S)
 SCHEMA = re.compile(rb'<script\b[^>]*type="application/ld\+json"[^>]*>.*?</script>', re.I | re.S)
 VERSION = re.compile(rb'("softwareVersion"\s*:\s*")[^"]*(")')  # every release rewrites this one field; the bundle commit never touches it
+PER_RELEASE = (  # a ship or any page edit rewrites these too (the DMG size, the day the page was last changed); the bundle commit never touches them
+    re.compile(rb'("fileSize"\s*:\s*")[^"]*(")'),
+    re.compile(rb'("dateModified"\s*:\s*")[^"]*(")'),
+)
 MAX_HOLD_SENTENCES = (
     # Historical copy in the base. Split the retired phrases so the site-wide copy scan
     # stays able to flag them if they reappear as live copy.
@@ -59,7 +63,13 @@ MAX_HOLD = re.compile(b"|".join(
 
 
 def schema(page):
-    return [MAX_HOLD.sub(b"MAX_HOLD", VERSION.sub(rb"\1VERSION\2", block)) for block in SCHEMA.findall(page)]
+    out = []
+    for block in SCHEMA.findall(page):
+        block = VERSION.sub(rb"\1VERSION\2", block)
+        for pattern in PER_RELEASE:
+            block = pattern.sub(rb"\1PER_RELEASE\2", block)
+        out.append(MAX_HOLD.sub(b"MAX_HOLD", block))
+    return out
 BANNED = re.compile(
     r"%|\b(?:percent|save|saving|was|off|half|discount|regular\s+price|normally|hurry)\b"
     r"|\bonly\s+\d+\s+left\b|</?(?:s|del|strike)\b|line-through|:\s*:|\.\s*\.", re.I
