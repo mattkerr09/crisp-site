@@ -103,7 +103,7 @@ const {script, pageSales, masterSales, bundle, times, home} = JSON.parse(require
 function readSales(table) {
   return JSON.parse(vm.runInNewContext(table + '\nJSON.stringify(SALES)', {}, {timeout: 1000}));
 }
-const sales = readSales(masterSales);
+const sales = readSales(masterSales).map(({endsShort, ...sale}) => sale);
 assert.deepEqual(readSales(pageSales), sales, 'sale table differs from the master');
 
 const states = {};
@@ -198,6 +198,10 @@ def main():
             )
             assert current_links.count(hero_buy_link) == 1, f"{path}: expected one hero Buy link"
             current_links.remove(hero_buy_link)
+        else:
+            index, = (i for i, link in enumerate(base_links) if b'data-track="pricing-page-buy"' in link)
+            base_links[index] = base_links[index].replace(
+                b"Buy Crisp Pro</a>", b"Buy Crisp Pro<span data-sale-offer hidden></span></a>")
         assert current_links == base_links, f"{path}: link markup changed"
         assert schema(source) == schema(base), f"{path}: JSON-LD changed"
         check_copy(unescape(inner), path)

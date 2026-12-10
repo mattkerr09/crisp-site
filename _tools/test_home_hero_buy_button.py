@@ -85,8 +85,8 @@ class HomeHeroBuyButton(unittest.TestCase):
                 const assert = require('node:assert/strict');
                 const { offer } = require('./sale-bar.js');
                 const holiday = Date.UTC(2026, 11, 20);
-                assert.equal(offer(holiday, 'crisp'), '50% off with code HOLIDAY');
-                assert.equal(offer(Date.UTC(2027, 0, 5), 'crisp'), '33% off with code NEWYEAR');
+                assert.equal(offer(holiday, 'crisp'), '50% off, $14.50 until December 31');
+                assert.equal(offer(Date.UTC(2027, 0, 5), 'crisp'), '33% off, $19.43 until January 31');
                 assert.equal(offer(Date.UTC(2027, 1, 5), 'crisp'), '');
                 assert.equal(offer(Date.UTC(2026, 11, 5), 'crisp'), '');
                 assert.equal(offer(holiday, 'stitchograph'), '');

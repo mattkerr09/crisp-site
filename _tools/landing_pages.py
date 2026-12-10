@@ -83,6 +83,8 @@ def bundle_sale_script(*, show_bundle_price: bool = True) -> str:
     source = (SITE / "sale-bar.js").read_text(encoding="utf-8")
     sales = re.search(r"^  var SALES = \[.*?^  \];", source, re.M | re.S)
     assert sales, "sale-bar.js: missing SALES table"
+    # The short date is used by the Buy button offer, so keep it out of the inline script.
+    sale_table = re.sub(r', endsShort: "[^"]+"', "", sales[0])
     if show_bundle_price:
         pro_sale_var = pro_sale_assignment = ""
         # Match affiliate-hub checkout by rounding each app's discount in cents.
@@ -107,7 +109,7 @@ def bundle_sale_script(*, show_bundle_price: bool = True) -> str:
   }'''
     return f'''{BUNDLE_SCRIPT_TAG}
 document.addEventListener("DOMContentLoaded", function () {{
-{sales[0]}
+{sale_table}
   var time = Date.now();
   var sale = SALES.find(function (entry) {{ return time >= entry.starts && time <= entry.ends; }});
   if (sale === undefined) return;
@@ -141,7 +143,7 @@ def prepare_facts() -> None:
             llms_txt.ENGINE = engine
 
 
-def box(src: str, buy_first: bool, platform_swap: bool = False) -> str:
+def box(src: str, buy_first: bool, platform_swap: bool = False, *, sale_offer: bool = False) -> str:
     f = llms_txt.facts()
     m, q = llms_txt.money, llms_txt.quarter
     p, now = f["price"], f["now"]
@@ -152,8 +154,9 @@ def box(src: str, buy_first: bool, platform_swap: bool = False) -> str:
     split = f'<span class="pbox-split"> · or 4 × {m(q(amount))}</span>' if llms_txt.bnpl_on(f, amount) else ""
     dl = (f'<a class="btn{"" if not buy_first else " btn-ghost"}" data-track="{src}" '
           f'href="{llms_txt.dl_url(src)}" rel="nofollow">Download free for Mac</a>')
+    offer_span = '<span data-sale-offer hidden></span>' if sale_offer else ""
     buy = (f'<a class="btn{" btn-ghost" if not buy_first else ""}" data-crisp-checkout data-track="{src}-buy" '
-           f'href="{buy_base()}?src={src}" rel="nofollow">Buy Crisp Pro</a>')
+           f'href="{buy_base()}?src={src}" rel="nofollow">Buy Crisp Pro{offer_span}</a>')
     win = platform_swap and bool(llms_txt.windows())
     win_dl = (f'<a class="btn win-btn" data-track="{src}-windows" '
               f'href="{llms_txt.dl_win_url(src + "-windows")}" rel="nofollow">Download free for Windows</a> ') if win else ""
@@ -284,7 +287,7 @@ def page(slug: str, title: str, desc: str, h1: str, lede: str, src: str, buy_fir
 <article><div class="wrap">
   <h1>{h1}</h1>
   <p class="lede">{lede}</p>
-{maker_line}  {box(src, buy_first, platform_swap=True)}{extra}  <p>Everything Pro adds, the licence terms and the answers to the usual questions are on the <a href="{llms_txt.BASE}/#buy">home page</a>.</p>
+{maker_line}  {box(src, buy_first, platform_swap=True, sale_offer=(src == "pricing-page"))}{extra}  <p>Everything Pro adds, the licence terms and the answers to the usual questions are on the <a href="{llms_txt.BASE}/#buy">home page</a>.</p>
 </div></article>
 
 <footer><div class="wrap">

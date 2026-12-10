@@ -8,10 +8,10 @@
   var SALES = [
     { name: "Holiday sale", code: "HOLIDAY", bp: 5000,
       starts: Date.UTC(2026, 11, 6, 8, 16, 44), ends: Date.UTC(2027, 0, 1, 4, 59, 59),
-      endsText: "December 31 at midnight Eastern" },
+      endsText: "December 31 at midnight Eastern", endsShort: "December 31" },
     { name: "New Year sale", code: "NEWYEAR", bp: 3300,
       starts: Date.UTC(2027, 0, 1, 5, 0, 0), ends: Date.UTC(2027, 1, 1, 4, 59, 59),
-      endsText: "January 31 at midnight Eastern" }
+      endsText: "January 31 at midnight Eastern", endsShort: "January 31" }
   ];
 
   var APPS = {
@@ -60,14 +60,15 @@
     var pct = Math.round(s.bp / 100) + "%";
     var o = OPENS[app], soon = !!(o && now < o[0]);
     return {
-      name: s.name, code: s.code, app: a[0], pct: pct, price: price, ends: s.ends, endsText: s.endsText, soon: soon,
+      name: s.name, code: s.code, app: a[0], pct: pct, price: price, ends: s.ends,
+      endsText: s.endsText, endsShort: s.endsShort, soon: soon,
       lead: s.name + ": " + pct + " off " + a[0] + ", " + price + " until " + s.endsText + ", with code",
       tail: (soon ? "when it comes out " + o[1] : "applied for you when you press Buy") + ".",
       left: leftText(s.ends + 1000 - now)
     };
   }
 
-  function offerText(st) { return st ? st.pct + " off with code " + st.code : ""; }
+  function offerText(st) { return st ? st.pct + " off, " + st.price + " until " + st.endsShort : ""; }
 
   function offer(now, app) { return offerText(state(now, app)); }
 
@@ -88,8 +89,8 @@
 
     function render() {
       var st = state(Date.now(), app);
-      var offers = doc.querySelectorAll("[data-sale-offer]");
       var text = offerText(st);
+      var offers = doc.querySelectorAll("[data-sale-offer]");
       for (var i = 0; i < offers.length; i++) {
         offers[i].textContent = text ? ", " + text : "";
         offers[i].hidden = !text;

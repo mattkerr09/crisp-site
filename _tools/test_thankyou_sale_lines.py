@@ -45,7 +45,8 @@ const {script, pageSales, masterSales, offers, times} = JSON.parse(require('node
 function readSales(table) {
   return JSON.parse(vm.runInNewContext(table + '\nJSON.stringify(SALES)', {}, {timeout: 1000}));
 }
-assert.deepEqual(readSales(pageSales), readSales(masterSales), 'sale table differs from the master');
+const sales = readSales(masterSales).map(({endsShort, ...sale}) => sale);
+assert.deepEqual(readSales(pageSales), sales, 'sale table differs from the master');
 
 const states = {};
 for (const time of times) {
