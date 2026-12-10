@@ -1,6 +1,6 @@
 {
   "version": "1.0.2315",
-  "notes": "Photo Max is back for Pro on Mac. Video Max is paused until its watermark is reliable. Fixes a problem that could stop some iPhone (HEIC) photos from processing.",
+  "notes": "Fixes a problem that could stop some iPhone (HEIC) photos from processing. Video Max stays paused until its watermark is reliable.",
   "pub_date": "2026-12-10T05:23:15Z",
   "platforms": {
     "darwin-aarch64": {
