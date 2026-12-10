@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2274",
-  "notes": "Free video exports now show one small line with a Buy Pro link while they run. You can dismiss it, and it never interrupts or slows an export. Max is still paused and returns in the next update.",
-  "pub_date": "2026-12-09T17:06:50Z",
+  "version": "1.0.2315",
+  "notes": "Photo Max is back for Pro on Mac. Video Max is paused until its watermark is reliable. Fixes a problem that could stop some iPhone (HEIC) photos from processing.",
+  "pub_date": "2026-12-10T05:23:15Z",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYU11MEltOFRwL0JEeG1KQnJnYmRzTzlYYzE3K2xsRy9aLzAyZGNQeWYzOW8wNkxOT0Y4d09WY2QvM0MrL0J1RlFweHJYeGVUZDF2KzhnVmxLYklBNndVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODM1OTMzCWZpbGU6Q3Jpc3AuYXBwLnRhci5negpjV2VVUW45WTNCWVNzYnpoSTBwRG1FOTdldHB5b1BUM1A3RVBtNXdSTGpjR3ZWc3JMN2poU3RzMGxQNDh2NncwVDFxQXNYak0zRVl2SkF2Rkx2SGdCUT09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2274.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUwrRGtHL3doVTNQWDJGY3pVWXFsWUxMRTV1SnczT29OMFFNbENPdDlFZHJWdGpsK1BTekQrS2NYZFZHdnpnVmUwYmc5T3ZWclh1aWNwK0dORWpYK0FzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODgwMTE3CWZpbGU6Q3Jpc3AuYXBwLnRhci5negpmT2xGaHI0aCtWSVJhd2tWYU1uZ1hDdG0xenJLUVhQUTVmL3ZrYUZzaXFrVGhhYk5BQWJPb3E5Y2Q0M3BPV3hwZ281d0RZZHI2SjFhRG9MMzE5V0xCdz09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2315.app.tar.gz"
     }
   }
 }
