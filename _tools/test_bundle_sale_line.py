@@ -27,6 +27,7 @@ PER_RELEASE = (  # a ship or any page edit rewrites these too (the DMG size, the
     re.compile(rb'("fileSize"\s*:\s*")[^"]*(")'),
     re.compile(rb'("dateModified"\s*:\s*")[^"]*(")'),
 )
+WINDOWS_VERSION = re.compile(rb"(Crisp[- ])1\.0\.\d+(-x64-setup\.exe| for Windows)")  # every Windows release rewrites the installer link and its label; the bundle commit never touches them
 MAX_HOLD_SENTENCES = (
     # Historical copy in the base. Split the retired phrases so the site-wide copy scan
     # stays able to flag them if they reappear as live copy.
@@ -160,7 +161,7 @@ def sales_table(source):
 
 
 def links(source, tag):
-    links = LINK.findall(source)
+    links = [WINDOWS_VERSION.sub(rb"\1VERSION\2", link) for link in LINK.findall(source)]
     index, = (i for i, link in enumerate(links) if tag in link.partition(b">")[0])
     opening, _, rest = links[index].partition(b">")
     inner = rest[:-len(b"</a>")]
