@@ -61,8 +61,8 @@
     var o = OPENS[app], soon = !!(o && now < o[0]);
     return {
       name: s.name, code: s.code, app: a[0], pct: pct, price: price, ends: s.ends, endsText: s.endsText, soon: soon,
-      lead: s.name + ": " + pct + " off " + a[0] + " with code",
-      tail: (soon ? "when it comes out " + o[1] : "at checkout") + ". Ends " + s.endsText + ".",
+      lead: s.name + ": " + pct + " off " + a[0] + ", " + price + " until " + s.endsText + ", with code",
+      tail: (soon ? "when it comes out " + o[1] : "applied for you when you press Buy") + ".",
       left: leftText(s.ends + 1000 - now)
     };
   }
@@ -77,7 +77,7 @@
     var doc = win.document;
     var tag = doc.currentScript || doc.querySelector('script[src*="sale-bar"][data-app]');
     var app = tag && tag.getAttribute("data-app");
-    var bar = null, timer = null;
+    var bar = null, timer = null, shownSoon;
 
     function hiddenKey(code) { return "kc-sale-hidden-" + code; }
 
@@ -104,6 +104,7 @@
         padding: "9px 44px 9px 14px", textAlign: "center", position: "relative", zIndex: "50"
       });
       bar.className = "kc-sale";
+      shownSoon = st.soon;
       bar.setAttribute("role", "region");
       bar.setAttribute("aria-label", st.name);
 
@@ -152,7 +153,7 @@
     function tick() {
       var st = state(Date.now(), app);
       var shown = bar && bar.getAttribute("aria-label");
-      if (!st || !bar || shown !== st.name) { render(); return; }
+      if (!st || !bar || shown !== st.name || shownSoon !== st.soon) { render(); return; }
       var left = bar.querySelector(".kc-sale-left");
       if (left) { left.textContent = st.left; }
     }
