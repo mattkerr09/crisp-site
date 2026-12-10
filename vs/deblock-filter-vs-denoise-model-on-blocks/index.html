@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
+<title>Should I deblock or denoise a video with square patches?</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="See what a deblock filter and Enhance did to square compression seams, edge detail and error on two aerial shots.">
+<meta name="theme-color" content="#060810">
+<link rel="canonical" href="https://crispvideo.app/vs/deblock-filter-vs-denoise-model-on-blocks/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Should I deblock or denoise a video with square patches?">
+<meta property="og:description" content="See what a deblock filter and Enhance did to square compression seams, edge detail and error on two aerial shots.">
+<meta property="og:url" content="https://crispvideo.app/vs/deblock-filter-vs-denoise-model-on-blocks/">
+<meta property="og:site_name" content="Crisp">
+<meta property="og:image" content="https://crispvideo.app/og.png?v=20261206">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Should I deblock or denoise a video with square patches?">
+<meta name="twitter:description" content="See what a deblock filter and Enhance did to square compression seams, edge detail and error on two aerial shots.">
+<meta name="twitter:image" content="https://crispvideo.app/og.png?v=20261206">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Should I deblock or denoise a video with square patches?","description":"See what a deblock filter and Enhance did to square compression seams, edge detail and error on two aerial shots.","datePublished":"2026-12-10","dateModified":"2026-12-10","author":{"@type":"Person","name":"Matthew Kerr","url":"https://crispvideo.app/about/"},"publisher":{"@type":"Organization","name":"Crisp","url":"https://crispvideo.app/"},"mainEntityOfPage":"https://crispvideo.app/vs/deblock-filter-vs-denoise-model-on-blocks/","image":"https://crispvideo.app/og.png?v=20261206"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Crisp","item":"https://crispvideo.app/"},{"@type":"ListItem","position":2,"name":"Compared","item":"https://crispvideo.app/vs/"},{"@type":"ListItem","position":3,"name":"Deblock or denoise square patches","item":"https://crispvideo.app/vs/deblock-filter-vs-denoise-model-on-blocks/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What should I check after a deblock pass?","acceptedAnswer":{"@type":"Answer","text":"Look at the grid seams in a flat patch, then read a nearby roofline or branch. The filter can change both."}},{"@type":"Question","name":"Did adding more filters help in these tests?","acceptedAnswer":{"@type":"Answer","text":"The tested postprocessing pass followed by Enhance 2x gave a worse forest block score than the blocky input."}}]}</script>
+<script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
+<!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end --><script src="/sale-bar.js" data-app="crisp" defer></script></head>
+<body>
+<nav><div class="wrap nav-inner">
+  <a class="nav-brand" href="https://crispvideo.app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/></svg> Crisp Video</a>
+  <a class="btn" data-track="nav-download" href="https://crispvideo.app/download/?src=nav-download">Download</a>
+</div></nav>
+
+<article><div class="wrap">
+  <div class="crumb"><a href="https://crispvideo.app/">Crisp</a> &rsaquo; <a href="https://crispvideo.app/vs/">Compared</a> &rsaquo; Deblock or denoise square patches</div>
+  <h1>Should I deblock or denoise a video with square patches?</h1>
+  <div class="updated">By Matthew Kerr, who makes Crisp in Grand Rapids · published 2026-12-10 · last updated 2026-12-10</div>
+
+  <div class="quick"><strong>Quick answer</strong><p class="lede">If you see a grid of square patches, try a deblock filter on a short copy and check the seams. In our test it reduced the grid score more than Enhance did. The stronger Enhance setting kept more edge detail on both samples, with more error against the clean frames.</p></div>
+
+  <h2>Find an area where the squares are easy to see</h2>
+  <p>Look at a patch of sky or a shaded roof. Compression seams can show up in regular steps across an otherwise flat patch. Noise often shows up as speckles spread across the picture. Look for both faults at the same time and save a crop of a real edge near the flat area.</p>
+  <p>On September 23 we compared a forest shot and a snowy town shot from our montage reel. We made blocky copies and kept the clean versions as a reference. We scored visible block seams, detail and average absolute pixel error against the clean frame. Those measures help describe which part of the picture changed.</p>
+
+  <aside class="pbox" data-pbox="top"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$29">$29</span> once</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-top" href="https://crispvideo.app/dl/crisp?src=vs-deblock-filter-vs-denoise-model-on-blocks-pbox-top&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-top-buy" href="https://crispvideo.app/buy/crisp?src=vs-deblock-filter-vs-denoise-model-on-blocks-pbox-top" rel="nofollow">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="vs-deblock-filter-vs-denoise-model-on-blocks-pbox-top-windows" href="https://crispvideo.app/dl/crisp?src=vs-deblock-filter-vs-denoise-model-on-blocks-pbox-top-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2318-x64-setup.exe" rel="nofollow">Download Crisp 1.0.2318 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
+
+  <h2>What the same two samples showed</h2>
+  <div class="cmp-wrap"><table>
+    <thead><tr><th scope="col">Setting</th><th scope="col">Forest blocks</th><th scope="col">Forest detail</th><th scope="col">Snowy town blocks</th><th scope="col">Snowy town detail</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Blocky input</th><td>1.219</td><td>8.33</td><td>1.258</td><td>8.13</td></tr>
+      <tr><th scope="row">FFmpeg deblock</th><td>1.057</td><td>8.25</td><td>1.099</td><td>8.03</td></tr>
+      <tr><th scope="row">Enhance 2x, denoise 0.7</th><td>1.187</td><td>8.43</td><td>1.227</td><td>8.08</td></tr>
+      <tr><th scope="row">Enhance 4x</th><td>1.166</td><td>9.78</td><td>1.195</td><td>9.53</td></tr>
+    </tbody>
+  </table></div>
+  <p>On the snowy town, the clean image had a detail score of 11.30 and a block score of 1.046. Enhance 4x gave 9.53 for detail, but its average error against the clean image was 10.46 compared with 9.20 for the blocky input. The extra edge detail alone would have missed that change.</p>
+  <p>Two other FFmpeg settings in the test, <code>fspp=5</code> and <code>spp=6</code>, left the forest block score at 1.225 in each case. Running <code>fspp</code> then Enhance 2x pushed it to 1.273 and reduced the detail score to 7.45. Stacking two steps is worth checking on the same crop before you use it on the rest of a reel.</p>
+  <p>For a video you care about, compare a flat area and a sharp edge at the same display size. Then play a second or two around that frame. These results came from two staged shots with known clean originals. Your own source may have softness or noise as well as blocks.</p>
+  <p class="src">The clips are public footage from
+        Wikimedia Commons rather than anything we shot: aerials by Gothamist, Gabriel M. M.
+        Mendes and Everwest and a beach by Alexander Grebenkov, all CC&nbsp;BY, plus public-domain
+        footage from BLM Oregon &amp; Washington and Grand Canyon NPS.</p>
+
+  <h2>FAQ</h2>
+  <h3>What should I check after a deblock pass?</h3>
+  <p>Look at the grid seams in a flat patch, then read a nearby roofline or branch. The filter can change both.</p>
+  <h3>Did adding more filters help in these tests?</h3>
+  <p>The tested postprocessing pass followed by Enhance 2x gave a worse forest block score than the blocky input.</p>
+
+  <aside class="pbox" data-pbox="end"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$29">$29</span> once</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-end" href="https://crispvideo.app/dl/crisp?src=vs-deblock-filter-vs-denoise-model-on-blocks-pbox-end&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-end-buy" href="https://crispvideo.app/buy/crisp?src=vs-deblock-filter-vs-denoise-model-on-blocks-pbox-end" rel="nofollow">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="vs-deblock-filter-vs-denoise-model-on-blocks-pbox-end-windows" href="https://crispvideo.app/dl/crisp?src=vs-deblock-filter-vs-denoise-model-on-blocks-pbox-end-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2318-x64-setup.exe" rel="nofollow">Download Crisp 1.0.2318 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
+  <h2>Related</h2>
+  <ul>
+    <li><a href="https://crispvideo.app/how-to/fix-pixelated-video-mac/">How to fix blurry or pixelated video</a></li>
+    <li><a href="https://crispvideo.app/learn/why-video-looks-worse-after-uploading/">Why your video quality gets worse after you upload it</a></li>
+    <li><a href="https://crispvideo.app/learn/preserve-source-color-in-ai-upscaling/">Can I upscale a video and keep its original colors?</a></li>
+  </ul>
+
+  <p><a href="https://crispvideo.app/download/">Try Crisp free</a> on a short sample if you want to see what Enhance does to the edges before you process the whole video.</p>
+
+</div></article>
+
+<footer><div class="wrap">
+  <p>◆ <strong style="color:var(--text-mid)">Crisp</strong>: offline AI video &amp; photo upscaler and auto-editor for Mac, and a video upscaler and editor for Windows. <a href="https://crispvideo.app/">crispvideo.app</a> &middot; <a href="https://crispvideo.app/about/">About</a></p>
+  <div class="kco" data-kco><ul class="kco-list"><li><a href="https://kerrandcompanyholdings.com/">Made by Kerr &amp; Company</a></li></ul></div>
+</div></footer>
+<script src="/track.js" defer></script>
+</body>
+</html>

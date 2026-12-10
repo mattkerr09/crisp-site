@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
+<title>Does coloring one frame help stop color flicker in old video?</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="See how three lab color tests handle flicker and wrong hues in a phone clip and an archival street scene.">
+<meta name="theme-color" content="#060810">
+<link rel="canonical" href="https://crispvideo.app/vs/ddcolor-vs-debvc-keyframe-propagation/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Does coloring one frame help stop color flicker in old video?">
+<meta property="og:description" content="See how three lab color tests handle flicker and wrong hues in a phone clip and an archival street scene.">
+<meta property="og:url" content="https://crispvideo.app/vs/ddcolor-vs-debvc-keyframe-propagation/">
+<meta property="og:site_name" content="Crisp">
+<meta property="og:image" content="https://crispvideo.app/og.png?v=20261206">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Does coloring one frame help stop color flicker in old video?">
+<meta name="twitter:description" content="See how three lab color tests handle flicker and wrong hues in a phone clip and an archival street scene.">
+<meta name="twitter:image" content="https://crispvideo.app/og.png?v=20261206">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Does coloring one frame help stop color flicker in old video?","description":"See how three lab color tests handle flicker and wrong hues in a phone clip and an archival street scene.","datePublished":"2026-12-10","dateModified":"2026-12-10","author":{"@type":"Person","name":"Matthew Kerr","url":"https://crispvideo.app/about/"},"publisher":{"@type":"Organization","name":"Crisp","url":"https://crispvideo.app/"},"mainEntityOfPage":"https://crispvideo.app/vs/ddcolor-vs-debvc-keyframe-propagation/","image":"https://crispvideo.app/og.png?v=20261206"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Crisp","item":"https://crispvideo.app/"},{"@type":"ListItem","position":2,"name":"Compared","item":"https://crispvideo.app/vs/"},{"@type":"ListItem","position":3,"name":"Color flicker in old video","item":"https://crispvideo.app/vs/ddcolor-vs-debvc-keyframe-propagation/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does less flicker mean the colors are more accurate?","acceptedAnswer":{"@type":"Answer","text":"Accuracy needs a reference. On the phone clip, the trial with the steadier guessed color stayed orange where the reference wall was gray."}},{"@type":"Question","name":"How should I describe color in an old film with no reference?","acceptedAnswer":{"@type":"Answer","text":"Label the added colors as guesses. Use the neutral scan as a record of the picture you started with."}}]}</script>
+<script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
+<!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end --><script src="/sale-bar.js" data-app="crisp" defer></script></head>
+<body>
+<nav><div class="wrap nav-inner">
+  <a class="nav-brand" href="https://crispvideo.app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/></svg> Crisp Video</a>
+  <a class="btn" data-track="nav-download" href="https://crispvideo.app/download/?src=nav-download">Download</a>
+</div></nav>
+
+<article><div class="wrap">
+  <div class="crumb"><a href="https://crispvideo.app/">Crisp</a> &rsaquo; <a href="https://crispvideo.app/vs/">Compared</a> &rsaquo; Color flicker in old video</div>
+  <h1>Does coloring one frame help stop color flicker in old video?</h1>
+  <div class="updated">By Matthew Kerr, who makes Crisp in Grand Rapids · published 2026-12-10 · last updated 2026-12-10</div>
+
+  <div class="quick"><strong>Quick answer</strong><p class="lede">Keeping the colors from one starting frame can reduce flicker. If the first guess is wrong, it can also keep the same wrong color in later frames. We saw both outcomes in a lab test. We ran the color tests as a prototype outside the Crisp app.</p></div>
+
+  <h2>Compare the first color guess with a known color</h2>
+  <p>In the November 27 experiment, we turned a phone sample gray and kept the color copy for scoring. One trial used DDColor to guess the colors in every frame. A second used it once at the start of the shot and used DEBVC to carry those colors forward. In a third trial we supplied the real colors on the first frame and scored the later ones.</p>
+  <p>On the phone sample, the local color change score dropped from 0.005418 to 0.001558 when we carried a guessed color forward. The reference match got worse. PSNR fell from 22.280 to 19.485 dB. The image review records one reason this matters. A wall that was gray in the supplied copy stayed orange in the second trial.</p>
+  <p>Giving the method the original colors on the first frame raised PSNR to 26.558 dB. The color change score was 0.001633, a little above the second trial. That check shows how a known starting frame helps the match. In this experiment, a steady output could still be farther from the original than an output that changed more.</p>
+
+  <aside class="pbox" data-pbox="top"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$29">$29</span> once</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-top" href="https://crispvideo.app/dl/crisp?src=vs-ddcolor-vs-debvc-keyframe-propagation-pbox-top&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-top-buy" href="https://crispvideo.app/buy/crisp?src=vs-ddcolor-vs-debvc-keyframe-propagation-pbox-top" rel="nofollow">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="vs-ddcolor-vs-debvc-keyframe-propagation-pbox-top-windows" href="https://crispvideo.app/dl/crisp?src=vs-ddcolor-vs-debvc-keyframe-propagation-pbox-top-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2318-x64-setup.exe" rel="nofollow">Download Crisp 1.0.2318 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
+
+  <h2>On old film, treat added color as a guess</h2>
+  <p>We used a 30-frame Market Street web excerpt as a neutral check. The color change score went from 0.014363 when each frame was colored on its own to 0.010587 when the first guess carried forward. That tells us how much the measured colors changed. We lack real color reference frames for that street scene.</p>
+  <p>If you have a known color photo of the same scene, check the shirt, wall or sign you know first. Then watch whether that color holds during motion and across cuts. A still from a test can show a bad hue. Watch the whole passage to decide whether that hue stays put or leaks into another object.</p>
+  <p class="src">Source: <em>A Trip Down Market Street</em>
+      (Miles Brothers, San Francisco, 1906), the Prelinger Archives copy at the Internet Archive, public
+      domain.</p>
+  <p class="src">The phone fixture was staged. The original caption answers whether it was captured on an old camera phone. This is not: a sharp CC0 clip
+      (<em>Die Ewige Welle und Surfers in Augsburg</em>, Wikimedia Commons, public-domain
+      dedication) was deliberately reduced to what a mid-2000s camera phone recorded
+      (cropped to 4:3, 176&times;144, 15fps, H.263 at 64&nbsp;kbps) and then restored, all 38 frames of it.</p>
+
+  <h2>FAQ</h2>
+  <h3>Does less flicker mean the colors are more accurate?</h3>
+  <p>Accuracy needs a reference. On the phone clip, the trial with the steadier guessed color stayed orange where the reference wall was gray.</p>
+  <h3>How should I describe color in an old film with no reference?</h3>
+  <p>Label the added colors as guesses. Use the neutral scan as a record of the picture you started with.</p>
+
+  <aside class="pbox" data-pbox="end"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$29">$29</span> once</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-end" href="https://crispvideo.app/dl/crisp?src=vs-ddcolor-vs-debvc-keyframe-propagation-pbox-end&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-end-buy" href="https://crispvideo.app/buy/crisp?src=vs-ddcolor-vs-debvc-keyframe-propagation-pbox-end" rel="nofollow">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="vs-ddcolor-vs-debvc-keyframe-propagation-pbox-end-windows" href="https://crispvideo.app/dl/crisp?src=vs-ddcolor-vs-debvc-keyframe-propagation-pbox-end-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2318-x64-setup.exe" rel="nofollow">Download Crisp 1.0.2318 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
+  <h2>Related</h2>
+  <ul>
+    <li><a href="https://crispvideo.app/learn/preserve-source-color-in-ai-upscaling/">Can I upscale a video and keep its original colors?</a></li>
+    <li><a href="https://crispvideo.app/learn/what-is-color-space/">BT.601 vs BT.709: read with the wrong one, greens and cyans shift most</a></li>
+    <li><a href="https://crispvideo.app/how-to/restore-old-film-footage-mac/">How to restore old film footage on a Mac</a></li>
+  </ul>
+
+  <p><a href="https://crispvideo.app/download/">Try Crisp free</a> when you want to upscale the original black-and-white scan. Keep that scan beside any color version you make elsewhere.</p>
+
+</div></article>
+
+<footer><div class="wrap">
+  <p>◆ <strong style="color:var(--text-mid)">Crisp</strong>: offline AI video &amp; photo upscaler and auto-editor for Mac, and a video upscaler and editor for Windows. <a href="https://crispvideo.app/">crispvideo.app</a> &middot; <a href="https://crispvideo.app/about/">About</a></p>
+  <div class="kco" data-kco><ul class="kco-list"><li><a href="https://kerrandcompanyholdings.com/">Made by Kerr &amp; Company</a></li></ul></div>
+</div></footer>
+<script src="/track.js" defer></script>
+</body>
+</html>

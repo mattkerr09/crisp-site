@@ -61,6 +61,9 @@ NOTES = {
     "add-title-cards-to-a-video-mac": "Images held on the timeline, with a Ken Burns move or a static hold.",
     "add-watermark-to-video-mac": "A logo in whichever corner you want, at the size you pick.",
     "color-grade-video-mac": "Cinematic, moody, warm, cool, mono. No LUTs and no curves.",
+    "check-hdr10-mastering-tags-on-mac": "Read color tags and mastering data separately.",
+    "check-small-text-after-ai-upscaling": "Match the frame and crop before you trust a sharper letter.",
+    "inspect-film-frame-rate-after-smoothing": "Check the rate and count the frames in your export.",
     "fade-video-mac": "In from black or out to it, picture and sound together.",
     # Fix the sound
     "extract-audio-from-video-mac": "The sound on its own, saved as an MP3.",

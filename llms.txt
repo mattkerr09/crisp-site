@@ -43,6 +43,9 @@ New Year sale: 33% off Crisp Pro with code NEWYEAR at checkout, so it costs $19.
 - [Video2X for Mac (2026): no Mac build, and what to use](https://crispvideo.app/vs/video2x-alternative-mac/): Video2X ships for Windows and Linux only, built for x86 chips with AVX2.
 - [Nero AI Video Upscaler alternative: Mac and Windows](https://crispvideo.app/vs/nero-ai-video-upscaler-alternative/): Crisp runs on Mac and Windows with one payment, three computers and a timeline.
 - [DVDFab Enlarger AI alternative for Mac and Windows](https://crispvideo.app/vs/dvdfab-enlarger-ai-alternative/): DVDFab Enlarger AI now redirects to UniFab.
+- [Can I make an SDR video brighter in HDR and keep its colors?](https://crispvideo.app/vs/bt2446-method-a-vs-knee-log/): Compare two SDR-to-HDR curves on the same street and phone clips, including peak light and color after a return to SDR.
+- [Does coloring one frame help stop color flicker in old video?](https://crispvideo.app/vs/ddcolor-vs-debvc-keyframe-propagation/): See how three lab color tests handle flicker and wrong hues in a phone clip and an archival street scene.
+- [Should I deblock or denoise a video with square patches?](https://crispvideo.app/vs/deblock-filter-vs-denoise-model-on-blocks/): See what a deblock filter and Enhance did to square compression seams, edge detail and error on two aerial shots.
 - [AI video enhancers for Mac compared](https://crispvideo.app/best/ai-video-enhancer-mac/): Compare Mac AI video enhancement tools, free limits, billing terms, model restrictions and uploads, with sources read on 20 November 2026.
 - [Image upscalers for Mac compared](https://crispvideo.app/best/image-upscaler-mac/): Mac image enlargement tools compared by cost, free limits, system support and uploads, with dated sources and our separate photo timing results.
 - [Photo enhancers for Mac compared](https://crispvideo.app/best/photo-enhancer-mac/): Photo enhancers for Mac compared by grain cleanup, enlargement, free limits, prices and uploads.
@@ -56,6 +59,9 @@ New Year sale: 33% off Crisp Pro with code NEWYEAR at checkout, so it costs $19.
 - [Is it safe to upload family videos to an AI upscaler?](https://crispvideo.app/learn/is-it-safe-to-upload-family-videos-to-an-ai-upscaler/): What online upscalers say about keeping uploads and training AI, what Crisp sent in one measured job, and how to check an app yourself.
 - [realesr-general-x4v3 and WDN in Crisp](https://crispvideo.app/learn/realesr-general-x4v3/): Pick between realesr-general-x4v3 and realesr-general-wdn-x4v3, see which one Crisp runs, and learn how the PyTorch denoise flag differs.
 - [RIFE v4.6 files and the custom frame count error](https://crispvideo.app/learn/rife-v4-6/): See which RIFE v4.6 files work with PyTorch, ONNX, and ncnn.
+- [Is my video underexposed or meant to look dark?](https://crispvideo.app/learn/low-key-lighting-vs-underexposed-video/): Look at the bright parts of a dark shot before you lift it.
+- [Can I upscale a video and keep its original colors?](https://crispvideo.app/learn/preserve-source-color-in-ai-upscaling/): See how keeping the source color changed three aerial shots in a measured 4x upscale test.
+- [Why does a tool say my progressive video is interlaced?](https://crispvideo.app/learn/why-progressive-video-gets-called-interlaced/): Compare a progressive file flag with what a field detector saw on a PAL clip and software-made credit rolls.
 
 ## How-to guides
 - [How-to guides for video on a Mac](https://crispvideo.app/how-to/): every guide, by task
@@ -72,6 +78,9 @@ New Year sale: 33% off Crisp Pro with code NEWYEAR at checkout, so it costs $19.
 - [How to play MKV in QuickTime Player on a Mac](https://crispvideo.app/how-to/play-mkv-in-quicktime-mac/): QuickTime won't open your MKV?
 - [How to convert MKV DTS audio to AAC in MP4](https://crispvideo.app/how-to/mkv-dts-audio-to-mp4/): Fix an MKV with DTS and no sound.
 - [Photo restoration on Mac: restore old photos in a folder](https://crispvideo.app/how-to/restore-old-photos-mac/): Restore old photos on a Mac with Crisp: clean or enlarge a folder and keep the originals.
+- [How do I check if my video export kept its HDR colors?](https://crispvideo.app/how-to/check-hdr10-mastering-tags-on-mac/): Use ffprobe on a Mac to check HDR10 color tags and mastering data separately, with readings from a real test export.
+- [How do I check if AI changed small text in my video?](https://crispvideo.app/how-to/check-small-text-after-ai-upscaling/): Compare the same frame and crop before and after upscaling to spot new strokes on a sign or license plate.
+- [Why did my smoothed film export at 48 fps instead of 60?](https://crispvideo.app/how-to/inspect-film-frame-rate-after-smoothing/): Check a film export with ffprobe and see why doubling the recovered film rate gave about 48 fps in our newsreel test.
 
 ## Tools
 - [Will your video fit? Discord, email and WhatsApp limits](https://crispvideo.app/tools/fit-video-to-size/): Check a video against Discord, email, WhatsApp or Slack size limits.

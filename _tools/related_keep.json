@@ -1,5 +1,14 @@
 {
   "hand_written_blocks": [
+    "how-to/check-hdr10-mastering-tags-on-mac/index.html",
+    "how-to/check-small-text-after-ai-upscaling/index.html",
+    "how-to/inspect-film-frame-rate-after-smoothing/index.html",
+    "learn/low-key-lighting-vs-underexposed-video/index.html",
+    "learn/preserve-source-color-in-ai-upscaling/index.html",
+    "learn/why-progressive-video-gets-called-interlaced/index.html",
+    "vs/bt2446-method-a-vs-knee-log/index.html",
+    "vs/ddcolor-vs-debvc-keyframe-propagation/index.html",
+    "vs/deblock-filter-vs-denoise-model-on-blocks/index.html",
     "how-to/compress-video-for-discord/index.html",
     "how-to/compress-video-on-mac/index.html",
     "how-to/convert-vhs-to-digital-mac/index.html",
@@ -46,6 +55,15 @@
     ]
   },
   "keep_pages": {
+    "how-to/check-hdr10-mastering-tags-on-mac/index.html": "Measured article with topic-specific related links.",
+    "how-to/check-small-text-after-ai-upscaling/index.html": "Measured article with topic-specific related links.",
+    "how-to/inspect-film-frame-rate-after-smoothing/index.html": "Measured article with topic-specific related links.",
+    "learn/low-key-lighting-vs-underexposed-video/index.html": "Measured article with topic-specific related links.",
+    "learn/preserve-source-color-in-ai-upscaling/index.html": "Measured article with topic-specific related links.",
+    "learn/why-progressive-video-gets-called-interlaced/index.html": "Measured article with topic-specific related links.",
+    "vs/bt2446-method-a-vs-knee-log/index.html": "Measured article with topic-specific related links.",
+    "vs/ddcolor-vs-debvc-keyframe-propagation/index.html": "Measured article with topic-specific related links.",
+    "vs/deblock-filter-vs-denoise-model-on-blocks/index.html": "Measured article with topic-specific related links.",
     "best/ai-video-enhancer-mac/index.html": "no safe place",
     "best/free-video-upscaler-mac/index.html": "reviewed copy pinned by test_measured_answers.py",
     "best/image-upscaler-mac/index.html": "no safe place",

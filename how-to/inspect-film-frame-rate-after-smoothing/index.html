@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
+<title>Why did my smoothed film export at 48 fps instead of 60?</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Check a film export with ffprobe and see why doubling the recovered film rate gave about 48 fps in our newsreel test.">
+<meta name="theme-color" content="#060810">
+<link rel="canonical" href="https://crispvideo.app/how-to/inspect-film-frame-rate-after-smoothing/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Why did my smoothed film export at 48 fps instead of 60?">
+<meta property="og:description" content="Check a film export with ffprobe and see why doubling the recovered film rate gave about 48 fps in our newsreel test.">
+<meta property="og:url" content="https://crispvideo.app/how-to/inspect-film-frame-rate-after-smoothing/">
+<meta property="og:site_name" content="Crisp">
+<meta property="og:image" content="https://crispvideo.app/og.png?v=20261206">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Why did my smoothed film export at 48 fps instead of 60?">
+<meta name="twitter:description" content="Check a film export with ffprobe and see why doubling the recovered film rate gave about 48 fps in our newsreel test.">
+<meta name="twitter:image" content="https://crispvideo.app/og.png?v=20261206">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Why did my smoothed film export at 48 fps instead of 60?","description":"Check a film export with ffprobe and see why doubling the recovered film rate gave about 48 fps in our newsreel test.","datePublished":"2026-12-10","dateModified":"2026-12-10","author":{"@type":"Person","name":"Matthew Kerr","url":"https://crispvideo.app/about/"},"publisher":{"@type":"Organization","name":"Crisp","url":"https://crispvideo.app/"},"mainEntityOfPage":"https://crispvideo.app/how-to/inspect-film-frame-rate-after-smoothing/","image":"https://crispvideo.app/og.png?v=20261206"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Crisp","item":"https://crispvideo.app/"},{"@type":"ListItem","position":2,"name":"How-to","item":"https://crispvideo.app/how-to/"},{"@type":"ListItem","position":3,"name":"Check a film export's frame rate","item":"https://crispvideo.app/how-to/inspect-film-frame-rate-after-smoothing/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Did the export play twice as fast in the newsreel test?","acceptedAnswer":{"@type":"Answer","text":"The frame count doubled from 144 to 288 and the average rate doubled too. Both exports ran for about six seconds."}},{"@type":"Question","name":"Will every film clip give 48 fps after smoothing?","acceptedAnswer":{"@type":"Answer","text":"The rate depends on the frames the smoothing step receives. Check the recovered rate and the saved export for your clip."}}]}</script>
+<script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
+<!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end --><script src="/sale-bar.js" data-app="crisp" defer></script></head>
+<body>
+<nav><div class="wrap nav-inner">
+  <a class="nav-brand" href="https://crispvideo.app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/></svg> Crisp Video</a>
+  <a class="btn" data-track="nav-download" href="https://crispvideo.app/download/?src=nav-download">Download</a>
+</div></nav>
+
+<article><div class="wrap">
+  <div class="crumb"><a href="https://crispvideo.app/">Crisp</a> &rsaquo; <a href="https://crispvideo.app/how-to/">How-to</a> &rsaquo; Check a film export&#x27;s frame rate</div>
+  <h1>Why did my smoothed film export at 48 fps instead of 60?</h1>
+  <div class="updated">By Matthew Kerr, who makes Crisp in Grand Rapids · published 2026-12-10 · last updated 2026-12-10</div>
+
+  <div class="quick"><strong>Quick answer</strong><p class="lede">The smoothing step may be doubling the recovered film rate. In our newsreel test the input was tagged near 30 fps, but the film frames came back at about 24 fps before smoothing. Doubling that rate produced about 48 fps.</p></div>
+
+  <h2>Read the input and export side by side</h2>
+  <p>Run this command once for the source and again for the export, changing the filename each time. This prints the average frame rate as a fraction and counts the decoded frames. Record both. The average rate helps check a steady-rate export, while the frame count helps check how much of the clip made it through.</p>
+  <pre><code>ffprobe -v error -select_streams v:0 -count_frames \
+  -show_entries stream=avg_frame_rate,nb_read_frames,duration \
+  -of default=noprint_wrappers=1 "export.mp4"</code></pre>
+
+  <aside class="pbox" data-pbox="top"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$29">$29</span> once</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-top" href="https://crispvideo.app/dl/crisp?src=how-to-inspect-film-frame-rate-after-smoothing-pbox-top&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-top-buy" href="https://crispvideo.app/buy/crisp?src=how-to-inspect-film-frame-rate-after-smoothing-pbox-top" rel="nofollow">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="how-to-inspect-film-frame-rate-after-smoothing-pbox-top-windows" href="https://crispvideo.app/dl/crisp?src=how-to-inspect-film-frame-rate-after-smoothing-pbox-top-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2318-x64-setup.exe" rel="nofollow">Download Crisp 1.0.2318 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
+
+  <h2>Follow the three rates in the test</h2>
+  <p>On November 2, we used a short flood newsreel cut on an M1 Ultra. The 368 × 480 input had 179 frames and a rate of <code>30000/1001</code>, or about 29.97 fps. That is the rate of the video file carrying the film. The saved Enhance export with film cadence recovery ran at <code>24000/1001</code> and had 144 frames.</p>
+  <p>The saved smoothing run also recovered the film cadence, then used 2x frame interpolation. It had 288 frames at <code>48000/1001</code>, or about 47.95 fps. Divide 288 by that rate and you get about six seconds, close to the duration of the original cut. Doubling 29.97 would have given a different rate.</p>
+  <h2>Check the motion, too</h2>
+  <p>A film transfer can carry a repeating field pattern to fit a television rate. Recovering the original film cadence is called inverse telecine. Smoothing then makes frames between the recovered frames. Play the file through a pan or a shot with a person crossing the scene. Step through any jump you see and check how motion moves across the nearby frames.</p>
+  <p>Keep the fraction if your editor has a strict delivery rate. A label rounded to 48 gives you a quick reading. The fraction helps you confirm what your timeline will receive. These rates came from a single newsreel cut and a saved build 1808 run. Check your own output after any edit that changes the cadence.</p>
+  <p class="src">Footage: Prelinger Archives, public domain.</p>
+
+  <h2>FAQ</h2>
+  <h3>Did the export play twice as fast in the newsreel test?</h3>
+  <p>The frame count doubled from 144 to 288 and the average rate doubled too. Both exports ran for about six seconds.</p>
+  <h3>Will every film clip give 48 fps after smoothing?</h3>
+  <p>The rate depends on the frames the smoothing step receives. Check the recovered rate and the saved export for your clip.</p>
+
+  <aside class="pbox" data-pbox="end"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$29">$29</span> once</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-end" href="https://crispvideo.app/dl/crisp?src=how-to-inspect-film-frame-rate-after-smoothing-pbox-end&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-end-buy" href="https://crispvideo.app/buy/crisp?src=how-to-inspect-film-frame-rate-after-smoothing-pbox-end" rel="nofollow">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="how-to-inspect-film-frame-rate-after-smoothing-pbox-end-windows" href="https://crispvideo.app/dl/crisp?src=how-to-inspect-film-frame-rate-after-smoothing-pbox-end-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2318-x64-setup.exe" rel="nofollow">Download Crisp 1.0.2318 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
+  <h2>Related</h2>
+  <ul>
+    <li><a href="https://crispvideo.app/learn/what-is-frame-interpolation/">What is frame interpolation?</a></li>
+    <li><a href="https://crispvideo.app/learn/what-is-telecine/">What is telecine?</a></li>
+    <li><a href="https://crispvideo.app/how-to/read-ffmpeg-idet-output/">How to read ffmpeg idet output</a></li>
+  </ul>
+
+  <p><a href="https://crispvideo.app/download/">Try Crisp free</a> on a short part of your own film, then check the exported rate before you process the whole reel.</p>
+
+</div></article>
+
+<footer><div class="wrap">
+  <p>◆ <strong style="color:var(--text-mid)">Crisp</strong>: offline AI video &amp; photo upscaler and auto-editor for Mac, and a video upscaler and editor for Windows. <a href="https://crispvideo.app/">crispvideo.app</a> &middot; <a href="https://crispvideo.app/about/">About</a></p>
+  <div class="kco" data-kco><ul class="kco-list"><li><a href="https://kerrandcompanyholdings.com/">Made by Kerr &amp; Company</a></li></ul></div>
+</div></footer>
+<script src="/track.js" defer></script>
+</body>
+</html>

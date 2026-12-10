@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
+<title>Why does a tool say my progressive video is interlaced?</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Compare a progressive file flag with what a field detector saw on a PAL clip and software-made credit rolls.">
+<meta name="theme-color" content="#060810">
+<link rel="canonical" href="https://crispvideo.app/learn/why-progressive-video-gets-called-interlaced/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Why does a tool say my progressive video is interlaced?">
+<meta property="og:description" content="Compare a progressive file flag with what a field detector saw on a PAL clip and software-made credit rolls.">
+<meta property="og:url" content="https://crispvideo.app/learn/why-progressive-video-gets-called-interlaced/">
+<meta property="og:site_name" content="Crisp">
+<meta property="og:image" content="https://crispvideo.app/og.png?v=20261206">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Why does a tool say my progressive video is interlaced?">
+<meta name="twitter:description" content="Compare a progressive file flag with what a field detector saw on a PAL clip and software-made credit rolls.">
+<meta name="twitter:image" content="https://crispvideo.app/og.png?v=20261206">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Why does a tool say my progressive video is interlaced?","description":"Compare a progressive file flag with what a field detector saw on a PAL clip and software-made credit rolls.","datePublished":"2026-12-10","dateModified":"2026-12-10","author":{"@type":"Person","name":"Matthew Kerr","url":"https://crispvideo.app/about/"},"publisher":{"@type":"Organization","name":"Crisp","url":"https://crispvideo.app/"},"mainEntityOfPage":"https://crispvideo.app/learn/why-progressive-video-gets-called-interlaced/"}</script>
+<script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Crisp","item":"https://crispvideo.app/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://crispvideo.app/learn/"},{"@type":"ListItem","position":3,"name":"Progressive video and field detection","item":"https://crispvideo.app/learn/why-progressive-video-gets-called-interlaced/"}]}</script>
+<!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end --><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which should I trust, the file flag or the field count?","acceptedAnswer":{"@type":"Answer","text":"Use both as clues and check a moving edge. Our PAL example had a wrong flag, and our software scroll had a wrong detector result."}}]}</script>
+<script src="/sale-bar.js" data-app="crisp" defer></script></head>
+<body>
+<nav><div class="wrap nav-inner">
+  <a class="nav-brand" href="https://crispvideo.app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/></svg> Crisp Video</a>
+  <a class="btn" data-track="nav-download" href="https://crispvideo.app/download/?src=nav-download">Download</a>
+</div></nav>
+
+<article><div class="wrap">
+  <div class="crumb"><a href="https://crispvideo.app/">Crisp</a> &rsaquo; <a href="https://crispvideo.app/learn/">Learn</a> &rsaquo; Progressive video and field detection</div>
+  <h1>Why does a tool say my progressive video is interlaced?</h1>
+  <div class="updated">By Matthew Kerr, who makes Crisp in Grand Rapids · published 2026-12-10 · last updated 2026-12-10</div>
+
+  <div class="quick"><strong>Quick answer</strong><p class="lede">A file flag tells you how the video was marked. A field detector looks at patterns in the picture. Fast, sharp text can fool that second check, so use the clip&#x27;s origin and inspect moving edges before you deinterlace.</p></div>
+
+  <aside class="pbox" data-pbox="top"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$29">$29</span> once</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-top" href="https://crispvideo.app/dl/crisp?src=learn-why-progressive-video-gets-called-interlaced-pbox-top&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-top-buy" href="https://crispvideo.app/buy/crisp?src=learn-why-progressive-video-gets-called-interlaced-pbox-top" rel="nofollow">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="learn-why-progressive-video-gets-called-interlaced-pbox-top-windows" href="https://crispvideo.app/dl/crisp?src=learn-why-progressive-video-gets-called-interlaced-pbox-top-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2318-x64-setup.exe" rel="nofollow">Download Crisp 1.0.2318 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
+
+  <h2>Ask where the clip came from</h2>
+  <p>In a progressive video, each frame holds a whole picture from one moment. On an interlaced transfer, alternating rows may come from two moments. That can make a moving edge look like the teeth of a comb when you pause. Black text on white can also leave a strong row pattern as it scrolls.</p>
+  <p>Start with how you made the file. A title your editor drew frame by frame has a known source. A tape transfer may come with a flag copied from an older edit. Check a place with motion, such as a hand crossing a doorway. A still title can give you very little to inspect.</p>
+  <h2>Two ways the readings disagreed</h2>
+  <p>On November 24 we checked a 704 × 576 PAL web file from our staged phone example. The file was flagged progressive. In the picture, we saw field lines. The FFmpeg <code>idet</code> detector read bottom field first on all 38 frames. Here the picture and the field count pointed the same way.</p>
+  <p>We also made vertical credit rolls in software, so we knew the frames were progressive. The rolls that moved 2 and 4 pixels per frame fooled the detector. It counted 180 top-field-first and zero bottom-field-first frames in each case. A document scroll at 4 pixels per frame showed the same pattern. The tested steps of 1, 3, 6 and 8 pixels per frame read as progressive.</p>
+  <h2>Use the count as a clue</h2>
+  <p>The count alone could not tell the software scrolls from the tested interlaced scrolls. When we deinterlaced the mistaken clips, the image scores against the untouched originals were 28 to 30 dB PSNR and 0.984 to 0.987 SSIM. The change was barely visible at 2x zoom in that check. On your own clip, check a moving edge and a line of type at the same size before you change anything.</p>
+  <p class="src">We knew how the phone example was made. The original caption answers whether it was an old camera phone recording. This is not: a sharp CC0 clip
+      (<em>Die Ewige Welle und Surfers in Augsburg</em>, Wikimedia Commons, public-domain
+      dedication) was deliberately reduced to what a mid-2000s camera phone recorded
+      (cropped to 4:3, 176&times;144, 15fps, H.263 at 64&nbsp;kbps) and then restored, all 38 frames of it.</p>
+
+  <h2>FAQ</h2>
+  <h3>Which should I trust, the file flag or the field count?</h3>
+  <p>Use both as clues and check a moving edge. Our PAL example had a wrong flag, and our software scroll had a wrong detector result.</p>
+
+  <aside class="pbox" data-pbox="end"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$29">$29</span> once</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-end" href="https://crispvideo.app/dl/crisp?src=learn-why-progressive-video-gets-called-interlaced-pbox-end&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-end-buy" href="https://crispvideo.app/buy/crisp?src=learn-why-progressive-video-gets-called-interlaced-pbox-end" rel="nofollow">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="learn-why-progressive-video-gets-called-interlaced-pbox-end-windows" href="https://crispvideo.app/dl/crisp?src=learn-why-progressive-video-gets-called-interlaced-pbox-end-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2318-x64-setup.exe" rel="nofollow">Download Crisp 1.0.2318 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
+  <h2>Related</h2>
+  <ul>
+    <li><a href="https://crispvideo.app/how-to/read-ffmpeg-idet-output/">How to read ffmpeg idet output</a></li>
+    <li><a href="https://crispvideo.app/learn/field-order-tt-bb/">ffprobe field_order: what tt, bb, tb and bt mean</a></li>
+    <li><a href="https://crispvideo.app/vs/yadif-vs-bwdif/">yadif vs bwdif: measured frame quality and speed</a></li>
+  </ul>
+
+  <p><a href="https://crispvideo.app/download/">Try Crisp free</a> on a short copy of your clip and check the moving edges against the original before doing a full export.</p>
+
+</div></article>
+
+<footer><div class="wrap">
+  <p>&#9670; <strong style="color:var(--text-mid)">Crisp</strong>: offline AI video &amp; photo upscaler and auto-editor for Mac, and a video upscaler and editor for Windows. <a href="https://crispvideo.app/">crispvideo.app</a> &middot; <a href="https://crispvideo.app/about/">About</a></p>
+  <div class="kco" data-kco><ul class="kco-list"><li><a href="https://kerrandcompanyholdings.com/">Made by Kerr &amp; Company</a></li></ul></div>
+</div></footer>
+<script src="/track.js" defer></script>
+</body>
+</html>

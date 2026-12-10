@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
+<title>How do I check if my video export kept its HDR colors?</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Use ffprobe on a Mac to check HDR10 color tags and mastering data separately, with readings from a real test export.">
+<meta name="theme-color" content="#060810">
+<link rel="canonical" href="https://crispvideo.app/how-to/check-hdr10-mastering-tags-on-mac/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How do I check if my video export kept its HDR colors?">
+<meta property="og:description" content="Use ffprobe on a Mac to check HDR10 color tags and mastering data separately, with readings from a real test export.">
+<meta property="og:url" content="https://crispvideo.app/how-to/check-hdr10-mastering-tags-on-mac/">
+<meta property="og:site_name" content="Crisp">
+<meta property="og:image" content="https://crispvideo.app/og.png?v=20261206">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How do I check if my video export kept its HDR colors?">
+<meta name="twitter:description" content="Use ffprobe on a Mac to check HDR10 color tags and mastering data separately, with readings from a real test export.">
+<meta name="twitter:image" content="https://crispvideo.app/og.png?v=20261206">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How do I check if my video export kept its HDR colors?","description":"Use ffprobe on a Mac to check HDR10 color tags and mastering data separately, with readings from a real test export.","datePublished":"2026-12-10","dateModified":"2026-12-10","author":{"@type":"Person","name":"Matthew Kerr","url":"https://crispvideo.app/about/"},"publisher":{"@type":"Organization","name":"Crisp","url":"https://crispvideo.app/"},"mainEntityOfPage":"https://crispvideo.app/how-to/check-hdr10-mastering-tags-on-mac/","image":"https://crispvideo.app/og.png?v=20261206"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Crisp","item":"https://crispvideo.app/"},{"@type":"ListItem","position":2,"name":"How-to","item":"https://crispvideo.app/how-to/"},{"@type":"ListItem","position":3,"name":"Check HDR10 tags on a Mac","item":"https://crispvideo.app/how-to/check-hdr10-mastering-tags-on-mac/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does a 10-bit tag tell me the file is HDR?","acceptedAnswer":{"@type":"Answer","text":"Check the transfer and color tags alongside the sample depth. The test file was 10-bit and declared PQ with BT.2020 primaries."}},{"@type":"Question","name":"Can QuickTime playback confirm the mastering numbers?","acceptedAnswer":{"@type":"Answer","text":"Use playback to compare the picture on an HDR screen. Use ffprobe to read the mastering and content light data."}}]}</script>
+<script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
+<!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end --><script src="/sale-bar.js" data-app="crisp" defer></script></head>
+<body>
+<nav><div class="wrap nav-inner">
+  <a class="nav-brand" href="https://crispvideo.app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/></svg> Crisp Video</a>
+  <a class="btn" data-track="nav-download" href="https://crispvideo.app/download/?src=nav-download">Download</a>
+</div></nav>
+
+<article><div class="wrap">
+  <div class="crumb"><a href="https://crispvideo.app/">Crisp</a> &rsaquo; <a href="https://crispvideo.app/how-to/">How-to</a> &rsaquo; Check HDR10 tags on a Mac</div>
+  <h1>How do I check if my video export kept its HDR colors?</h1>
+  <div class="updated">By Matthew Kerr, who makes Crisp in Grand Rapids · published 2026-12-10 · last updated 2026-12-10</div>
+
+  <div class="quick"><strong>Quick answer</strong><p class="lede">Read the color tags on your exported file, then compare the same scene from the source and export on an HDR screen. On a Mac, ffprobe can show you how the file tells a player to read its colors and whether it carries mastering data. Those are two separate checks.</p></div>
+
+  <h2>Read the video stream first</h2>
+  <p>Keep the source file beside your export. If both are meant to be HDR10, run this in Terminal on each one. Replace <code>export.mp4</code> with the name of the file. If the source uses a different kind of HDR, check the export against the format you meant to make.</p>
+  <pre><code>ffprobe -v error -select_streams v:0 -show_streams "export.mp4"</code></pre>
+  <p>In our November 28 lab run, the phone export read <code>color_primaries=bt2020</code>, <code>color_transfer=smpte2084</code> and <code>color_space=bt2020nc</code>. These tell the player the color set, the way to read brightness and the way the color values are packed. The pixel format was <code>yuv420p10le</code>, which records the 10-bit sample depth.</p>
+
+  <aside class="pbox" data-pbox="top"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$29">$29</span> once</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-top" href="https://crispvideo.app/dl/crisp?src=how-to-check-hdr10-mastering-tags-on-mac-pbox-top&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-top-buy" href="https://crispvideo.app/buy/crisp?src=how-to-check-hdr10-mastering-tags-on-mac-pbox-top" rel="nofollow">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="how-to-check-hdr10-mastering-tags-on-mac-pbox-top-windows" href="https://crispvideo.app/dl/crisp?src=how-to-check-hdr10-mastering-tags-on-mac-pbox-top-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2318-x64-setup.exe" rel="nofollow">Download Crisp 1.0.2318 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
+
+  <h2>Check the mastering data on its own</h2>
+  <p>Look for mastering display data and content light data. The mastering data describes a display, while the content light data describes the video. Our saved phone file reported a mastering peak of 1,040 cd/m², a brightest content level of 1,040 cd/m² and a highest frame-average light level of 119 cd/m².</p>
+  <p>The lab checked both the MP4 and the raw HEVC. If you want to inspect data attached to the first decoded frame as well as to the stream, ask ffprobe for both. This reads the first packet, a handy start for a short file with data on its first keyframe.</p>
+  <pre><code>ffprobe -v error -select_streams v:0 -read_intervals '%+#1' \
+  -show_frames -show_streams "export.mp4"</code></pre>
+  <h2>What the Mac check tells you</h2>
+  <p>Our Swift check asked AVFoundation if the test file was playable and if every video track format description reported PQ. That checks what the Mac reads from the track. Use the ffprobe readings for the mastering numbers. Then compare bright water and color in the same shot on an HDR screen.</p>
+  <p>That phone clip started as SDR and was converted in a lab test. The saved HDR tags show how the resulting file is marked. The study used an SDR reference to measure how closely the file could return to its starting colors. A paired native HDR reference would be needed to score the HDR picture itself.</p>
+  <p class="src">The source was a staged phone sample. The original caption answers whether it came from an old camera phone. This is not: a sharp CC0 clip
+      (<em>Die Ewige Welle und Surfers in Augsburg</em>, Wikimedia Commons, public-domain
+      dedication) was deliberately reduced to what a mid-2000s camera phone recorded
+      (cropped to 4:3, 176&times;144, 15fps, H.263 at 64&nbsp;kbps) and then restored, all 38 frames of it.</p>
+
+  <h2>FAQ</h2>
+  <h3>Does a 10-bit tag tell me the file is HDR?</h3>
+  <p>Check the transfer and color tags alongside the sample depth. The test file was 10-bit and declared PQ with BT.2020 primaries.</p>
+  <h3>Can QuickTime playback confirm the mastering numbers?</h3>
+  <p>Use playback to compare the picture on an HDR screen. Use ffprobe to read the mastering and content light data.</p>
+
+  <aside class="pbox" data-pbox="end"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$29">$29</span> once</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-end" href="https://crispvideo.app/dl/crisp?src=how-to-check-hdr10-mastering-tags-on-mac-pbox-end&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-end-buy" href="https://crispvideo.app/buy/crisp?src=how-to-check-hdr10-mastering-tags-on-mac-pbox-end" rel="nofollow">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="how-to-check-hdr10-mastering-tags-on-mac-pbox-end-windows" href="https://crispvideo.app/dl/crisp?src=how-to-check-hdr10-mastering-tags-on-mac-pbox-end-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2318-x64-setup.exe" rel="nofollow">Download Crisp 1.0.2318 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
+  <h2>Related</h2>
+  <ul>
+    <li><a href="https://crispvideo.app/how-to/edit-hdr-video-mac/">How to edit HDR video on a Mac, without washed-out colors</a></li>
+    <li><a href="https://crispvideo.app/learn/what-is-hdr-video/">iPhone HDR video looks washed out when an app ignores its colour tags</a></li>
+    <li><a href="https://crispvideo.app/learn/what-is-color-space/">BT.601 vs BT.709: read with the wrong one, greens and cyans shift most</a></li>
+  </ul>
+
+  <p><a href="https://crispvideo.app/download/">Try Crisp free</a> on a short clip when your next job is an upscale. Keep the source so you can compare it with the export.</p>
+
+</div></article>
+
+<footer><div class="wrap">
+  <p>◆ <strong style="color:var(--text-mid)">Crisp</strong>: offline AI video &amp; photo upscaler and auto-editor for Mac, and a video upscaler and editor for Windows. <a href="https://crispvideo.app/">crispvideo.app</a> &middot; <a href="https://crispvideo.app/about/">About</a></p>
+  <div class="kco" data-kco><ul class="kco-list"><li><a href="https://kerrandcompanyholdings.com/">Made by Kerr &amp; Company</a></li></ul></div>
+</div></footer>
+<script src="/track.js" defer></script>
+</body>
+</html>

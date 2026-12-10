@@ -66,6 +66,9 @@ HOWTOS = [
     "/how-to/play-mkv-in-quicktime-mac/",
     "/how-to/mkv-dts-audio-to-mp4/",
     "/how-to/restore-old-photos-mac/",
+    "/how-to/check-hdr10-mastering-tags-on-mac/",
+    "/how-to/check-small-text-after-ai-upscaling/",
+    "/how-to/inspect-film-frame-rate-after-smoothing/",
 ]
 BEST = ["/best/ai-video-enhancer-mac/", "/best/image-upscaler-mac/", "/best/photo-enhancer-mac/"]
 TOOLS = ["/tools/fit-video-to-size/"]
@@ -77,10 +80,16 @@ COMPARISONS = ["/vs/topaz-alternative-mac/", "/vs/switch-from-topaz-video-ai-to-
                "/vs/davinci-resolve-super-scale-vs-topaz/",   # autocomplete 2026-11-02: "davinci resolve super scale vs topaz"
                "/vs/video2x-alternative-mac/",                # autocomplete 2026-11-02: "video2x for mac", "video2x mac m1"
                "/vs/nero-ai-video-upscaler-alternative/",     # SaaSHub lists Crisp as a verified Nero rival (2026-11-24)
-               "/vs/dvdfab-enlarger-ai-alternative/"]         # SaaSHub lists Crisp as a verified DVDFab Enlarger AI rival (2026-11-24)
+               "/vs/dvdfab-enlarger-ai-alternative/",         # SaaSHub lists Crisp as a verified DVDFab Enlarger AI rival (2026-11-24)
+               "/vs/bt2446-method-a-vs-knee-log/",
+               "/vs/ddcolor-vs-debvc-keyframe-propagation/",
+               "/vs/deblock-filter-vs-denoise-model-on-blocks/"]
 LEARN = ["/learn/is-topaz-video-ai-free/", "/learn/what-is-ai-video-upscaling/", "/learn/why-topaz-ended-perpetual-licences/",
          "/learn/why-vhs-tapes-degrade/", "/learn/is-it-safe-to-upload-family-videos-to-an-ai-upscaler/",
-         "/learn/realesr-general-x4v3/", "/learn/rife-v4-6/"]
+         "/learn/realesr-general-x4v3/", "/learn/rife-v4-6/",
+         "/learn/low-key-lighting-vs-underexposed-video/",
+         "/learn/preserve-source-color-in-ai-upscaling/",
+         "/learn/why-progressive-video-gets-called-interlaced/"]
 FOR = ["/for/family-archivists/", "/for/youtubers/"]
 
 
