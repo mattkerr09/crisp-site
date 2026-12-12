@@ -79,7 +79,7 @@ def bundle_copy() -> str:
     return llms_txt.price_copy(bundle_facts())
 
 
-def bundle_sale_script(*, show_bundle_price: bool = True) -> str:
+def bundle_sale_script(*, show_bundle_price: bool = True, pricing: bool = False) -> str:
     source = (SITE / "sale-bar.js").read_text(encoding="utf-8")
     sales = re.search(r"^  var SALES = \[.*?^  \];", source, re.M | re.S)
     assert sales, "sale-bar.js: missing SALES table"
@@ -88,8 +88,7 @@ def bundle_sale_script(*, show_bundle_price: bool = True) -> str:
     if show_bundle_price:
         pro_sale_var = pro_sale_assignment = ""
         # Match affiliate-hub checkout by rounding each app's discount in cents.
-        bundle_update = '''  var bundlePrice = document.querySelector("[data-bundle-price]");
-  if (bundlePrice) {
+        bundle_update = '''  if (bundlePrice) {
     var cents = [2900, 3900, 3900].reduce(function (total, price) {
       return total + (price - Math.round(price * sale.bp / 10000));
     }, 0);
@@ -97,12 +96,13 @@ def bundle_sale_script(*, show_bundle_price: bool = True) -> str:
       bundlePrice.textContent = "$" + (cents / 100).toFixed(2) + " once through " + sale.endsText.split(" at ")[0];
     }
   }'''
+        if pricing:
+            return pricing_sale_script(sale_table, bundle_update)
     else:
         # Keep the existing script on the download and watermark pages.
         pro_sale_var = "  var proSale;\n"
         pro_sale_assignment = "proSale = "
-        bundle_update = '''  var bundlePrice = document.querySelector("[data-bundle-price]");
-  if (bundlePrice) {
+        bundle_update = '''  if (bundlePrice) {
     var card = bundlePrice.closest(".tier.pro");
     bundlePrice.textContent = card && proSale && card.contains(proSale)
       ? "Same code, applied at checkout" : copy;
@@ -126,7 +126,55 @@ document.addEventListener("DOMContentLoaded", function () {{
     p.textContent = copy + ".";
     {pro_sale_assignment}proPrice.insertAdjacentElement("afterend", p);
   }}
+  var bundlePrice = document.querySelector("[data-bundle-price]");
 {bundle_update}
+}});
+</script>
+'''
+
+
+def pricing_sale_script(sale_table: str, bundle_update: str) -> str:
+    # The shared bar updates the Buy label even when dismissed. Use that same clock for both prices.
+    return rf'''{BUNDLE_SCRIPT_TAG}
+document.addEventListener("DOMContentLoaded", function () {{
+{sale_table}
+  var offer = document.querySelector("[data-sale-offer]");
+  var prices = document.querySelectorAll(".lede [data-launch-price], .pbox-amt[data-launch-price]");
+  var regular = Array.from(prices, function (el) {{ return el.textContent; }});
+  var bundlePrice = document.querySelector("[data-bundle-price]");
+  var bundleList = bundlePrice && bundlePrice.textContent;
+  var note;
+  var previous;
+  function render() {{
+    var time = Date.now();
+    var sale = SALES.find(function (entry) {{ return time >= entry.starts && time <= entry.ends; }});
+    var amount = offer && offer.textContent.match(/\$\d+\.\d{{2}}/);
+    var key = sale ? sale.code + (amount ? amount[0] : "") : "";
+    if (previous === key) return;
+    previous = key;
+    prices.forEach(function (el, i) {{
+      el.textContent = sale && amount ? regular[i].replace(/\$[\d.]+/, amount[0]) : regular[i];
+    }});
+    if (note) note.remove();
+    if (sale && amount) {{
+      note = document.createElement("p");
+      note.className = "pbox-change";
+      note.setAttribute("data-pro-sale", "");
+      note.textContent = "This price already includes the " + Math.round(sale.bp / 100) +
+        "% discount. The offer ends " + sale.endsText.split(" at ")[0] + ".";
+      document.querySelector(".pbox-price").insertAdjacentElement("afterend", note);
+    }}
+    if (bundlePrice) bundlePrice.textContent = bundleList;
+    if (sale) {{
+{indent(bundle_update, "    ")}
+    }}
+    var confirmation = document.querySelector(".crisp-next-pro");
+    if (confirmation && typeof crispNextProText === "function") {{
+      confirmation.firstChild.nodeValue = crispNextProText();
+    }}
+  }}
+  render();
+  if (offer) new MutationObserver(render).observe(offer, {{childList: true}});
 }});
 </script>
 '''
@@ -327,7 +375,7 @@ def pages() -> dict[Path, str]:
             f'<a href="{BUNDLE_URL}?src=crisp-pricing" rel="nofollow" data-track="pricing-page-bundle">'
             f'{BUNDLE_LEAD}{bundle_price}{BUNDLE_ACTION}</a>',
             "pricing-page", True, llms_txt.free_pro_html(f["cap"]) + "\n", show_maker=True,
-            inline_script="" if founding_bundle else bundle_sale_script()),
+            inline_script="" if founding_bundle else bundle_sale_script(pricing=True)),
         SITE / "download" / "index.html": page(
             "download", "Download Crisp for Mac and Windows",
             f"Download Crisp Video for Mac and Windows. Free to use: enhanced exports up to {f['cap']} seconds, everything else at full length.",

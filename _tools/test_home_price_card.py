@@ -83,7 +83,11 @@ def check_card(source, base, cap):
     for cls in ("fine", "fine-win"):
         current = one((node for node in hero.walk() if has_class(node, cls)), f"hero .{cls}")
         previous = one((node for node in base_hero.walk() if has_class(node, cls)), f"base hero .{cls}")
-        assert current.tag == "p" and element(source, current) == element(base, previous), f"hero .{cls} changed"
+        expected = element(base, previous)
+        if cls == "fine":
+            # The Mac download grew in 35353058. Keep the rest of the original markup exact.
+            expected = expected.replace("94&nbsp;MB", "107&nbsp;MB", 1)
+        assert current.tag == "p" and element(source, current) == expected, f"hero .{cls} changed"
 
     grid = one((node for node in card.walk() if has_class(node, "tiers")), "pricing grid")
     columns = [node for node in grid.children if node.tag != "#text"]

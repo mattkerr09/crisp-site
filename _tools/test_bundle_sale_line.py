@@ -108,6 +108,7 @@ assert.deepEqual(readSales(pageSales), sales, 'sale table differs from the maste
 
 const states = {};
 for (const time of times) {
+  const offer = {textContent: require('./sale-bar.js').offer(Date.parse(time), 'crisp')};
   let proNote;
   const proPrice = {
     insertAdjacentElement(position, el) {
@@ -122,7 +123,10 @@ for (const time of times) {
   };
   let ready;
   const document = {
+    querySelectorAll() { return []; },
     querySelector(selector) {
+      if (selector === '[data-sale-offer]') return offer;
+      if (selector === '.crisp-next-pro') return null;
       if (selector === '.tier.pro .price') return home ? proPrice : null;
       if (selector === '.pbox-price') return home ? null : proPrice;
       if (selector === '.tier.pro .price-change' || selector === '.pbox-change') return proNote || null;
@@ -140,13 +144,14 @@ for (const time of times) {
     }
   };
   class Clock extends Date { static now() { return Date.parse(time); } }
-  const context = vm.createContext({document, Date: Clock});
+  const context = vm.createContext({document, Date: Clock, MutationObserver: class { observe() {} }});
   vm.runInContext(script, context, {timeout: 1000});
   if (ready) vm.runInContext('ready()', Object.assign(context, {ready}), {timeout: 1000});
   const now = Clock.now();
   const sale = sales.find(entry => now >= entry.starts && now <= entry.ends);
-  const expectedNote = sale && (sale.bp / 100 + '% off with code ' + sale.code +
-    ', applied at checkout until ' + sale.endsText + '.');
+  const expectedNote = sale && (home
+    ? sale.bp / 100 + '% off with code ' + sale.code + ', applied at checkout until ' + sale.endsText + '.'
+    : 'This price already includes the ' + sale.bp / 100 + '% discount. The offer ends ' + sale.endsText.split(' at ')[0] + '.');
   assert.equal(proNote?.textContent, expectedNote, 'Pro sale line changed');
   states[time] = bundle.before + price.textContent + bundle.after;
 }
@@ -215,11 +220,11 @@ def main():
                         if element.tag == "script" and "data-bundle-sale" in element.attrs)
         assert page_script.attrs == {"data-bundle-sale": None}, path
         script = page_script.text()
-        assert bundle_sale_script() == f"<script data-bundle-sale>{script}</script>\n", path
+        assert bundle_sale_script(pricing=path == "pricing/index.html") == f"<script data-bundle-sale>{script}</script>\n", path
         payload = dict(script=script, pageSales=sales_table(script), masterSales=master_sales,
                        bundle=dict(before=before, price=price.text(), after=after, attrs=price.attrs),
                        times=list(CASES), home=path == "index.html")
-        result = subprocess.run([node, "-e", PROBE], input=json.dumps(payload), text=True,
+        result = subprocess.run([node, "-e", PROBE], cwd=SITE, input=json.dumps(payload), text=True,
                                 stdout=subprocess.PIPE, check=True)
         states = json.loads(result.stdout)
         for time, expected_price in CASES.items():

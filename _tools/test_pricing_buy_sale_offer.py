@@ -21,7 +21,7 @@ class PricingBuySaleOffer(unittest.TestCase):
         labels = [label for attrs, label in ANCHOR.findall(page)
                   if ' data-track="pricing-page-buy"' in attrs]
         self.assertEqual(len(labels), 1, "expected one pricing Buy button")
-        self.assertEqual(page.count("data-sale-offer"), 1)
+        self.assertEqual(sum("data-sale-offer" in node.attrs for node in Document(page).root.walk()), 1)
         return labels[0]
 
     def test_pricing_button(self):
@@ -39,6 +39,84 @@ class PricingBuySaleOffer(unittest.TestCase):
                         self.assertNotIn("data-sale-offer", label)
         home = (SITE / "index.html").read_text(encoding="utf-8")
         self.assertEqual(sum("data-sale-offer" in node.attrs for node in Document(home).root.walk()), 1)
+
+    def test_visible_prices_and_bundle(self):
+        result = subprocess.run(
+            ["node", "--input-type=module", "-e", r"""
+                import assert from 'node:assert/strict';
+                import {readFileSync} from 'node:fs';
+                import {chromium} from '../scripts/quiet_playwright.mjs';
+                const html = readFileSync(process.env.PRICING_PAGE || 'pricing/index.html', 'utf8');
+                const browser = await chromium.launch();
+                try {
+                    const page = await browser.newPage({viewport: {width: 375, height: 667}, offline: true});
+                    await page.route('**/*', route => {
+                        const url = new URL(route.request().url());
+                        if (url.origin !== 'https://crisp.invalid') return route.abort();
+                        if (url.pathname === '/pricing/') return route.fulfill({contentType: 'text/html', body: html});
+                        if (['/style.css', '/sale-bar.js', '/track.js'].includes(url.pathname))
+                            return route.fulfill({path: url.pathname.slice(1)});
+                        return route.abort();
+                    });
+                    await page.clock.install();
+                    await page.addInitScript(() => {
+                        window.testTime = Date.parse('2026-12-12T12:00:00Z');
+                        Date.now = () => window.testTime;
+                    });
+                    await page.goto('https://crisp.invalid/pricing/');
+                    const buy = page.locator('[data-track="pricing-page-buy"]');
+                    const bundle = page.locator('[data-track="pricing-page-bundle"]');
+                    assert.equal(await buy.getAttribute('href'), 'https://crispvideo.app/buy/crisp?src=pricing-page');
+                    assert.equal(await bundle.getAttribute('href'),
+                        'https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=crisp-pricing');
+                    const links = () => page.locator('a').evaluateAll(nodes => nodes.map(a => a.href));
+                    const original = await links();
+                    await page.evaluate(() => crispNextSteps(document.querySelector('[data-track="pricing-page"]'), false));
+                    const unlock = 'https://crispvideo.app/buy/crisp?src=cd-20261205-crisp-next';
+                    async function check(amount, label, note, total) {
+                        assert.equal(await page.locator('.lede [data-launch-price]').innerText(), amount + ' once.');
+                        assert.equal(await page.locator('.pbox-price').innerText(), amount + ' once');
+                        assert.equal(await buy.innerText(), 'Buy Crisp Pro' + label);
+                        assert.deepEqual(await page.locator('.pbox-change').allInnerTexts(), note ? [note] : []);
+                        assert.equal(await bundle.locator('[data-bundle-price]').innerText(), total);
+                        assert.equal(await page.locator('.crisp-next-pro').innerText(),
+                            'Want full-length exports with no mark? ' + amount + ' once. ' +
+                            (note ? note + ' ' : '') + 'Unlock Pro');
+                        assert.deepEqual((await links()).sort(), [...original, unlock].sort());
+                        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+                    }
+                    async function advance(instant) {
+                        await page.evaluate(t => { window.testTime = Date.parse(t); }, instant);
+                        await page.clock.fastForward(30000);
+                    }
+                    await check('$14.50', ', 50% off, $14.50 until December 31',
+                        'This price already includes the 50% discount. The offer ends December 31.',
+                        '$53.50 once through December 31');
+                    await page.locator('.kc-sale [aria-label="Hide the sale bar"]').click();
+                    await page.setViewportSize({width: 1280, height: 720});
+                    await advance('2027-01-01T04:59:59.001Z');
+                    await check('$29', '', '', '$79 once');
+                    await advance('2027-01-01T05:00:00Z');
+                    await check('$19.43', ', 33% off, $19.43 until January 31',
+                        'This price already includes the 33% discount. The offer ends January 31.',
+                        '$71.69 once through January 31');
+                    await advance('2027-02-01T05:00:00Z');
+                    await check('$29', '', '', '$79 once');
+
+                    const fallback = await browser.newPage({javaScriptEnabled: false, offline: true});
+                    await fallback.route('**/*', route => route.abort());
+                    await fallback.setContent(html);
+                    assert.equal(await fallback.locator('.lede [data-launch-price]').innerText(), '$29 once.');
+                    assert.equal(await fallback.locator('.pbox-price').innerText(), '$29 once');
+                    assert.equal(await fallback.locator('[data-bundle-price]').innerText(), '$79 once');
+                    assert.equal(await fallback.locator('[data-track="pricing-page-buy"]').innerText(), 'Buy Crisp Pro');
+                } finally {
+                    await browser.close();
+                }
+            """],
+            cwd=SITE, capture_output=True, text=True, timeout=45,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_rendered_sale_label(self):
         label = self.pricing_label()

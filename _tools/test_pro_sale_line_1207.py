@@ -38,7 +38,15 @@ class Element {
 }
 
 for (const {path, script, amount, checkout, priceSelector, amountSelector, noteSelector, noteClass} of pages) {
-  for (const [time, expected] of Object.entries(cases)) {
+  for (const [time, originalNote] of Object.entries(cases)) {
+    const pricing = path === 'pricing/index.html';
+    const offer = {textContent: require('./sale-bar.js').offer(Date.parse(time), 'crisp')};
+    const discounted = pricing && originalNote;
+    const holiday = originalNote.includes('HOLIDAY');
+    const expectedPrice = discounted ? (holiday ? '$14.50' : '$19.43') : listPrice;
+    const expected = !discounted ? originalNote : holiday
+      ? 'This price already includes the 50% discount. The offer ends December 31.'
+      : 'This price already includes the 33% discount. The offer ends January 31.';
     const where = path + ' at ' + time;
     const price = new Element('price');
     const following = new Element('p');
@@ -58,7 +66,12 @@ for (const {path, script, amount, checkout, priceSelector, amountSelector, noteS
       head: new Element('head'),
       getElementById: () => null,
       createElement: tag => new Element(tag),
+      querySelectorAll(selector) {
+        assert.ok(selector.includes(amountSelector));
+        return [amountEl];
+      },
       querySelector(selector) {
+        if (selector === '[data-sale-offer]') return offer;
         if (selector === priceSelector) return price;
         if (selector === amountSelector) return amountEl;
         if (selector === noteSelector) return note();
@@ -73,10 +86,11 @@ for (const {path, script, amount, checkout, priceSelector, amountSelector, noteS
       }
     };
     class Clock extends Date { static now() { return Date.parse(time); } }
-    const context = vm.createContext({document, Date: Clock, URL, download});
+    const context = vm.createContext({document, Date: Clock, URL, download, MutationObserver: class { observe() {} }});
     vm.runInContext(script, context, {timeout: 1000});
     vm.runInContext('ready()', Object.assign(context, {ready}), {timeout: 1000});
 
+    assert.equal(amountEl.textContent, expectedPrice, where);
     const added = siblings.filter(el => Object.hasOwn(el.attrs, 'data-pro-sale'));
     assert.equal(added.length, expected ? 1 : 0, where + ' data-pro-sale count');
     assert.equal(siblings.filter(el => el.className === noteClass).length, added.length, where + ' note count');
@@ -90,7 +104,7 @@ for (const {path, script, amount, checkout, priceSelector, amountSelector, noteS
 
     vm.runInContext(track + '\ncrispNextSteps(download, false)', context, {timeout: 1000});
     const pro = box.children.find(el => el.className === 'crisp-next-pro');
-    assert.equal(pro.textContent, 'Want full-length exports with no mark? ' + listPrice +
+    assert.equal(pro.textContent, 'Want full-length exports with no mark? ' + expectedPrice +
       ' once. ' + (expected ? expected + ' ' : '') + 'Unlock Pro', where);
   }
 }
@@ -124,7 +138,7 @@ def main():
         page("w/index.html", ".pbox-price", ".pbox-amt[data-launch-price]", ".pbox-change"),
     ]
     payload = dict(pages=pages, track=match[1], cases=CASES, listPrice=llms_txt.money(llms_txt.facts()["price"]))
-    result = subprocess.run([node, "-e", PROBE], input=json.dumps(payload), text=True)
+    result = subprocess.run([node, "-e", PROBE], input=json.dumps(payload), text=True, cwd=SITE)
     if result.returncode:
         return 1
     print(f"Pro sale lines and download boxes passed for {len(pages)} pages at all five sale instants.")

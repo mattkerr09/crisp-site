@@ -33,31 +33,50 @@ document.addEventListener("DOMContentLoaded", function () {
       starts: Date.UTC(2027, 0, 1, 5, 0, 0), ends: Date.UTC(2027, 1, 1, 4, 59, 59),
       endsText: "January 31 at midnight Eastern" }
   ];
-  var time = Date.now();
-  var sale = SALES.find(function (entry) { return time >= entry.starts && time <= entry.ends; });
-  if (sale === undefined) return;
-  var pct = Math.round(sale.bp / 100) + "%";
-  var copy = pct + " off with code " + sale.code +
-    ", applied at checkout until " + sale.endsText;
-  var homePrice = document.querySelector(".tier.pro .price");
-  var proPrice = homePrice || document.querySelector(".pbox-price");
-  var noteSelector = homePrice ? ".tier.pro .price-change" : ".pbox-change";
-  if (proPrice && document.querySelector(noteSelector) === null) {
-    var p = document.createElement("p");
-    p.className = homePrice ? "price-change" : "pbox-change";
-    p.setAttribute("data-pro-sale", "");
-    p.textContent = copy + ".";
-    proPrice.insertAdjacentElement("afterend", p);
-  }
+  var offer = document.querySelector("[data-sale-offer]");
+  var prices = document.querySelectorAll(".lede [data-launch-price], .pbox-amt[data-launch-price]");
+  var regular = Array.from(prices, function (el) { return el.textContent; });
   var bundlePrice = document.querySelector("[data-bundle-price]");
-  if (bundlePrice) {
-    var cents = [2900, 3900, 3900].reduce(function (total, price) {
-      return total + (price - Math.round(price * sale.bp / 10000));
-    }, 0);
-    if (cents < 7900) {
-      bundlePrice.textContent = "$" + (cents / 100).toFixed(2) + " once through " + sale.endsText.split(" at ")[0];
+  var bundleList = bundlePrice && bundlePrice.textContent;
+  var note;
+  var previous;
+  function render() {
+    var time = Date.now();
+    var sale = SALES.find(function (entry) { return time >= entry.starts && time <= entry.ends; });
+    var amount = offer && offer.textContent.match(/\$\d+\.\d{2}/);
+    var key = sale ? sale.code + (amount ? amount[0] : "") : "";
+    if (previous === key) return;
+    previous = key;
+    prices.forEach(function (el, i) {
+      el.textContent = sale && amount ? regular[i].replace(/\$[\d.]+/, amount[0]) : regular[i];
+    });
+    if (note) note.remove();
+    if (sale && amount) {
+      note = document.createElement("p");
+      note.className = "pbox-change";
+      note.setAttribute("data-pro-sale", "");
+      note.textContent = "This price already includes the " + Math.round(sale.bp / 100) +
+        "% discount. The offer ends " + sale.endsText.split(" at ")[0] + ".";
+      document.querySelector(".pbox-price").insertAdjacentElement("afterend", note);
+    }
+    if (bundlePrice) bundlePrice.textContent = bundleList;
+    if (sale) {
+      if (bundlePrice) {
+        var cents = [2900, 3900, 3900].reduce(function (total, price) {
+          return total + (price - Math.round(price * sale.bp / 10000));
+        }, 0);
+        if (cents < 7900) {
+          bundlePrice.textContent = "$" + (cents / 100).toFixed(2) + " once through " + sale.endsText.split(" at ")[0];
+        }
+      }
+    }
+    var confirmation = document.querySelector(".crisp-next-pro");
+    if (confirmation && typeof crispNextProText === "function") {
+      confirmation.firstChild.nodeValue = crispNextProText();
     }
   }
+  render();
+  if (offer) new MutationObserver(render).observe(offer, {childList: true});
 });
 </script>
 <!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end --><script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Crisp Video", "applicationCategory": "MultimediaApplication", "operatingSystem": "macOS, Windows", "offers": [{"@type": "Offer", "name": "Pro", "price": "29.00", "priceCurrency": "USD", "validFrom": "2026-12-06"}]}</script>
