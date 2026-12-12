@@ -654,6 +654,28 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 <script src="/sale-bar.js" data-app="crisp" defer></script>
+<script data-home-prices>
+document.addEventListener("DOMContentLoaded", function () {
+  // Follow the shared offer even when the banner is dismissed or the sale changes in an open tab.
+  var offer = document.querySelector(".hero-buy-btn [data-sale-offer]");
+  if (!offer) return;
+  var prices = document.querySelectorAll(".lede-price [data-launch-price], .tier.pro [data-launch-price], #buy [data-launch-price], #faq [data-launch-price]");
+  var previous = offer.textContent;
+  function syncPrices() {
+    var amount = offer.textContent.match(/\$\d+\.\d{2}/);
+    prices.forEach(function (price) {
+      var regular = price.dataset.fullPrice;
+      price.textContent = amount ? regular.replace(/\$[\d.]+/, amount[0]) : regular;
+    });
+    // The generated note names the code active at page load only.
+    var note = document.querySelector(".tier.pro [data-pro-sale]");
+    if (note && previous !== offer.textContent) note.remove();
+    previous = offer.textContent;
+  }
+  syncPrices();
+  new MutationObserver(syncPrices).observe(offer, {childList: true});
+});
+</script>
 </head>
 <body data-no-sale-bar>
 
@@ -714,7 +736,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" style="width:17px;height:17px"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>
         Download for Mac
       </a>
-      <a class="btn hero-buy-btn" data-crisp-checkout data-track="hero-buy-btn" href="https://crispvideo.app/buy/crisp?src=home-hero-btn" rel="nofollow">Buy Crisp Pro, $29 once<span data-sale-offer hidden></span></a>
+      <a class="btn hero-buy-btn" data-crisp-checkout data-track="hero-buy-btn" href="https://crispvideo.app/buy/crisp?src=home-hero-btn" rel="nofollow">Buy Crisp Pro<span data-sale-bar>, $29 once</span><span data-sale-offer hidden></span></a>
       <a class="btn btn-ghost" href="#ba4">See a phone clip restored</a>
     </div>
     <p class="hero-proof">Free download, about 107 MB, no email or account. Real exports, not previews. 30-day refund on Pro.</p>

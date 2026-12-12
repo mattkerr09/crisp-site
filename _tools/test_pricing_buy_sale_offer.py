@@ -38,7 +38,7 @@ class PricingBuySaleOffer(unittest.TestCase):
                     if "Buy Crisp Pro" in label:
                         self.assertNotIn("data-sale-offer", label)
         home = (SITE / "index.html").read_text(encoding="utf-8")
-        self.assertEqual(home.count("data-sale-offer"), 1)
+        self.assertEqual(sum("data-sale-offer" in node.attrs for node in Document(home).root.walk()), 1)
 
     def test_rendered_sale_label(self):
         label = self.pricing_label()

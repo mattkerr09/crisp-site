@@ -194,7 +194,7 @@ def main():
             hero_buy_link = (
                 b'<a class="btn hero-buy-btn" data-crisp-checkout data-track="hero-buy-btn" '
                 b'href="https://crispvideo.app/buy/crisp?src=home-hero-btn" rel="nofollow">'
-                b'Buy Crisp Pro, $29 once<span data-sale-offer hidden></span></a>'
+                b'Buy Crisp Pro<span data-sale-bar>, $29 once</span><span data-sale-offer hidden></span></a>'
             )
             assert current_links.count(hero_buy_link) == 1, f"{path}: expected one hero Buy link"
             current_links.remove(hero_buy_link)

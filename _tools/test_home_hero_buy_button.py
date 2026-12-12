@@ -35,7 +35,7 @@ class HomeHeroBuyButton(unittest.TestCase):
         self.assertIsNotNone(classes)
         self.assertIn("btn", classes[1].split())
         self.assertNotIn("btn-ghost", classes[1].split())
-        self.assertEqual(label, 'Buy Crisp Pro, $29 once<span data-sale-offer hidden></span>')
+        self.assertEqual(label, 'Buy Crisp Pro<span data-sale-bar>, $29 once</span><span data-sale-offer hidden></span>')
         self.assertNotRegex(attrs + label, r"\b(?:HOLIDAY|NEWYEAR|off)\b|\u2014|&mdash;")
         self.assertEqual(page.count(OLD_LINK), 1)
 
@@ -75,6 +75,54 @@ class HomeHeroBuyButton(unittest.TestCase):
                 vm.runInNewContext(script, { document, URL });
                 assert.deepEqual(links.map(link => link.href), original);
             """, HREF],
+            cwd=SITE, capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_visible_prices_follow_the_offer_even_with_the_bar_dismissed(self):
+        result = subprocess.run(
+            ["node", "-e", r"""
+                const assert = require('node:assert/strict');
+                const page = require('node:fs').readFileSync('index.html', 'utf8');
+                const { mount, SALES } = require('./sale-bar.js');
+                const script = page.match(/<script data-home-prices>([\s\S]*?)<\/script>/)[1];
+                const fallback = { style: {}, textContent: page.match(/<span data-sale-bar>([^<]+)/)[1] };
+                const offer = { hidden: true, textContent: '' };
+                const prices = ['$29 once.', '$29'].map(fullPrice => ({dataset: {fullPrice}}));
+                let tick, sync, now = SALES[0].starts - 1;
+                const doc = {
+                    currentScript: { getAttribute: () => 'crisp' },
+                    addEventListener(event, ready) { ready(); },
+                    querySelector(s) { return s === '.hero-buy-btn [data-sale-offer]' ? offer : null; },
+                    querySelectorAll(s) {
+                        if (s === '[data-sale-bar]') return [fallback];
+                        if (s === '[data-sale-offer]') return [offer];
+                        assert.ok(s.includes('.lede-price [data-launch-price]'));
+                        return prices;
+                    },
+                };
+                Date.now = () => now;
+                mount({document: doc, sessionStorage: {getItem: () => '1'},
+                       setInterval(fn) { tick = fn; }});
+                class MutationObserver {
+                    constructor(fn) { sync = fn; }
+                    observe(node, options) { assert.equal(node, offer); assert.ok(options.childList); }
+                }
+                require('node:vm').runInNewContext(script, {document: doc, MutationObserver});
+                function check(expected, amount) {
+                    const suffix = (fallback.style.display === 'none' ? '' : fallback.textContent)
+                        + (offer.hidden ? '' : offer.textContent);
+                    assert.equal('Buy Crisp Pro' + suffix, expected);
+                    assert.deepEqual(prices.map(p => p.textContent), [amount + ' once.', amount]);
+                }
+                check('Buy Crisp Pro, $29 once', '$29');
+                now = SALES[0].starts; tick(); sync();
+                check('Buy Crisp Pro, 50% off, $14.50 until December 31', '$14.50');
+                now = SALES[1].starts; tick(); sync();
+                check('Buy Crisp Pro, 33% off, $19.43 until January 31', '$19.43');
+                now = SALES[1].ends + 1; tick(); sync();
+                check('Buy Crisp Pro, $29 once', '$29');
+            """],
             cwd=SITE, capture_output=True, text=True,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
