@@ -79,51 +79,71 @@ class HomeHeroBuyButton(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 
-    def test_visible_prices_follow_the_offer_even_with_the_bar_dismissed(self):
+    def test_visible_prices_and_download_note_follow_the_offer(self):
         result = subprocess.run(
-            ["node", "-e", r"""
-                const assert = require('node:assert/strict');
-                const page = require('node:fs').readFileSync('index.html', 'utf8');
-                const { mount, SALES } = require('./sale-bar.js');
-                const script = page.match(/<script data-home-prices>([\s\S]*?)<\/script>/)[1];
-                const fallback = { style: {}, textContent: page.match(/<span data-sale-bar>([^<]+)/)[1] };
-                const offer = { hidden: true, textContent: '' };
-                const prices = ['$29 once.', '$29'].map(fullPrice => ({dataset: {fullPrice}}));
-                let tick, sync, now = SALES[0].starts - 1;
-                const doc = {
-                    currentScript: { getAttribute: () => 'crisp' },
-                    addEventListener(event, ready) { ready(); },
-                    querySelector(s) { return s === '.hero-buy-btn [data-sale-offer]' ? offer : null; },
-                    querySelectorAll(s) {
-                        if (s === '[data-sale-bar]') return [fallback];
-                        if (s === '[data-sale-offer]') return [offer];
-                        assert.ok(s.includes('.lede-price [data-launch-price]'));
-                        return prices;
-                    },
-                };
-                Date.now = () => now;
-                mount({document: doc, sessionStorage: {getItem: () => '1'},
-                       setInterval(fn) { tick = fn; }});
-                class MutationObserver {
-                    constructor(fn) { sync = fn; }
-                    observe(node, options) { assert.equal(node, offer); assert.ok(options.childList); }
+            ["node", "--input-type=module", "-e", r"""
+                import assert from 'node:assert/strict';
+                import {readFileSync} from 'node:fs';
+                import {chromium} from '../scripts/quiet_playwright.mjs';
+                import sales from './sale-bar.js';
+                const [holiday, january] = sales.SALES;
+                // Render the real home markup and price scripts without downloads or analytics.
+                const html = readFileSync('index.html', 'utf8').replace(
+                    /<script\b([^>]*)>[\s\S]*?<\/script>/g, (tag, attrs) => {
+                        if (/data-(bundle-sale|home-prices)/.test(attrs)) return tag;
+                        const src = attrs.match(/src="\/(sale-bar\.js|track\.js)"/);
+                        if (!src) return '';
+                        return tag.replace('/' + src[1],
+                            'data:text/javascript;base64,' + readFileSync(src[1]).toString('base64'));
+                    });
+                const browser = await chromium.launch();
+                try {
+                    const page = await browser.newPage({offline: true});
+                    await page.route('**/*', route => route.abort());
+                    await page.clock.install();
+                    await page.evaluate(time => {
+                        window.saleTime = time;
+                        Date.now = () => window.saleTime;
+                    }, holiday.starts);
+                    await page.setContent(html);
+                    const card = page.locator('.tier.pro .price');
+                    const note = page.locator('.tier.pro .price + [data-pro-sale]');
+                    const confirmation = page.locator('.crisp-next-pro');
+                    const check = async (price, copy, label) => {
+                        assert.equal(await page.locator('.hero-buy-btn').innerText(), label);
+                        assert.equal(await page.locator('.lede-price [data-launch-price]').innerText(), price + ' once.');
+                        assert.equal(await card.innerText(), price + ' once');
+                        assert.equal(await note.count(), copy ? 1 : 0);
+                        if (copy) assert.equal(await note.innerText(), copy);
+                        assert.equal(await confirmation.textContent(),
+                            'Want full-length exports with no mark? ' + price + ' once. ' +
+                            (copy ? copy + ' ' : '') + 'Unlock Pro');
+                    };
+                    const advance = async time => {
+                        await page.evaluate(t => { window.saleTime = t; }, time);
+                        await page.clock.fastForward(30000);
+                    };
+                    for (const win of [false, true]) {
+                        await page.evaluate(win => crispNextSteps(document.querySelector(
+                            win ? '[data-track="hero-windows"]' : '[data-track="hero"]'), win), win);
+                        await check('$14.50', 'This price already includes the 50% discount. The offer ends December 31.',
+                            'Buy Crisp Pro, 50% off, $14.50 until December 31');
+                        assert.equal(await confirmation.locator('a').getAttribute('href'),
+                            'https://crispvideo.app/buy/crisp?src=cd-20261205-crisp-next' + (win ? '-win' : ''));
+                    }
+                    await page.locator('.kc-sale [aria-label="Hide the sale bar"]').click();
+                    await advance(holiday.ends + 1);
+                    await check('$29', '', 'Buy Crisp Pro, $29 once');
+                    await advance(january.starts);
+                    await check('$19.43', 'This price already includes the 33% discount. The offer ends January 31.',
+                        'Buy Crisp Pro, 33% off, $19.43 until January 31');
+                    await advance(january.ends + 1);
+                    await check('$29', '', 'Buy Crisp Pro, $29 once');
+                } finally {
+                    await browser.close();
                 }
-                require('node:vm').runInNewContext(script, {document: doc, MutationObserver});
-                function check(expected, amount) {
-                    const suffix = (fallback.style.display === 'none' ? '' : fallback.textContent)
-                        + (offer.hidden ? '' : offer.textContent);
-                    assert.equal('Buy Crisp Pro' + suffix, expected);
-                    assert.deepEqual(prices.map(p => p.textContent), [amount + ' once.', amount]);
-                }
-                check('Buy Crisp Pro, $29 once', '$29');
-                now = SALES[0].starts; tick(); sync();
-                check('Buy Crisp Pro, 50% off, $14.50 until December 31', '$14.50');
-                now = SALES[1].starts; tick(); sync();
-                check('Buy Crisp Pro, 33% off, $19.43 until January 31', '$19.43');
-                now = SALES[1].ends + 1; tick(); sync();
-                check('Buy Crisp Pro, $29 once', '$29');
             """],
-            cwd=SITE, capture_output=True, text=True,
+            cwd=SITE, capture_output=True, text=True, timeout=45,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 

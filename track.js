@@ -123,6 +123,19 @@ document.addEventListener("click", function (e) {
 /* send-mac-link:end */
 
 /* next-steps:begin */
+function crispNextProText() {
+  var amount = document.querySelector('.pbox-amt[data-launch-price]');
+  var change = document.querySelector('.pbox-change');
+  if (!amount) {
+    amount = document.querySelector('.tier.pro .price [data-launch-price]');
+    change = document.querySelector('.tier.pro .price-change');
+  }
+  var price = amount ? amount.textContent.trim() : '';
+  var note = change ? change.textContent.trim() : '';
+  return 'Want full-length exports with no mark? ' +
+    (price ? price + ' once. ' + (note ? note + ' ' : '') : 'Pro is paid once. ');
+}
+
 function crispNextSteps(a, win) {
   var root = document.documentElement;
   if (!/^en\b/i.test(root.lang || 'en') || root.classList.contains('handheld')) return;
@@ -162,18 +175,9 @@ function crispNextSteps(a, win) {
   box.appendChild(ol);
   var checkout = document.querySelector('a[href*="//crispvideo.app/buy/crisp"]');
   if (checkout) {
-    var amount = document.querySelector('.pbox-amt[data-launch-price]');
-    var change = document.querySelector('.pbox-change');
-    if (!amount) {
-      amount = document.querySelector('.tier.pro .price [data-launch-price]');
-      change = document.querySelector('.tier.pro .price-change');
-    }
-    var price = amount ? amount.textContent.trim() : '';
-    var note = change ? change.textContent.trim() : '';
     var pro = document.createElement('p');
     pro.className = 'crisp-next-pro';
-    pro.textContent = 'Want full-length exports with no mark? ' +
-      (price ? price + ' once. ' + (note ? note + ' ' : '') : 'Pro is paid once. ');
+    pro.textContent = crispNextProText();
     var buy = document.createElement('a');
     var src = win ? 'src=cd-20261205-crisp-next-win' : 'src=cd-20261205-crisp-next';
     buy.href = new URL('/buy/crisp?' + src, checkout.href).href;

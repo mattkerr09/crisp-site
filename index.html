@@ -660,17 +660,36 @@ document.addEventListener("DOMContentLoaded", function () {
   var offer = document.querySelector(".hero-buy-btn [data-sale-offer]");
   if (!offer) return;
   var prices = document.querySelectorAll(".lede-price [data-launch-price], .tier.pro [data-launch-price], #buy [data-launch-price], #faq [data-launch-price]");
-  var previous = offer.textContent;
+  var card = document.querySelector(".tier.pro .price");
+  var previous;
   function syncPrices() {
+    if (previous === offer.textContent) return;
+    previous = offer.textContent;
     var amount = offer.textContent.match(/\$\d+\.\d{2}/);
     prices.forEach(function (price) {
       var regular = price.dataset.fullPrice;
       price.textContent = amount ? regular.replace(/\$[\d.]+/, amount[0]) : regular;
     });
-    // The generated note names the code active at page load only.
+    // The generated checkout note describes the list price. Replace it alongside the sale price.
     var note = document.querySelector(".tier.pro [data-pro-sale]");
-    if (note && previous !== offer.textContent) note.remove();
-    previous = offer.textContent;
+    if (amount && card) {
+      if (!note) {
+        note = document.createElement("p");
+        note.className = "price-change";
+        note.setAttribute("data-pro-sale", "");
+        card.insertAdjacentElement("afterend", note);
+      }
+      var percent = offer.textContent.match(/\d+%/);
+      var end = offer.textContent.split(" until ")[1];
+      note.textContent = "This price already includes the " + (percent ? percent[0] + " " : "") +
+        "discount." + (end ? " The offer ends " + end + "." : "");
+    } else if (note) {
+      note.remove();
+    }
+    var confirmation = document.querySelector(".crisp-next-pro");
+    if (confirmation && typeof crispNextProText === "function") {
+      confirmation.firstChild.nodeValue = crispNextProText();
+    }
   }
   syncPrices();
   new MutationObserver(syncPrices).observe(offer, {childList: true});
