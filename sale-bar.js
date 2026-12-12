@@ -88,7 +88,8 @@
     }
 
     function render() {
-      var st = state(Date.now(), app);
+      var now = Date.now();
+      var st = state(now, app);
       var text = offerText(st);
       var offers = doc.querySelectorAll("[data-sale-offer]");
       for (var i = 0; i < offers.length; i++) {
@@ -97,7 +98,12 @@
       }
       if (bar) { bar.parentNode && bar.parentNode.removeChild(bar); bar = null; }
       ownBars(!st);
-      if (!st) { if (timer) { win.clearInterval(timer); timer = null; } return; }
+      if (!st) {
+        // The clock can tick in the gap between promotions. Wake for the next one.
+        var pending = !NOT_ON_SALE[app] && SALES.some(function (sale) { return sale.starts > now; });
+        if (!pending && timer !== null) { win.clearInterval(timer); timer = null; }
+        return;
+      }
       try { if (win.sessionStorage.getItem(hiddenKey(st.code))) { return; } } catch (e) {}
 
       bar = css(doc.createElement("div"), {
@@ -160,8 +166,11 @@
     }
 
     if (!app || !APPS[app]) { return; }
-    if (doc.readyState === "loading") { doc.addEventListener("DOMContentLoaded", render); } else { render(); }
-    timer = win.setInterval(tick, 30000);
+    function start() {
+      timer = win.setInterval(tick, 30000);
+      render();
+    }
+    if (doc.readyState === "loading") { doc.addEventListener("DOMContentLoaded", start); } else { start(); }
   }
 
   return { SALES: SALES, APPS: APPS, OPENS: OPENS, NOT_ON_SALE: NOT_ON_SALE, state: state, leftText: leftText, priceWith: priceWith, money: money, mount: mount,
