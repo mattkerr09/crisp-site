@@ -99,7 +99,6 @@
       if (bar) { bar.parentNode && bar.parentNode.removeChild(bar); bar = null; }
       ownBars(!st);
       if (!st) {
-        // The clock can tick in the gap between promotions. Wake for the next one.
         var pending = !NOT_ON_SALE[app] && SALES.some(function (sale) { return sale.starts > now; });
         if (!pending && timer !== null) { win.clearInterval(timer); timer = null; }
         return;

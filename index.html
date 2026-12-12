@@ -656,7 +656,6 @@ document.addEventListener("DOMContentLoaded", function () {
 <script src="/sale-bar.js" data-app="crisp" defer></script>
 <script data-home-prices>
 document.addEventListener("DOMContentLoaded", function () {
-  // Follow the shared offer even when the banner is dismissed or the sale changes in an open tab.
   var offer = document.querySelector(".hero-buy-btn [data-sale-offer]");
   if (!offer) return;
   var prices = document.querySelectorAll(".lede-price [data-launch-price], .tier.pro [data-launch-price], #buy [data-launch-price], #faq [data-launch-price]");
@@ -670,7 +669,6 @@ document.addEventListener("DOMContentLoaded", function () {
       var regular = price.dataset.fullPrice;
       price.textContent = amount ? regular.replace(/\$[\d.]+/, amount[0]) : regular;
     });
-    // The generated checkout note describes the list price. Replace it alongside the sale price.
     var note = document.querySelector(".tier.pro [data-pro-sale]");
     if (amount && card) {
       if (!note) {
