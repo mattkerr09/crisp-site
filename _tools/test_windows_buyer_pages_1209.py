@@ -8,6 +8,7 @@ import unittest
 from xml.etree import ElementTree
 
 sys.dont_write_bytecode = True
+from llms_txt import dl_win_url
 from schema_matches_page import text_of
 
 SITE = Path(__file__).resolve().parents[1]
@@ -106,6 +107,16 @@ class WindowsBuyerPages(unittest.TestCase):
                 self.assertIn("Windows", text_of(first[2]))
                 self.assertTrue(any(href.endswith("/Crisp.dmg") for href, _ in LINK_WITH_TEXT.findall(page)),
                                 "Missing Mac download link")
+
+    def test_windows_downloads_match_current_installer(self):
+        for route in ROUTES:
+            with self.subTest(route=route):
+                page = route.strip("/").replace("/", "-")
+                expected = [dl_win_url(page + suffix) for suffix in
+                            ("-windows", "-pbox-top-windows", "-pbox-end-windows")]
+                links = [unescape(href) for href, _ in LINK_WITH_TEXT.findall(self.pages[route])
+                         if href.endswith(".exe")]
+                self.assertCountEqual(links, expected)
 
     def test_no_em_or_en_dash(self):
         for route in ROUTES:

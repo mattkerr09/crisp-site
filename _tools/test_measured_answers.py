@@ -5,6 +5,7 @@ Published source copy is checked against the job's base commit too, so adding a
 number to an answer cannot make that number its own evidence.
 """
 from datetime import date, datetime
+from difflib import SequenceMatcher
 from html.parser import HTMLParser
 from pathlib import Path
 import re
@@ -197,6 +198,30 @@ def without_update_dates(source):
         lambda m: re.sub(r"(last updated )" + DATE_TEXT, r"\1DATE", m[0]), source)
 
 
+def reviewed_december_edits(test, name, approved):
+    # Only the changed lines of the four merged Max hold edits (635f493d,
+    # e8e111f9, 8562cb34, b79c7089). Keep all other bytes from the old review.
+    before = "c4d40ff358baee94ec3e1d5e6befee6f1bf0001c"
+    after = "b79c7089b88f4541b1f1e6cead277a0169d3506e"
+    old, new = (without_update_dates(git("show", f"{rev}:{name}")).splitlines(keepends=True)
+                for rev in (before, after))
+    for kind, i, j, k, end in SequenceMatcher(None, old, new, autojunk=False).get_opcodes():
+        if kind == "equal":
+            continue
+        original = "".join(old[i:j])
+        test.assertEqual(approved.count(original), 1, f"{name}: expected one Max edit at line {i + 1}")
+        approved = approved.replace(original, "".join(new[k:end]), 1)
+
+    # Windows release 9c730cb9. Pin both the destination and visible version in each box.
+    for original, replacement in (
+        ("Crisp-1.0.2193-x64-setup.exe", "Crisp-1.0.2332-x64-setup.exe"),
+        ("Download Crisp 1.0.2193 for Windows", "Download Crisp 1.0.2332 for Windows"),
+    ):
+        test.assertEqual(approved.count(original), 2, f"{name}: expected two copies of {original}")
+        approved = approved.replace(original, replacement)
+    return approved
+
+
 def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls=False):
     approved = git("show", f"{REVIEWED}:{name}")
     # Later reviewed edits, applied to the reviewed page: each must land exactly once.
@@ -220,7 +245,7 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls
             approved = approved.replace(f'{old} once.', f'{new} once.')
             approved = approved.replace(f'one-time purchase for Mac at {old}.', f'one-time purchase for Mac at {new}.')
     if current_urls:
-        # Update only the URL pins on the historical copy. Keep comparing all page markup.
+        approved = reviewed_december_edits(test, name, approved)
         approved = approved.replace('"https://crispvideo.app/og.png?v=20261102"',
                                     '"https://crispvideo.app/og.png?v=20261206"')
         for route in (BUY, DOWNLOAD):

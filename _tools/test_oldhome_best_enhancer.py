@@ -88,17 +88,18 @@ class OldHomeAndEnhancer(unittest.TestCase):
         self.assertIn('in Enhance', items[2])
 
         # Read the shipped preset notes from app history. Never use current price copy from these old notes.
-        commits = subprocess.run(['git', 'log', '-10', '--format=%H', '--', '.last_release_notes'],
-                                 cwd=app, check=True, capture_output=True, text=True).stdout.splitlines()
-        notes = [subprocess.run(['git', 'show', f'{sha}:.last_release_notes'], cwd=app,
-                                check=True, capture_output=True, text=True).stdout for sha in commits]
-        note = next(n for n in notes if 'uses Auto\'s picture fixes and turns down tape hiss' in n)
+        # Pin the release that introduced this wording. Later releases push it out of a short log.
+        release = "4397cabd6036e8a86f8d87f7548f91538308d634"
+        note = subprocess.run(["git", "show", f"{release}:.last_release_notes"], cwd=app,
+                              check=True, capture_output=True, text=True).stdout
         quote = "uses Auto's picture fixes and turns down tape hiss"
+        self.assertEqual(note.splitlines()[0], "1.0.2083")
+        self.assertIn(quote, note)
         self.assertIn(quote, quoted)
         self.assertIn(note.splitlines()[0], items[1])
         self.assertIn('id="faces"', self.family)
         self.assertIn('/ww2-face-crop.jpg', self.family)
-        self.assertIn('stubble the film recorded is', text_of(self.family))
+        self.assertIn('In the right-hand crop, the eye is sharper and most of the stubble is gone.', text_of(self.family))
         # Both merge stubs must still canonicalise to this page.
         for rel in ('best/way-to-restore-old-home-videos/index.html',
                     'how-to/restore-old-home-videos-mac/index.html'):
