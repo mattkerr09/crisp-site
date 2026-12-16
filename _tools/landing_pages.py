@@ -412,6 +412,7 @@ WIN_FINE = re.compile(r"<!-- windows-fine:begin -->.*?<!-- windows-fine:end -->"
 # the "Get Crisp" step further down offered only the Mac download, so a PC visitor who scrolled, or a PC buyer sent there
 # from the thank-you page, found no installer (Windows buy-path audit, 2026-11-08)
 WIN_STEP = re.compile(r"<!-- windows-step:begin -->.*?<!-- windows-step:end -->", re.S)
+FREE_DOWNLOADS = re.compile(r"(?m)^( *)<!-- free-downloads:begin -->.*?^\1<!-- free-downloads:end -->", re.S)
 HOME_TIER_LISTS = {"Free": "free-list", "Pro adds": "pro-list"}
 
 
@@ -450,6 +451,24 @@ def home_price_change(source: str, f: dict) -> str:
 def home(s: str) -> str:
     for rx, name in ((WIN_HOME, "windows-download"), (WIN_HERO, "windows-hero"), (WIN_FINE, "windows-fine"), (WIN_STEP, "windows-step")):
         assert rx.search(s), f"index.html: the {name} markers are gone"
+    src = "home-pricing-free"
+    windows_url = llms_txt.dl_win_url(f"{src}-windows")
+    if not windows_url:
+        raise SystemExit("landing_pages: the home Free card needs a valid updater-windows.json")
+    mac_req = llms_txt.one(
+        r'<p class="hero-req"><span class="mac-only req-desk">([^<]+)</span>',
+        s, "the home hero Mac requirement",
+    )
+    downloads = (
+        '<!-- free-downloads:begin -->\n'
+        f'<a class="btn btn-ghost" data-track="pricing-free" href="{llms_txt.dl_url(src)}" rel="nofollow">Download free for Mac</a>\n'
+        f'<a class="btn win-btn" data-track="pricing-free-windows" href="{windows_url}" rel="nofollow">Download free for Windows</a>\n'
+        f'<p class="pricing-fine">{mac_req}</p>\n'
+        f'<p class="pricing-fine">Needs {llms_txt.WIN_REQ}. {llms_txt.WIN_AI}.</p>\n'
+        '<!-- free-downloads:end -->'
+    )
+    s, count = FREE_DOWNLOADS.subn(lambda m: indent(downloads, m[1]), s)
+    assert count == 1, f"index.html: expected one marked free-downloads block, found {count}"
     f = llms_txt.facts()
     cap = f["cap"]
     if not llms_txt.founding_live(bundle_facts()):

@@ -203,6 +203,15 @@ def main():
             )
             assert current_links.count(hero_buy_link) == 1, f"{path}: expected one hero Buy link"
             current_links.remove(hero_buy_link)
+            free, = (i for i, link in enumerate(base_links) if b'data-track="pricing-free"' in link)
+            base_links[free:free + 1] = [
+                b'<a class="btn btn-ghost" data-track="pricing-free" '
+                b'href="https://crispvideo.app/dl/crisp?src=home-pricing-free&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" '
+                b'rel="nofollow">Download free for Mac</a>',
+                b'<a class="btn win-btn" data-track="pricing-free-windows" '
+                b'href="https://crispvideo.app/dl/crisp?src=home-pricing-free-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-VERSION-x64-setup.exe" '
+                b'rel="nofollow">Download free for Windows</a>',
+            ]
         else:
             index, = (i for i, link in enumerate(base_links) if b'data-track="pricing-page-buy"' in link)
             base_links[index] = base_links[index].replace(

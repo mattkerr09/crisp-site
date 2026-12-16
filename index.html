@@ -499,6 +499,7 @@ h2.sub-label{margin:0;}
 .win .win-only{display:inline;}
 .win .mac-only{display:none;}
 .win .win-btn{display:inline-flex;}
+.tier .btn.win-btn,.handheld .tier .btn[href*="crispvideo.app/dl/crisp"]{display:inline-flex;}
 .win .hero-say .cta .btn-primary:not(.win-btn){background:rgba(255,255,255,.03);color:var(--white);border-color:var(--hair-lit);box-shadow:none;}
 .win .hero-say .cta .btn-primary:not(.win-btn):hover{background:rgba(255,255,255,.07);box-shadow:none;}
 .win .hero .win-link,.win .hero .fine,.win .hero .oldmac{display:none;}   
@@ -829,7 +830,12 @@ document.addEventListener("DOMContentLoaded", function () {
           <li>4K AI upscaling &amp; restore</li>
           <li>Auto-montage &amp; music mode</li>
         </ul>
-        <a class="btn btn-ghost" data-track="pricing-free" href="https://crispvideo.app/dl/crisp?src=home-pricing-free&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Download free</a>
+        <!-- free-downloads:begin -->
+        <a class="btn btn-ghost" data-track="pricing-free" href="https://crispvideo.app/dl/crisp?src=home-pricing-free&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Download free for Mac</a>
+        <a class="btn win-btn" data-track="pricing-free-windows" href="https://crispvideo.app/dl/crisp?src=home-pricing-free-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2332-x64-setup.exe" rel="nofollow">Download free for Windows</a>
+        <p class="pricing-fine">Needs a Mac with Apple silicon (M1 or later) and macOS 14 or later.</p>
+        <p class="pricing-fine">Needs Windows 10 or 11, 64-bit. AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</p>
+        <!-- free-downloads:end -->
       </div>
       <div class="tier pro rv d2">
         <div class="name">Crisp Pro</div><div class="price grad-price"><span data-launch-price data-full-price="$29">$29</span> <small>once</small></div>

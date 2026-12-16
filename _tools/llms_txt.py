@@ -510,12 +510,15 @@ WIN_AI = f"AI upscaling needs {WIN_GPU} ({WIN_GPU_NOTE}); on other PCs Crisp mak
 def windows() -> "dict | None":
     try:
         m = json.loads((SITE / "updater-windows.json").read_text())
+        version = m["version"]
         url = m["platforms"]["windows-x86_64"]["url"]
     except (OSError, ValueError, KeyError, TypeError):
         return None
-    if not re.fullmatch(r"https://github\.com/mattkerr09/crisp-site/releases/download/v1/Crisp-[\d.]+-x64-setup\.exe", url):
+    if not isinstance(version, str) or not re.fullmatch(r"[0-9]+(?:\.[0-9]+)+", version):
         return None
-    return {"version": m["version"], "url": url}
+    if url != f"https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-{version}-x64-setup.exe":
+        return None
+    return {"version": version, "url": url}
 
 
 def dl_win_url(src: str) -> str:
