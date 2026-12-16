@@ -604,6 +604,12 @@ h2.sub-label{margin:0;}
   font-weight:600;text-align:center;text-decoration:none;overflow-wrap:anywhere;}
 .hero-say .cta .btn.hero-buy-btn:hover{background:#44376e;}
 .hero-buy-btn:focus-visible{outline:2px solid var(--violet);outline-offset:2px;}
+.buy-note{margin:.7rem 0 0;font-size:.9rem;line-height:1.5;color:var(--ice);}
+.buy-note+.buy-note{margin-top:.3rem;color:var(--grey);}
+.jobs{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.7rem 1rem;margin:2.4rem auto 0;}
+.jobs-say{margin:0;font-size:1rem;line-height:1.5;color:var(--ice);}
+.jobs .btn{min-height:44px;}
+.handheld .hero-say>.buy-note{order:5;}
 @media (min-width:1200px){
   .hero-say .cta{display:grid;grid-template-columns:max-content minmax(0,auto);align-items:center;}
   .win .hero-say .cta{grid-template-columns:repeat(2,max-content);}
@@ -614,6 +620,7 @@ h2.sub-label{margin:0;}
   :root:not(.handheld) .hero-say .cta>.hero-buy-btn{margin-top:.8rem;}
   .win .hero-say .cta>.hero-buy-btn{order:2;}
   .handheld .hero-say>.cta{order:4;}
+  .handheld .hero-say>.buy-note{order:4;}
   .handheld .hero-head>.demo{order:5;}
 }
 
@@ -709,8 +716,9 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
         Download for Mac
       </a>
       <a class="btn hero-buy-btn" data-crisp-checkout data-track="hero-buy-btn" href="https://crispvideo.app/buy/crisp?src=home-hero-btn" rel="nofollow">Buy Crisp Pro<span data-sale-bar hidden>, $29 once</span><span data-sale-offer>, 50% off, $14.50 until December 31</span></a>
-      <a class="btn btn-ghost" href="#ba4">See a phone clip restored</a>
     </div>
+    <p class="buy-note">Your license key arrives by email right after you pay. 30-day refund. Up to 3 computers.</p>
+    <p class="buy-note">Just bought one of our apps? Its thank-you page shows an owner code for your second, good for 60 days. During a sale you pay whichever price is lower.</p>
     <p class="hero-proof">Free download, about 107 MB, no email or account. Real exports, not previews. 30-day refund on Pro.</p>
     <p class="hero-req"><span class="mac-only req-desk">Needs a Mac with Apple silicon (M1 or later) and macOS 14 or later.</span><span class="win-only">Needs Windows 10 or 11, 64-bit. AI upscaling needs graphics that support Vulkan; other PCs get a standard upscale, not AI.</span><span class="req-phone">Runs on a Mac with Apple silicon and macOS 14 or later, or on Windows 10 or 11, 64-bit.</span></p>
     <p class="fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark ·
@@ -730,6 +738,11 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
       <p class="oldmac-msg" role="status" aria-live="polite"></p>
     </form>
       </div>
+    </div>
+    <div class="jobs">
+      <p class="jobs-say">What are you restoring?</p>
+      <a class="btn btn-ghost" data-job="family" href="/how-to/restore-old-home-videos-mac/">Old family videos</a>
+      <a class="btn btn-ghost" data-job="phone" href="#ba4">Phone clips</a>
     </div>
     <div class="trust">
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M20 6 9 17l-5-5"/></svg> 100% offline</span>
@@ -1760,7 +1773,7 @@ var CRISP_BUY_VIA = "https://crispvideo.app/buy/crisp";
   vs.forEach(function (v) { io.observe(v); });
 })();</script>
 <script src="/assistant.js" defer></script>
-<script src="/track.js?v=c67d43e4" defer></script>
+<script src="/track.js?v=bfde707a" defer></script>
 
 
 <script src="/notify.js" defer></script>

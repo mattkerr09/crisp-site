@@ -22,6 +22,10 @@ BASE = "2597fe4c9629005365d91f76e3dd709076458fe9"
 MASTER = Path("/Users/matthewkerr/ops/kit/sale-bar/sale-bar.js")
 PAGES = {"index.html": "crisp-home", "pricing/index.html": "crisp-pricing"}
 LINK = re.compile(rb"<a\b[^>]*>.*?</a>|<link\b[^>]*>", re.I | re.S)
+HERO_LEVERS = (  # the 2026-12-16 home levers: the two job buttons are new and the phone-clip link left the first button row; no other link may change
+    re.compile(rb'<a class="btn btn-ghost" data-job="(?:family|phone)" href="[^"]*">[^<]*</a>\s*'),
+    re.compile(rb'<a class="btn btn-ghost" href="#ba4">See a phone clip restored</a>\s*'),
+)
 SCHEMA = re.compile(rb'<script\b[^>]*type="application/ld\+json"[^>]*>.*?</script>', re.I | re.S)
 VERSION = re.compile(rb'("softwareVersion"\s*:\s*")[^"]*(")')  # every release rewrites this one field; the bundle commit never touches it
 PER_RELEASE = (  # a ship or any page edit rewrites these too (the DMG size, the day the page was last changed); the bundle commit never touches them
@@ -174,6 +178,8 @@ def main():
         base = subprocess.check_output(["git", "show", f"{BASE}:{path}"], cwd=SITE, text=True)
         tag = f'/buy/bundle?src={src}"'.encode("utf-8")
         current, approved = (offer.mask(text).encode() for text in (source, base))
+        for lever in HERO_LEVERS:
+            current, approved = lever.sub(b"", current), lever.sub(b"", approved)
         assert links(current, tag)[0] == links(approved, tag)[0], f"{path}: link markup changed"
         assert schema(current, path) == schema(approved, path), f"{path}: JSON-LD changed"
         if path == 'index.html':

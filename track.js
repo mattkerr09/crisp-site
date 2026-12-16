@@ -4,6 +4,11 @@ window.plausible = window.plausible || function () { (window.plausible.q = windo
     if (e.defaultPrevented || (e.type === "auxclick" && e.button !== 1)) return;
     var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
     if (!a) return;
+    var job = a.getAttribute("data-job");
+    if (job) {
+      if (e.type === "click") window.plausible("Job", { props: { job: job } });
+      return;
+    }
     var href = a.getAttribute("href") || "";
     var tracked = a.getAttribute("data-track");
     var goal;
