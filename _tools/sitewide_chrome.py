@@ -15,11 +15,11 @@ stated in one place — EXCEPT /thank-you/ (a buyer who has just paid must not b
 that canonicalise to another URL (merge stubs). Experiment arms get it too: identical site-wide chrome on
 treatment and control does not bias the read.
 
-Idempotent: run it after adding or regenerating pages and it only adds what is missing. new_pages.py carries
-both in its template, and tests/test_every_page_carries_the_sitewide_chrome.py fails any page without them.
+Run after adding or regenerating pages, or changing track.js or sale-bar.js.
+It refreshes the script URLs in place and leaves current pages alone.
 
     python3 _tools/sitewide_chrome.py          # apply
-    python3 _tools/sitewide_chrome.py --check  # exit 1 if any page is missing either
+    python3 _tools/sitewide_chrome.py --check  # exit 1 for missing or stale chrome
 """
 from __future__ import annotations
 
@@ -51,7 +51,17 @@ HOME_SIBLING = re.compile(r'  <div class="wrap foot foot-sibling">\n.*?\n  </div
 
 
 #: Plausible custom events ("Download" on every Crisp.dmg link, "Buy" on every checkout link) — first-party
-TRACK = '<script src="/track.js" defer></script>'
+TRACK_FILE = SITE / "track.js"
+TRACK_RE = re.compile(r'<script src="/track\.js(?:\?v=[0-9a-f]+)?" defer></script>')
+
+
+def track_tag(path: Path) -> str:
+    from sale_space import stamp
+    return f'<script src="/track.js?v={stamp(path.read_bytes())}" defer></script>'
+
+
+# Text-only fixtures import the chrome helpers without shipping scripts.
+TRACK = track_tag(TRACK_FILE) if TRACK_FILE.is_file() else None
 SALE_FILE = SITE / "sale-bar.js"
 if SALE_FILE.is_file():
     import sale_space
@@ -343,7 +353,10 @@ def apply(p: Path) -> bool:
             s, n = re.subn(r"</div>(\s*)</footer>", lambda m: "  " + kco_for(p) + "\n</div>" + m.group(1) + "</footer>", s)
             assert n == 1, f"{p}: footer does not end in </div></footer>"
     # the Download/Buy events, on every page with a body (moved out of the homepage 2026-09-28)
-    if "</body>" in s and TRACK not in s:
+    if TRACK is None:
+        raise FileNotFoundError(TRACK_FILE)
+    s, count = TRACK_RE.subn(TRACK, s)
+    if "</body>" in s and not count:
         s = s.replace("</body>", TRACK + "\n</body>")
     if wants_founding(p, s) or p == SITE / "index.html":
         s = _founding_current(s, p)
@@ -392,7 +405,7 @@ def missing(p: Path) -> list[str]:
         out.append("kco footer")
     elif has_footer(s) and kco_for(p) not in s and not is_arm(p):
         out.append("stale kco footer")
-    if "</body>" in s and s.count(TRACK) != 1:
+    if "</body>" in s and TRACK_RE.findall(s) != [TRACK]:
         out.append("track.js")
     wants_bar, is_home = wants_founding(p, s), p == SITE / "index.html"
     has_markup = has_founding_markup(s)

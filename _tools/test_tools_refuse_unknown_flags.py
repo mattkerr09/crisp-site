@@ -117,16 +117,19 @@ def plant_stale_inputs(site):
     (folder / "index.html").write_text("<p>" + sentence * 3 + "</p>\n", encoding="utf-8")
 
 
-def seed_sale_bar(site):
-    """Add the current shared tag to the historical pages used by the writers."""
-    from sitewide_chrome import add_sale_bar, excludes_sale_bar
+def seed_script_tags(site):
+    """Use the current sale bar and the historical site's own tracking script."""
+    from sitewide_chrome import TRACK_RE, add_sale_bar, excludes_sale_bar, track_tag
 
+    track = track_tag(site / "track.js")
     for path in site.rglob("*.html"):
         relative = path.relative_to(site)
-        if {".git", "_tools"}.intersection(relative.parts) or excludes_sale_bar(relative):
+        if {".git", "_tools"}.intersection(relative.parts):
             continue
         source = path.read_text(encoding="utf-8")
-        tagged = add_sale_bar(source)
+        tagged = TRACK_RE.sub(track, source)
+        if not excludes_sale_bar(relative):
+            tagged = add_sale_bar(tagged)
         if tagged != source:
             path.write_text(tagged, encoding="utf-8")
 
@@ -209,7 +212,7 @@ def main():
         # These five read cases check flag handling. Other checks cover freshness.
         current_environment["CRISP_ALLOW_STALE_READS"] = "1"
         plant_stale_inputs(seed)
-        seed_sale_bar(seed)
+        seed_script_tags(seed)
         seed_hero_label(seed)
         for source in (SITE / "_tools").glob("*.py"):
             shutil.copyfile(source, seed / "_tools" / source.name)
