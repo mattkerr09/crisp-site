@@ -1,20 +1,7 @@
 window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
 (function () {
-  var pendingBuys = new WeakMap();
-
-  if (window.navigation) {
-    window.navigation.addEventListener("navigate", function (e) {
-      var a = e.sourceElement;
-      var pending = a && pendingBuys.get(a);
-      if (!pending || pending.click.eventPhase !== 0 || pending.click.defaultPrevented ||
-          !e.cancelable || e.defaultPrevented || e.destination.url !== a.href) return;
-      e.preventDefault();
-      pending.heldUrl = e.destination.url;
-    });
-  }
-
   function trackLink(e) {
-    if (e.type === "auxclick" && e.button !== 1) return;
+    if (e.defaultPrevented || (e.type === "auxclick" && e.button !== 1)) return;
     var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
     if (!a) return;
     var href = a.getAttribute("href") || "";
@@ -28,33 +15,25 @@ window.plausible = window.plausible || function () { (window.plausible.q = windo
       goal = "Buy";
     }
     if (!goal || (e.type === "auxclick" && goal !== "Buy")) return;
-
-    var pending;
-    if (goal === "Buy" && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey &&
+    var name = tracked || (a.textContent || "").replace(/\s+/g, " ").trim().slice(0, 40);
+    if (goal === "Buy" && e.type === "click" && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey &&
         (!a.target || a.target.toLowerCase() === "_self")) {
-      pending = { click: e, heldUrl: null };
-      pendingBuys.set(a, pending);
+      e.preventDefault();
+      var url = a.href;
+      var done = false;
+      var go = function () { if (!done) { done = true; window.location.href = url; } };
+      setTimeout(go, 600);
+      window.plausible("Buy", { props: { button: name }, callback: go });
+      return;
     }
-
-    setTimeout(function () {
-      if (pending && pendingBuys.get(a) === pending) pendingBuys.delete(a);
-      if (e.defaultPrevented) return;
-      var name = tracked || (a.textContent || "").replace(/\s+/g, " ").trim().slice(0, 40);
-      var options = { props: { button: name } };
-      if (pending && pending.heldUrl) {
-        options.callback = function () {
-          if (timer === null) return;
-          clearTimeout(timer);
-          timer = null;
-          window.location.href = pending.heldUrl;
-        };
-        var timer = setTimeout(options.callback, 600);
-      }
-      window.plausible(goal, options);
-      if (goal === "Download") {
-        try { crispNextSteps(a, /\.exe(?:[&#?]|$)/.test(href)); } catch (err) {}
-      }
-    }, 0);
+    if (goal === "Download") {
+      window.plausible("Download", { props: { button: name } });
+      try { crispNextSteps(a, /\.exe(?:[&#?]|$)/.test(href)); } catch (err) {}
+    } else if (goal === "Download Page") {
+      window.plausible("Download Page", { props: { button: name } });
+    } else {
+      window.plausible("Buy", { props: { button: name } });
+    }
   }
   window.addEventListener("click", trackLink);
   window.addEventListener("auxclick", trackLink);
@@ -149,11 +128,6 @@ window.plausible = window.plausible || function () { (window.plausible.q = windo
     function finish(result) {
       if (currentSends.get(host) !== attempt) return;
       currentSends.delete(host);
-      if (result === 'cancelled') {
-        var previous = host.nextElementSibling;
-        if (previous && previous.className === 'sendlink') previous.remove();
-        return;
-      }
       show(host, url, result);
     }
     var where = b.getAttribute('data-send-mac-link') || (!b.closest ? 'page' : b.closest('.pbox') ? 'guide' : b.closest('.hero') ? 'hero-line' : 'page');
@@ -176,11 +150,9 @@ window.plausible = window.plausible || function () { (window.plausible.q = windo
     var b = e.target.closest('[data-send-mac-link]');
     var action = !b && fallbackActions.get(e.target.closest('button, a, .sendlink-url'));
     if (!b && !action) return;
-    setTimeout(function () {
-      if (e.defaultPrevented) return;
-      if (b) send(b);
-      else action();
-    }, 0);
+    if (e.defaultPrevented) return;
+    if (b) send(b);
+    else action();
   });
 })();
 /* send-mac-link:end */

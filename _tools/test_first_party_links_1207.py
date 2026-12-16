@@ -58,17 +58,17 @@ def check_tracking(track):
 const assert = require('node:assert/strict');
 const clicks = [];
 const events = [];
-const window = {plausible: event => events.push(event)};
+const window = {plausible: event => events.push(event), addEventListener: (event, fn) => { if (event === 'click') clicks.push(fn); }};
 const document = {
   documentElement: {lang: 'en', classList: {contains: () => true}},
-  addEventListener: (event, fn) => { if (event === 'click') clicks.push(fn); },
+  addEventListener: () => {},
 };
 """
     check = """
 for (const [href, expected] of probes) {
   events.length = 0;
   const anchor = {getAttribute: name => ({href, 'data-track': 'probe'})[name]};
-  clicks[0]({target: {closest: () => anchor}, metaKey: true});
+  clicks[0]({type: 'click', button: 0, defaultPrevented: false, target: {closest: () => anchor}, metaKey: true});
   assert.deepEqual(events, [expected], href);
 }
 """

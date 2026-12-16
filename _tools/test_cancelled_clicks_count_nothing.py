@@ -28,7 +28,7 @@ const controls = {
         Download: {Mac: '[data-track="pbox-top"]', Windows: '[data-track="about-pbox-top-windows"]'}},
 };
 const phases = ['window capture', 'document capture', 'target', 'document bubble',
-    'later window bubble', 'target stop and cancel', 'target stop only'];
+    'earlier window bubble', 'target stop and cancel', 'target stop only'];
 
 function setup() {
     const state = window.clickProof = {
@@ -63,6 +63,7 @@ function setup() {
     };
     window.addEventListener('click', e => state.cancel('window capture', e), true);
     document.addEventListener('click', e => state.cancel('document capture', e), true);
+    window.addEventListener('click', e => state.cancel('earlier window bubble', e));
 }
 
 async function openFixture(platform, path, options = {}) {
@@ -111,7 +112,6 @@ async function openFixture(platform, path, options = {}) {
         await page.evaluate(() => {
             const state = window.clickProof;
             document.addEventListener('click', e => state.cancel('document bubble', e));
-            window.addEventListener('click', e => state.cancel('later window bubble', e));
             const observe = e => {
                 if (state.selector && e.target.closest(state.selector))
                     setTimeout(() => state.clickPrevented.push(e.defaultPrevented), 0);
@@ -201,10 +201,9 @@ async function share(fixture, selector, error, action) {
     const state = await inspect(page);
     assert.equal(state.shares, 1);
     assert.equal(state.copies, 0);
-    assert.deepEqual(state.goals, error === 'AbortError' ? ['Send Mac Link'] :
-        ['Send Mac Link', 'Send Mac Link Result']);
-    assert.equal(state.boxes, error === 'AbortError' ? 0 : 1);
-    if (error && error !== 'AbortError')
+    assert.deepEqual(state.goals, ['Send Mac Link', 'Send Mac Link Result']);
+    assert.equal(state.boxes, 1);
+    if (error)
         assert.equal(await page.locator('.sendlink-ways').isVisible(), true);
     if (error === null)
         assert.equal(await page.locator('.sendlink-ways').isVisible(), false);
@@ -227,7 +226,7 @@ async function scenario(platform, path) {
         for (const [name, selector] of Object.entries(targets)) {
             for (const phase of phases)
                 await label(name + ' Enter at ' + phase, () => cancelled(fixture, selector, phase, 'Enter'));
-            await label(name + ' script cancelled', () => cancelled(fixture, selector, 'later window bubble', 'script'));
+            await label(name + ' script cancelled', () => cancelled(fixture, selector, 'earlier window bubble', 'script'));
         }
         for (const [goal, selector] of Object.entries(targets)) {
             if (goal === 'Send') continue;
@@ -236,7 +235,7 @@ async function scenario(platform, path) {
                     const state = await ordinary(fixture, selector, goal, input);
                     if (goal === 'Buy') {
                         assert.equal(state.fallbackTimers, 1, 'Buy should keep the 600 ms fallback');
-                        assert.deepEqual(state.clickPrevented, [false], 'Crisp should leave the click alone');
+                        assert.deepEqual(state.clickPrevented, [true], 'a plain Buy click is held until the goal is sent');
                     }
                     if (goal === 'Download') assert.equal(state.hints, 1, 'download should show the next steps');
                 });
@@ -264,7 +263,7 @@ async function scenario(platform, path) {
         });
         for (const [action, selector] of [['copy', '.sendlink button'], ['email', '.sendlink a[href^="mailto:"]'],
             ['text', '.sendlink a[href^="sms:"]']]) {
-            await label('cancel fallback ' + action, () => cancelled(fixture, selector, 'later window bubble', 'Enter'));
+            await label('cancel fallback ' + action, () => cancelled(fixture, selector, 'earlier window bubble', 'Enter'));
         }
         await label('copy fallback works once', async () => {
             await prepare(page, '.sendlink button');
@@ -325,7 +324,7 @@ for (const platform of Object.keys(agent))
 
 const planted = await openFixture('Mac', '/', {plantCapture: true});
 try {
-    await assert.rejects(cancelled(planted, controls['/'].Buy, 'later window bubble', 'Enter'),
+    await assert.rejects(cancelled(planted, controls['/'].Buy, 'earlier window bubble', 'Enter'),
         /cancelled click left effects/, 'the cancellation check accepted a capture-time Buy goal');
 } finally {
     await planted.close();
