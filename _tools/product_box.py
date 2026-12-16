@@ -111,7 +111,7 @@ def box(where: str, page: str = "") -> str:
             # THE WINDOWS DOWNLOAD (CEO, 2026-11-05): the box says "Mac or PC", so a PC visitor needs their button too. One definition,
             # shared with the home page and the door pages, so the version and the Vulkan line cannot differ between them.
             f'{second}'
-            # a phone visitor cannot install a Mac app: one line to send the link to themselves (track.js)
+            # Generate only the control. track.js handles Send on home and product box pages.
             f'<p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p>'
             f'<p class="pbox-fine">Free to use: {llms_txt.free_tier(f["cap"], "&ldquo;", "&rdquo;")} · Mac: {f["os"]}{llms_txt.speed_note(f["os"])} · '
             f'{f["chip"]} · {f["refund_days"]}-day refund, no reason needed.</p>'

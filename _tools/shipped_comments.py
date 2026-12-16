@@ -330,7 +330,7 @@ def selftest() -> int:
         ("<head>\n<!-- The two faces. They are declared in the inline <style> below -->\n<style>a{b:c}</style>\n</head>", "html",
          "<head>\n<style>a{b:c}</style>\n</head>", 1),
         ("/* send-mac-link:begin */\nf();\n/* send-mac-link:end */\n", "js", None, 0),
-        ("/* send-mac-link:begin. THE SAME BLOCK is inline at the foot of index.html */\nf();\n", "js",
+        ("/* send-mac-link:begin. track.js owns the shared Send handler */\nf();\n", "js",
          "/* send-mac-link:begin */\nf();\n", 1),
         (f"/*\n * the fork's story\n * upstream-reviewed: {sha}  (2026-10-05, a note)\n */\n(function(){{}})();\n", "js",
          f"// upstream-reviewed: {sha}\n(function(){{}})();\n", 1),

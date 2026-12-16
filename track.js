@@ -1,30 +1,71 @@
 window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
-document.addEventListener("click", function (e) {
-  var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
-  if (!a) return;
-  var href = a.getAttribute("href") || "";
-  var name = a.getAttribute("data-track") || (a.textContent || "").replace(/\s+/g, " ").trim().slice(0, 40);
-  if (/(?:\/|%2[Ff])Crisp\.dmg(?:[&#?]|$)|(?:\/|%2[Ff])Crisp-[\d.]+-x64-setup\.exe(?:[&#?]|$)/.test(href)) {
-    window.plausible("Download", { props: { button: name } });
-    try { crispNextSteps(a, /\.exe(?:[&#?]|$)/.test(href)); } catch (err) {}
-  } else if (/^(?:https:\/\/crispvideo\.app)?\/download\/(?:\?|$)/.test(href) && a.getAttribute("data-track")) {
-    window.plausible("Download Page", { props: { button: name } });
-  } else if (/^https:\/\/(checkout\.dodopayments\.com\/|kerr-affiliate-hub\.kerrco\.workers\.dev\/buy\/|crispvideo\.app\/buy\/)/.test(href)) {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === "_blank" || e.button !== 0) {
-      window.plausible("Buy", { props: { button: name } });
-      return;
-    }
-    e.preventDefault();
-    var done = false, go = function () { if (!done) { done = true; window.location.href = href; } };
-    setTimeout(go, 600);
-    window.plausible("Buy", { props: { button: name }, callback: go });
+(function () {
+  var pendingBuys = new WeakMap();
+
+  if (window.navigation) {
+    window.navigation.addEventListener("navigate", function (e) {
+      var a = e.sourceElement;
+      var pending = a && pendingBuys.get(a);
+      if (!pending || pending.click.eventPhase !== 0 || pending.click.defaultPrevented ||
+          !e.cancelable || e.defaultPrevented || e.destination.url !== a.href) return;
+      e.preventDefault();
+      pending.heldUrl = e.destination.url;
+    });
   }
-}, true);
+
+  function trackLink(e) {
+    if (e.type === "auxclick" && e.button !== 1) return;
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a) return;
+    var href = a.getAttribute("href") || "";
+    var tracked = a.getAttribute("data-track");
+    var goal;
+    if (/(?:\/|%2[Ff])Crisp\.dmg(?:[&#?]|$)|(?:\/|%2[Ff])Crisp-[\d.]+-x64-setup\.exe(?:[&#?]|$)/.test(href)) {
+      goal = "Download";
+    } else if (/^(?:https:\/\/crispvideo\.app)?\/download\/(?:\?|$)/.test(href) && tracked) {
+      goal = "Download Page";
+    } else if (/^https:\/\/(checkout\.dodopayments\.com\/|kerr-affiliate-hub\.kerrco\.workers\.dev\/buy\/|crispvideo\.app\/buy\/)/.test(href)) {
+      goal = "Buy";
+    }
+    if (!goal || (e.type === "auxclick" && goal !== "Buy")) return;
+
+    var pending;
+    if (goal === "Buy" && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey &&
+        (!a.target || a.target.toLowerCase() === "_self")) {
+      pending = { click: e, heldUrl: null };
+      pendingBuys.set(a, pending);
+    }
+
+    setTimeout(function () {
+      if (pending && pendingBuys.get(a) === pending) pendingBuys.delete(a);
+      if (e.defaultPrevented) return;
+      var name = tracked || (a.textContent || "").replace(/\s+/g, " ").trim().slice(0, 40);
+      var options = { props: { button: name } };
+      if (pending && pending.heldUrl) {
+        options.callback = function () {
+          if (timer === null) return;
+          clearTimeout(timer);
+          timer = null;
+          window.location.href = pending.heldUrl;
+        };
+        var timer = setTimeout(options.callback, 600);
+      }
+      window.plausible(goal, options);
+      if (goal === "Download") {
+        try { crispNextSteps(a, /\.exe(?:[&#?]|$)/.test(href)); } catch (err) {}
+      }
+    }, 0);
+  }
+  window.addEventListener("click", trackLink);
+  window.addEventListener("auxclick", trackLink);
+})();
 
 /* send-mac-link:begin */
 (function () {
   if (window.crispSendLinkBound) return;
   window.crispSendLinkBound = true;
+  var fallbackActions = new WeakMap();
+  var currentSends = new WeakMap();
   var TITLE = 'Crisp Video for Mac and Windows';
   var TEXT = 'Crisp Video for Mac and Windows is free, with the full editor and 4K upscaling up to 15 seconds, everything else at full length, with a small “crispvideo.app” mark. Open this on your Mac or PC to download it.';
   var SAY = {
@@ -56,9 +97,12 @@ document.addEventListener("click", function (e) {
     } catch (e) {}
     legacy();
   }
-  function box(b, url) {
+  function sendHost(b) {
     var to = b.getAttribute('data-send-box'), named = to ? document.querySelector('[data-send-mac-link="' + to + '"]') : null;
-    var host = named || (b.closest && b.closest('p')) || b, s = host.nextElementSibling;
+    return named || b.closest('p') || b;
+  }
+  function box(host, url) {
+    var s = host.nextElementSibling;
     if (!s || s.className !== 'sendlink') {
       s = el('div', 'sendlink');
       s.setAttribute('role', 'group');
@@ -66,20 +110,20 @@ document.addEventListener("click", function (e) {
       var msg = s.appendChild(el('p', 'sendlink-msg'));
       msg.setAttribute('role', 'status');
       var u = s.appendChild(el('p', 'sendlink-url'));
-      u.addEventListener('click', function () {   
+      fallbackActions.set(u, function () {
         try { var r = document.createRange(); r.selectNodeContents(u); var g = window.getSelection(); g.removeAllRanges(); g.addRange(r); } catch (e) {}
       });
       var w = s.appendChild(el('p', 'sendlink-ways'));
       var c = w.appendChild(el('button', 'btn btn-ghost', 'Copy link'));
       c.type = 'button';
-      c.addEventListener('click', function () {
+      fallbackActions.set(c, function () {
         copy(s.getAttribute('data-url'), function (ok) {
           msg.textContent = ok ? 'Link copied. Paste it into a note or a message to yourself.' : 'This browser would not copy it. Press and hold the link to copy it.';
           ev('Send Mac Link Result', { result: ok ? 'copy' : 'copy-failed' });
         });
       });
-      w.appendChild(el('a', 'btn btn-ghost', 'Email it')).addEventListener('click', function () { ev('Send Mac Link Result', { result: 'email' }); });
-      w.appendChild(el('a', 'btn btn-ghost', 'Text it')).addEventListener('click', function () { ev('Send Mac Link Result', { result: 'text' }); });
+      fallbackActions.set(w.appendChild(el('a', 'btn btn-ghost', 'Email it')), function () { ev('Send Mac Link Result', { result: 'email' }); });
+      fallbackActions.set(w.appendChild(el('a', 'btn btn-ghost', 'Text it')), function () { ev('Send Mac Link Result', { result: 'text' }); });
       host.parentNode.insertBefore(s, host.nextSibling);
     }
     s.setAttribute('data-url', url);
@@ -89,9 +133,9 @@ document.addEventListener("click", function (e) {
     links[1].setAttribute('href', 'sms:?&body=' + encodeURIComponent(TEXT + ' ' + url));
     return s;
   }
-  function show(b, url, result) {
+  function show(host, url, result) {
     try {
-      var s = box(b, url), full = result !== 'shared';
+      var s = box(host, url), full = result !== 'shared';
       s.querySelector('.sendlink-msg').textContent = SAY[result === 'shared' ? 'shared' : result === 'copied' ? 'copied' : result === 'copy-failed' ? 'nocopy' : 'other'];
       s.querySelector('.sendlink-url').hidden = !full;
       s.querySelector('.sendlink-ways').hidden = !full;
@@ -100,6 +144,18 @@ document.addEventListener("click", function (e) {
     ev('Send Mac Link Result', { result: result });
   }
   function send(b) {
+    var host = sendHost(b), attempt = {};
+    currentSends.set(host, attempt);
+    function finish(result) {
+      if (currentSends.get(host) !== attempt) return;
+      currentSends.delete(host);
+      if (result === 'cancelled') {
+        var previous = host.nextElementSibling;
+        if (previous && previous.className === 'sendlink') previous.remove();
+        return;
+      }
+      show(host, url, result);
+    }
     var where = b.getAttribute('data-send-mac-link') || (!b.closest ? 'page' : b.closest('.pbox') ? 'guide' : b.closest('.hero') ? 'hero-line' : 'page');
     var url = kcCarry('https://crispvideo.app' + location.pathname + '?utm_source=phone-share&utm_medium=share');
     var data = { title: TITLE, text: TEXT, url: url };
@@ -109,15 +165,22 @@ document.addEventListener("click", function (e) {
     if (can) {
       var p;
       try { p = navigator.share(data); } catch (e) { p = Promise.reject(e); }
-      Promise.resolve(p).then(function () { show(b, url, 'shared'); },
-        function (e) { show(b, url, e && e.name === 'AbortError' ? 'cancelled' : 'share-failed'); });
+      Promise.resolve(p).then(function () { finish('shared'); },
+        function (e) { finish(e && e.name === 'AbortError' ? 'cancelled' : 'share-failed'); });
       return;
     }
-    copy(url, function (ok) { show(b, url, ok ? 'copied' : 'copy-failed'); });
+    copy(url, function (ok) { finish(ok ? 'copied' : 'copy-failed'); });
   }
-  document.addEventListener('click', function (e) {
-    var b = e.target && e.target.closest ? e.target.closest('[data-send-mac-link]') : null;
-    if (b) send(b);
+  window.addEventListener('click', function (e) {
+    if (!e.target || !e.target.closest) return;
+    var b = e.target.closest('[data-send-mac-link]');
+    var action = !b && fallbackActions.get(e.target.closest('button, a, .sendlink-url'));
+    if (!b && !action) return;
+    setTimeout(function () {
+      if (e.defaultPrevented) return;
+      if (b) send(b);
+      else action();
+    }, 0);
   });
 })();
 /* send-mac-link:end */
