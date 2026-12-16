@@ -35,13 +35,31 @@ RIVAL_QUOTES = (
 # 2026-11-20: Matthew removed all former-price comparisons, including "% off"
 # and "November price". Only the exact plain sale lines below may ship.
 BANNED = re.compile(
-    r"\bBlack[ -]Friday\b|\bhalf[ -]price\b|\bhalf\s+off\b|%\s*off\b|\bsave\s*\$|\bwas\s*\$\s*(?:14\.50|49\.50|29|39|79)(?![\d.,])"
+    r"\bBlack[ -]Friday\b|\bhalf[ -]price\b|\bhalf\s+off\b|%\s*off\b|\bsave\s*\$|\bwas\s*\$\s*(?:14\.50|49\.50|29|39|79)(?!\d|[.,]\d)"
     r"|\bNovember\s+price\b|Novemberpreis|11月の価格|preço de novembro|precio de noviembre"
     r"|%\s*(?:Rabatt|オフ|de descuento|de desconto)|\bonly \d+ (?:seconds|minutes|hours) left\b",
     re.I,
 )
 CODE_DISCOUNT = re.compile(
     r"(?<![\w.,+%-])(?:50% off(?: Crisp Pro)? with code HOLIDAY|33% off(?: Crisp Pro)? with code NEWYEAR)(?![\w-])"
+)
+OFFER_LINES = (
+    "50% off, $14.50 until December 31",
+    "33% off, $19.43 until January 31",
+    "50 % Rabatt, 14,50 $ bis 31. Dezember",
+    "33 % Rabatt, 19,43 $ bis 31. Januar",
+    "50 % de descuento, 14,50 US$ hasta el 31 de diciembre",
+    "33 % de descuento, 19,43 US$ hasta el 31 de enero",
+    "50% de desconto, US$ 14,50 até 31 de dezembro",
+    "33% de desconto, US$ 19,43 até 31 de janeiro",
+)
+OFFER_LINES_JA = (
+    "50%オフ、12月31日まで$14.50",
+    "33%オフ、1月31日まで$19.43",
+)
+OFFER_LINE = re.compile(
+    r"(?<![\w.,+%-])(?:" + "|".join(re.escape(line) for line in OFFER_LINES) + r")(?![\w-])"
+    r"|(?<![\w.,+%-])(?:" + "|".join(re.escape(line) for line in OFFER_LINES_JA) + r")(?!\d|[.,]\d)"
 )
 # Exact sale sentences. Nothing here exempts a nearby, different sale claim.
 SALE_QUOTES = (
@@ -83,7 +101,7 @@ def normal(text: str) -> str:
 
 
 def without_code_discounts(text: str) -> str:
-    return CODE_DISCOUNT.sub(" ", text)
+    return OFFER_LINE.sub(" ", CODE_DISCOUNT.sub(" ", text))
 
 
 def without_sale_quotes(text: str) -> str:
@@ -277,6 +295,16 @@ def selftest() -> None:
         '150% off with code HOLIDAY', '12.50% off with code HOLIDAY',
         '50% off with code\nHOLIDAY', '33% off\nwith code NEWYEAR',
         '<p>50% off</p><img alt="with code HOLIDAY">',
+        '50% off, $29 until December 31', '50% off, $14.50 until January 31',
+        '33% off, $14.50 until December 31', '33% off, $19.43 until December 31',
+        '50% off, $14.50 until December 30', '50% off, $14.50 until Dec 31',
+        '20% off, $14.50 until December 31', '150% off, $14.50 until December 31',
+        '50% off, $14.50 until December 31 and save $5', '50% off, $14.50 until December 31. Was $29.',
+        'Sale: 50% off, $14.50 until December 31 half price', '50% off, $14.50 until December 310',
+        '50 % Rabatt, 14,50 $ bis 1. Januar', '50 % Rabatt, 19,43 $ bis 31. Dezember',
+        '50 % de descuento, 14,50 US$ hasta el 31 de enero', '50% de desconto, US$ 29 até 31 de dezembro',
+        '50%オフ、12月31日まで$29', '50%オフ、1月31日まで$14.50', '50%オフ、12月31日まで$14.500',
+        '<p>50% off</p><p>$14.50 until December 31</p><img alt="50% off">',
     )
     with tempfile.TemporaryDirectory(prefix='crisp-price-words-') as folder:
         site = Path(folder)
@@ -293,6 +321,16 @@ def selftest() -> None:
             assert not problems(site), f'approved coupon words rejected: {wording}'
             page.write_text(f'<p>{wording}. Save $5. Was $29 yesterday. 20% off.</p>')
             assert len(problems(site)) == 3, 'coupon wording exempted an adjacent claim'
+        for line in OFFER_LINES + OFFER_LINES_JA:
+            for tail in ('.', ', paid once.', ' at midnight Eastern.', '。'):
+                page.write_text(f'<p>{line}{tail}</p>')
+                assert not problems(site), f'approved offer line rejected: {line}{tail}'
+            page.write_text(f'<meta name="description" content="Crisp Pro: {line}.">')
+            assert not problems(site), f'approved offer line rejected in a tag: {line}'
+            page.write_text(f'<p>{line}. Save $5. Was $29 yesterday. 20% off.</p>')
+            assert len(problems(site)) == 3, f'offer line exempted an adjacent claim: {line}'
+            page.write_text(f'<p>{line}. Black Friday offer: 50% off.</p>')
+            assert problems(site), f'offer line exempted a second discount: {line}'
         for quote in SALE_QUOTES + SALE_NAMES:
             page.write_text('<p>' + quote + '</p>')
             assert not problems(site), f'approved sale words rejected: {quote}'
