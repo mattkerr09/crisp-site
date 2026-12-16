@@ -12,6 +12,7 @@ from schema_matches_page import visible
 
 SITE = Path(__file__).resolve().parents[1]
 FRESH = "3 december 2026"
+INSHOT_FRESH = "16 december 2026"
 OLD = "2 november 2026"
 
 
@@ -34,7 +35,7 @@ class FreshReads(unittest.TestCase):
             "features read", "inshot.com, read", "app store listing (read",
         )
         for receipt in receipts:
-            self.assertTrue(f"{receipt} {FRESH}" in words, f"missing fresh InShot date for {receipt}")
+            self.assertTrue(f"{receipt} {INSHOT_FRESH}" in words, f"missing fresh InShot date for {receipt}")
 
     def test_real_esrgan_sources(self):
         receipts = {
