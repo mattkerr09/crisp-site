@@ -17,6 +17,7 @@ PAGE = "thank-you/index.html"
 BASE = "6fc98ba96234e9fa9ac74399c00fd0b72079dae2"
 BLOCK = re.compile(rb"(<!-- xsell:begin\b.*?<!-- xsell:end -->)", re.S)
 LINK = re.compile(rb"<a\b[^>]*>.*?</a>", re.I | re.S)
+TRACK = re.compile(rb'src="/track\.js\?v=[0-9a-f]{8}"')
 BANNED = re.compile(
     r"%|\b(?:percent|save|saving|was|off|half|discount|regular\s+price|normally|hurry)\b"
     r"|\bonly\s+\d+\s+left\b|</?(?:s|del)\b|line-through|\.\s*\.", re.I
@@ -64,6 +65,7 @@ def main():
     base = subprocess.check_output(["git", "show", f"{BASE}:{PAGE}"], cwd=SITE)
     assert LINK.findall(source) == LINK.findall(base), "thank-you links changed"
     before, block, after = BLOCK.split(source)
+    before, after = (TRACK.sub(b'src="/track.js"', part) for part in (before, after))
     base_before, base_block, base_after = BLOCK.split(base)
     base_before = base_before.replace(b"og.png?v=20261204", b"og.png?v=20261206")
     price = llms_txt.facts()["price"]
