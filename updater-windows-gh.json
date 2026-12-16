@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2349",
-  "notes": "Rotate and Flip now take effect the moment you press them, and the clip keeps its new orientation when you export. Undo now also stops a tool that is still running, including the short Enhance preview, so one press brings back what you had. The editor has a new workspace with a finder for tools (Control-K), side-by-side zoom to compare before and after, and a clearer toolbar. The Auto cleanup preview now uses the same strength as the finished export at 3x and 4x. You can start an Enhance while the welcome sample is still playing.",
-  "pub_date": "2026-12-16T14:12:01Z",
+  "version": "1.0.2355",
+  "notes": "Every place Crisp asks you to unlock Pro now shows the holiday price: 50% off, $14.50 until December 31. The Buy button in the unlock window, the export limit sheet, the watermark prompt, the finished-export line, the compare panel and the corner pill all carry that price, and checkout applies the discount for you. From January 1 they read 33% off, $19.43 until January 31, and after that the plain $29. If you already have Pro you will not see any of it.",
+  "pub_date": "2026-12-16T18:57:56Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYU1JOFo5SGZnOEtwN1pPeUgxbncyWFpTUFZRbEd5ZmpWTXBsakZFbGJRMVhRSEVIZ2RSM0hqQW1ybldieHpsMGZOamFzRWpOL0F6TXJMWjNYRFJaSlFFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NDMwMzIwCWZpbGU6Q3Jpc3AtMS4wLjIzNDkteDY0LXNldHVwLmV4ZQp5QkdVdDM4aGQ4cllYRmVmY0xHZDloMVZjLzFBMzVsaWlNNXdpRWFwYTdZWmdOeXlHVjYyUUo5NUp3YUxBUThWTWY1QnRpZjdsQXdEY2NtdWtOTmhEdz09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2349-x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUl6bVQ5KzQ1NWYwbmZkNjcvZC9oRWs3WWxqTWU1RlN5WGhHTmgybFNheEhzTWIrNlB1T3pqT2dSb21qUUpGcWl0ZG9YRlpwaVpBSDNpQUZVdFVWMWcwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NDQ3NDc2CWZpbGU6Q3Jpc3AtMS4wLjIzNTUteDY0LXNldHVwLmV4ZQpXRzBIUlFSeFl5MGVVSlNIRDdlN3ZXSFQ2aGZGOWt5L0VTTjZxNGM0RWZ1dThLUHdSRW1nTEJIandQc3Y4bG9lN25udmJjRnk2Zi8xcDNNVHJIVHlDQT09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2355-x64-setup.exe"
     }
   }
 }
