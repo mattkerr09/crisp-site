@@ -1,0 +1,437 @@
+"""Render the public offer from the shared bar, including offline HTML and cached pages."""
+from __future__ import annotations
+
+import argparse
+import calendar
+from datetime import datetime, timezone
+from decimal import Decimal
+from functools import lru_cache
+import json
+from pathlib import Path
+import re
+from zoneinfo import ZoneInfo
+
+import sale_clock
+import strings_de
+import strings_es
+import strings_ja
+import strings_pt_br
+
+SITE = Path(__file__).resolve().parents[1]
+WORDS = {"de": strings_de, "es": strings_es, "ja": strings_ja, "pt-br": strings_pt_br}
+EASTERN = ZoneInfo("America/New_York")
+
+
+def millis(now):
+    if isinstance(now, datetime):
+        return calendar.timegm(now.utctimetuple()) * 1000 + now.microsecond // 1000
+    return int(now)
+
+
+def parse_master(source):
+    def table(name, left, right):
+        hits = re.findall(r'\bvar\s+' + name + r'\s*=\s*' + re.escape(left) + '(.*?)' +
+                          re.escape(right) + r'\s*;', source, re.S)
+        if len(hits) != 1:
+            raise SystemExit("sale-bar.js: missing or ambiguous " + name)
+        return hits[0].strip()
+
+    def utc(m):
+        fields = list(map(int, m[1].split(',')))
+        fields[1] += 1
+        return str(millis(datetime(*fields, tzinfo=timezone.utc)))
+
+    def read(value):
+        value = re.sub(r'Date\.UTC\((\d+(?:,\s*\d+){5})\)', utc, value)
+        value = re.sub(r'([{,]\s*)(\w+)\s*:', r'\1"\2":', value)
+        return json.loads(value)
+
+    try:
+        sales = read('[' + table('SALES', '[', ']') + ']')
+        apps = read('{' + table('APPS', '{', '}') + '}')
+        excluded = read('{' + table('NOT_ON_SALE', '{', '}') + '}')
+        previous = -1
+        for s in sales:
+            if (set(s) != set("name code bp starts ends endsText endsShort".split())
+                    or any(type(s[k]) is not int for k in ('bp', 'starts', 'ends'))
+                    or not 0 < s['bp'] < 10000 or not previous <= s['starts'] < s['ends']
+                    or not all(isinstance(s[k], str) and s[k] for k in ('name','code','endsText','endsShort'))
+                    or not s['endsText'].startswith(s['endsShort'])
+                    or not re.fullmatch(r'[A-Z][a-z]+ \d{1,2}', s['endsShort'])):
+                raise ValueError("invalid SALES row")
+            previous = s['ends'] + 1000
+        if (not sales or not {'crisp','checkengine','outlier'} <= apps.keys()
+                or any(not isinstance(name, str) or type(n) is not int or n <= 0 for name, n in apps.values())
+                or any(k not in apps or v is not True for k, v in excluded.items())):
+            raise ValueError("invalid sale tables")
+        return sales, apps, excluded
+    except (ValueError, TypeError, KeyError, IndexError, OverflowError) as exc:
+        raise SystemExit(f"sale-bar.js: {exc}") from exc
+
+
+try:
+    SALES, APPS, NOT_ON_SALE = parse_master((SITE / 'sale-bar.js').read_text())
+except OSError as exc:
+    raise SystemExit(f"sale-bar.js: {exc}") from exc
+TIMES = [SALES[0]['starts'] - 1] + [s['starts'] for s in SALES]
+
+
+def edges():
+    return sorted({t for s in SALES for t in (s['starts'], s['ends'] + 1000)})
+
+
+def window(now):
+    ms = millis(now)
+    return next((s for s in SALES if s['starts'] <= ms < s['ends'] + 1000), None)
+
+
+def cents(app, now):
+    price = APPS[app][1]
+    s = window(now)
+    return price if not s or app in NOT_ON_SALE else price - (price * s['bp'] + 5000) // 10000
+
+
+def amount(now, app='crisp'):
+    return Decimal(cents(app, now)) / 100
+
+
+def money(value, lang='en'):
+    if lang in WORDS:
+        return WORDS[lang].money(value)
+    return f'${value:.2f}'.removesuffix('.00')
+
+
+def offer_text(app, now):
+    s = window(now)
+    if not s or app in NOT_ON_SALE:
+        return ''
+    return f"{(s['bp'] + 50) // 100}% off, ${amount(now, app):.2f} until {s['endsShort']}"
+
+
+def sentence(now, lang='en'):
+    w = WORDS.get(lang)
+    price = money(amount(now), lang)
+    s = window(now)
+    if not s or 'crisp' in NOT_ON_SALE:
+        return (w.PRICE_ONCE if w else '{price} once.').format(price=price)
+    if not w:
+        return offer_text('crisp', now) + ', paid once.'
+    month, day = s['endsShort'].split()
+    return w.BOX['offer'].format(pct=(s['bp'] + 50) // 100, price=price,
+                                 month=w.MONTHS[list(calendar.month_name).index(month) - 1], day=day)
+
+
+def line(now, lang='en'):
+    if not offer_text('crisp', now):
+        return ''
+    return sentence(now, lang) if lang in WORDS else offer_text('crisp', now) + '.'
+
+
+def paragraph(now, lang='en', cls='pbox-change'):
+    text = line(now, lang)
+    hidden = '' if text else ' hidden'
+    return f'<p class="{cls}" data-crisp-offer-line{hidden}>{text}</p>'
+
+
+def bundle_text(full, now, lang='en'):
+    s = window(now)
+    if not s:
+        return full
+    total = sum(amount(now, app) for app in ('crisp', 'checkengine', 'outlier'))
+    if lang in WORDS:
+        return WORDS[lang].BUNDLE_FULL_PRICE.format(price=money(total, lang))
+    return f"${total:.2f} once through {s['endsShort']}"
+
+
+def sale_line(now):
+    s = window(now)
+    if not s or 'crisp' in NOT_ON_SALE:
+        return ''
+    return (f"Crisp Pro sale: {offer_text('crisp', now)}{s['endsText'][len(s['endsShort']):]}, "
+            f"with code {s['code']} applied when you press Buy.")
+
+
+def day(ms):
+    return datetime.fromtimestamp(ms / 1000, EASTERN).date().isoformat()
+
+
+def pro(node, now, lang='en'):
+    s = window(now) if 'crisp' not in NOT_ON_SALE else None
+    node = dict(node, price=f'{amount(now):.2f}', validFrom=day((s or SALES[0])['starts']))
+    node.pop('priceValidUntil', None)
+    node.pop('description', None)
+    if s:
+        node.update(priceValidUntil=day(s['ends']), description=line(now, lang))
+    elif 'availability' in node:
+        node['description'] = 'One-time purchase. No subscription, no recurring fee.'
+    return node
+
+
+def language(source):
+    m = re.search(r'<html\b[^>]*\blang="([^"]+)"', source, re.I)
+    return m[1].lower() if m else 'en'
+
+
+KINDS = ('launch-price', 'bundle-price', 'crisp-offer-line', 'sale-offer', 'sale-bar', 'xsell-cents')
+SELECTOR = ','.join('[data-' + k + ']' for k in KINDS)
+MARK = re.compile(r'<(span|p|a)([^<>]*? data-(' + '|'.join(KINDS) + r')\b[^<>]*)>([^<>]*)</\1>')
+BLOCKS = re.compile(r'<(?:style|script) data-crisp-offer(?:-stale)?>.*?</(?:script|style)>\n?', re.S)
+LD = re.compile(r'<script type="application/ld\+json">.*?</script>', re.S)
+PRO = re.compile(r'\{\s*"@type"\s*:\s*"Offer",\s*"name"\s*:\s*"Pro",')
+CHARSET = re.compile(r'<meta charset="utf-8">', re.I)
+
+
+def attr(attrs, name):
+    match = re.search(r' data-' + name + r'="([^"]*)"', attrs)
+    return match[1] if match else ''
+
+
+@lru_cache(None)
+def variants(attrs, kind, lang):
+    full = attr(attrs, 'full-price')
+    rival = attr(attrs, 'rival')
+
+    def one(t):
+        s = window(t)
+        if kind == 'sale-offer':
+            return ', ' + offer_text('crisp', t) if s else ''
+        if kind == 'sale-bar':
+            return ', ' + money(amount(TIMES[0])) + ' once'
+        if kind == 'crisp-offer-line':
+            return line(t, lang)
+        if kind == 'xsell-cents':
+            if not s:
+                return attr(attrs, 'regular-price')
+            return (f"{s['name']}: {(s['bp'] + 50) // 100}% off with code {s['code']}, "
+                    f"applied at checkout. Ends {s['endsText']}.")
+        if not full:
+            raise ValueError('missing data-full-price: ' + attrs)
+        if not s:
+            return full
+        if kind == 'bundle-price' or '/buy/bundle?' in attrs:
+            return bundle_text(full, t, lang)
+        if rival:
+            return money(Decimal(rival) - amount(t))
+        if full == sentence(TIMES[0], lang):
+            return sentence(t, lang)
+        if full in (money(amount(TIMES[0]), lang), f'${amount(TIMES[0]):.2f}'):
+            return money(amount(t), lang)
+        raise ValueError('unknown price template: ' + full)
+
+    return [one(t) for t in TIMES]
+
+
+def index(now):
+    s = window(now)
+    return SALES.index(s) + 1 if s else 0
+
+
+def marker(m, lang, i):
+    tag, attrs, kind, _ = m.groups()
+    attrs = attrs.replace(' hidden', '')
+    text = variants(attrs, kind, lang)[i]
+    hidden = bool(i) if kind == 'sale-bar' else not text
+    return f'<{tag}{attrs}{" hidden" if hidden else ""}>{text}</{tag}>'
+
+
+def stale_guard(now):
+    windows = json.dumps([[s['starts'], s['ends'] + 1000] for s in SALES], separators=(',', ':'))
+    return ('<style data-crisp-offer-stale>html.crisp-stale :is(' + SELECTOR + '){visibility:hidden!important}</style>\n'
+            '<script data-crisp-offer-stale>(function(t){if(' + windows +
+            '.findIndex(function(w){return t>=w[0]&&t<w[1]})+1!==' + str(index(now)) +
+            ')document.documentElement.classList.add("crisp-stale")})(Date.now())</script>\n')
+
+
+INLINE = '''<script data-crisp-offer>
+(function(){
+  var windows=WINDOWS, rows=ROWS, nodes=document.querySelectorAll("SELECTOR");
+  var current, timer, confirmUntil=0, note;
+  function update(){
+    var now=Date.now(), i=windows.findIndex(function(w){return now>=w[0]&&now<w[1]})+1;
+    if(current!==undefined&&current!==i){
+      confirmUntil=now+15000;
+      if(note)note.textContent="";
+    }
+    current=i;
+    nodes.forEach(function(el,n){
+      var text=rows[n][i];
+      if(el.textContent!==text)el.textContent=text;
+      el.hidden=el.hasAttribute("data-sale-bar")?!!i:!text;
+    });
+    var next=document.querySelector(".crisp-next-pro");
+    if(next&&typeof crispNextProText==="function")next.firstChild.nodeValue=crispNextProText();
+    document.documentElement.classList.remove("crisp-stale");
+    clearTimeout(timer);
+    var edge=windows.find(function(w){return now<w[1]});
+    if(edge)timer=setTimeout(update,Math.min(2147483647,edge[now<edge[0]?0:1]-now));
+  }
+  window.addEventListener("click",function(e){
+    var buy=e.target.closest&&e.target.closest("[data-crisp-checkout]");
+    if(!buy)return;
+    update();
+    if(Date.now()>=confirmUntil)return;
+    confirmUntil=0;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if(!note){
+      note=document.createElement("p");
+      note.setAttribute("aria-live","polite");
+    }
+    buy.insertAdjacentElement("afterend",note);
+    note.textContent="The price just changed to "+PRICES[current]+". Press Buy again to confirm.";
+  },true);
+  window.addEventListener("pageshow",update);
+  update();
+})();
+</script>
+'''
+
+
+def inline_script(source, now, lang=None):
+    lang = lang or language(source)
+    rows = [variants(m[2].replace(' hidden', ''), m[3], lang) for m in MARK.finditer(source)]
+    if not rows:
+        return ''
+
+    def encode(x):
+        return json.dumps(x, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    return (INLINE.replace('WINDOWS', encode([[s['starts'], s['ends'] + 1000] for s in SALES]))
+            .replace('SELECTOR', SELECTOR).replace('PRICES', encode([money(amount(t)) for t in TIMES]))
+            .replace('ROWS', encode(rows)))
+
+
+def copies(text, now, lang):
+    for t in TIMES:
+        for fn in (sentence, line):
+            old = fn(t, lang)
+            if old and old in text:
+                text = text.replace(old, fn(now, lang))
+        if 'Yes, Crisp is a one-time purchase for Mac at ' in text:
+            prefix = 'Yes, Crisp is a one-time purchase for Mac at '
+            text = text.replace(prefix + money(amount(t)) + '.', prefix + money(amount(now)) + '.')
+    return text
+
+
+def schema(m, now, lang):
+    raw = m[0]
+    match = PRO.search(raw)
+    if match and len(PRO.findall(raw)) == 1:
+        start = match.start()
+        node, end = json.JSONDecoder().raw_decode(raw, start)
+        if node.get('validFrom'):
+            new = pro(node, now, lang)
+            if '\n' in raw[start:end]:
+                indent = raw[raw.rfind('\n', 0, start)+1:start]
+                out = json.dumps(new, ensure_ascii=False, indent=2).replace('\n', '\n' + indent)
+            else:
+                out = json.dumps(new, ensure_ascii=False, separators=(',', ':') if '":' + '"' in raw else None)
+            raw = raw[:start] + out + raw[end:]
+    if '$' in raw:
+        raw = copies(raw, now, lang)
+    return raw
+
+
+def render_html(source, now, lang=None):
+    lang = lang or language(source)
+    i = index(now)
+    clean = BLOCKS.sub('', source)
+    clean = LD.sub(lambda m: schema(m, TIMES[i], lang), clean)
+    if not MARK.search(clean):
+        return clean
+    clean = MARK.sub(lambda m: marker(m, lang, i), clean)
+    if '</body>' not in clean:
+        return clean
+    script = inline_script(clean, now, lang)
+    clean = CHARSET.sub(lambda m: m[0] + '\n' + stale_guard(now).rstrip(), clean, count=1)
+    return clean.replace('</body>', script + '</body>', 1)
+
+
+def render_text(source, now):
+    if '## Product and pricing' not in source:
+        return source
+    for t in TIMES:
+        source = re.sub(r'^(?:> Crisp Video |- \[(?:Pricing|Aiarty Video Enhancer[^\]]*)\]).*$',
+                        lambda m: m[0].replace(sentence(t), sentence(now)), source, flags=re.M)
+        if sale_line(t):
+            source = source.replace(sale_line(t) + '\n', '')
+    if sale_line(now):
+        source = re.sub(r'^- \[Pricing\].*$', lambda m: m[0] + '\n' + sale_line(now), source, flags=re.M)
+    return source
+
+
+def mask(source):
+    source = BLOCKS.sub('', source)
+    source = re.sub(r"<script>\(function\(\)\{var n=Date.now\(\);document.querySelectorAll\('\[data-price-ends\]'\).*?</script>", "", source)
+    if 'data-' not in source and '$' not in source and '"Offer"' not in source:
+        return source
+    lang = language(source)
+    source = LD.sub(lambda m: schema(m, TIMES[0], lang), source)
+
+    def neutral(m):
+        tag, attrs, kind, text = m.groups()
+        if kind == 'launch-price' and text != attr(attrs, 'full-price'):
+            try:
+                if text not in variants(attrs.replace(' hidden', ''), kind, lang):
+                    return m[0]
+            except ValueError:
+                return m[0]
+        if kind == 'crisp-offer-line':
+            return ''
+        if kind == 'launch-price' and 'class="pbox-amt"' in attrs:
+            return '<span class="pbox-amt">' + attr(attrs, 'full-price') + '</span>'
+        if kind == 'launch-price' and tag == 'span' and attr(attrs, 'full-price'):
+            return attr(attrs, 'full-price')
+        if kind == 'bundle-price' and not attr(attrs, 'full-price'):
+            return m[0]
+        if kind == 'bundle-price':
+            return '<span data-bundle-price>' + attr(attrs, 'full-price') + '</span>'
+        return marker(m, lang, 0)
+    return MARK.sub(neutral, source)
+
+
+def files(site):
+    for p in site.rglob('*.html'):
+        if not any(x.startswith(('.', '_')) or x == 'node_modules' for x in p.relative_to(site).parts[:-1]):
+            yield p
+    if (site / 'llms.txt').is_file():
+        yield site / 'llms.txt'
+
+
+def render_site(directory, now, *, out=None, check=False):
+    root = Path(directory)
+    changed = []
+    for path in files(root):
+        source = path.read_bytes().decode('utf-8', 'surrogateescape')
+        new = render_text(source, now) if path.name == 'llms.txt' else render_html(source, now)
+        if source != new:
+            changed.append(str(path.relative_to(root)))
+        if not check and (out or source != new):
+            target = out / path.relative_to(root) if out else path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(new.encode('utf-8', 'surrogateescape'))
+    return changed
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--check', action='store_true')
+    mode.add_argument('--write', action='store_true')
+    mode.add_argument('--render-at', type=sale_clock.parse)
+    parser.add_argument('--site', type=Path, default=SITE)
+    parser.add_argument('--out', type=Path)
+    args = parser.parse_args()
+    if bool(args.out) != bool(args.render_at) or not args.site.is_dir():
+        parser.error('provide a site directory and use --render-at with --out')
+    if args.out and (args.out.resolve() == args.site.resolve() or args.site.resolve() in args.out.resolve().parents):
+        parser.error('render outside the input tree')
+    changed = render_site(args.site, args.render_at or sale_clock.now(), out=args.out, check=args.check)
+    if args.check and changed:
+        print('Stale offers:', *changed, sep='\n')
+        return 1
+    print(f'offers: {len(changed)} differences')
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

@@ -98,6 +98,8 @@ def _restated_removed(block: str) -> str | None:
 
 def content_of(html: str) -> str:
     """The reader-visible substance of a page, normalised. Chrome removed, dates removed."""
+    import offer
+    html = offer.mask(html)
     parts: list[str] = []
 
     m = TITLE.search(html)

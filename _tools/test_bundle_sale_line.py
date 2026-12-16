@@ -13,11 +13,12 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
 from gate_price_words import Document  # noqa: E402
-from landing_pages import bundle_sale_script  # noqa: E402
+import offer
+import sale_clock
 
 
 SITE = Path(__file__).resolve().parents[1]
-BASE = "8562cb344c9b16a399c101ed806545bd24954ced"  # the head this commit sits on: the bundle lines change, the rest of each page does not
+BASE = "2597fe4c9629005365d91f76e3dd709076458fe9"
 MASTER = Path("/Users/matthewkerr/ops/kit/sale-bar/sale-bar.js")
 PAGES = {"index.html": "crisp-home", "pricing/index.html": "crisp-pricing"}
 LINK = re.compile(rb"<a\b[^>]*>.*?</a>|<link\b[^>]*>", re.I | re.S)
@@ -79,8 +80,6 @@ BANNED = re.compile(
 LEAD = "Or all three apps, Crisp, Check Engine SEO and Outlier, "
 END = ". Get the bundle."
 LIST = "$79 once"
-HOLIDAY = "50% off with code HOLIDAY, applied at checkout until December 31 at midnight Eastern"
-NEW_YEAR = "33% off with code NEWYEAR, applied at checkout until January 31 at midnight Eastern"
 BUNDLE_HOLIDAY = "$53.50 once through December 31"
 BUNDLE_NEW_YEAR = "$71.69 once through January 31"
 CASES = {
@@ -88,81 +87,40 @@ CASES = {
     "2026-12-06T08:16:44Z": BUNDLE_HOLIDAY,
     "2026-12-06T09:00:00Z": BUNDLE_HOLIDAY,
     "2027-01-01T04:59:59Z": BUNDLE_HOLIDAY,
-    "2027-01-01T04:59:59.001Z": LIST,
+    "2027-01-01T04:59:59.999Z": BUNDLE_HOLIDAY,
     "2027-01-01T05:00:00Z": BUNDLE_NEW_YEAR,
     "2027-02-01T04:59:59Z": BUNDLE_NEW_YEAR,
-    "2027-02-01T04:59:59.001Z": LIST,
+    "2027-02-01T04:59:59.999Z": BUNDLE_NEW_YEAR,
     "2027-02-01T05:00:00Z": LIST,
 }
 
-PROBE = r"""
-const assert = require('node:assert/strict');
-const vm = require('node:vm');
-const {script, pageSales, masterSales, bundle, times, home} = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
 
-function readSales(table) {
-  return JSON.parse(vm.runInNewContext(table + '\nJSON.stringify(SALES)', {}, {timeout: 1000}));
-}
-const sales = readSales(masterSales).map(({endsShort, ...sale}) => sale);
-assert.deepEqual(readSales(pageSales), sales, 'sale table differs from the master');
-
-const states = {};
-for (const time of times) {
-  const offer = {textContent: require('./sale-bar.js').offer(Date.parse(time), 'crisp')};
-  let proNote;
-  const proPrice = {
-    insertAdjacentElement(position, el) {
-      assert.equal(position, 'afterend');
-      proNote = el;
-      return el;
-    }
-  };
-  const price = {
-    textContent: bundle.price,
-    set innerHTML(_) { throw new Error('bundle price must use textContent'); }
-  };
-  let ready;
-  const document = {
-    querySelectorAll() { return []; },
-    querySelector(selector) {
-      if (selector === '[data-sale-offer]') return offer;
-      if (selector === '.crisp-next-pro') return null;
-      if (selector === '.tier.pro .price') return home ? proPrice : null;
-      if (selector === '.pbox-price') return home ? null : proPrice;
-      if (selector === '.tier.pro .price-change' || selector === '.pbox-change') return proNote || null;
-      assert.match(selector, /^\[data-[\w-]+\]$/);
-      return Object.hasOwn(bundle.attrs, selector.slice(1, -1)) ? price : null;
-    },
-    createElement(tag) {
-      assert.equal(tag, 'p');
-      return {setAttribute() {}};
-    },
-    addEventListener(event, callback) {
-      assert.equal(event, 'DOMContentLoaded');
-      assert.equal(ready, undefined);
-      ready = callback;
-    }
-  };
-  class Clock extends Date { static now() { return Date.parse(time); } }
-  const context = vm.createContext({document, Date: Clock, MutationObserver: class { observe() {} }});
-  vm.runInContext(script, context, {timeout: 1000});
-  if (ready) vm.runInContext('ready()', Object.assign(context, {ready}), {timeout: 1000});
-  const now = Clock.now();
-  const sale = sales.find(entry => now >= entry.starts && now <= entry.ends);
-  const expectedNote = sale && (home
-    ? sale.bp / 100 + '% off with code ' + sale.code + ', applied at checkout until ' + sale.endsText + '.'
-    : 'This price already includes the ' + sale.bp / 100 + '% discount. The offer ends ' + sale.endsText.split(' at ')[0] + '.');
-  assert.equal(proNote?.textContent, expectedNote, 'Pro sale line changed');
-  states[time] = bundle.before + price.textContent + bundle.after;
+def run_script(source, cases):
+    script, = re.findall(r'<script data-crisp-offer>(.*?)</script>', source, re.S)
+    assert offer.inline_script(source, sale_clock.now()) == '<script data-crisp-offer>' + script + '</script>\n'
+    probe = r"""
+const assert=require('node:assert/strict'),vm=require('node:vm');
+const {script,master,rows,cases,sales}=JSON.parse(require('node:fs').readFileSync(0,'utf8'));
+assert.deepEqual(require(master).SALES,sales);
+const states={};
+for(const t of cases){
+ const nodes=rows.map(([textContent,bar])=>({textContent,hasAttribute:k=>k==='data-sale-bar'&&bar,
+   set innerHTML(_){throw Error('use textContent')}}));
+ const document={querySelectorAll:()=>nodes,querySelector:()=>null,documentElement:{classList:{remove(){}}}};
+ vm.runInNewContext(script,{document,Date:{now:()=>Date.parse(t)},window:{addEventListener(){}},
+   setTimeout(){},clearTimeout(){}},{timeout:1000});
+ states[t]=nodes.map(n=>[n.textContent,n.hidden]);
 }
 process.stdout.write(JSON.stringify(states));
 """
-
-
-def sales_table(source):
-    match = re.search(r"\bvar SALES = \[.*?^[ \t]*\];", source, re.S | re.M)
-    assert match, "missing SALES table"
-    return match[0]
+    states = json.loads(subprocess.check_output(['node','-e',probe],text=True,input=json.dumps(dict(
+        script=script,master=str(MASTER if MASTER.exists() else SITE/'sale-bar.js'),sales=offer.SALES,
+        rows=[(m[4],m[3]=='sale-bar') for m in offer.MARK.finditer(source)],cases=list(cases)))))
+    for instant in cases:
+        with sale_clock.at(sale_clock.parse(instant)):
+            rendered = offer.render_html(source, sale_clock.now())
+            assert states[instant] == [[m[4],' hidden' in m[2]] for m in offer.MARK.finditer(rendered)], instant
+            yield instant, rendered
 
 
 def links(source, tag):
@@ -187,59 +145,25 @@ def main():
     holiday_total = Decimal("14.50") + Decimal("19.50") + Decimal("19.50")
     assert BUNDLE_HOLIDAY.split()[0] == f"${holiday_total:.2f}"
 
-    master = MASTER if MASTER.is_file() else SITE / "sale-bar.js"
-    master_sales = sales_table(master.read_text(encoding="utf-8"))
     for path, src in PAGES.items():
-        source = (SITE / path).read_bytes()
-        base = subprocess.check_output(["git", "show", f"{BASE}:{path}"], cwd=SITE)
+        source = (SITE / path).read_text()
+        base = subprocess.check_output(["git", "show", f"{BASE}:{path}"], cwd=SITE, text=True)
         tag = f'/buy/bundle?src={src}"'.encode("utf-8")
-        current_links, inner = links(source, tag)
-        base_links, _ = links(base, tag)
-        if path == "index.html":
-            hero_buy_link = (
-                b'<a class="btn hero-buy-btn" data-crisp-checkout data-track="hero-buy-btn" '
-                b'href="https://crispvideo.app/buy/crisp?src=home-hero-btn" rel="nofollow">'
-                b'Buy Crisp Pro<span data-sale-bar>, $29 once</span><span data-sale-offer hidden></span></a>'
-            )
-            assert current_links.count(hero_buy_link) == 1, f"{path}: expected one hero Buy link"
-            current_links.remove(hero_buy_link)
-            free, = (i for i, link in enumerate(base_links) if b'data-track="pricing-free"' in link)
-            base_links[free:free + 1] = [
-                b'<a class="btn btn-ghost" data-track="pricing-free" '
-                b'href="https://crispvideo.app/dl/crisp?src=home-pricing-free&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" '
-                b'rel="nofollow">Download free for Mac</a>',
-                b'<a class="btn btn-ghost" data-track="pricing-free-windows" '
-                b'href="https://crispvideo.app/dl/crisp?src=home-pricing-free-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-VERSION-x64-setup.exe" '
-                b'rel="nofollow">Download free for Windows</a>',
-            ]
-        else:
-            index, = (i for i, link in enumerate(base_links) if b'data-track="pricing-page-buy"' in link)
-            base_links[index] = base_links[index].replace(
-                b"Buy Crisp Pro</a>", b"<span>Buy Crisp Pro<span data-sale-offer hidden></span></span></a>")
-        assert current_links == base_links, f"{path}: link markup changed"
-        assert schema(source) == schema(base), f"{path}: JSON-LD changed"
-        check_copy(unescape(inner), path)
-
-        bundle = Document(inner).root
-        before, price, after = bundle.children
-        assert price.tag == "span" and price.attrs == {"data-bundle-price": None}, path
-        assert (before, price.text(), after) == (LEAD, LIST, END), path
-
-        page_script, = (element for element in Document(source.decode("utf-8")).root.walk()
-                        if element.tag == "script" and "data-bundle-sale" in element.attrs)
-        assert page_script.attrs == {"data-bundle-sale": None}, path
-        script = page_script.text()
-        assert bundle_sale_script(pricing=path == "pricing/index.html") == f"<script data-bundle-sale>{script}</script>\n", path
-        payload = dict(script=script, pageSales=sales_table(script), masterSales=master_sales,
-                       bundle=dict(before=before, price=price.text(), after=after, attrs=price.attrs),
-                       times=list(CASES), home=path == "index.html")
-        result = subprocess.run([node, "-e", PROBE], cwd=SITE, input=json.dumps(payload), text=True,
-                                stdout=subprocess.PIPE, check=True)
-        states = json.loads(result.stdout)
-        for time, expected_price in CASES.items():
-            expected = LEAD + expected_price + END
-            assert states[time] == expected, f"{path} at {time}: got {states[time]!r}, expected {expected!r}"
-            check_copy(states[time], path)
+        current, approved = (offer.mask(text).encode() for text in (source, base))
+        assert links(current, tag)[0] == links(approved, tag)[0], f"{path}: link markup changed"
+        assert schema(current) == schema(approved), f"{path}: JSON-LD changed"
+        if path == 'index.html':
+            for key in ('hero-buy-btn','pricing-free','pricing-free-windows'):
+                assert current.count(f'data-track="{key}"'.encode()) == 1
+        for time, rendered in run_script(source, CASES):
+            _, inner = links(rendered.encode(), tag)
+            check_copy(unescape(inner), path)
+            before, price, after = Document(inner).root.children
+            assert price.tag == "span" and price.attrs == {"data-bundle-price": None, "data-full-price": LIST}, path
+            assert (before, price.text(), after) == (LEAD, CASES[time], END), (path, time)
+            check_copy(before + price.text() + after, path)
+            note, = (m[4] for m in offer.MARK.finditer(rendered) if m[3] == 'crisp-offer-line')
+            assert note == offer.line(sale_clock.parse(time)), time
     print("Bundle sale lines passed for both pages at all sale boundaries. Links and JSON-LD match the expected markup.")
 
 

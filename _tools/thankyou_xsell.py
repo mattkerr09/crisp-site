@@ -24,34 +24,13 @@ if __name__ == "__main__":
 HERE = Path(__file__).resolve().parent
 SITE = HERE.parent
 sys.path.insert(0, str(HERE))
+import sale_clock
 import landing_pages  # noqa: E402
 
 FACTS = HERE / "december_prices.json"
 HUB = "https://kerr-affiliate-hub.kerrco.workers.dev/buy"
 APPS = [("Check Engine SEO", "docket", "Audits your whole website on your own computer and tells you what to fix first."),
         ("Outlier", "outlier", "Runs AI models on your Mac with no cloud and no subscription.")]
-# test_launch_prices imports this script under its original name.
-EXPIRY_SCRIPT = """<script>
-(function () {
-  var SALES = [
-    { name: "Holiday sale", code: "HOLIDAY", bp: 5000,
-      starts: 1796545004000, ends: 1798779599000,
-      endsText: "December 31 at midnight Eastern" },
-    { name: "New Year sale", code: "NEWYEAR", bp: 3300,
-      starts: 1798779600000, ends: 1801457999000,
-      endsText: "January 31 at midnight Eastern" }
-  ];
-  var now = Date.now();
-  var sale = SALES.find(function (entry) { return now >= entry.starts && now <= entry.ends; });
-  if (!sale) return;
-  var pct = Math.round(sale.bp / 100) + '%';
-  var copy = sale.name + ': ' + pct + ' off with code ' + sale.code +
-    ', applied at checkout. Ends ' + sale.endsText + '.';
-  document.querySelectorAll('[data-xsell-cents]').forEach(function (price) {
-    price.textContent = copy;
-  });
-})();
-</script>"""
 
 
 def money(d: Decimal) -> str:
@@ -83,6 +62,7 @@ def product_facts(slug: str, path: Path = FACTS) -> dict:
 
 
 def block() -> str:
+    import offer
     rows = []
     for name, slug, line in APPS:
         full = product_facts(slug, FACTS)["price"]
@@ -91,15 +71,16 @@ def block() -> str:
             f'    <li><strong>{name}.</strong> {line} '
             f'<span data-xsell-cents="{int(full * 100)}" data-product="{slug}" data-regular-price="{copy}">{copy}</span> '
             f'<a href="{HUB}/{slug}?src=ty-crisp-xsell" rel="nofollow" data-track="ty-xsell-{slug}">See {name}</a></li>')
-    return "\n".join([
+    markup = "\n".join([
         "<!-- xsell:begin (written by _tools/thankyou_xsell.py) -->",
         '  <h2 style="margin-top:2.4rem">Also from Kerr &amp; Company</h2>',
         '  <ul class="lede" style="padding-left:1.2rem;text-align:left">', *rows, "  </ul>",
-        "  " + EXPIRY_SCRIPT,
         "<!-- xsell:end -->"])
+    return offer.render_html(markup, sale_clock.now())
 
 
 def main(check: bool = False) -> int:
+    import offer
     p = SITE / "thank-you" / "index.html"
     source = p.read_bytes().decode("utf-8")
     s = source
@@ -110,6 +91,7 @@ def main(check: bool = False) -> int:
         anchor = '  <p style="margin-top:2.6rem"><a class="btn" href="/#download">Download Crisp</a>'
         assert s.count(anchor) == 1, "the thank-you page's last block moved"
         s = s.replace(anchor, block() + "\n\n" + anchor)
+    s = offer.render_html(s, sale_clock.now())
     if check:
         if s != source:
             print(f"Cross-sell block in {p.relative_to(SITE)} needs regeneration")

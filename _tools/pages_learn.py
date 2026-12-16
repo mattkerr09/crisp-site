@@ -677,7 +677,7 @@ PAGES = [
   <p><strong>Trim first.</strong> The single biggest lever, and the most ignored. If you only need
   thirty seconds of a ten minute clip, cutting before upscaling removes 95% of the work. Do this
   before anything else.</p>
-  <p><strong>Pick the target you actually need.</strong> Upscaling 1080p to 4K is four times the
+  <p><strong>Pick the target you actually need.</strong> Upscaling 1080p to 4K is 2.25 times the
   output pixels of 1080p to 1440p. If the destination is a phone screen or a social feed, the larger
   target may be invisible to every viewer.</p>
   <p><strong>Do not stack lanes you do not need.</strong> Frame interpolation multiplies the frame

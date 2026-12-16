@@ -6,6 +6,8 @@
   else if (/Windows NT/.test(u)) document.documentElement.classList.add('win'); })(navigator);</script>
 
 <meta charset="utf-8">
+<style data-crisp-offer-stale>html.crisp-stale :is([data-launch-price],[data-bundle-price],[data-crisp-offer-line],[data-sale-offer],[data-sale-bar],[data-xsell-cents]){visibility:hidden!important}</style>
+<script data-crisp-offer-stale>(function(t){if([[1796545004000,1798779600000],[1798779600000,1801458000000]].findIndex(function(w){return t>=w[0]&&t<w[1]})+1!==1)document.documentElement.classList.add("crisp-stale")})(Date.now())</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
 <title>Crisp Video: free offline video enhancer for Mac and PC</title>
@@ -13,7 +15,7 @@
 <link rel="preload" href="/fonts/dmsans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bricolage-500.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/demo-run-poster.jpg" as="image">
-<meta name="description" content="Crisp restores and upscales video offline on Mac and Windows. Free, with no account or time limit. Pro $29 once, 50% off with code HOLIDAY through December 31.">
+<meta name="description" content="Crisp restores and upscales video offline on Mac and Windows. Free, with no account or time limit. One payment, no subscription.">
 <link rel="canonical" href="https://crispvideo.app/">
 <link rel="alternate" hreflang="en" href="https://crispvideo.app/">
 <link rel="alternate" hreflang="de" href="https://crispvideo.app/de/">
@@ -26,13 +28,13 @@
 <meta property="og:url" content="https://crispvideo.app/">
 <meta property="og:title" content="Crisp Video: free offline video enhancer for Mac and PC">
 <meta property="og:site_name" content="Crisp Video">
-<meta property="og:description" content="Crisp restores and upscales video offline on Mac and Windows. Free, with no account or time limit. Pro $29 once, 50% off with code HOLIDAY through December 31.">
+<meta property="og:description" content="Crisp restores and upscales video offline on Mac and Windows. Free, with no account or time limit. One payment, no subscription.">
 <meta property="og:image" content="https://crispvideo.app/og.png?v=20261206">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Crisp Video: free offline video enhancer for Mac and PC">
-<meta name="twitter:description" content="Crisp restores and upscales video offline on Mac and Windows. Free, with no account or time limit. Pro $29 once, 50% off with code HOLIDAY through December 31.">
+<meta name="twitter:description" content="Crisp restores and upscales video offline on Mac and Windows. Free, with no account or time limit. One payment, no subscription.">
 <meta name="twitter:image" content="https://crispvideo.app/og.png?v=20261206">
 
 <style>
@@ -619,82 +621,6 @@ h2.sub-label{margin:0;}
 </style>
 <script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
 <!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end -->
-<script data-home-prices>
-document.addEventListener("DOMContentLoaded", function () {
-  var offer = document.querySelector(".hero-buy-btn [data-sale-offer]");
-  if (!offer) return;
-  var prices = document.querySelectorAll(".lede-price [data-launch-price], .tier.pro [data-launch-price], #buy [data-launch-price], #faq [data-launch-price]");
-  var card = document.querySelector(".tier.pro .price");
-  var previous;
-  function syncPrices() {
-    if (previous === offer.textContent) return;
-    previous = offer.textContent;
-    var amount = offer.textContent.match(/\$\d+\.\d{2}/);
-    prices.forEach(function (price) {
-      var regular = price.dataset.fullPrice;
-      price.textContent = amount ? regular.replace(/\$[\d.]+/, amount[0]) : regular;
-    });
-    var note = document.querySelector(".tier.pro [data-pro-sale]");
-    if (amount && card) {
-      if (!note) {
-        note = document.createElement("p");
-        note.className = "price-change";
-        note.setAttribute("data-pro-sale", "");
-        card.insertAdjacentElement("afterend", note);
-      }
-      var percent = offer.textContent.match(/\d+%/);
-      var end = offer.textContent.split(" until ")[1];
-      note.textContent = "This price already includes the " + (percent ? percent[0] + " " : "") +
-        "discount." + (end ? " The offer ends " + end + "." : "");
-    } else if (note) {
-      note.remove();
-    }
-    var confirmation = document.querySelector(".crisp-next-pro");
-    if (confirmation && typeof crispNextProText === "function") {
-      confirmation.firstChild.nodeValue = crispNextProText();
-    }
-  }
-  syncPrices();
-  new MutationObserver(syncPrices).observe(offer, {childList: true});
-});
-</script>
-<script data-bundle-sale>
-document.addEventListener("DOMContentLoaded", function () {
-  var SALES = [
-    { name: "Holiday sale", code: "HOLIDAY", bp: 5000,
-      starts: Date.UTC(2026, 11, 6, 8, 16, 44), ends: Date.UTC(2027, 0, 1, 4, 59, 59),
-      endsText: "December 31 at midnight Eastern" },
-    { name: "New Year sale", code: "NEWYEAR", bp: 3300,
-      starts: Date.UTC(2027, 0, 1, 5, 0, 0), ends: Date.UTC(2027, 1, 1, 4, 59, 59),
-      endsText: "January 31 at midnight Eastern" }
-  ];
-  var time = Date.now();
-  var sale = SALES.find(function (entry) { return time >= entry.starts && time <= entry.ends; });
-  if (sale === undefined) return;
-  var pct = Math.round(sale.bp / 100) + "%";
-  var copy = pct + " off with code " + sale.code +
-    ", applied at checkout until " + sale.endsText;
-  var homePrice = document.querySelector(".tier.pro .price");
-  var proPrice = homePrice || document.querySelector(".pbox-price");
-  var noteSelector = homePrice ? ".tier.pro .price-change" : ".pbox-change";
-  if (proPrice && document.querySelector(noteSelector) === null) {
-    var p = document.createElement("p");
-    p.className = homePrice ? "price-change" : "pbox-change";
-    p.setAttribute("data-pro-sale", "");
-    p.textContent = copy + ".";
-    proPrice.insertAdjacentElement("afterend", p);
-  }
-  var bundlePrice = document.querySelector("[data-bundle-price]");
-  if (bundlePrice) {
-    var cents = [2900, 3900, 3900].reduce(function (total, price) {
-      return total + (price - Math.round(price * sale.bp / 10000));
-    }, 0);
-    if (cents < 7900) {
-      bundlePrice.textContent = "$" + (cents / 100).toFixed(2) + " once through " + sale.endsText.split(" at ")[0];
-    }
-  }
-});
-</script>
 <style data-kc-sale-space>
 html.kc-sale-space body{--sale-bar-space:44px}@media(max-width:1340px){html.kc-sale-space body{--sale-bar-space:66px}}@media(max-width:760px){html.kc-sale-space body{--sale-bar-space:34px}}@media(max-width:520px){html.kc-sale-space body{--sale-bar-space:54px}}
 html.kc-sale-space body{padding-top:var(--sale-bar-space)}
@@ -775,14 +701,14 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
       </div>
       <div class="hero-say">
     <p class="lede">Crisp Video restores, denoises and upscales footage up to 4K <strong>offline</strong>, then lets you edit it on a real timeline.</p>
-    <p class="lede-price"><strong>Free to use.</strong> Crisp Pro: <span data-launch-price data-full-price="$29 once.">$29 once.</span> <span data-sale-countdown data-founding-copy hidden></span></p>
+    <p class="lede-price"><strong>Free to use.</strong> Crisp Pro: <span data-launch-price style="display:block;font-size:min(1em,3.7vw);white-space:nowrap" data-full-price="$29 once.">50% off, $14.50 until December 31, paid once.</span> <span data-sale-countdown data-founding-copy hidden></span></p>
     <div class="cta">
       <!-- windows-hero:begin --><a class="btn btn-primary win-btn" data-track="hero-windows" href="https://crispvideo.app/dl/crisp?src=home-hero-win&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2332-x64-setup.exe" rel="nofollow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" style="width:17px;height:17px"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>Download for Windows</a><!-- windows-hero:end -->
       <a class="btn btn-primary" data-track="hero" href="https://crispvideo.app/dl/crisp?src=home-hero&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" style="width:17px;height:17px"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>
         Download for Mac
       </a>
-      <a class="btn hero-buy-btn" data-crisp-checkout data-track="hero-buy-btn" href="https://crispvideo.app/buy/crisp?src=home-hero-btn" rel="nofollow">Buy Crisp Pro<span data-sale-bar>, $29 once</span><span data-sale-offer hidden></span></a>
+      <a class="btn hero-buy-btn" data-crisp-checkout data-track="hero-buy-btn" href="https://crispvideo.app/buy/crisp?src=home-hero-btn" rel="nofollow">Buy Crisp Pro<span data-sale-bar hidden>, $29 once</span><span data-sale-offer>, 50% off, $14.50 until December 31</span></a>
       <a class="btn btn-ghost" href="#ba4">See a phone clip restored</a>
     </div>
     <p class="hero-proof">Free download, about 107 MB, no email or account. Real exports, not previews. 30-day refund on Pro.</p>
@@ -868,8 +794,8 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
         <!-- free-downloads:end -->
       </div>
       <div class="tier pro rv d2">
-        <div class="name">Crisp Pro</div><div class="price grad-price"><span data-launch-price data-full-price="$29">$29</span> <small>once</small></div>
-        <p class="founding-note"><a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=crisp-home" rel="nofollow" data-track="pricing-bundle">Or all three apps, Crisp, Check Engine SEO and Outlier, <span data-bundle-price>$79 once</span>. Get the bundle.</a></p>
+        <div class="name">Crisp Pro</div><div class="price grad-price"><span data-launch-price data-full-price="$29">$14.50</span> <small>once</small></div><p class="price-change" data-crisp-offer-line>50% off, $14.50 until December 31.</p>
+        <p class="founding-note"><a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=crisp-home" rel="nofollow" data-track="pricing-bundle">Or all three apps, Crisp, Check Engine SEO and Outlier, <span data-bundle-price data-full-price="$79 once">$53.50 once through December 31</span>. Get the bundle.</a></p>
         <p class="blurb">Everything in Free, without the mark or the 15-second limit, plus batch. Max, our strongest restore, is paused while we add an invisible label that marks AI-restored files. Everything else in Pro works today.</p>
         <ul>
           <!-- pro-list:begin -->
@@ -1234,9 +1160,9 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
       <div class="cmp-wrap"><table>
         <thead><tr><td></td><th>Crisp</th><th>Topaz Video AI</th><th>VideoProc Converter AI</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Price</th><td class="y"><span data-launch-price data-price-ends="2026-12-03T07:59:59Z" data-full-price="$29 once.">$29 once.</span></td><td class="n">$299/yr, read 3 Dec 2026, or $59/mo</td><td class="n">Subscription or licence</td></tr>
+          <tr><th scope="row">Price</th><td class="y"><span data-launch-price data-price-ends="2026-12-03T07:59:59Z" data-full-price="$29 once.">50% off, $14.50 until December 31, paid once.</span></td><td class="n">$299/yr, read 3 Dec 2026, or $59/mo</td><td class="n">Subscription or licence</td></tr>
           <tr><th scope="row">Who makes it</th><td class="y">Kerr &amp; Company, independent</td><td>Adobe, which completed its purchase of Topaz Labs on 23 September 2026 (<a href="https://blog.adobe.com/en/publish/2026/09/23/adobe-completes-acquisition-of-topaz-labs" rel="nofollow">Adobe</a>, read 20 Nov 2026)</td><td>Digiarty Software (<a href="https://www.videoproc.com/video-converting-software/" rel="nofollow">videoproc.com</a>, read 30 Nov 2026)</td></tr>
-          <tr><th scope="row">Cost after 5 years</th><td class="y"><span data-launch-price data-price-ends="2026-12-03T07:59:59Z" data-full-price="$29 once.">$29 once.</span></td><td class="n">$1,495</td><td class="n">Once, on the lifetime licence</td></tr>
+          <tr><th scope="row">Cost after 5 years</th><td class="y"><span data-launch-price data-price-ends="2026-12-03T07:59:59Z" data-full-price="$29 once.">50% off, $14.50 until December 31, paid once.</span></td><td class="n">$1,495</td><td class="n">Once, on the lifetime licence</td></tr>
           <tr><th scope="row">How you pay</th><td class="y">Once. It's yours</td><td class="n">Subscription only, for new licences</td><td class="n">Subscription or lifetime licence</td></tr>
           <tr><th scope="row">Runs fully offline</th><td class="y">Yes, every lane (the generative one on a Mac)</td><td class="n">Mostly. Project Starlight is cloud-only; Starlight Mini runs on-device</td><td class="n">Varies by feature</td></tr>
           <tr><th scope="row">Multi-clip timeline</th><td class="y">Yes: arrange, trim, split, reorder</td><td class="n">Trim and crop only</td><td class="n">Cut and merge, in a queue</td></tr>
@@ -1260,7 +1186,7 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
         <thead><tr><td></td><th>Crisp</th><th>Aiarty Video Enhancer</th><th>AVCLabs Video Enhancer AI</th><th>HitPaw VikPea</th></tr></thead>
         <tbody>
           <tr><th scope="row">One-time price</th>
-              <td class="y"><span data-launch-price data-price-ends="2026-12-03T07:59:59Z" data-full-price="$29 once.">$29 once.</span></td>
+              <td class="y"><span data-launch-price data-price-ends="2026-12-03T07:59:59Z" data-full-price="$29 once.">50% off, $14.50 until December 31, paid once.</span></td>
               <td class="n">$235 list, $165 on offer</td>
               <td class="n">$299.90 list, $149.90 on offer</td>
               <td class="n">$437.99 list, $350.39 on offer</td></tr>
@@ -1311,29 +1237,29 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
   <div class="wrap">
     <div class="cost">
       <h3>Five years at the annual price</h3>
-      <p class="sub"><span data-launch-price data-price-ends="2026-12-03T07:59:59Z" data-full-price="$29 once.">$29 once.</span> Topaz Video is <strong>$299 a year, read 3 Dec 2026</strong>, and new licences are subscription-only.</p>
+      <p class="sub"><span data-launch-price data-price-ends="2026-12-03T07:59:59Z" data-full-price="$29 once.">50% off, $14.50 until December 31, paid once.</span> Topaz Video is <strong>$299 a year, read 3 Dec 2026</strong>, and new licences are subscription-only.</p>
 
       <div class="cost-row"><div class="yr">Year 1</div><div class="cost-bars">
-        <div class="cost-bar us" style="--p:1.9%">Crisp: $29</div>
+        <div class="cost-bar us" style="--p:1.9%">Crisp: <span data-launch-price data-full-price="$29">$14.50</span></div>
         <div class="cost-bar them" style="--p:20%">Topaz Video: $299 a year</div></div></div>
 
       <div class="cost-row"><div class="yr">Year 2</div><div class="cost-bars">
-        <div class="cost-bar us" style="--p:1.9%">Crisp: $29</div>
+        <div class="cost-bar us" style="--p:1.9%">Crisp: <span data-launch-price data-full-price="$29">$14.50</span></div>
         <div class="cost-bar them" style="--p:40%">Topaz Video: $598</div></div></div>
 
       <div class="cost-row"><div class="yr">Year 3</div><div class="cost-bars">
-        <div class="cost-bar us" style="--p:1.9%">Crisp: $29</div>
+        <div class="cost-bar us" style="--p:1.9%">Crisp: <span data-launch-price data-full-price="$29">$14.50</span></div>
         <div class="cost-bar them" style="--p:60%">Topaz Video: $897</div></div></div>
 
       <div class="cost-row"><div class="yr">Year 5</div><div class="cost-bars">
-        <div class="cost-bar us" style="--p:1.9%">Crisp: $29</div>
+        <div class="cost-bar us" style="--p:1.9%">Crisp: <span data-launch-price data-full-price="$29">$14.50</span></div>
         <div class="cost-bar them" style="--p:100%">Topaz Video: $1,495</div></div></div>
 
       <p class="src">Topaz Video is $299/yr, read 3 Dec 2026, paid annually, or $59/mo month-to-month. Topaz Studio, the
         bundle of all their apps, is $499/yr, read 3 Dec 2026. A business with $1M or more in yearly revenue needs a Pro
         licence: $699/yr for Topaz Video Pro, and Studio Pro is $799/yr, read 3 Dec 2026. Prices taken from
         <a href="https://www.topazlabs.com/pricing" rel="nofollow noopener">topazlabs.com/pricing</a>,
-        checked 30 November 2026. Crisp's <strong>$29 buys the version you have, forever</strong>.</p>
+        checked 30 November 2026. Crisp's <strong><span data-launch-price data-full-price="$29">$14.50</span> buys the version you have, forever</strong>.</p>
       <p class="price-receipts"><strong>Prices checked 3 December 2026 for Topaz Video Personal only.</strong> Read on <a href="https://www.topazlabs.com/pricing" rel="nofollow">topazlabs.com/pricing</a>: $299/yr billed annually, $39/mo with an annual commitment, or $59/mo month to month.</p>
     </div>
   </div>
@@ -1400,7 +1326,7 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
       <p><strong>If it isn't right.</strong> Ask within 30 days of purchase and you get your
         money back, no reason needed, to the card you paid with.</p>
 
-      <p><a class="btn btn-primary" data-crisp-checkout data-track="buy-card" href="https://crispvideo.app/buy/crisp?src=home-buy-card" rel="nofollow">Buy Crisp Pro. <span data-launch-price data-price-ends="2026-12-03T07:59:59Z" data-full-price="$29 once.">$29 once.</span></a></p>
+      <p><a class="btn btn-primary" data-crisp-checkout data-track="buy-card" href="https://crispvideo.app/buy/crisp?src=home-buy-card" rel="nofollow">Buy Crisp Pro. <span data-launch-price data-price-ends="2026-12-03T07:59:59Z" data-full-price="$29 once.">50% off, $14.50 until December 31, paid once.</span></a></p>
         
 
       <p class="src"><a href="/legal/terms/">Terms</a> ·
@@ -1432,7 +1358,7 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
       <details><summary>What about damaged, dark, or noisy footage?</summary><p>That's exactly the target. Crisp denoises and lifts shadows <em>before</em> it upscales, so low-light and compressed clips come out clean instead of amplifying the mess.</p></details>
       <details><summary>Will it change my family's faces?</summary><p>Not with Enhance, the default. Crisp has no face model, and nothing in the restore looks for a face to redraw it. A face gets the same clean-up as the rest of the frame: less noise and grain, a real 2&times; or 4&times;. It stays the face the camera recorded. A face that was tiny or out of focus stays soft, because that detail was never there. Max is paused while we add its AI label. Max rebuilds detail across the whole image, including faces. It can also draw things that were not in the film, such as letter-like marks on a sign or a number plate, or eyelashes on an eye, so check small details and faces at full size too. On the same old films where Max drew letters, Enhance, the default, sharpened what was there and drew none, so it is the safer choice for signs and number plates. <a href="/for/family-archivists/#faces">One face through both lanes</a>.</p></details>
       <details><summary>Does it do photos and editing too?</summary><p>Yes. Drop a JPEG, PNG, or HEIC and Crisp upscales &amp; restores the still in a few seconds. And the built-in <em>Montage</em> mode auto-edits a long video into a highlight reel, a tightened condense, or a music montage cut to the beat, all on-device and without the timeline.</p></details>
-      <details><summary>What does it cost?</summary><p>No subscription, ever. The Crisp editor and 4K upscaler are <strong>free</strong> (upscaling, restoring and colour exports stop at 15 seconds, everything else runs at full length, and every video export carries a small “crispvideo.app” mark). <strong><span data-launch-price data-price-ends="2026-12-03T07:59:59Z" data-full-price="$29 once.">$29 once.</span></strong> It removes the watermark and the 15-second limit and adds batch. Max, our strongest restore, is paused while we add an invisible label that marks AI-restored files. Everything else in Pro works today. No monthly bill, no credits, no cloud.</p></details>
+      <details><summary>What does it cost?</summary><p>No subscription, ever. The Crisp editor and 4K upscaler are <strong>free</strong> (upscaling, restoring and colour exports stop at 15 seconds, everything else runs at full length, and every video export carries a small “crispvideo.app” mark). <strong><span data-launch-price data-price-ends="2026-12-03T07:59:59Z" data-full-price="$29 once.">50% off, $14.50 until December 31, paid once.</span></strong> It removes the watermark and the 15-second limit and adds batch. Max, our strongest restore, is paused while we add an invisible label that marks AI-restored files. Everything else in Pro works today. No monthly bill, no credits, no cloud.</p></details>
     </div>
   </div>
 </section>
@@ -1535,7 +1461,7 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
       "@id": "https://crispvideo.app/#webpage",
       "url": "https://crispvideo.app/",
       "name": "Crisp Video: free offline video enhancer for Mac and PC",
-      "description": "Crisp restores and upscales video offline on Mac and Windows. Free, with no account or time limit. $29 once.",
+      "description": "Crisp restores and upscales video offline on Mac and Windows. Free, with no account or time limit. 50% off, $14.50 until December 31, paid once.",
       "inLanguage": "en",
       "isPartOf": {"@id": "https://crispvideo.app/#website"},
       "about": {"@id": "https://crispvideo.app/#app"},
@@ -1565,7 +1491,7 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
       "screenshot": "https://crispvideo.app/og.png",
       "author": {"@id": "https://crispvideo.app/#author"},
       "publisher": {"@id": "https://crispvideo.app/#org"},
-      "description": "Offline AI video upscaler with a full timeline editor for Mac and Windows. Arrange, trim and split clips, add photos and looks, then export the finished cut upscaled up to 4K. Runs entirely on-device — no cloud, no account, no subscription. Free: enhanced exports up to 15 seconds, everything else at full length, with a watermark; Pro removes the watermark and the limit. $29 once.",
+      "description": "Offline AI video upscaler with a full timeline editor for Mac and Windows. Arrange, trim and split clips, add photos and looks, then export the finished cut upscaled up to 4K. Runs entirely on-device — no cloud, no account, no subscription. Free: enhanced exports up to 15 seconds, everything else at full length, with a watermark; Pro removes the watermark and the limit. 50% off, $14.50 until December 31, paid once.",
       "featureList": [
         "AI video upscaling up to 4K, fully offline",
         "Photo upscaling and restoration",
@@ -1587,12 +1513,13 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
         {
           "@type": "Offer",
           "name": "Pro",
-          "price": "29.00",
+          "price": "14.50",
           "priceCurrency": "USD",
           "validFrom": "2026-12-06",
           "availability": "https://schema.org/InStock",
           "url": "https://crispvideo.app/#buy",
-          "description": "One-time purchase. No subscription, no recurring fee."
+          "priceValidUntil": "2026-12-31",
+          "description": "50% off, $14.50 until December 31."
         }
       ]
     }
@@ -1938,6 +1865,48 @@ var CRISP_BUY_VIA = "https://crispvideo.app/buy/crisp";
 })();
 /* send-mac-link:end */
 </script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Crisp Video the Crisp phone app?", "acceptedAnswer": {"@type": "Answer", "text": "No. Crisp Video is a Mac and Windows app from Kerr & Company, paid once. The Crisp photo and video app on phones is a different product from a different company."}}, {"@type": "Question", "name": "Is Crisp free?", "acceptedAnswer": {"@type": "Answer", "text": "Crisp's free version runs on Mac and Windows, offline, with no account or time limit, and includes the full editor and preview. AI exports for upscale, restore and colour stop at 15 seconds, free video exports carry a small \"crispvideo.app\" mark, and photo upscales on a Mac are unmarked, one photo at a time. All other exports run at full length, and Pro adds full-length AI exports, no mark and batch processing for one payment. Max, our strongest restore, is paused while we add an invisible label that marks AI-restored files. Everything else in Pro works today."}}, {"@type": "Question", "name": "How many Macs does one licence cover?", "acceptedAnswer": {"@type": "Answer", "text": "Three at a time. Activate it on up to 3 computers, Mac or Windows; to move it to a fourth, deactivate one of the others first. The number comes from the licence itself, not from this page. It is the activation limit on the key you are sold, and the terms say the same. Personal and commercial work are both covered."}}, {"@type": "Question", "name": "I bought Pro. Where do I enter my key?", "acceptedAnswer": {"@type": "Answer", "text": "Click Unlock Pro at the top right of Crisp, paste the key from your email and click Activate. If Unlock Pro doesn't open, choose Crisp > Enter Your Key… from the menu bar on a Mac, or Help > Enter Your Key… on Windows."}}, {"@type": "Question", "name": "Is it really 100% offline?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Crisp runs entirely on your own computer, Mac or PC. No upload, no account, no queue, and it works with the Wi-Fi switched off. The only things that ever touch the network are checking for an update, activating a license and, on a Pro copy, re-checking it about once a week, the price check on a free copy (nothing about you is sent), and up to six anonymous counts sent once each. Never your footage."}}, {"@type": "Question", "name": "How is this different from Topaz?", "acceptedAnswer": {"@type": "Answer", "text": "Topaz moved to a subscription, and its Starlight restore models are split across two apps: Topaz Video holds the ones that “can be rendered locally”, and its cloud app, Astra, holds the ones that are “cloud rendering only”. Starlight Mini is one of the local ones, and their docs put its bar at “a minimum 36GB of RAM” on Mac (read 30 November 2026). Crisp is a one-time-owned, fully-offline app with a generative-restore lane on-device, an AUTO mode instead of a picker of over 20 models, and interpolation that keeps your audio. Topaz's frame-interpolation docs say “the audio will not be modified by this enhancement and will be removed from the video”. The bigger difference is shape. Their interface reference documents two edits: the “[ ]” buttons that “select the range of the input video” and a Crop button. There is no timeline for arranging clips, so it takes a file and hands a file back (both read 30 November 2026). Crisp puts the upscale inside an edit: arrange, trim, split and reorder clips on a timeline, cut them to a track, then export the whole cut at 4K."}}, {"@type": "Question", "name": "Do I need a powerful Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Any Apple-Silicon Mac runs the fast tier, but it is not instant. Measured on an M1 Ultra with Crisp 1.0.1469 on 13 October 2026, ten seconds of 1080p took about a minute to reach 4K, and ten seconds of 480p about 23 seconds: roughly 6× and 2× the clip’s own length. A MacBook Air is slower, and we have not timed one yet. Crisp shows progress and the time left while a clip renders. Max is paused while we add its AI label. In tests, Max pushed peak memory past 27 GB on video. It needs at least 48 GB of memory on a Mac for video and runs more comfortably with 64 GB. On a single photo, peak memory dropped to about 11 GB, and a 16 GB Air handled it. Measured on an M1 Ultra, Max took about 36 seconds per megapixel of output: 33 seconds a frame at 720p, and around 74 at 1080p. That is roughly 3 hours for five seconds of 1080p, 18 hours for thirty seconds, and three days for two minutes. Enhance is the lane for whole clips."}}, {"@type": "Question", "name": "Will it strip my audio or drift out of sync?", "acceptedAnswer": {"@type": "Answer", "text": "No. Audio is stream-copied and never re-timed, even when you interpolate to a higher frame rate. Color is converted and re-tagged correctly, so nothing comes out washed-out."}}, {"@type": "Question", "name": "What about damaged, dark, or noisy footage?", "acceptedAnswer": {"@type": "Answer", "text": "That's exactly the target. Crisp denoises and lifts shadows before it upscales, so low-light and compressed clips come out clean instead of amplifying the mess."}}, {"@type": "Question", "name": "Will it change my family's faces?", "acceptedAnswer": {"@type": "Answer", "text": "Not with Enhance, the default. Crisp has no face model, and nothing in the restore looks for a face to redraw it. A face gets the same clean-up as the rest of the frame: less noise and grain, a real 2× or 4×. It stays the face the camera recorded. A face that was tiny or out of focus stays soft, because that detail was never there. Max is paused while we add its AI label. Max rebuilds detail across the whole image, including faces. It can also draw things that were not in the film, such as letter-like marks on a sign or a number plate, or eyelashes on an eye, so check small details and faces at full size too. On the same old films where Max drew letters, Enhance, the default, sharpened what was there and drew none, so it is the safer choice for signs and number plates. One face through both lanes."}}, {"@type": "Question", "name": "Does it do photos and editing too?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Drop a JPEG, PNG, or HEIC and Crisp upscales & restores the still in a few seconds. And the built-in Montage mode auto-edits a long video into a highlight reel, a tightened condense, or a music montage cut to the beat, all on-device and without the timeline."}}, {"@type": "Question", "name": "What does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "No subscription, ever. The Crisp editor and 4K upscaler are free (upscaling, restoring and colour exports stop at 15 seconds, everything else runs at full length, and every video export carries a small “crispvideo.app” mark). $29 once. It removes the watermark and the 15-second limit and adds batch. Max, our strongest restore, is paused while we add an invisible label that marks AI-restored files. Everything else in Pro works today. No monthly bill, no credits, no cloud."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Crisp Video the Crisp phone app?", "acceptedAnswer": {"@type": "Answer", "text": "No. Crisp Video is a Mac and Windows app from Kerr & Company, paid once. The Crisp photo and video app on phones is a different product from a different company."}}, {"@type": "Question", "name": "Is Crisp free?", "acceptedAnswer": {"@type": "Answer", "text": "Crisp's free version runs on Mac and Windows, offline, with no account or time limit, and includes the full editor and preview. AI exports for upscale, restore and colour stop at 15 seconds, free video exports carry a small \"crispvideo.app\" mark, and photo upscales on a Mac are unmarked, one photo at a time. All other exports run at full length, and Pro adds full-length AI exports, no mark and batch processing for one payment. Max, our strongest restore, is paused while we add an invisible label that marks AI-restored files. Everything else in Pro works today."}}, {"@type": "Question", "name": "How many Macs does one licence cover?", "acceptedAnswer": {"@type": "Answer", "text": "Three at a time. Activate it on up to 3 computers, Mac or Windows; to move it to a fourth, deactivate one of the others first. The number comes from the licence itself, not from this page. It is the activation limit on the key you are sold, and the terms say the same. Personal and commercial work are both covered."}}, {"@type": "Question", "name": "I bought Pro. Where do I enter my key?", "acceptedAnswer": {"@type": "Answer", "text": "Click Unlock Pro at the top right of Crisp, paste the key from your email and click Activate. If Unlock Pro doesn't open, choose Crisp > Enter Your Key… from the menu bar on a Mac, or Help > Enter Your Key… on Windows."}}, {"@type": "Question", "name": "Is it really 100% offline?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Crisp runs entirely on your own computer, Mac or PC. No upload, no account, no queue, and it works with the Wi-Fi switched off. The only things that ever touch the network are checking for an update, activating a license and, on a Pro copy, re-checking it about once a week, the price check on a free copy (nothing about you is sent), and up to six anonymous counts sent once each. Never your footage."}}, {"@type": "Question", "name": "How is this different from Topaz?", "acceptedAnswer": {"@type": "Answer", "text": "Topaz moved to a subscription, and its Starlight restore models are split across two apps: Topaz Video holds the ones that “can be rendered locally”, and its cloud app, Astra, holds the ones that are “cloud rendering only”. Starlight Mini is one of the local ones, and their docs put its bar at “a minimum 36GB of RAM” on Mac (read 30 November 2026). Crisp is a one-time-owned, fully-offline app with a generative-restore lane on-device, an AUTO mode instead of a picker of over 20 models, and interpolation that keeps your audio. Topaz's frame-interpolation docs say “the audio will not be modified by this enhancement and will be removed from the video”. The bigger difference is shape. Their interface reference documents two edits: the “[ ]” buttons that “select the range of the input video” and a Crop button. There is no timeline for arranging clips, so it takes a file and hands a file back (both read 30 November 2026). Crisp puts the upscale inside an edit: arrange, trim, split and reorder clips on a timeline, cut them to a track, then export the whole cut at 4K."}}, {"@type": "Question", "name": "Do I need a powerful Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Any Apple-Silicon Mac runs the fast tier, but it is not instant. Measured on an M1 Ultra with Crisp 1.0.1469 on 13 October 2026, ten seconds of 1080p took about a minute to reach 4K, and ten seconds of 480p about 23 seconds: roughly 6× and 2× the clip’s own length. A MacBook Air is slower, and we have not timed one yet. Crisp shows progress and the time left while a clip renders. Max is paused while we add its AI label. In tests, Max pushed peak memory past 27 GB on video. It needs at least 48 GB of memory on a Mac for video and runs more comfortably with 64 GB. On a single photo, peak memory dropped to about 11 GB, and a 16 GB Air handled it. Measured on an M1 Ultra, Max took about 36 seconds per megapixel of output: 33 seconds a frame at 720p, and around 74 at 1080p. That is roughly 3 hours for five seconds of 1080p, 18 hours for thirty seconds, and three days for two minutes. Enhance is the lane for whole clips."}}, {"@type": "Question", "name": "Will it strip my audio or drift out of sync?", "acceptedAnswer": {"@type": "Answer", "text": "No. Audio is stream-copied and never re-timed, even when you interpolate to a higher frame rate. Color is converted and re-tagged correctly, so nothing comes out washed-out."}}, {"@type": "Question", "name": "What about damaged, dark, or noisy footage?", "acceptedAnswer": {"@type": "Answer", "text": "That's exactly the target. Crisp denoises and lifts shadows before it upscales, so low-light and compressed clips come out clean instead of amplifying the mess."}}, {"@type": "Question", "name": "Will it change my family's faces?", "acceptedAnswer": {"@type": "Answer", "text": "Not with Enhance, the default. Crisp has no face model, and nothing in the restore looks for a face to redraw it. A face gets the same clean-up as the rest of the frame: less noise and grain, a real 2× or 4×. It stays the face the camera recorded. A face that was tiny or out of focus stays soft, because that detail was never there. Max is paused while we add its AI label. Max rebuilds detail across the whole image, including faces. It can also draw things that were not in the film, such as letter-like marks on a sign or a number plate, or eyelashes on an eye, so check small details and faces at full size too. On the same old films where Max drew letters, Enhance, the default, sharpened what was there and drew none, so it is the safer choice for signs and number plates. One face through both lanes."}}, {"@type": "Question", "name": "Does it do photos and editing too?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Drop a JPEG, PNG, or HEIC and Crisp upscales & restores the still in a few seconds. And the built-in Montage mode auto-edits a long video into a highlight reel, a tightened condense, or a music montage cut to the beat, all on-device and without the timeline."}}, {"@type": "Question", "name": "What does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "No subscription, ever. The Crisp editor and 4K upscaler are free (upscaling, restoring and colour exports stop at 15 seconds, everything else runs at full length, and every video export carries a small “crispvideo.app” mark). 50% off, $14.50 until December 31, paid once. It removes the watermark and the 15-second limit and adds batch. Max, our strongest restore, is paused while we add an invisible label that marks AI-restored files. Everything else in Pro works today. No monthly bill, no credits, no cloud."}}]}</script>
+<script data-crisp-offer>
+(function(){
+  var windows=[[1796545004000,1798779600000],[1798779600000,1801458000000]], rows=[["$29 once.","50% off, $14.50 until December 31, paid once.","33% off, $19.43 until January 31, paid once."],[", $29 once",", $29 once",", $29 once"],["",", 50% off, $14.50 until December 31",", 33% off, $19.43 until January 31"],["$29","$14.50","$19.43"],["","50% off, $14.50 until December 31.","33% off, $19.43 until January 31."],["$79 once","$53.50 once through December 31","$71.69 once through January 31"],["$29 once.","50% off, $14.50 until December 31, paid once.","33% off, $19.43 until January 31, paid once."],["$29 once.","50% off, $14.50 until December 31, paid once.","33% off, $19.43 until January 31, paid once."],["$29 once.","50% off, $14.50 until December 31, paid once.","33% off, $19.43 until January 31, paid once."],["$29 once.","50% off, $14.50 until December 31, paid once.","33% off, $19.43 until January 31, paid once."],["$29","$14.50","$19.43"],["$29","$14.50","$19.43"],["$29","$14.50","$19.43"],["$29","$14.50","$19.43"],["$29","$14.50","$19.43"],["$29 once.","50% off, $14.50 until December 31, paid once.","33% off, $19.43 until January 31, paid once."],["$29 once.","50% off, $14.50 until December 31, paid once.","33% off, $19.43 until January 31, paid once."]], nodes=document.querySelectorAll("[data-launch-price],[data-bundle-price],[data-crisp-offer-line],[data-sale-offer],[data-sale-bar],[data-xsell-cents]");
+  var current, timer, confirmUntil=0, note;
+  function update(){
+    var now=Date.now(), i=windows.findIndex(function(w){return now>=w[0]&&now<w[1]})+1;
+    if(current!==undefined&&current!==i){
+      confirmUntil=now+15000;
+      if(note)note.textContent="";
+    }
+    current=i;
+    nodes.forEach(function(el,n){
+      var text=rows[n][i];
+      if(el.textContent!==text)el.textContent=text;
+      el.hidden=el.hasAttribute("data-sale-bar")?!!i:!text;
+    });
+    var next=document.querySelector(".crisp-next-pro");
+    if(next&&typeof crispNextProText==="function")next.firstChild.nodeValue=crispNextProText();
+    document.documentElement.classList.remove("crisp-stale");
+    clearTimeout(timer);
+    var edge=windows.find(function(w){return now<w[1]});
+    if(edge)timer=setTimeout(update,Math.min(2147483647,edge[now<edge[0]?0:1]-now));
+  }
+  window.addEventListener("click",function(e){
+    var buy=e.target.closest&&e.target.closest("[data-crisp-checkout]");
+    if(!buy)return;
+    update();
+    if(Date.now()>=confirmUntil)return;
+    confirmUntil=0;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if(!note){
+      note=document.createElement("p");
+      note.setAttribute("aria-live","polite");
+    }
+    buy.insertAdjacentElement("afterend",note);
+    note.textContent="The price just changed to "+["$29","$14.50","$19.43"][current]+". Press Buy again to confirm.";
+  },true);
+  window.addEventListener("pageshow",update);
+  update();
+})();
+</script>
 </body>
 </html>

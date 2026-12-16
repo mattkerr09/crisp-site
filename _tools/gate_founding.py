@@ -215,7 +215,7 @@ def main(argv: list[str]) -> int:
             print(f"  ✗ {b}")
         return 1
     m = mount(SITE)
-    if now >= sale_clock.parse(m["ends"]):
+    if now >= sale_clock.parse(m["ends"]) + dt.timedelta(seconds=1):
         print(f"founding: the sale ended on {m['ends']}. No page carries the mount, the script or the code.")
         return 0
     who = f"for the first {m.get('first')} buyers" if m.get("first") else "for everyone"

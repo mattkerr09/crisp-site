@@ -10,6 +10,7 @@ from xml.etree import ElementTree
 
 from faq_jsonld import ARTICLE, BODY, HIDDEN
 from gate_price_words import Document
+import offer
 from page_dates import MODIFIED, content_changed
 from product_box import BOX
 import related_links
@@ -97,7 +98,8 @@ class ExportSymptomPages(unittest.TestCase):
                 self.assertEqual(parent.count(route), 1, "expected one link from the parent")
                 self.assertEqual(list(links(source, route)).count(PARENT), 1, "expected one link to the parent")
                 self.assertCountEqual(BOX.findall(source), ["top", "end"])
-                without_boxes = BOX.sub(" ", source)
+                # offer.py writes two generated blocks (a style and scripts) that carry the price table as data.
+                without_boxes = BOX.sub(" ", offer.BLOCKS.sub(" ", source))
                 self.assertNotRegex(unescape(without_boxes), CURRENCY)
                 self.assertNotRegex(text_of(HIDDEN.sub(" ", without_boxes)), CURRENCY)
 

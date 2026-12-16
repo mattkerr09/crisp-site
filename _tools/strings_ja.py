@@ -42,6 +42,7 @@ INLINE_STYLE = ("body{overflow-wrap:anywhere;}"
 
 BOX = {
     "name": "<strong>Crisp Video</strong>は動画を修復し、ノイズ除去と4Kまでのアップスケールを行います。MacやPC上で、オフラインのまま処理します。",
+    "offer": "{pct}%オフ、{month}{day}日まで{price}の買い切りです。",
     "once": "買い切り",
     "found": 'Black Friday セール：{now}の買い切り。{ends}まで。その後は{price}です。 購入ボタンでセール価格が適用されます。',
     "buy": "Crisp Proを購入",
@@ -66,7 +67,7 @@ DOWNLOAD = {
 }
 PRICES = {
     "title": "Crispの料金。無料版と買い切りのPro",
-    "meta": "Crispは無料で使えます。AI処理の書き出しは{cap}秒まで、それ以外は全編です。動画には透かしが入ります。Proは買い切りで、月額料金はありません。{price_short}",
+    "meta": "Crispは無料で使えます。AI処理の書き出しは{cap}秒まで、それ以外は全編です。動画には透かしが入ります。Proは買い切りで、月額料金はありません。",
     "h1": "Crispの料金",
     "free": "無料版でも、エディターとプレビューの全機能を使えます。AIによるアップスケール、修復、カラールックの書き出しは{cap}秒までです。変換、圧縮、消音、ループなど、それ以外は全編を処理します。無料版で書き出した動画には小さなcrispvideo.appの透かしが入ります。見たい部分に{cap}秒を使うには、先にその部分をトリミングしてからEnhanceを実行するか、Upscale on exportで書き出してください。",
     "pro": "{price_copy}月額料金はありません。Proでは透かしと{cap}秒の制限がなくなり、複数ファイルの一括処理が使えます。MacではMax修復モードも使えます。1ライセンスでMac・Windows合わせて同時に3台まで使えます。バージョン1.xの全アップデートが含まれます。{refund_days}日以内なら理由を問わず返金します。",

@@ -124,6 +124,8 @@ def esc(s):
 
 
 def build(page):
+    import offer
+    import sale_clock
     import landing_pages
     import llms_txt
     landing_pages.prepare_facts()
@@ -151,7 +153,8 @@ def build(page):
     if [faq_jsonld.norm(q) for q, _ in info["new"]] != [faq_jsonld.norm(q) for q, _ in page["faq"]]:
         raise ValueError(f"{page['slug']}: the FAQ the page shows is not the FAQ it was given "
                          f"({[q for q, _ in info['new']]} vs {[q for q, _ in page['faq']]}); refusing to write it")
-    return built
+    f = llms_txt.facts()
+    return built if llms_txt.founding_live(f) or llms_txt.change_live(f) else offer.render_html(built, sale_clock.now())
 
 
 def main():
@@ -175,6 +178,15 @@ def main():
             import product_box
             if out.resolve() in product_box.targets():
                 product_box.apply(out.resolve())
+            else:
+                import offer
+                import sale_clock
+                source = out.read_text(encoding="utf-8")
+                if '<script data-crisp-offer>' in source:
+                    now = sale_clock.now()
+                    source = re.sub(r'(<p>[^\n]* data-launch-price[^\n]*?</p>)',
+                                    lambda m: m[1] + offer.paragraph(now), source, count=1)
+                    out.write_text(offer.render_html(source, now), encoding="utf-8")
     print("REPORT ONLY — pass --apply" if not apply else "APPLIED")
 
 

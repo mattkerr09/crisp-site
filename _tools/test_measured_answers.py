@@ -16,6 +16,7 @@ import xml.etree.ElementTree as ET
 
 from end_sale import Rewrite, Sale
 import llms_txt
+import offer
 import sale_clock
 import sitewide_chrome
 from sale_test_facts import sale_engine
@@ -81,6 +82,33 @@ CRISP_CASE_20261208 = {
         'a free version with Pro available for $29 once.</p>'
     ),
 }
+CASE = re.compile(r'<p data-crisp-case>.*?</p>', re.S)
+
+
+def live_price():
+    """Crisp's price at the test clock, from the one master (offer.py)."""
+    return offer.money(offer.amount(sale_clock.now()))
+
+
+def reviewed_case(html):
+    """Take the reviewed first paragraph out of html: (html without it, the paragraph as reviewed or None).
+
+    Its Crisp price is a marked, live-rendered element, so the paragraph is matched in its list-price form (the
+    reviewed text, via offer.mask). Its price must be a marked price that lists the list price and shows what the
+    master gives at the test clock, so a hand-written or stale price in it fails here."""
+    for found in CASE.finditer(html):
+        reviewed = offer.mask(found[0])
+        if reviewed not in CRISP_CASE_20261208.values():
+            continue
+        prices = [(offer.attr(m[2], 'full-price'), m[4]) for m in offer.MARK.finditer(found[0])
+                  if m[3] == 'launch-price']
+        assert len(prices) == 1, 'the reviewed paragraph needs one marked Crisp price: ' + found[0]
+        listed, shown = prices[0]
+        assert listed == offer.money(offer.amount(offer.TIMES[0])), 'marked price must list the list price: ' + listed
+        assert shown == live_price(), f'marked price shows {shown}, the master gives {live_price()}'
+        return html[:found.start()] + html[found.end():], reviewed
+    return html, None
+
 
 PAGES = {
     "how-to/restore-old-film-footage-mac/index.html": (
@@ -254,7 +282,7 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls
     # Allow the shared sale bar only in the exact form the generator writes.
     if "sale-bar.js" in source:
         approved = sitewide_chrome.add_sale_bar(approved)
-    test.assertEqual(without_update_dates(approved), without_update_dates(source),
+    test.assertEqual(without_update_dates(offer.mask(approved)), without_update_dates(offer.mask(source)),
                      f"{name}: copy differs from reviewed page")
     return approved
 

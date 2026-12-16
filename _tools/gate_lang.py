@@ -11,7 +11,7 @@ import argparse
 from collections import Counter
 from contextlib import redirect_stdout
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from html import escape, unescape
 from html.parser import HTMLParser
@@ -28,7 +28,7 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 import xml.etree.ElementTree as ET
 
 from lang_pages import LanguagePages, alternate_routes, alternates, strings_module
-from gate_price_words import without_sale_quotes
+from gate_price_words import OFFER_LINE, without_sale_quotes
 
 ORIGIN = "https://crispvideo.app"
 VOID = set("area base br col embed hr img input link meta param source track wbr".split())
@@ -152,6 +152,21 @@ def release_values(source: str, todo: str) -> tuple:
     codes = Counter(re.findall(r'\b[A-Z][A-Z0-9]{5,}\b', text))
     floors = {Decimal(value) for value in re.findall(r'\bmacOS\s+(\d+(?:\.\d+)?)', text)}
     return prices, versions, codes, floors
+
+
+def master_amounts(generator) -> tuple[Decimal, Decimal]:
+    """The Crisp and bundle amounts the pages must show at the sale clock: the founding facts while that offer is live, else the master's."""
+    import offer
+    import sale_clock
+
+    facts, bundle, now = generator.llms_txt.facts(), generator.landing.bundle_facts(), sale_clock.now()
+    if generator.llms_txt.founding_live(facts):
+        return facts["now"], bundle["now"]
+    crisp = facts["price"]
+    if not generator.llms_txt.change_live(facts) and facts["price"] * 100 == offer.APPS["crisp"][1]:
+        crisp = offer.amount(now)
+    total = sum(offer.amount(now, app) for app in ("crisp", "checkengine", "outlier")) if offer.window(now) else bundle["price"]
+    return crisp, total
 
 
 # /ja/'s requirements table: its row labels keep a word whole ("Windows" split as "Win / dow / s" at 375 px when the label
@@ -307,7 +322,7 @@ class LanguageGate:
                     fail(target_path, "only the pricing page must be noindex")
                 if target.elements("s") + target.elements("del") or re.search(
                         r"Black Friday|half price|metade do preço|mitad de precio|半額|ブラックフライデー|[%％]\s*(?:off\b|オフ|割引|de desconto|de descuento)",
-                        without_sale_quotes(normal(target.root.text())), re.I):
+                        OFFER_LINE.sub(" ", without_sale_quotes(normal(target.root.text()))), re.I):
                     fail(target_path, "use approved sale wording without other discount claims or struck-out prices")
 
             if getattr(self.words, "HTML_LANG", self.lang) == "ja":
@@ -558,7 +573,7 @@ class LanguageGate:
             print("FAIL: selftest cannot find the English home description")
             return 1
         en_desc = en_desc.group(1)
-        cases = self.words.gate_cases(self.generator, ORIGIN, lastmod, win_version, en_desc)
+        cases = self.words.gate_cases(self.generator, ORIGIN, lastmod, win_version, en_desc, *master_amounts(self.generator))
         with tempfile.TemporaryDirectory(prefix=f"crisp-{self.lang}-gate-") as folder:
             root = Path(folder)
             for name, source in originals.items():
@@ -756,8 +771,7 @@ class LanguageGate:
         description = re.search(r'<meta name="description" content="[^"]*">',
                                 (self.ROOT / home).read_text()).group(0)
         language = words.HTML_LANG
-        facts = self.generator.llms_txt.facts()
-        price = facts["now"] if self.generator.llms_txt.founding_live(facts) else facts["price"]
+        price = master_amounts(self.generator)[0]
         cases = [
             (home, f'lang="{language}"', 'lang="en"', f"lang={language}"),
             (home, f'hreflang="{words.HREFLANG}"', 'hreflang="wrong"', "hreflang"),
@@ -825,7 +839,6 @@ class LanguageGate:
 
     def generator_selftest(self) -> None:
         """Exercise changed sources and check/write mode, without touching the site."""
-        from datetime import timedelta
         import sale_clock
 
         for english in ("/download/", "/pricing/"):
@@ -855,6 +868,10 @@ class LanguageGate:
         with sale_clock.at(before_end):
             assert f'{self.words.money(Decimal(60))}</span> {self.words.BOX["once"]}' in self.generator.box(self.lang + "-test", f=instalments)
             assert self.words.SPLIT.format(amount=self.words.money(Decimal(15))) in self.generator.box(self.lang + "-test", f=instalments)
+        # The offer's end is its last live second (the master is starts <= ms < ends + 1000): it stays on at `end`, off one second later.
+        with sale_clock.at(end):
+            assert 'class="pbox-found"' in self.generator.page(self.generator.download_slug, f), "offer must stay on through its last second"
+        end = end + timedelta(seconds=1)
         with sale_clock.at(end):
             assert 'class="pbox-found"' not in self.generator.page(self.generator.download_slug, f)
             assert self.words.SPLIT.format(amount=self.words.money(Decimal(20))) in self.generator.box(self.lang + "-test", f=instalments)
@@ -865,10 +882,24 @@ class LanguageGate:
             assert self.generator.price_copy(expired) == expected
             assert self.generator.price_short(expired) == expected
         assert self.generator.last_day("2026-12-01T08:00:00Z") == self.words.DATE_FORMAT.format(day=30, month=self.words.MONTHS[10])
-        # The cross-sell's plain text is each app's regular price and its sale script stops at the sale's end;
+        # The cross-sell's plain text is each app's regular price and the master's sale text shows only inside a sale window;
         # it must not use data-full-price, which the thank-you page's own amount reader takes as Crisp's price.
+        import offer
         _xsell = self.generator.thankyou_xsell.block()
-        assert "data-regular-price" in _xsell and "entry.ends" in _xsell and "data-full-price" not in _xsell
+        assert "data-regular-price" in _xsell and "data-xsell-cents" in _xsell and "data-full-price" not in _xsell
+        _spans = re.compile(r'<span data-xsell-cents[^>]*data-regular-price="([^"]*)"[^>]*>([^<]*)</span>')
+
+        def xsell_at(ms):
+            with sale_clock.at(datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(milliseconds=ms)):
+                return _spans.findall(self.generator.thankyou_xsell.block())
+        for ms in (offer.TIMES[0], offer.SALES[-1]["ends"] + 1000):
+            rows = xsell_at(ms)
+            assert rows and all(shown == regular for regular, shown in rows), "cross-sell must show the regular price outside every sale"
+        for sale in offer.SALES:
+            for ms in (sale["starts"], sale["ends"]):
+                rows = xsell_at(ms)
+                assert rows and all(shown != regular and sale["code"] in shown for regular, shown in rows), \
+                    "cross-sell must show the sale through its last second"
         with tempfile.TemporaryDirectory(prefix=f"crisp-{self.lang}-generator-") as folder:
             root = Path(folder)
             facts = root / "dodo-facts.json"
@@ -905,6 +936,7 @@ class LanguageGate:
     def language_selftest(self) -> None:
         """Test a second locale entirely in a temporary tree and an in-memory module."""
         import lang_pages
+        import offer
         import sitewide_chrome as chrome
 
         code = "zz-test"
@@ -951,6 +983,13 @@ class LanguageGate:
         words.money = lambda amount: f"{amount:.2f} TEST"
         words.fact = lambda text: text.replace(" or later", " test floor")
         words.GENERATOR_COMMENT = "<!-- Generated by _tools/lang_pages.py. -->"
+        # The copied pages keep their price templates in the real locale's money. The master reads each template in the page's own
+        # language, so every amount it can produce is swapped for the temporary locale's form inside data-full-price.
+        apps = ("crisp", "checkengine", "outlier")
+        amounts = {offer.amount(t, app) for t in offer.TIMES for app in offer.APPS}
+        amounts |= {sum(offer.amount(t, app) for app in apps) for t in offer.TIMES} | {self.generator.landing.BUNDLE_USD}
+        swap = {self.words.money(x): words.money(x) for x in amounts}
+        swap_money = re.compile("|".join(map(re.escape, sorted(swap, key=len, reverse=True))))
         facts = self.generator.llms_txt.facts()
         original_page = self.generator.page(self.generator.download_slug, facts)
 
@@ -966,6 +1005,8 @@ class LanguageGate:
                     path = root / new.lstrip("/") / "index.html"
                     path.parent.mkdir(parents=True, exist_ok=True)
                     source = rebase(source).replace(rebase(self.CONTACT), words.CONTACT)
+                    source = re.sub(r'( data-full-price=")([^"]*)(")',
+                                    lambda m: m[1] + swap_money.sub(lambda hit: swap[hit[0]], m[2]) + m[3], source)
                     source = source.replace(self.words.APP_LANGUAGE, words.APP_LANGUAGE)
                     source = re.sub(r'<link rel="alternate" hreflang="[^"]+" href="[^"]+">\n?', '', source)
                     fixture_alternates = '\n'.join(
@@ -974,7 +1015,8 @@ class LanguageGate:
                     source = source.replace('</head>', fixture_alternates + '\n</head>', 1)
                     path.write_text(source, encoding="utf-8")
             (root / "sitemap.xml").write_text(rebase((self.ROOT / "sitemap.xml").read_text()), encoding="utf-8")
-            with patch.dict(sys.modules, {words.__name__: words}), \
+            # The master renders prices in the page's own language, so the temporary locale joins its table.
+            with patch.dict(sys.modules, {words.__name__: words}), patch.dict(offer.WORDS, {code: words}), \
                     patch.object(lang_pages, "__file__", str(tools / "lang_pages.py")):
                 gate = LanguageGate(code, root)
                 generator = gate.generator
@@ -985,8 +1027,7 @@ class LanguageGate:
                 assert f'lang="{code}"' in source and f'hreflang="{code}"' in source
                 assert f'{ORIGIN}/{code}/get-test/' in source
                 assert words.APP_LANGUAGE in source and words.CONTACT in source
-                price = facts["now"] if generator.llms_txt.founding_live(facts) else facts["price"]
-                assert words.money(price) in source
+                assert words.money(master_amounts(generator)[0]) in source
                 assert generator.last_day("2026-12-01T08:00:00Z") == "month-11/30"
                 assert generator.f_ends_short("2026-12-01T08:00:00Z") == "month-11:30"
                 problems = gate.check(root, False)

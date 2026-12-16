@@ -36,22 +36,28 @@ MONEY = re.compile(r'\$\s*(\d+(?:\.\d+)?)')
 FORBIDDEN = r'16K|colou?ri[sz](?:e|es|ing|ation)|SDR to HDR|face[- ]enhancement|face model'
 
 
+# The master's markers that render Crisp's price or offer sentence (offer.py); the generated blocks that write them
+# are scripts and styles, which the walk below already skips.
+MARKERS = ('data-launch-price', 'data-crisp-offer-line', 'data-sale-offer', 'data-bundle-price')
+
+
+def guarded_node(node):
+    return (any(marker in node.attrs for marker in MARKERS)
+            or 'pbox-found' in (node.attrs.get('class') or '').split())
+
+
 def unguarded_prices(source, reference):
-    """Only the reference's exact sale spans and sale note may carry our price."""
+    """Only the reference's exact marked prices, offer lines and sale note may carry our price."""
     reference_doc = Document(reference)
     approved = [(node.tag, node.attrs, normal(node.text()))
-                for node in reference_doc.root.walk()
-                if 'data-launch-price' in node.attrs
-                or 'pbox-found' in (node.attrs.get('class') or '').split()]
+                for node in reference_doc.root.walk() if guarded_node(node)]
     change_sentences = set(sentences(llms_txt.change_note(llms_txt.facts())))
     found = []
 
     def walk(node):
         if node.tag == 'style' or (node.tag == 'script' and node.attrs.get('type') != 'application/ld+json'):
             return
-        guarded = ('data-launch-price' in node.attrs
-                   or 'pbox-found' in (node.attrs.get('class') or '').split())
-        if guarded:
+        if guarded_node(node):
             assert (node.tag, node.attrs, normal(node.text())) in approved, 'Price markup differs from the reference'
             return
         for key in ('content', 'title', 'alt', 'aria-label'):
@@ -199,6 +205,14 @@ class NeroDvdfabComparisonTests(unittest.TestCase):
         self.assertIn(anchor, page)
         with self.assertRaises(AssertionError):
             unguarded_prices(page.replace(anchor, f'data-full-price="{llms_txt.money(price + 1)} once."'), self.reference)
+        # The offer line is a marked element: unmarked, it is a plain Crisp price; marked but different, it
+        # no longer matches the reference.
+        line = re.search(r'<p class="pbox-change" data-crisp-offer-line[^>]*>[^<]*</p>', page)[0]
+        unmarked = page.replace(line, '<p class="pbox-change">50% off, $14.50 until December 31.</p>', 1)
+        self.assertNotEqual(unguarded_prices(unmarked, self.reference), PAGES['nero-ai-video-upscaler-alternative']['prices'])
+        changed = page.replace(line, '<p class="pbox-change" data-crisp-offer-line>50% off, $1.23 until December 31.</p>', 1)
+        with self.assertRaises(AssertionError):
+            unguarded_prices(changed, self.reference)
 
     def test_capability_guard_rejects_positive_claims(self):
         page = self.pages['dvdfab-enlarger-ai-alternative']

@@ -7,6 +7,9 @@ import re
 import subprocess
 import unittest
 
+import offer
+import sale_clock
+
 from gate_price_words import Document, Node
 
 
@@ -18,6 +21,8 @@ OFFER_SPAN = '<span data-sale-offer hidden></span>'
 class PricingBuySaleOffer(unittest.TestCase):
     def pricing_label(self):
         page = Path(os.environ.get("PRICING_PAGE", SITE / "pricing/index.html")).read_text(encoding="utf-8")
+        with sale_clock.at(sale_clock.parse("2027-02-01T05:00:00Z")):
+            page = offer.render_html(page, sale_clock.now())
         labels = [label for attrs, label in ANCHOR.findall(page)
                   if ' data-track="pricing-page-buy"' in attrs]
         self.assertEqual(len(labels), 1, "expected one pricing Buy button")
@@ -41,12 +46,17 @@ class PricingBuySaleOffer(unittest.TestCase):
         self.assertEqual(sum("data-sale-offer" in node.attrs for node in Document(home).root.walk()), 1)
 
     def test_visible_prices_and_bundle(self):
+        with sale_clock.at(sale_clock.parse("2026-12-15T12:00:00Z")):
+            path = Path(os.environ.get("PRICING_PAGE", SITE / "pricing/index.html"))
+            html = offer.render_html(path.read_text(), sale_clock.now())
         result = subprocess.run(
             ["node", "--input-type=module", "-e", r"""
                 import assert from 'node:assert/strict';
                 import {readFileSync} from 'node:fs';
-                import {chromium} from '../scripts/quiet_playwright.mjs';
-                const html = readFileSync(process.env.PRICING_PAGE || 'pricing/index.html', 'utf8');
+                import {existsSync} from 'node:fs';
+                const {chromium} = await import(existsSync('../scripts/quiet_playwright.mjs')
+                    ? '../scripts/quiet_playwright.mjs' : '/Users/matthewkerr/Projects/Outlier/crisp/scripts/quiet_playwright.mjs');
+                const html = readFileSync(0, 'utf8');
                 const browser = await chromium.launch();
                 try {
                     const page = await browser.newPage({viewport: {width: 375, height: 667}, offline: true});
@@ -74,10 +84,10 @@ class PricingBuySaleOffer(unittest.TestCase):
                     await page.evaluate(() => crispNextSteps(document.querySelector('[data-track="pricing-page"]'), false));
                     const unlock = 'https://crispvideo.app/buy/crisp?src=cd-20261205-crisp-next';
                     async function check(amount, label, note, total) {
-                        assert.equal(await page.locator('.lede [data-launch-price]').innerText(), amount + ' once.');
+                        assert.equal(await page.locator('.lede [data-launch-price]').innerText(), note ? note.slice(0,-1) + ', paid once.' : amount + ' once.');
                         assert.equal(await page.locator('.pbox-price').innerText(), amount + ' once');
                         assert.equal(await buy.innerText(), 'Buy Crisp Pro' + label);
-                        assert.deepEqual(await page.locator('.pbox-change').allInnerTexts(), note ? [note] : []);
+                        assert.deepEqual(await page.locator('.pbox-change:not([hidden])').allInnerTexts(), note ? [note] : []);
                         assert.equal(await bundle.locator('[data-bundle-price]').innerText(), total);
                         assert.equal(await page.locator('.crisp-next-pro').innerText(),
                             'Want full-length exports with no mark? ' + amount + ' once. ' +
@@ -87,16 +97,25 @@ class PricingBuySaleOffer(unittest.TestCase):
                     }
                     async function advance(instant) {
                         await page.evaluate(t => { window.testTime = Date.parse(t); }, instant);
+                        await page.evaluate(() => window.dispatchEvent(new Event('pageshow')));
                         await page.clock.fastForward(30000);
                     }
                     await check('$14.50', ', 50% off, $14.50 until December 31',
-                        'This price already includes the 50% discount. The offer ends December 31.',
+                        '50% off, $14.50 until December 31.',
                         '$53.50 once through December 31');
                     await page.locator('.kc-sale [aria-label="Hide the sale bar"]').click();
                     await page.setViewportSize({width: 1280, height: 720});
+                    await advance('2027-01-01T04:59:59.999Z');
+                    await check('$14.50', ', 50% off, $14.50 until December 31',
+                        '50% off, $14.50 until December 31.',
+                        '$53.50 once through December 31');
                     await advance('2027-01-01T05:00:00Z');
                     await check('$19.43', ', 33% off, $19.43 until January 31',
-                        'This price already includes the 33% discount. The offer ends January 31.',
+                        '33% off, $19.43 until January 31.',
+                        '$71.69 once through January 31');
+                    await advance('2027-02-01T04:59:59.999Z');
+                    await check('$19.43', ', 33% off, $19.43 until January 31',
+                        '33% off, $19.43 until January 31.',
                         '$71.69 once through January 31');
                     await advance('2027-02-01T05:00:00Z');
                     await check('$29', '', '', '$79 once');
@@ -104,15 +123,15 @@ class PricingBuySaleOffer(unittest.TestCase):
                     const fallback = await browser.newPage({javaScriptEnabled: false, offline: true});
                     await fallback.route('**/*', route => route.abort());
                     await fallback.setContent(html);
-                    assert.equal(await fallback.locator('.lede [data-launch-price]').innerText(), '$29 once.');
-                    assert.equal(await fallback.locator('.pbox-price').innerText(), '$29 once');
-                    assert.equal(await fallback.locator('[data-bundle-price]').innerText(), '$79 once');
-                    assert.equal(await fallback.locator('[data-track="pricing-page-buy"]').innerText(), 'Buy Crisp Pro');
+                    assert.equal(await fallback.locator('.lede [data-launch-price]').innerText(), '50% off, $14.50 until December 31, paid once.');
+                    assert.equal(await fallback.locator('.pbox-price').innerText(), '$14.50 once');
+                    assert.equal(await fallback.locator('[data-bundle-price]').innerText(), '$53.50 once through December 31');
+                    assert.equal(await fallback.locator('[data-track="pricing-page-buy"]').innerText(), 'Buy Crisp Pro, 50% off, $14.50 until December 31');
                 } finally {
                     await browser.close();
                 }
             """],
-            cwd=SITE, capture_output=True, text=True, timeout=45,
+            cwd=SITE, capture_output=True, text=True, input=html, timeout=45,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 

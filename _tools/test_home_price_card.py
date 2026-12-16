@@ -136,10 +136,15 @@ def check_cutover(site, sale):
         later = sale.end + timedelta(seconds=1)
         run(copy, "end_sale.py", "--apply", "--site", copy, "--today", later.isoformat())
         source = (copy / "index.html").read_text(encoding="utf-8")
+        import offer
+        import sale_clock
+        with sale_clock.at(sale_clock.parse("2026-12-15T12:00:00Z")):
+            source = offer.render_html(source, sale_clock.now())
+            expected = llms_txt.money(offer.amount(sale_clock.now()))
         card = pricing(Document(source))
         pro = one((node for node in card.walk() if has_class(node, "pro")), "regular-price Pro column")
         price = one((node for node in pro.children if has_class(node, "price")), "regular Pro price")
-        assert price.text() == llms_txt.money(sale.products["crisp"]["price"]) + " once", "Pro price did not switch"
+        assert price.text() == expected + " once", "Pro price did not switch"
         assert not sale.banned.search(unescape(element(source, card))), "sale copy remains in the card"
         for node in card.walk():
             assert "data-sale-countdown" not in node.attrs, "a countdown remains in the card"

@@ -114,6 +114,9 @@ def stage(root, out):
         target = out / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(root / name, target)
+    import offer
+    import sale_clock
+    offer.render_site(out, sale_clock.now())
     print(f"staged {len(serve)} files, skipped {skipped}")
     return 0
 
@@ -164,6 +167,15 @@ def selftest():
             if (out / name).read_bytes() != (root / name).read_bytes():
                 raise ValueError(f"selftest changed file bytes: {name}")
 
+        import sale_clock
+        fixture = '<meta charset="utf-8"><body><span data-launch-price data-full-price="$29">$29</span></body>'
+        (root / "index.html").write_text(fixture)
+        for when, price in (("2026-12-15T12:00:00Z", "$14.50"), ("2027-01-01T05:00:00Z", "$19.43")):
+            shutil.rmtree(out)
+            with sale_clock.at(sale_clock.parse(when)):
+                assert stage(root, out) == 0
+            assert f">{price}</span>" in (out / "index.html").read_text()
+            assert (root / "index.html").read_text() == fixture
         shutil.rmtree(out)
         out.mkdir()
         for name in ("data.json", "notes.txt", "secrets.env", "tools/x.sh", "a.xyz",

@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<style data-crisp-offer-stale>html.crisp-stale :is([data-launch-price],[data-bundle-price],[data-crisp-offer-line],[data-sale-offer],[data-sale-bar],[data-xsell-cents]){visibility:hidden!important}</style>
+<script data-crisp-offer-stale>(function(t){if([[1796545004000,1798779600000],[1798779600000,1801458000000]].findIndex(function(w){return t>=w[0]&&t<w[1]})+1!==1)document.documentElement.classList.add("crisp-stale")})(Date.now())</script>
 <script>document.documentElement.classList.add('js');
 (function (n) { var u = n.userAgent || ''; if (/iPhone|iPad|iPod|Android|Mobi/i.test(u) || (/Macintosh/.test(u) && n.maxTouchPoints > 1)) document.documentElement.classList.add('handheld');
   else if (/Windows NT/.test(u)) document.documentElement.classList.add('win'); })(navigator);</script>
@@ -23,41 +25,6 @@
 <link rel="alternate" hreflang="x-default" href="https://crispvideo.app/download/">
 <link rel="stylesheet" href="/style.css">
 <script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
-<script data-bundle-sale>
-document.addEventListener("DOMContentLoaded", function () {
-  var SALES = [
-    { name: "Holiday sale", code: "HOLIDAY", bp: 5000,
-      starts: Date.UTC(2026, 11, 6, 8, 16, 44), ends: Date.UTC(2027, 0, 1, 4, 59, 59),
-      endsText: "December 31 at midnight Eastern" },
-    { name: "New Year sale", code: "NEWYEAR", bp: 3300,
-      starts: Date.UTC(2027, 0, 1, 5, 0, 0), ends: Date.UTC(2027, 1, 1, 4, 59, 59),
-      endsText: "January 31 at midnight Eastern" }
-  ];
-  var time = Date.now();
-  var sale = SALES.find(function (entry) { return time >= entry.starts && time <= entry.ends; });
-  if (sale === undefined) return;
-  var pct = Math.round(sale.bp / 100) + "%";
-  var copy = pct + " off with code " + sale.code +
-    ", applied at checkout until " + sale.endsText;
-  var homePrice = document.querySelector(".tier.pro .price");
-  var proPrice = homePrice || document.querySelector(".pbox-price");
-  var noteSelector = homePrice ? ".tier.pro .price-change" : ".pbox-change";
-  var proSale;
-  if (proPrice && document.querySelector(noteSelector) === null) {
-    var p = document.createElement("p");
-    p.className = homePrice ? "price-change" : "pbox-change";
-    p.setAttribute("data-pro-sale", "");
-    p.textContent = copy + ".";
-    proSale = proPrice.insertAdjacentElement("afterend", p);
-  }
-  var bundlePrice = document.querySelector("[data-bundle-price]");
-  if (bundlePrice) {
-    var card = bundlePrice.closest(".tier.pro");
-    bundlePrice.textContent = card && proSale && card.contains(proSale)
-      ? "Same code, applied at checkout" : copy;
-  }
-});
-</script>
 <!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end --><style data-kc-sale-space>
 html.kc-sale-space body{--sale-bar-space:44px}@media(max-width:1340px){html.kc-sale-space body{--sale-bar-space:66px}}@media(max-width:760px){html.kc-sale-space body{--sale-bar-space:34px}}@media(max-width:520px){html.kc-sale-space body{--sale-bar-space:54px}}
 html.kc-sale-space body{padding-top:var(--sale-bar-space)}
@@ -96,7 +63,7 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
   <h1>Download Crisp for Mac and Windows</h1>
   <p class="lede"><span class="mac-only">The current release, notarized by Apple: macOS 14.0 or later, Apple Silicon (M1 or later).</span> <span class="win-only">Windows 10 or 11, 64-bit. AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span> Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark; Pro removes the mark and the limit.</p>
   <p class="lede">I&rsquo;m Matthew Kerr, and I make Crisp in Grand Rapids, Michigan.</p>
-  <aside class="pbox" data-landing-box><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$29">$29</span> once</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn win-btn" data-track="download-page-windows" href="https://crispvideo.app/dl/crisp?src=download-page-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2332-x64-setup.exe" rel="nofollow">Download free for Windows</a> <a class="btn" data-track="download-page" href="https://crispvideo.app/dl/crisp?src=download-page&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Download free for Mac</a> <a class="btn btn-ghost" data-crisp-checkout data-track="download-page-buy" href="https://crispvideo.app/buy/crisp?src=download-page" rel="nofollow">Buy Crisp Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="download-page-windows" href="https://crispvideo.app/dl/crisp?src=download-page-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2332-x64-setup.exe" rel="nofollow">Download Crisp 1.0.2332 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="pbox-fine mac-only">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · macOS 14.0 or later (<a href="/download/#macos-speed">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p><p class="pbox-fine fine-win">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Windows 10 or 11, 64-bit. AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI · 30-day refund, no reason needed. Also on the <a href="https://apps.microsoft.com/detail/xpdngln859ct8m" data-track="download-page-ms-store" rel="nofollow">Microsoft Store</a>.</p></aside>
+  <aside class="pbox" data-landing-box><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$29">$14.50</span> once</p><p class="pbox-change" data-crisp-offer-line>50% off, $14.50 until December 31.</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn win-btn" data-track="download-page-windows" href="https://crispvideo.app/dl/crisp?src=download-page-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2332-x64-setup.exe" rel="nofollow">Download free for Windows</a> <a class="btn" data-track="download-page" href="https://crispvideo.app/dl/crisp?src=download-page&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Download free for Mac</a> <a class="btn btn-ghost" data-crisp-checkout data-track="download-page-buy" href="https://crispvideo.app/buy/crisp?src=download-page" rel="nofollow">Buy Crisp Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="download-page-windows" href="https://crispvideo.app/dl/crisp?src=download-page-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2332-x64-setup.exe" rel="nofollow">Download Crisp 1.0.2332 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="pbox-fine mac-only">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · macOS 14.0 or later (<a href="/download/#macos-speed">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p><p class="pbox-fine fine-win">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Windows 10 or 11, 64-bit. AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI · 30-day refund, no reason needed. Also on the <a href="https://apps.microsoft.com/detail/xpdngln859ct8m" data-track="download-page-ms-store" rel="nofollow">Microsoft Store</a>.</p></aside>
 <div class="mac-only">
   <h2 id="macos-speed">How fast it runs on your macOS</h2>
   <p>Crisp is built for macOS 14 and tested on macOS 14 and 26. Which upscaler it uses depends on your macOS:</p>
@@ -120,5 +87,47 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
   <div class="kco" data-kco><ul class="kco-list"><li><a href="https://kerrandcompanyholdings.com/">Made by Kerr &amp; Company</a></li></ul></div>
 </div></footer>
 <script src="/track.js" defer></script>
+<script data-crisp-offer>
+(function(){
+  var windows=[[1796545004000,1798779600000],[1798779600000,1801458000000]], rows=[["$29","$14.50","$19.43"],["","50% off, $14.50 until December 31.","33% off, $19.43 until January 31."]], nodes=document.querySelectorAll("[data-launch-price],[data-bundle-price],[data-crisp-offer-line],[data-sale-offer],[data-sale-bar],[data-xsell-cents]");
+  var current, timer, confirmUntil=0, note;
+  function update(){
+    var now=Date.now(), i=windows.findIndex(function(w){return now>=w[0]&&now<w[1]})+1;
+    if(current!==undefined&&current!==i){
+      confirmUntil=now+15000;
+      if(note)note.textContent="";
+    }
+    current=i;
+    nodes.forEach(function(el,n){
+      var text=rows[n][i];
+      if(el.textContent!==text)el.textContent=text;
+      el.hidden=el.hasAttribute("data-sale-bar")?!!i:!text;
+    });
+    var next=document.querySelector(".crisp-next-pro");
+    if(next&&typeof crispNextProText==="function")next.firstChild.nodeValue=crispNextProText();
+    document.documentElement.classList.remove("crisp-stale");
+    clearTimeout(timer);
+    var edge=windows.find(function(w){return now<w[1]});
+    if(edge)timer=setTimeout(update,Math.min(2147483647,edge[now<edge[0]?0:1]-now));
+  }
+  window.addEventListener("click",function(e){
+    var buy=e.target.closest&&e.target.closest("[data-crisp-checkout]");
+    if(!buy)return;
+    update();
+    if(Date.now()>=confirmUntil)return;
+    confirmUntil=0;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if(!note){
+      note=document.createElement("p");
+      note.setAttribute("aria-live","polite");
+    }
+    buy.insertAdjacentElement("afterend",note);
+    note.textContent="The price just changed to "+["$29","$14.50","$19.43"][current]+". Press Buy again to confirm.";
+  },true);
+  window.addEventListener("pageshow",update);
+  update();
+})();
+</script>
 </body>
 </html>

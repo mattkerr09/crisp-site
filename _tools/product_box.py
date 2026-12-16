@@ -39,6 +39,8 @@ if __name__ == "__main__":
     _args = flags("--check")
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import offer
+import sale_clock
 import llms_txt  # noqa: E402
 
 SITE = Path(__file__).resolve().parents[1]
@@ -71,7 +73,7 @@ def box(where: str, page: str = "") -> str:
     src = (page.strip("/").replace("/", "-") + "-" if page.strip("/") else "") + f"pbox-{where}"
     p, now = f["price"], f["now"]
     live = llms_txt.founding_live(f)
-    amount = now if live else p
+    amount = llms_txt.current_amount(f)
     price_attrs = f' data-launch-price data-full-price="{llms_txt.money(p)}"'
     q = llms_txt.quarter
     m = llms_txt.money
@@ -84,6 +86,8 @@ def box(where: str, page: str = "") -> str:
              'The Buy button applies the sale price.</p>') if live else ""
     note = llms_txt.change_note(f)
     change = f'<p class="pbox-change">{note}</p>' if note else ""
+    if not live and not note and not f.get("change"):
+        change = offer.paragraph(sale_clock.now())
     win = page.strip("/") in WINDOWS_FIRST_PAGES and llms_txt.windows()
     if win:
         lead = (f'<a class="btn" data-track="pbox-{where}" href="{llms_txt.dl_win_url(src + "-windows")}" rel="nofollow">'
@@ -171,6 +175,9 @@ def apply(p: Path) -> bool:
                 at -= len("</div>")          # inside the content column (.wrap), not after it
             assert at > 0, f"{p}: nowhere to place the end box"
             s = s[:at] + "  " + box("end", page_of(p)) + s[at:]
+    f = llms_txt.facts()
+    if not llms_txt.founding_live(f) and not llms_txt.change_live(f):
+        s = offer.render_html(s, sale_clock.now())
     if s != orig:
         p.write_text(s)
         return True

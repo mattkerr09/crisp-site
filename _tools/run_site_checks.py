@@ -102,8 +102,9 @@ def run_price_sources(command, environment):
                  if not any(part.startswith(".") for part in p.relative_to(SITE).parts)]
         paths.extend(TOOLS.glob("*.py"))
         paths.extend(TOOLS.glob("*.json"))
-        if (SITE / "latest.json").is_file():
-            paths.append(SITE / "latest.json")
+        for name in ("latest.json", "sale-bar.js"):
+            if (SITE / name).is_file():
+                paths.append(SITE / name)
         for source in paths:
             target = site / source.relative_to(SITE)
             target.parent.mkdir(parents=True, exist_ok=True)

@@ -6,6 +6,9 @@ import re
 import subprocess
 import unittest
 
+import offer
+import sale_clock
+
 
 SITE = Path(__file__).resolve().parents[1]
 HREF = "https://crispvideo.app/buy/crisp?src=home-hero-btn"
@@ -18,6 +21,8 @@ ANCHOR = re.compile(r"<a\b([^>]*)>(.*?)</a>", re.S)
 
 class HomeHeroBuyButton(unittest.TestCase):
     def check_button(self, page):
+        with sale_clock.at(sale_clock.parse("2027-02-01T05:00:00Z")):
+            page = offer.render_html(page, sale_clock.now())
         rows = re.findall(r'<div class="cta">(.*?)</div>', page, re.S)
         hero_rows = [row for row in rows if 'data-track="hero"' in row and "Download for Mac" in row]
         self.assertEqual(len(hero_rows), 1, "expected one Mac download row")
@@ -84,13 +89,15 @@ class HomeHeroBuyButton(unittest.TestCase):
             ["node", "--input-type=module", "-e", r"""
                 import assert from 'node:assert/strict';
                 import {readFileSync} from 'node:fs';
-                import {chromium} from '../scripts/quiet_playwright.mjs';
+                import {existsSync} from 'node:fs';
+                const {chromium} = await import(existsSync('../scripts/quiet_playwright.mjs')
+                    ? '../scripts/quiet_playwright.mjs' : '/Users/matthewkerr/Projects/Outlier/crisp/scripts/quiet_playwright.mjs');
                 import sales from './sale-bar.js';
                 const [holiday, january] = sales.SALES;
                 // Render the real home markup and price scripts without downloads or analytics.
                 const html = readFileSync('index.html', 'utf8').replace(
                     /<script\b([^>]*)>[\s\S]*?<\/script>/g, (tag, attrs) => {
-                        if (/data-(bundle-sale|home-prices)/.test(attrs)) return tag;
+                        if (/data-crisp-offer/.test(attrs)) return tag;
                         const src = attrs.match(/src="\/(sale-bar\.js|track\.js)(?:\?v=[0-9a-f]{8})?"/);
                         if (!src) return '';
                         return tag.replace(/src="[^"]*"/,
@@ -107,12 +114,17 @@ class HomeHeroBuyButton(unittest.TestCase):
                     }, holiday.starts);
                     await page.setContent(html);
                     const card = page.locator('.tier.pro .price');
-                    const note = page.locator('.tier.pro .price + [data-pro-sale]');
+                    const note = page.locator('.tier.pro .price + [data-crisp-offer-line]:not([hidden])');
                     const confirmation = page.locator('.crisp-next-pro');
                     const check = async (price, copy, label) => {
                         assert.equal(await page.locator('.hero-buy-btn').innerText(), label);
-                        assert.equal(await page.locator('.lede-price [data-launch-price]').innerText(), price + ' once.');
+                        assert.equal(await page.locator('.lede-price [data-launch-price]').innerText(), copy ? copy.slice(0,-1) + ', paid once.' : price + ' once.');
                         assert.equal(await card.innerText(), price + ' once');
+                        assert.equal(await page.locator('[data-bundle-price]').innerText(), {
+                            '$14.50': '$53.50 once through December 31',
+                            '$19.43': '$71.69 once through January 31',
+                            '$29': '$79 once'
+                        }[price]);
                         assert.equal(await note.count(), copy ? 1 : 0);
                         if (copy) assert.equal(await note.innerText(), copy);
                         assert.equal(await confirmation.textContent(),
@@ -121,19 +133,26 @@ class HomeHeroBuyButton(unittest.TestCase):
                     };
                     const advance = async time => {
                         await page.evaluate(t => { window.saleTime = t; }, time);
+                        await page.evaluate(() => window.dispatchEvent(new Event('pageshow')));
                         await page.clock.fastForward(30000);
                     };
                     for (const win of [false, true]) {
                         await page.evaluate(win => crispNextSteps(document.querySelector(
                             win ? '[data-track="hero-windows"]' : '[data-track="hero"]'), win), win);
-                        await check('$14.50', 'This price already includes the 50% discount. The offer ends December 31.',
+                        await check('$14.50', '50% off, $14.50 until December 31.',
                             'Buy Crisp Pro, 50% off, $14.50 until December 31');
                         assert.equal(await confirmation.locator('a').getAttribute('href'),
                             'https://crispvideo.app/buy/crisp?src=cd-20261205-crisp-next' + (win ? '-win' : ''));
                     }
                     await page.locator('.kc-sale [aria-label="Hide the sale bar"]').click();
+                    await advance(holiday.ends + 999);
+                    await check('$14.50', '50% off, $14.50 until December 31.',
+                        'Buy Crisp Pro, 50% off, $14.50 until December 31');
                     await advance(january.starts);
-                    await check('$19.43', 'This price already includes the 33% discount. The offer ends January 31.',
+                    await check('$19.43', '33% off, $19.43 until January 31.',
+                        'Buy Crisp Pro, 33% off, $19.43 until January 31');
+                    await advance(january.ends + 999);
+                    await check('$19.43', '33% off, $19.43 until January 31.',
                         'Buy Crisp Pro, 33% off, $19.43 until January 31');
                     await advance(january.ends + 1000);
                     await check('$29', '', 'Buy Crisp Pro, $29 once');

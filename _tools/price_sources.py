@@ -37,6 +37,7 @@ if __name__ == "__main__":
 
 import landing_pages
 import llms_txt
+import offer
 import sale_clock
 from lang_pages import LanguagePages
 from page_dates import LONG_DAY, parse_day
@@ -114,7 +115,10 @@ def _text(p: Path) -> str:
     Proven rather than reasoned: a $777 planted in a meta description passed this gate with
     exit 0 before this change.
     """
-    t = p.read_text(encoding="utf-8", errors="replace")
+    # Crisp's own price is rendered from one master into marked elements (RULES 101), so it reads
+    # differently with the clock. Read the page in its list-price base state: OURS holds the list
+    # price, and a figure no marker owns (a hand-typed price) still shows up for the rules below.
+    t = offer.mask(p.read_text(encoding="utf-8", errors="replace"))
     descs = " ".join(m.group(1) or m.group(2) or "" for m in DESCRIPTIONS.finditer(t))
     txt = _plain(_visible_markup(t) + " " + descs)
     for copy in _approved_change_copy():
@@ -324,6 +328,7 @@ def _change_self_check() -> None:
         return
     ends = sale_clock.parse(change["ends"])
     before = ends - timedelta(seconds=1)
+    over = ends + timedelta(seconds=1)  # a schedule stays live through its last second (the master's endEdge)
     # The flags test also runs this tool against a seed with an older engine price.
     if not llms_txt.change_live(f, before):
         return
@@ -340,6 +345,9 @@ def _change_self_check() -> None:
             if (gaps := survey(site)) != {"rival": [figure]}:
                 raise SystemExit(f"price-change self-check expected only the rival price, got {gaps}")
         with sale_clock.at(ends):
+            if figure in survey(site).get("approved", []):
+                raise SystemExit("price-change self-check dropped the price line in its last second")
+        with sale_clock.at(over):
             if figure not in survey(site).get("approved", []):
                 raise SystemExit("price-change self-check missed the expired price line")
 
@@ -457,7 +465,7 @@ def head_only_prices() -> list[tuple[str, list[str]]]:
     for page in sorted(SITE.rglob("index.html")):
         if "_tools" in page.parts:
             continue
-        raw = page.read_text(encoding="utf-8")
+        raw = offer.mask(page.read_text(encoding="utf-8"))
         head = _head_text(raw)
         if not head.strip():
             continue

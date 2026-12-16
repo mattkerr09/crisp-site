@@ -154,9 +154,14 @@ def measurements(text: str) -> set[str]:
     return found
 
 
+OFFER_MARKS = {"data-launch-price", "data-bundle-price", "data-crisp-offer-line", "data-sale-offer"}
+
+
 def prose(node) -> str:
     """Article prose without repeated offer boxes, breadcrumbs or bylines."""
     if node.tag in {"script", "style", "template", "aside"} or node.attrs.get("class") in {"crumb", "updated"}:
+        return ""
+    if OFFER_MARKS & set(node.attrs):
         return ""
     if node.tag == "#text":
         return unescape(node.raw)

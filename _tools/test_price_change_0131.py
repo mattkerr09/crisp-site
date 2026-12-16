@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 import landing_pages
 import llms_txt
+import offer
 import product_box
 import sale_clock
 from gate_lang import Document, normal
@@ -84,7 +85,13 @@ class PriceChangeTest(unittest.TestCase):
     def test_exact_cutoff_and_engine_price_afterward(self):
         home = llms_txt.read("/")
         with scheduled_facts() as f:
-            for cutoff in (RECORD["ends"], "2027-02-01T08:00:00Z"):
+            # A schedule stays live through its last second (the master's endEdge) and is over at ends + 1 s.
+            for last in (RECORD["ends"], "2027-02-01T07:59:59.999Z"):
+                with self.subTest(last=last), sale_clock.at(sale_clock.parse(last)), \
+                        patch.object(llms_txt, "facts", return_value=f):
+                    self.assertTrue(llms_txt.change_live(f))
+                    self.assertEqual(llms_txt.price_copy(f), COPY)
+            for cutoff in ("2027-02-01T08:00:00Z", "2027-02-01T08:00:01Z"):
                 with self.subTest(cutoff=cutoff), sale_clock.at(sale_clock.parse(cutoff)):
                     self.check_cutoff(f, home)
 
@@ -137,8 +144,11 @@ class PriceChangeTest(unittest.TestCase):
 
     def test_built_home_llms_and_pricing_page(self):
         home = llms_txt.read("/")
+        # The Crisp price is the master's amount at this clock; data-full-price keeps the list price.
+        now = sale_clock.now()
         price = llms_txt.money(self.facts["price"])
-        plain = f"{price} once."
+        shown = offer.money(offer.amount(now))
+        plain = offer.sentence(now)
         doc = Document(home)
         hero = next(node for node in doc.root.walk() if "hero" in (node.attrs.get("class") or "").split())
         lede = next(node for node in hero.walk() if node.attrs.get("class") == "lede-price")
@@ -149,7 +159,7 @@ class PriceChangeTest(unittest.TestCase):
         self.assertEqual(countdown[0].text(), "")
         card = re.search(r'<div class="price grad-price">([^\n]+)</div>', home)
         self.assertIsNotNone(card, "Crisp Pro price card missing")
-        self.assertEqual(card[1], f'<span data-launch-price data-full-price="{price}">{price}</span> <small>once</small>')
+        self.assertEqual(card[1], f'<span data-launch-price data-full-price="{price}">{shown}</span> <small>once</small>')
         faq = next(node for node in doc.elements("details") if node.children[0].text() == "What does it cost?")
         self.assertIn(plain, faq.text())
         self.assertIn(plain, (llms_txt.SITE / "llms.txt").read_text())
@@ -162,7 +172,11 @@ class PriceChangeTest(unittest.TestCase):
     def test_shipped_boxes_and_price_language(self):
         with scheduled_facts() as f:
             texts = (COPY, NOTE, *(local_copy(gen, f["change"]) for gen in self.languages))
-        price = self.facts["price"]
+        now = sale_clock.now()
+        window = offer.window(now)
+        # priceValidUntil is allowed only while a master window is open, and then only as that window's end date.
+        valid_until = {offer.day(window["ends"])} if window else set()
+        price = offer.amount(now)
         local_prices = {gen.folder: gen.words.money(price) for gen in self.languages}
         boxes = 0
         paths = [path for path in llms_txt.SITE.rglob("*.html")
@@ -171,9 +185,14 @@ class PriceChangeTest(unittest.TestCase):
             with self.subTest(page=path.relative_to(llms_txt.SITE)):
                 source = path.read_text()
                 if path.suffix == ".html":
-                    self.assertNotIn("priceValidUntil", source)
-                for copy in (*texts, 'class="pbox-change"', 'class="price-change"'):
+                    self.assertLessEqual(set(re.findall(r'"priceValidUntil"\s*:\s*"([^"]*)"', source)), valid_until)
+                for copy in texts:
                     self.assertNotIn(copy, source)
+                # No hand-written price-change note: the only such paragraph is the master's offer line.
+                lang = offer.language(source)
+                for match in re.finditer(r'<p class="(pbox-change|price-change)"[^>]*>.*?</p>', source):
+                    self.assertEqual(match[0], offer.paragraph(now, lang, match[1]))
+                self.assertNotRegex(source, r'class="(?:pbox-change|price-change)"(?![^>]*data-crisp-offer-line)')
                 folder = path.relative_to(llms_txt.SITE).parts[0]
                 amount = local_prices.get(folder, llms_txt.money(price))
                 for match in re.finditer(r'<aside class="pbox"[^>]*>(.*?)</aside>', source, re.S):

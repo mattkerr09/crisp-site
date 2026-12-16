@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<style data-crisp-offer-stale>html.crisp-stale :is([data-launch-price],[data-bundle-price],[data-crisp-offer-line],[data-sale-offer],[data-sale-bar],[data-xsell-cents]){visibility:hidden!important}</style>
+<script data-crisp-offer-stale>(function(t){if([[1796545004000,1798779600000],[1798779600000,1801458000000]].findIndex(function(w){return t>=w[0]&&t<w[1]})+1!==1)document.documentElement.classList.add("crisp-stale")})(Date.now())</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
 (function () {
@@ -84,30 +86,9 @@
 <!-- xsell:begin (written by _tools/thankyou_xsell.py) -->
   <h2 style="margin-top:2.4rem">Also from Kerr &amp; Company</h2>
   <ul class="lede" style="padding-left:1.2rem;text-align:left">
-    <li><strong>Check Engine SEO.</strong> Audits your whole website on your own computer and tells you what to fix first. <span data-xsell-cents="3900" data-product="docket" data-regular-price="$39 once.">$39 once.</span> <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/docket?src=ty-crisp-xsell" rel="nofollow" data-track="ty-xsell-docket">See Check Engine SEO</a></li>
-    <li><strong>Outlier.</strong> Runs AI models on your Mac with no cloud and no subscription. <span data-xsell-cents="3900" data-product="outlier" data-regular-price="$39 once.">$39 once.</span> <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/outlier?src=ty-crisp-xsell" rel="nofollow" data-track="ty-xsell-outlier">See Outlier</a></li>
+    <li><strong>Check Engine SEO.</strong> Audits your whole website on your own computer and tells you what to fix first. <span data-xsell-cents="3900" data-product="docket" data-regular-price="$39 once.">Holiday sale: 50% off with code HOLIDAY, applied at checkout. Ends December 31 at midnight Eastern.</span> <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/docket?src=ty-crisp-xsell" rel="nofollow" data-track="ty-xsell-docket">See Check Engine SEO</a></li>
+    <li><strong>Outlier.</strong> Runs AI models on your Mac with no cloud and no subscription. <span data-xsell-cents="3900" data-product="outlier" data-regular-price="$39 once.">Holiday sale: 50% off with code HOLIDAY, applied at checkout. Ends December 31 at midnight Eastern.</span> <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/outlier?src=ty-crisp-xsell" rel="nofollow" data-track="ty-xsell-outlier">See Outlier</a></li>
   </ul>
-  <script>
-(function () {
-  var SALES = [
-    { name: "Holiday sale", code: "HOLIDAY", bp: 5000,
-      starts: 1796545004000, ends: 1798779599000,
-      endsText: "December 31 at midnight Eastern" },
-    { name: "New Year sale", code: "NEWYEAR", bp: 3300,
-      starts: 1798779600000, ends: 1801457999000,
-      endsText: "January 31 at midnight Eastern" }
-  ];
-  var now = Date.now();
-  var sale = SALES.find(function (entry) { return now >= entry.starts && now <= entry.ends; });
-  if (!sale) return;
-  var pct = Math.round(sale.bp / 100) + '%';
-  var copy = sale.name + ': ' + pct + ' off with code ' + sale.code +
-    ', applied at checkout. Ends ' + sale.endsText + '.';
-  document.querySelectorAll('[data-xsell-cents]').forEach(function (price) {
-    price.textContent = copy;
-  });
-})();
-</script>
 <!-- xsell:end -->
 
   <p style="margin-top:2.6rem"><a class="btn" href="/download/">Download Crisp</a>
@@ -174,5 +155,47 @@
 })();
 </script>
 <script src="/track.js" defer></script>
+<script data-crisp-offer>
+(function(){
+  var windows=[[1796545004000,1798779600000],[1798779600000,1801458000000]], rows=[["$39 once.","Holiday sale: 50% off with code HOLIDAY, applied at checkout. Ends December 31 at midnight Eastern.","New Year sale: 33% off with code NEWYEAR, applied at checkout. Ends January 31 at midnight Eastern."],["$39 once.","Holiday sale: 50% off with code HOLIDAY, applied at checkout. Ends December 31 at midnight Eastern.","New Year sale: 33% off with code NEWYEAR, applied at checkout. Ends January 31 at midnight Eastern."]], nodes=document.querySelectorAll("[data-launch-price],[data-bundle-price],[data-crisp-offer-line],[data-sale-offer],[data-sale-bar],[data-xsell-cents]");
+  var current, timer, confirmUntil=0, note;
+  function update(){
+    var now=Date.now(), i=windows.findIndex(function(w){return now>=w[0]&&now<w[1]})+1;
+    if(current!==undefined&&current!==i){
+      confirmUntil=now+15000;
+      if(note)note.textContent="";
+    }
+    current=i;
+    nodes.forEach(function(el,n){
+      var text=rows[n][i];
+      if(el.textContent!==text)el.textContent=text;
+      el.hidden=el.hasAttribute("data-sale-bar")?!!i:!text;
+    });
+    var next=document.querySelector(".crisp-next-pro");
+    if(next&&typeof crispNextProText==="function")next.firstChild.nodeValue=crispNextProText();
+    document.documentElement.classList.remove("crisp-stale");
+    clearTimeout(timer);
+    var edge=windows.find(function(w){return now<w[1]});
+    if(edge)timer=setTimeout(update,Math.min(2147483647,edge[now<edge[0]?0:1]-now));
+  }
+  window.addEventListener("click",function(e){
+    var buy=e.target.closest&&e.target.closest("[data-crisp-checkout]");
+    if(!buy)return;
+    update();
+    if(Date.now()>=confirmUntil)return;
+    confirmUntil=0;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if(!note){
+      note=document.createElement("p");
+      note.setAttribute("aria-live","polite");
+    }
+    buy.insertAdjacentElement("afterend",note);
+    note.textContent="The price just changed to "+["$29","$14.50","$19.43"][current]+". Press Buy again to confirm.";
+  },true);
+  window.addEventListener("pageshow",update);
+  update();
+})();
+</script>
 </body>
 </html>

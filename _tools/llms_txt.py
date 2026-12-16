@@ -33,6 +33,7 @@ import html
 import json
 import re
 import sys
+from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from pathlib import Path
 from textwrap import indent
@@ -220,8 +221,17 @@ def free_faq(cap: int) -> str:
             + MAX_PAUSE)
 
 
+def current_amount(f):
+    import offer
+    if founding_live(f):
+        return f["now"]
+    if not change_live(f) and f["price"] * 100 == offer.APPS["crisp"][1]:
+        return offer.amount(sale_clock.now())
+    return f["price"]
+
+
 def free_pro_heading(f: dict) -> str:
-    amount = money(f["now"] if founding_live(f) else f["price"])
+    amount = money(current_amount(f))
     amount = (f'<span data-launch-price data-price-ends="{f["ends"]}" '
               f'data-full-price="{money(f["price"])}">{amount}</span>')
     return f"Free, or {amount} once"
@@ -255,11 +265,14 @@ PRICE_FROM = "2026-12-06"
 
 
 def price_copy(f: dict) -> str:
+    import offer
     if founding_live(f):
         return sale_copy(f)
     if change_live(f):
         return CHANGE_COPY.format(price=money(f["price"]), through=offer_last_day(f["change"]),
                                   then=money(f["change"]["then"]))
+    if f["price"] * 100 == offer.APPS["crisp"][1]:
+        return offer.sentence(sale_clock.now())
     return PRICE_ONCE.format(price=money(f["price"]))
 
 
@@ -277,10 +290,10 @@ def sale_copy(f: dict) -> str:
 
 
 def price_short(f: dict) -> str:
-    """Keep the current price in metadata after the founding price ends."""
-    if founding_live(f):
-        return sale_copy(f)
-    return PRICE_ONCE.format(price=money(f["price"]))
+    """The short price sentence for the assistant summary."""
+    if change_live(f):
+        return PRICE_ONCE.format(price=money(f["price"]))
+    return price_copy(f)
 
 
 def price_markup(f: dict) -> str:
@@ -301,6 +314,9 @@ def pro_offers(f: dict) -> list[dict]:
     regular = {"@type": "Offer", "name": "Pro", "price": f'{f["price"]:.2f}', "priceCurrency": "USD",
                "validFrom": after_sale if live else max(after_sale, PRICE_FROM)}
     if not live:
+        import offer
+        if not change_live(f) and f["price"] * 100 == offer.APPS["crisp"][1]:
+            return [offer.pro(regular, sale_clock.now())]
         return [regular]
     sale = {"@type": "Offer", "name": "Pro", "price": f'{f["now"]:.2f}', "priceCurrency": "USD",
             "priceValidUntil": end.date().isoformat()}
@@ -319,10 +335,11 @@ def home_offers(f: dict, sale_description: str | None = None) -> list[dict]:
     free = {"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD",
             "description": "The full editor and 4K upscaling; free " + free_tier(f["cap"]) + "."}
     offers = [free]
-    for offer in pro_offers(f):
-        description = ((sale_description or sale_copy(f)) if "priceValidUntil" in offer else
-                       regular_offer_description(f))
-        offers.append(dict(offer, availability="https://schema.org/InStock", url=BASE + "/#buy",
+    for item in pro_offers(f):
+        description = regular_offer_description(f)
+        if "priceValidUntil" in item:
+            description = sale_description or item.get("description") or sale_copy(f)
+        offers.append(dict(item, availability="https://schema.org/InStock", url=BASE + "/#buy",
                            description=description))
     return offers
 
@@ -365,7 +382,7 @@ def offer_who(f: dict) -> str:
 
 def founding_live(f: dict, when=None) -> bool:
     """True until the founding offer's end (the mount's data-ends, UTC). A generator run after it writes no founding line."""
-    return (when or sale_clock.now()) < sale_clock.parse(f["ends"])
+    return (when or sale_clock.now()) < sale_clock.parse(f["ends"]) + timedelta(seconds=1)
 
 
 def price_change() -> dict | None:
@@ -398,7 +415,7 @@ def change_live(f: dict, when=None) -> bool:
     change = f.get("change")
     when = when or sale_clock.now()
     return bool(change and f["price"] == change["now"] and not founding_live(f, when)
-                and when < sale_clock.parse(change["ends"]))
+                and when < sale_clock.parse(change["ends"]) + timedelta(seconds=1))
 
 
 def mount_prices(mount: str) -> dict:
@@ -593,6 +610,8 @@ def page_meta(rel: str) -> tuple[str, str]:
     # Both forms must give assistants the full, current price-model wording.
     if "Black Friday sale:" in first:
         first = first.partition("Black Friday sale:")[0] + price_copy(facts())
+    if rel == "/vs/aiarty-video-enhancer-alternative-mac/" and "Crisp is one payment, no subscription." in desc:
+        first += " " + price_short(facts())
     return title, first
 
 
@@ -602,10 +621,12 @@ def link(rel: str, note: str | None = None) -> str:
 
 
 def build() -> str:
+    import offer
     from sitewide_chrome import SIBLINGS
 
     f = facts()
     p, now = f["price"], f["now"]
+    sale = offer.sale_line(sale_clock.now())
     out = [
         "# Crisp Video",
         "",
@@ -623,8 +644,7 @@ def build() -> str:
         f"- [Pricing]({BASE}/#pricing): Free: the full editor, the full preview and the standard enhancement lanes; "
         f"{CAPPED_LANES} stop at {f['cap']} seconds, everything else runs at full length, and every video export carries a small “crispvideo.app” mark. Pro: {price_copy(f)} {f['updates'].capitalize()}; removes the mark and the limit and adds "
         f"batch processing. {MAX_PAUSE}",
-        f"Holiday sale: 50% off Crisp Pro with code HOLIDAY at checkout, so it costs {discounted_price(p, 50)}, through December 31, 2026 at midnight Eastern.",
-        f"New Year sale: 33% off Crisp Pro with code NEWYEAR at checkout, so it costs {discounted_price(p, 33)}, January 1 to January 31, 2027 at midnight Eastern.",
+        *([sale] if sale else []),
     ]
     if founding_live(f):
         out.append(f"- [Black Friday sale]({BASE}/#buy): {price_copy(f)} The Buy button applies the sale price.")

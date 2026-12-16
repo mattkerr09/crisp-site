@@ -7,6 +7,8 @@ from shutil import which
 import subprocess
 
 import llms_txt
+import offer
+import sale_clock
 
 
 FAKE_DOCUMENT = r"""
@@ -65,8 +67,8 @@ function checkLine(prices, win, expectedPrice) {
 const note = 'Through January 31. Then $29.';
 checkLine({'.pbox-amt[data-launch-price]': '$19', '.pbox-change': note}, false, '$19 once. ' + note);
 checkLine({'.tier.pro .price [data-launch-price]': '$19', '.tier.pro .price-change': note}, false, '$19 once. ' + note);
-checkLine({'.pbox-amt[data-launch-price]': listPrice}, true, listPrice + ' once.');
-checkLine({'.tier.pro .price [data-launch-price]': listPrice}, false, listPrice + ' once.');
+checkLine({'.pbox-amt[data-launch-price]': shownPrice}, true, shownPrice + ' once.');
+checkLine({'.tier.pro .price [data-launch-price]': shownPrice}, false, shownPrice + ' once.');
 checkLine({}, true, 'Pro is paid once.');
 """
 
@@ -90,16 +92,20 @@ def main():
         assert not banned.search(literal[2]), f"banned wording or style in {literal[0]}"
     assert not re.search(r"createElement\(\s*['\"](?:s|del|strike)['\"]", block, re.I), "crossed-out text"
 
+    now = sale_clock.now()
+    # data-full-price is the list price; the page's own HTML must show the master's amount at this clock.
     price = llms_txt.money(llms_txt.facts()["price"])
+    shown = offer.money(offer.amount(now))
     download = llms_txt.read("/download/")
-    assert f'<span class="pbox-amt" data-launch-price data-full-price="{price}">{price}</span>' in download
-    assert 'class="pbox-change"' not in download
+    assert f'<span class="pbox-amt" data-launch-price data-full-price="{price}">{shown}</span>' in download
+    # No hand-written price-change note: the only one is the generated offer line.
+    assert re.findall(r'<p class="pbox-change"[^>]*>.*?</p>', download) == [offer.paragraph(now, "en", "pbox-change")]
     home = llms_txt.read("/")
-    assert f'<div class="price grad-price"><span data-launch-price data-full-price="{price}">{price}</span>' in home
-    assert 'class="price-change"' not in home
+    assert f'<div class="price grad-price"><span data-launch-price data-full-price="{price}">{shown}</span>' in home
+    assert re.findall(r'<p class="price-change"[^>]*>.*?</p>', home) == [offer.paragraph(now, "en", "price-change")]
     node = which("node")
     if node:
-        probe = f"const listPrice = {json.dumps(price)};\n" + FAKE_DOCUMENT
+        probe = f"const shownPrice = {json.dumps(shown)};\n" + FAKE_DOCUMENT
         subprocess.run([node, "-"], input=block + probe, text=True, check=True)
         print("Next-steps Buy link checks passed")
     else:

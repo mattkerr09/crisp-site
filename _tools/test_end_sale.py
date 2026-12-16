@@ -22,6 +22,7 @@ from end_sale import COMMENT, LOCALES, NOT_OUR_SALE, RETIRED_NOT_OUR_SALE, SITE,
 from gate_founding import problems
 from gate_lang import Document
 import llms_txt
+import offer as prices
 import page_dates
 import sale_clock
 from shipped_comments import VENDOR_LICENCES
@@ -120,7 +121,7 @@ def before_pages(site, sale):
     return found
 
 
-def static_checks(site, sale, before):
+def static_checks(site, sale, before, when):
     assert not problems(site, sale.end, sale.state)[0], "founding gate still sees expired offers"
     for path, (sentences, _) in before.items():
         source = path.read_text(encoding="utf-8")
@@ -137,7 +138,7 @@ def static_checks(site, sale, before):
             local = sale.languages.get(sale.lang_for(doc))
             once = local.words.BOX["once"] if local else "once"
             money = local.words.money if local else llms_txt.money
-            expected_price = money(sale.products["crisp"]["price"])
+            expected_price = money(prices.amount(when))
             boxes = box_prices(doc)
             if path in before:
                 assert len(boxes) == before[path][1], f"{relative} lost a product box price line"
@@ -161,8 +162,11 @@ def static_checks(site, sale, before):
                               for o in item.get("offers", []) if o.get("name") == "Pro")
         assert len(offers) == 1, (lang, offers)
         offer = offers[0]
-        assert (offer["price"], offer["priceCurrency"]) == (f'{sale.products["crisp"]["price"]:.2f}', "USD"), offer
-        assert "priceValidUntil" not in offer and not sale.banned.search(offer.get("description", "")), offer
+        now = when
+        assert (offer["price"], offer["priceCurrency"]) == (f'{prices.amount(now):.2f}', "USD"), offer
+        current = prices.window(now)
+        assert (offer.get("priceValidUntil") == prices.day(current["ends"]) if current else "priceValidUntil" not in offer), offer
+        assert not sale.banned.search(offer.get("description", "")), offer
 
 
 def allowlist_checks(site, sale, original):
@@ -295,9 +299,12 @@ def main():
             for script in PRICE_TESTS:
                 run(site, script, "--site", site, "--today", earlier.isoformat())
         run(site, "end_sale.py", "--apply", "--site", site, "--today", later.isoformat().replace("+00:00", "Z"))
-        static_checks(site, sale, before)
+        prices.render_site(site, later)
+        static_checks(site, sale, before, later)
         check_name_checks(site, family_before, bool(before))
-        allowlist_checks(site, sale, allowed_before)
+        rendered_before = {file: prices.render_html(content.decode("utf-8"), later).encode("utf-8")
+                           for file, content in allowed_before.items()}
+        allowlist_checks(site, sale, rendered_before)
         changed = date_checks(site, before_hash, later)
         assert bool(changed) == bool(before), "sale copy changes did not reach the page date checks"
         for script in PRICE_TESTS:

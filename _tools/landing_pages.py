@@ -41,6 +41,7 @@ if __name__ == "__main__":
     _args = _parse_args()
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sale_clock
 import llms_txt  # noqa: E402
 import sitewide_chrome  # noqa: E402
 
@@ -65,8 +66,8 @@ def buy_base() -> str:
 BUNDLE_URL = "https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle"
 BUNDLE_FOUNDING_USD, BUNDLE_USD = Decimal("34.99"), Decimal("79")
 BUNDLE_FOUNDING_ENDS = json.loads(Path(__file__).with_name("december_prices.json").read_text())["sale"]["ends"]
-BUNDLE_PRICE = f'<span data-bundle-price>{llms_txt.money(BUNDLE_USD)} once</span>.'
-BUNDLE_SCRIPT_TAG = '<script data-bundle-sale>'
+BUNDLE_PRICE = (f'<span data-bundle-price data-full-price="{llms_txt.money(BUNDLE_USD)} once">'
+                f'{llms_txt.money(BUNDLE_USD)} once</span>.')
 BUNDLE_LEAD = "Or all three apps, Crisp, Check Engine SEO and Outlier, "
 BUNDLE_ACTION = " Get the bundle."
 
@@ -76,108 +77,10 @@ def bundle_facts() -> dict:
 
 
 def bundle_copy() -> str:
-    return llms_txt.price_copy(bundle_facts())
-
-
-def bundle_sale_script(*, show_bundle_price: bool = True, pricing: bool = False) -> str:
-    source = (SITE / "sale-bar.js").read_text(encoding="utf-8")
-    sales = re.search(r"^  var SALES = \[.*?^  \];", source, re.M | re.S)
-    assert sales, "sale-bar.js: missing SALES table"
-    # The short date is used by the Buy button offer, so keep it out of the inline script.
-    sale_table = re.sub(r', endsShort: "[^"]+"', "", sales[0])
-    if show_bundle_price:
-        pro_sale_var = pro_sale_assignment = ""
-        # Match affiliate-hub checkout by rounding each app's discount in cents.
-        bundle_update = '''  if (bundlePrice) {
-    var cents = [2900, 3900, 3900].reduce(function (total, price) {
-      return total + (price - Math.round(price * sale.bp / 10000));
-    }, 0);
-    if (cents < 7900) {
-      bundlePrice.textContent = "$" + (cents / 100).toFixed(2) + " once through " + sale.endsText.split(" at ")[0];
-    }
-  }'''
-        if pricing:
-            return pricing_sale_script(sale_table, bundle_update)
-    else:
-        # Keep the existing script on the download and watermark pages.
-        pro_sale_var = "  var proSale;\n"
-        pro_sale_assignment = "proSale = "
-        bundle_update = '''  if (bundlePrice) {
-    var card = bundlePrice.closest(".tier.pro");
-    bundlePrice.textContent = card && proSale && card.contains(proSale)
-      ? "Same code, applied at checkout" : copy;
-  }'''
-    return f'''{BUNDLE_SCRIPT_TAG}
-document.addEventListener("DOMContentLoaded", function () {{
-{sale_table}
-  var time = Date.now();
-  var sale = SALES.find(function (entry) {{ return time >= entry.starts && time <= entry.ends; }});
-  if (sale === undefined) return;
-  var pct = Math.round(sale.bp / 100) + "%";
-  var copy = pct + " off with code " + sale.code +
-    ", applied at checkout until " + sale.endsText;
-  var homePrice = document.querySelector(".tier.pro .price");
-  var proPrice = homePrice || document.querySelector(".pbox-price");
-  var noteSelector = homePrice ? ".tier.pro .price-change" : ".pbox-change";
-{pro_sale_var}  if (proPrice && document.querySelector(noteSelector) === null) {{
-    var p = document.createElement("p");
-    p.className = homePrice ? "price-change" : "pbox-change";
-    p.setAttribute("data-pro-sale", "");
-    p.textContent = copy + ".";
-    {pro_sale_assignment}proPrice.insertAdjacentElement("afterend", p);
-  }}
-  var bundlePrice = document.querySelector("[data-bundle-price]");
-{bundle_update}
-}});
-</script>
-'''
-
-
-def pricing_sale_script(sale_table: str, bundle_update: str) -> str:
-    # The shared bar updates the Buy label even when dismissed. Use that same clock for both prices.
-    return rf'''{BUNDLE_SCRIPT_TAG}
-document.addEventListener("DOMContentLoaded", function () {{
-{sale_table}
-  var offer = document.querySelector("[data-sale-offer]");
-  var prices = document.querySelectorAll(".lede [data-launch-price], .pbox-amt[data-launch-price]");
-  var regular = Array.from(prices, function (el) {{ return el.textContent; }});
-  var bundlePrice = document.querySelector("[data-bundle-price]");
-  var bundleList = bundlePrice && bundlePrice.textContent;
-  var note;
-  var previous;
-  function render() {{
-    var time = Date.now();
-    var sale = SALES.find(function (entry) {{ return time >= entry.starts && time <= entry.ends; }});
-    var amount = offer && offer.textContent.match(/\$\d+\.\d{{2}}/);
-    var key = sale ? sale.code + (amount ? amount[0] : "") : "";
-    if (previous === key) return;
-    previous = key;
-    prices.forEach(function (el, i) {{
-      el.textContent = sale && amount ? regular[i].replace(/\$[\d.]+/, amount[0]) : regular[i];
-    }});
-    if (note) note.remove();
-    if (sale && amount) {{
-      note = document.createElement("p");
-      note.className = "pbox-change";
-      note.setAttribute("data-pro-sale", "");
-      note.textContent = "This price already includes the " + Math.round(sale.bp / 100) +
-        "% discount. The offer ends " + sale.endsText.split(" at ")[0] + ".";
-      document.querySelector(".pbox-price").insertAdjacentElement("afterend", note);
-    }}
-    if (bundlePrice) bundlePrice.textContent = bundleList;
-    if (sale) {{
-{indent(bundle_update, "    ")}
-    }}
-    var confirmation = document.querySelector(".crisp-next-pro");
-    if (confirmation && typeof crispNextProText === "function") {{
-      confirmation.firstChild.nodeValue = crispNextProText();
-    }}
-  }}
-  render();
-  if (offer) new MutationObserver(render).observe(offer, {{childList: true}});
-}});
-</script>
-'''
+    import offer
+    if llms_txt.founding_live(bundle_facts()):
+        return llms_txt.price_copy(bundle_facts())
+    return offer.bundle_text(llms_txt.money(BUNDLE_USD) + " once", sale_clock.now()) + "."
 
 
 def prepare_facts() -> None:
@@ -192,11 +95,12 @@ def prepare_facts() -> None:
 
 
 def box(src: str, buy_first: bool, platform_swap: bool = False, *, sale_offer: bool = False) -> str:
+    import offer
     f = llms_txt.facts()
     m, q = llms_txt.money, llms_txt.quarter
     p, now = f["price"], f["now"]
     live = llms_txt.founding_live(f)
-    amount = now if live else p
+    amount = llms_txt.current_amount(f)
     price_attrs = f' data-launch-price data-full-price="{m(p)}"'
     price_span = f'<span class="pbox-amt"{price_attrs}>{m(amount)}</span>'
     split = f'<span class="pbox-split"> · or 4 × {m(q(amount))}</span>' if llms_txt.bnpl_on(f, amount) else ""
@@ -218,6 +122,8 @@ def box(src: str, buy_first: bool, platform_swap: bool = False, *, sale_offer: b
              'The Buy button applies the sale price.</p>') if live else ""
     note = llms_txt.change_note(f)
     change = f'<p class="pbox-change">{note}</p>' if note else ""
+    if not live and not note and not f.get("change"):
+        change = offer.paragraph(sale_clock.now())
     return (f'<aside class="pbox" data-landing-box>'
             f'<p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p>'
             f'<p class="pbox-price">{price_span} once{split}</p>'
@@ -301,7 +207,7 @@ def alternates(slug: str) -> str:
 
 
 def page(slug: str, title: str, desc: str, h1: str, lede: str, src: str, buy_first: bool, extra: str = "",
-         *, show_maker: bool = False, inline_style: str = "", inline_script: str = "") -> str:
+         *, show_maker: bool = False, inline_style: str = "") -> str:
     url = f"{llms_txt.BASE}/{slug}/"
     maker_line = ('  <p class="lede">I&rsquo;m Matthew Kerr, and I make Crisp in Grand Rapids, Michigan.</p>\n'
                   if show_maker else "")
@@ -326,7 +232,7 @@ def page(slug: str, title: str, desc: str, h1: str, lede: str, src: str, buy_fir
 <link rel="canonical" href="{url}">
 {alternates(slug)}<link rel="stylesheet" href="/style.css">
 {_analytics_line()}
-{inline_script}{_referral_line()}{(llms_txt.offer_schema(llms_txt.facts()) + chr(10)) if slug == "pricing" else ""}{style}</head>
+{_referral_line()}{(llms_txt.offer_schema(llms_txt.facts()) + chr(10)) if slug == "pricing" else ""}{style}</head>
 <body>
 {bar}<!-- Generated by _tools/landing_pages.py. Edit that, not this file. -->
 <nav><div class="wrap nav-inner">
@@ -351,6 +257,7 @@ def page(slug: str, title: str, desc: str, h1: str, lede: str, src: str, buy_fir
 
 
 def pages() -> dict[Path, str]:
+    import offer
     f = llms_txt.facts()
     m = llms_txt.money
     bundle = bundle_facts()
@@ -363,10 +270,10 @@ def pages() -> dict[Path, str]:
                           f'<span class="win-only">{llms_txt.WIN_REQ}. {llms_txt.WIN_AI}.</span>')
         if speed:
             speed = f'<div class="mac-only">\n{speed}</div>\n'
-    return {
+    result = {
         SITE / "pricing" / "index.html": page(
             "pricing", "Crisp pricing: free to use, Pro with one payment",
-            f"Crisp restores and upscales video offline on Mac and Windows. Free, with no account or time limit. {llms_txt.price_short(f)}",
+            f"Crisp restores and upscales video offline on Mac and Windows. Free, with no account or time limit. One payment, no subscription.",
             "Crisp pricing",
             f"Crisp's free version runs on Mac and Windows, offline, with no account or time limit. To spend the free "
             f"{f['cap']} seconds on the part you care about, trim the clip to it, then run Enhance on it or export with Upscale on "
@@ -374,15 +281,13 @@ def pages() -> dict[Path, str]:
             f"{llms_txt.price_markup(f)} {f['updates'].replace(' included', ' is included').capitalize()}. "
             f'<a href="{BUNDLE_URL}?src=crisp-pricing" rel="nofollow" data-track="pricing-page-bundle">'
             f'{BUNDLE_LEAD}{bundle_price}{BUNDLE_ACTION}</a>',
-            "pricing-page", True, llms_txt.free_pro_html(f["cap"]) + "\n", show_maker=True,
-            inline_script="" if founding_bundle else bundle_sale_script(pricing=True)),
+            "pricing-page", True, llms_txt.free_pro_html(f["cap"]) + "\n", show_maker=True),
         SITE / "download" / "index.html": page(
             "download", "Download Crisp for Mac and Windows",
             f"Download Crisp Video for Mac and Windows. Free to use: enhanced exports up to {f['cap']} seconds, everything else at full length.",
             "Download Crisp for Mac and Windows",
             f"{download_intro} Free to use: {llms_txt.free_tier(f['cap'], '&ldquo;', '&rdquo;')}; Pro removes the mark and the limit.",
-            "download-page", False, speed + MAX_NEEDS, show_maker=True,
-            inline_script="" if founding_bundle else bundle_sale_script(show_bundle_price=False)),
+            "download-page", False, speed + MAX_NEEDS, show_maker=True),
         # THE ADDRESS ON THE FREE MARK (CEO, 2026-11-05): every free video export carries "crispvideo.app" and, under it,
         # "crispvideo.app/w" (crisp scripts/make_watermark.py). This is that door: what Crisp is, and the download tagged
         # src=watermark, so the visits and downloads the mark sends can be counted.
@@ -392,9 +297,11 @@ def pages() -> dict[Path, str]:
             "You saw &ldquo;crispvideo.app&rdquo; on a video",
             "That mark is on every free export from Crisp Video. Crisp restores, denoises and upscales old and low-res video up to 4K "
             "on your own Mac or Windows PC, offline: your videos never leave your computer. It is free to use, and Pro removes the mark.",
-            "watermark", False,
-            inline_script="" if founding_bundle else bundle_sale_script(show_bundle_price=False)),
+            "watermark", False),
     }
+    if founding_bundle or llms_txt.change_live(f):
+        return result
+    return {p: offer.render_html(s, sale_clock.now()) for p, s in result.items()}
 
 
 def windows_line(src: str) -> str:
@@ -420,15 +327,11 @@ def home_bundle_sale(source: str) -> str:
     pattern = rf'(<a href="{re.escape(BUNDLE_URL)}\?src=crisp-home"[^>]*>).*?(?=</a>)'
     source, count = re.subn(pattern, lambda m: m[1] + BUNDLE_LEAD + BUNDLE_PRICE + BUNDLE_ACTION, source)
     assert count == 1, f"index.html: expected one bundle price, found {count}"
-    source = re.sub(rf"^{BUNDLE_SCRIPT_TAG}.*?</script>\n", "", source, flags=re.M | re.S)
-    if sitewide_chrome.sale_ended():
-        return source.replace("</head>", bundle_sale_script() + "</head>", 1)
-    tag = sitewide_chrome.SALE_BAR
-    assert source.count(tag) == 1, "index.html: expected one sale bar tag to place the bundle script"
-    return source.replace(tag, bundle_sale_script() + tag, 1)
+    return source
 
 
 def home_price_change(source: str, f: dict) -> str:
+    import offer
     if llms_txt.founding_live(f):
         return source
     from faq_jsonld import rebuild
@@ -442,15 +345,22 @@ def home_price_change(source: str, f: dict) -> str:
                    r'[^"]+(">)[^<]+(</span>)')
         source = re.sub(pattern, lambda m: m[1] + regular + m[2] + copy + m[3], source, count=1)
     note = llms_txt.change_note(f)
+    if f.get("change"):
+        source = re.sub(r'<p class="price-change" data-crisp-offer-line[^>]*>[^<]*</p>', '', source)
     pattern = (r'(<div class="name">Crisp Pro</div><div class="price grad-price">'
                r'<span data-launch-price data-full-price=")[^"]+(">)[^<]+(</span> <small>once</small></div>\n)'
                r'(?: *<p class="price-change">[^<]*</p>\n)?')
     change = f'        <p class="price-change">{note}</p>\n' if note else ""
     source = re.sub(pattern, lambda m: m[1] + price + m[2] + price + m[3] + change, source, count=1)
+    if not note and not f.get("change"):
+        source = re.sub(r'(<div class="price grad-price">[^\n]+?</small></div>)(?:<p [^>]*data-crisp-offer-line[^>]*>[^<]*</p>)?',
+                        lambda m: m[1] + offer.paragraph(sale_clock.now(), cls="price-change"), source, count=1)
+        source = offer.render_html(source, sale_clock.now())
     return rebuild(source)[0]
 
 
 def home(s: str) -> str:
+    import offer
     for rx, name in ((WIN_HOME, "windows-download"), (WIN_HERO, "windows-hero"), (WIN_FINE, "windows-fine"), (WIN_STEP, "windows-step")):
         assert rx.search(s), f"index.html: the {name} markers are gone"
     src = "home-pricing-free"
@@ -489,7 +399,8 @@ def home(s: str) -> str:
     s = WIN_HOME.sub(lambda _m: "<!-- windows-download:begin -->" + windows_line("home-hero") + "<!-- windows-download:end -->", s, count=1)
     s = WIN_HERO.sub(lambda _m: "<!-- windows-hero:begin -->" + llms_txt.windows_hero_button("home-hero-win") + "<!-- windows-hero:end -->", s, count=1)
     s = WIN_STEP.sub(lambda _m: "<!-- windows-step:begin -->" + windows_line("home-download-section") + "<!-- windows-step:end -->", s, count=1)
-    return WIN_FINE.sub(lambda _m: "<!-- windows-fine:begin -->" + llms_txt.windows_hero_fine(cap, "home-hero-win") + "<!-- windows-fine:end -->", s, count=1)
+    s = WIN_FINE.sub(lambda _m: "<!-- windows-fine:begin -->" + llms_txt.windows_hero_fine(cap, "home-hero-win") + "<!-- windows-fine:end -->", s, count=1)
+    return s if llms_txt.founding_live(f) or llms_txt.change_live(f) else offer.render_html(s, sale_clock.now())
 
 
 def page404(s: str) -> str:
@@ -576,6 +487,7 @@ def main(argv: list[str]) -> int:
 
 
 def _run(args) -> int:
+    import offer
     if args.selftest:
         return selftest()
     import de_pages
@@ -585,6 +497,8 @@ def _run(args) -> int:
     want = pages()
     p404 = SITE / "404.html"
     want[p404] = page404(p404.read_text())
+    if not llms_txt.founding_live(llms_txt.facts()):
+        want[p404] = offer.render_html(want[p404], sale_clock.now())
     ph = SITE / "index.html"
     want[ph] = home(ph.read_text())
     stale = [str(p.relative_to(SITE)) for p, s in want.items() if not p.is_file() or p.read_text() != s]

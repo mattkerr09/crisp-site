@@ -213,6 +213,7 @@ def main():
         seed_hero_label(seed)
         for source in (SITE / "_tools").glob("*.py"):
             shutil.copyfile(source, seed / "_tools" / source.name)
+        shutil.copyfile(SITE / "sale-bar.js", seed / "sale-bar.js")
         record = SITE / "_tools" / "price_change.json"
         if record.is_file():
             shutil.copyfile(record, seed / "_tools" / record.name)

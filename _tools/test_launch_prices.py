@@ -15,6 +15,7 @@ import thankyou_xsell
 from end_sale import parse_args
 from lang_pages import LanguagePages
 import sale_clock
+import offer
 from test_december_prices import approved_change_copies
 from test_end_sale import site_at
 
@@ -33,6 +34,9 @@ def shipped_surfaces(active):
         if '_tools' in path.parts:
             continue
         source = path.read_text()
+        if not active:
+            with sale_clock.at(sale_clock.parse("2026-12-03T08:00:00Z")):
+                source = offer.render_html(source, sale_clock.now())
         doc = Document(source)
 
         def check(node, protected=False, in_body=False):
@@ -83,8 +87,11 @@ def main():
     assert de_pages.last_day(facts['ends']) == '2. Dezember'
     assert de_pages.future_day(facts['ends']) == '3. Dezember'
     actions = None
-    for instant in (end - timedelta(seconds=1), end, end + timedelta(seconds=1)):
-        active = instant < end
+    # The sale is on through its last second (the master's endEdge), so the generators switch at end + 1 s.
+    last = end + timedelta(seconds=1)
+    for instant in (end - timedelta(seconds=1), end, last - timedelta(milliseconds=1), last,
+                    last + timedelta(seconds=1)):
+        active = instant < last
         with sale_clock.at(instant):
             languages = [LanguagePages(lang) for lang in ('de', 'ja', 'pt-br', 'es')]
             boxes = (product_box.box('top', '/test/'), landing_pages.box('test', False),
@@ -92,7 +99,8 @@ def main():
             for i, box in enumerate(boxes):
                 amount = llms_txt.money if i < 2 else languages[i - 2].words.money
                 once = 'once' if i < 2 else languages[i - 2].words.BOX['once']
-                price = facts['now'] if active else facts['price']
+                # After the founding offer the Crisp price is the master's amount at the same clock.
+                price = facts['now'] if active else offer.amount(sale_clock.now())
                 assert re.search(r'class="pbox-amt"[^>]*>' + re.escape(amount(price))
                                  + r'</span> ' + re.escape(once) + r'(?:<span class="pbox-split">|</p>)', box)
                 assert ('class="pbox-found"' in box) == active
@@ -150,8 +158,9 @@ for (const now of [end - 1, end, end + 1]) {
   }});
   if (germanPrice.textContent !== (now < end ? '9,99 $' : '29 $') || germanNote.removed !== (now >= end)) throw Error('German expiry failed');
   const crossSellPrices = xsell.map(p => ({textContent: p.text, getAttribute: k => p.attrs[k]}));
-  vm.runInNewContext(xsellScript, {Date: {now: () => now, parse: Date.parse}, document: {
-    querySelectorAll: () => crossSellPrices
+  vm.runInNewContext(xsellScript, {window:{addEventListener(){}},setTimeout(){},clearTimeout(){},Date: {now: () => now, parse: Date.parse}, document: {
+    querySelectorAll: () => crossSellPrices.map(p => Object.assign(p, {hasAttribute: k => !!p.getAttribute(k)})),
+    querySelector: () => null, documentElement: {classList:{remove(){}}}
   }});
   crossSellPrices.forEach((p, i) => {
     const expected = now < end ? xsell[i].text : xsell[i].attrs['data-regular-price'];
@@ -181,14 +190,16 @@ for (const surface of surfaces) for (const now of (active ? [end - 1, end, end +
 '''
     german = ''.join(re.findall(r'<script>(.*?)</script>', de_pages.PRICE_SCRIPT + de_pages.EXPIRY_SCRIPT))
     from gate_price_words import Document, normal
+    with sale_clock.at(end):
+        xsell_page = offer.render_html((llms_txt.SITE / 'thank-you/index.html').read_text(), sale_clock.now())
     cross_sell = [dict(text=normal(node.text()), attrs=node.attrs)
-                  for node in Document((llms_txt.SITE / 'thank-you/index.html').read_text()).root.walk()
+                  for node in Document(xsell_page).root.walk()
                   if 'data-regular-price' in node.attrs]
     assert [p['text'] for p in cross_sell] == [
         llms_txt.price_copy(thankyou_xsell.product_facts(slug, thankyou_xsell.FACTS))
         for _, slug, _ in thankyou_xsell.APPS]
     payload = {'script': (llms_txt.SITE / 'founding.js').read_text(),
-               'german': german, 'xsellScript': thankyou_xsell.EXPIRY_SCRIPT.removeprefix('<script>').removesuffix('</script>'),
+               'german': german, 'xsellScript': re.search(r'<script data-crisp-offer>(.*?)</script>', xsell_page, re.S)[1],
                'xsell': cross_sell, 'end': int(end.timestamp() * 1000), 'surfaces': shipped_surfaces(shipped_active),
                'active': shipped_active}
     # A fixed Pacific date must survive the visitor's local time zone.

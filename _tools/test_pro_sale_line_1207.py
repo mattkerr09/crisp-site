@@ -7,14 +7,20 @@ import shutil
 import subprocess
 
 import llms_txt
+import offer
+import sale_clock
 from gate_price_words import Document
-from test_bundle_sale_line import HOLIDAY, NEW_YEAR, SITE
+SITE = offer.SITE
+HOLIDAY = "50% off, $14.50 until December 31"
+NEW_YEAR = "33% off, $19.43 until January 31"
 
 
 CASES = {
     "2026-12-06T08:16:43Z": "",
     "2026-12-10T12:00:00Z": HOLIDAY + ".",
-    "2027-01-01T04:59:59.001Z": "",
+    "2027-01-01T04:59:59.999Z": HOLIDAY + ".",
+    "2027-01-01T05:00:00Z": NEW_YEAR + ".",
+    "2027-02-01T04:59:59.999Z": NEW_YEAR + ".",
     "2027-01-15T12:00:00Z": NEW_YEAR + ".",
     "2027-02-01T05:00:00Z": "",
 }
@@ -37,71 +43,34 @@ class Element {
   appendChild(child) { this.children.push(child); }
 }
 
-for (const {path, script, amount, checkout, priceSelector, amountSelector, noteSelector, noteClass} of pages) {
-  for (const [time, originalNote] of Object.entries(cases)) {
-    const pricing = path === 'pricing/index.html';
-    const offer = {textContent: require('./sale-bar.js').offer(Date.parse(time), 'crisp')};
-    const discounted = pricing && originalNote;
-    const holiday = originalNote.includes('HOLIDAY');
-    const expectedPrice = discounted ? (holiday ? '$14.50' : '$19.43') : listPrice;
-    const expected = !discounted ? originalNote : holiday
-      ? 'This price already includes the 50% discount. The offer ends December 31.'
-      : 'This price already includes the 33% discount. The offer ends January 31.';
+for (const {path, script, nodes, amountIndex, noteIndex, checkout, amountSelector, noteSelector} of pages) {
+  for (const [time, expected] of Object.entries(cases)) {
+    const state = require('./sale-bar.js').state(Date.parse(time), 'crisp');
+    const expectedPrice = state ? state.price : listPrice;
     const where = path + ' at ' + time;
-    const price = new Element('price');
-    const following = new Element('p');
-    const siblings = [price, following];
-    const amountEl = new Element('span', amount);
-    const note = () => siblings.find(el => el.className === noteClass) || null;
-    price.insertAdjacentElement = (position, el) => {
-      assert.equal(position, 'afterend', where);
-      siblings.splice(1, 0, el);
-      return el;
-    };
-    let ready;
+    const elements = nodes.map(([textContent,bar])=>({textContent,hasAttribute:k=>k==='data-sale-bar'&&bar}));
     let box;
     const download = {parentNode: {insertBefore: el => { box = el; }}};
     const document = {
-      documentElement: {lang: 'en', classList: {contains: () => false}},
+      documentElement: {lang: 'en', classList: {contains: () => false,remove(){}}},
       head: new Element('head'),
       getElementById: () => null,
       createElement: tag => new Element(tag),
-      querySelectorAll(selector) {
-        assert.ok(selector.includes(amountSelector));
-        return [amountEl];
-      },
+      querySelectorAll: () => elements,
       querySelector(selector) {
-        if (selector === '[data-sale-offer]') return offer;
-        if (selector === priceSelector) return price;
-        if (selector === amountSelector) return amountEl;
-        if (selector === noteSelector) return note();
-        if (selector === 'a[href*="//crispvideo.app/buy/crisp"]') {
-          return {href: checkout};
-        }
+        if (selector === amountSelector) return elements[amountIndex];
+        if (selector === noteSelector) return elements[noteIndex];
+        if (selector === 'a[href*="//crispvideo.app/buy/crisp"]') return {href: checkout};
         return null;
-      },
-      addEventListener(event, callback) {
-        assert.equal(event, 'DOMContentLoaded', where);
-        ready = callback;
       }
     };
     class Clock extends Date { static now() { return Date.parse(time); } }
-    const context = vm.createContext({document, Date: Clock, URL, download, MutationObserver: class { observe() {} }});
+    const context = vm.createContext({document, Date: Clock, URL, download, window:{addEventListener(){}},
+      setTimeout(){},clearTimeout(){}});
     vm.runInContext(script, context, {timeout: 1000});
-    vm.runInContext('ready()', Object.assign(context, {ready}), {timeout: 1000});
-
-    assert.equal(amountEl.textContent, expectedPrice, where);
-    const added = siblings.filter(el => Object.hasOwn(el.attrs, 'data-pro-sale'));
-    assert.equal(added.length, expected ? 1 : 0, where + ' data-pro-sale count');
-    assert.equal(siblings.filter(el => el.className === noteClass).length, added.length, where + ' note count');
-    if (expected) {
-      const [line] = added;
-      assert.equal(line.tag, 'p', where);
-      assert.equal(line.className, noteClass, where);
-      assert.equal(line.textContent, expected, where);
-      assert.equal(siblings[1], line, where + ' line follows the price');
-    }
-
+    assert.equal(elements[amountIndex].textContent, expectedPrice, where);
+    assert.equal(elements[noteIndex].textContent, expected, where);
+    assert.equal(elements[noteIndex].hidden, !expected, where);
     vm.runInContext(track + '\ncrispNextSteps(download, false)', context, {timeout: 1000});
     const pro = box.children.find(el => el.className === 'crisp-next-pro');
     assert.equal(pro.textContent, 'Want full-length exports with no mark? ' + expectedPrice +
@@ -112,16 +81,32 @@ for (const {path, script, amount, checkout, priceSelector, amountSelector, noteS
 
 
 def page(path, price_selector, amount_selector, note_selector):
-    root = Document((SITE / path).read_text(encoding="utf-8")).root
-    script, = (el.text() for el in root.walk() if el.tag == "script" and "data-bundle-sale" in el.attrs)
-    price_class = price_selector.split(".")[-1]
-    price, = (el for el in root.walk() if price_class in el.attrs.get("class", "").split()
-              and any("data-launch-price" in child.attrs for child in el.walk()))
-    amount, = (el.text() for el in price.walk() if "data-launch-price" in el.attrs)
+    source = (SITE / path).read_text(encoding="utf-8")
+    assert '<script data-crisp-offer>' in source, f'{path}: missing inline offer'
+    assert any(offer.render_html(source, t) == source for t in offer.TIMES), f'{path}: stale static price or note'
+    script, = re.findall(r'<script data-crisp-offer>(.*?)</script>', source, re.S)
+    markers = list(offer.MARK.finditer(source))
+    nodes = [(m[4], m[3] == "sale-bar") for m in markers]
+    note_index, = (i for i, m in enumerate(markers) if m[3] == "crisp-offer-line")
+    amount_index = note_index - 1
+    for instant, expected in CASES.items():
+        with sale_clock.at(sale_clock.parse(instant)):
+            page = offer.render_html(source, sale_clock.now())
+            root = Document(page).root
+            price_class = price_selector.split(".")[-1]
+            price, = (el for el in root.walk() if price_class in el.attrs.get("class", "").split()
+                      and any("data-launch-price" in child.attrs for child in el.walk()))
+            amount, = (el.text() for el in price.walk() if "data-launch-price" in el.attrs)
+            note, = (el for el in root.walk() if "data-crisp-offer-line" in el.attrs)
+            assert price.text() == amount + " once" and amount == offer.money(offer.amount(sale_clock.now()))
+            assert note.tag == "p" and note.attrs["class"] == note_selector.split(".")[-1]
+            assert note.text() == expected and ("hidden" in note.attrs) == (not expected)
+            assert re.search(r'</span> (?:<small>once</small></div>|once</p>)<p class="' +
+                             re.escape(note.attrs["class"]) + '" data-crisp-offer-line', page), path
     checkout = next(el.attrs["href"] for el in root.walk()
                     if "//crispvideo.app/buy/crisp" in el.attrs.get("href", ""))
-    return dict(path=path, script=script, amount=amount, checkout=checkout, priceSelector=price_selector,
-                amountSelector=amount_selector, noteSelector=note_selector, noteClass=note_selector.split(".")[-1])
+    return dict(path=path, script=script, nodes=nodes, amountIndex=amount_index, noteIndex=note_index,
+                checkout=checkout, amountSelector=amount_selector, noteSelector=note_selector)
 
 
 def main():
@@ -141,7 +126,7 @@ def main():
     result = subprocess.run([node, "-e", PROBE], input=json.dumps(payload), text=True, cwd=SITE)
     if result.returncode:
         return 1
-    print(f"Pro sale lines and download boxes passed for {len(pages)} pages at all five sale instants.")
+    print(f"Pro sale lines and download boxes passed for {len(pages)} pages at all sale instants.")
     return 0
 
 

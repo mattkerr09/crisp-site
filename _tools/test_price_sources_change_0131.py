@@ -1,9 +1,11 @@
 """Check that the approved price line is skipped only while it is live."""
 import os
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+import offer
 import price_sources as ps
 import sale_clock
 from run_site_checks import run_price_sources
@@ -11,7 +13,9 @@ from test_price_change_0131 import BEFORE, COPY, NOTE, local_copy, scheduled_fac
 
 
 SPANISH = "19 US$ en un solo pago hasta el 31 de enero. Después, 29 US$."
-AFTER = ("2027-02-01T07:59:59Z", "2027-02-01T08:00:00Z")
+# A schedule is live through its last second (the master's endEdge) and over at ends + 1 s.
+LAST = ("2027-02-01T07:59:59Z", "2027-02-01T07:59:59.999Z")
+AFTER = ("2027-02-01T08:00:00Z", "2027-02-01T08:00:01Z")
 REAL_PAGE = "real-esrgan-alternative-mac"
 
 
@@ -29,10 +33,11 @@ def check_planted_pages(site):
         page = site / "vs" / slug / "index.html"
         page.parent.mkdir(parents=True)
         page.write_text(f"<html><body>{body}</body></html>", encoding="utf-8")
-    with sale_clock.at(sale_clock.parse(BEFORE)):
-        gaps = ps.survey(site)
-    assert gaps == {"rival": ["29"], "spanish-rival": ["29"], "near-miss": ["29"],
-                    "decimal": ["29.99"]}, gaps
+    for instant in (BEFORE, *LAST):
+        with sale_clock.at(sale_clock.parse(instant)):
+            gaps = ps.survey(site)
+        assert gaps == {"rival": ["29"], "spanish-rival": ["29"], "near-miss": ["29"],
+                        "decimal": ["29.99"]}, (instant, gaps)
     for instant in AFTER:
         with sale_clock.at(sale_clock.parse(instant)):
             gaps = ps.survey(site)
@@ -48,9 +53,14 @@ def check_real_site():
     assert price not in result.stdout, result.stdout
     page = ps.SITE / "vs" / REAL_PAGE / "index.html"
     source = page.read_text()
-    assert f'data-full-price="{price}">{price}</span>' in source, page
-    assert NOTE not in source and 'class="pbox-change"' not in source, page
-    for instant in (BEFORE, *AFTER):
+    now = sale_clock.now()
+    # data-full-price is the list price; the marked span shows the master's amount at this clock.
+    assert f'data-full-price="{price}">{offer.money(offer.amount(now))}</span>' in source, page
+    assert NOTE not in source, page
+    # No hand-written price-change note: every such paragraph is the master's offer line.
+    notes = re.findall(r'<p class="pbox-change"[^>]*>.*?</p>', source)
+    assert all(note == offer.paragraph(now, "en", "pbox-change") for note in notes), page
+    for instant in (BEFORE, *LAST, *AFTER):
         with sale_clock.at(sale_clock.parse(instant)):
             assert ps._approved_change_copy() == [], instant
             gaps = ps.survey()

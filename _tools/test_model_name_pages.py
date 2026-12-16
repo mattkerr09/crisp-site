@@ -8,6 +8,7 @@ import unittest
 from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 
+import offer
 from product_box import BOX
 from test_head_terms_1 import jaccard, prose, shingles
 from test_measured_answers import DATE_NS, visible
@@ -66,7 +67,8 @@ class ModelNamePages(unittest.TestCase):
 
                 self.assertCountEqual(BOX.findall(raw), ["top", "end"], 'Expected one data-pbox of each kind')
                 # The founding mount was retired when the sale ended (2026-12-03); strip one if a page still has it.
-                article = BOX.sub("", FOUNDING_MOUNT.sub("", raw, count=1))
+                # offer.py writes two generated blocks (a style and scripts) that carry the price table as data.
+                article = BOX.sub("", FOUNDING_MOUNT.sub("", offer.BLOCKS.sub("", raw), count=1))
                 self.assertNotRegex(unescape(article), CURRENCY)
                 self.assertEqual(link_count(hub, route), 1)
                 self.assertEqual(locs.count(ORIGIN + route), 1)

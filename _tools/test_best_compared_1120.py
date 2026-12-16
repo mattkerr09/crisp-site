@@ -15,6 +15,7 @@ import faq_jsonld
 from gate_price_words import Document
 import gate_read_dates
 import landing_pages
+import offer
 import page_dates
 import product_box
 import schema_matches_page as schema
@@ -173,14 +174,14 @@ def check_all_prices(raw):
     # Compare table prices plus any money in prose or receipts. Blocks have to
     # attribute a price to the most recently named vendor. Boxes are generated.
     body = product_box.BOX.sub('', faq_jsonld.ARTICLE.search(raw)[1])
-    # The reviewed first paragraph quotes Crisp's own price. Check it against
-    # the product box, then run the vendor checks on the rest of the article.
-    for paragraph in measured.CRISP_CASE_20261208.values():
-        if body.count(paragraph) == 1:
-            box = product_box.BOX.search(raw)
-            price = re.search(r'data-full-price="([^"]+)"', box[0]) if box else None
-            assert price and MONEY.findall(paragraph) == [price[1].removeprefix('$')]
-            body = body.replace(paragraph, '', 1)
+    # The reviewed first paragraph quotes Crisp's own price as a marked, live-rendered element. Check its listed
+    # price against the product box and its shown price against the master (reviewed_case), then run the vendor
+    # checks on the rest of the article.
+    body, paragraph = measured.reviewed_case(body)
+    if paragraph:
+        box = product_box.BOX.search(raw)
+        price = re.search(r'data-full-price="([^"]+)"', box[0]) if box else None
+        assert price and MONEY.findall(paragraph) == [price[1].removeprefix('$')]
     for match in re.finditer(r'<(p|tr|li)\b[^>]*>(.*?)</\1>', body, re.S):
         text = schema.text_of(match[2])
         mentions = sorted((m.start(), name) for name in VENDORS
@@ -282,6 +283,18 @@ class ComparedPages(unittest.TestCase):
                 price_check(name, price)
         with self.assertRaisesRegex(AssertionError, 'unsourced .* price'):
             check_all_prices(self.pages[PAGES[1]].replace('</article>', '<p>Aiarty Video Enhancer costs $987654.32.</p></article>'))
+        # Crisp's own price in the reviewed paragraph must be the marked element showing the master's price now.
+        page = self.pages[PAGES[1]]
+        span = re.search(r'<span data-launch-price data-full-price="[^"]*">[^<]*</span>', page)
+        self.assertIsNotNone(span)
+        listed = offer.money(offer.amount(offer.TIMES[0]))
+        other = next(p for p in (listed, '$14.50', '$19.43') if p != measured.live_price())
+        for planted, message in (
+                (page.replace(span[0], listed, 1), 'needs one marked Crisp price'),
+                (page.replace(span[0], re.sub(r'>[^<]*<', f'>{other}<', span[0]), 1), 'the master gives')):
+            self.assertNotEqual(planted, page)
+            with self.assertRaisesRegex(AssertionError, message):
+                check_all_prices(planted)
 
     def test_boxes_chrome_classes_links_and_media(self):
         css = (ROOT / 'style.css').read_text()
@@ -295,7 +308,8 @@ class ComparedPages(unittest.TestCase):
                 for node in Document(raw).root.walk():
                     for cls in node.attrs.get('class', '').split():
                         self.assertRegex(css + raw, r'\.' + re.escape(cls) + r'(?![\w-])', cls)
-                editorial = product_box.BOX.sub('', article[1])
+                # The reviewed first paragraph holds the one marked Crisp price outside the boxes.
+                editorial, _ = measured.reviewed_case(product_box.BOX.sub('', article[1]))
                 self.assertNotIn('data-launch-price', editorial)
                 self.assertNotIn('Black Friday', editorial)
                 for href, _ in measured.visible(raw).links:

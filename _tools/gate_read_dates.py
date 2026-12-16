@@ -103,6 +103,7 @@ if __name__ == "__main__":
 
 SITE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import offer  # noqa: E402  the master that renders Crisp's live price; mask() returns a page without it
 from price_sources import MONEY, OURS  # noqa: E402  Crisp's own figures, from the one place they are listed
 from utc_date import utc_today  # noqa: E402
 BASELINE = Path(__file__).resolve().parent / "claim_dates_baseline.json"
@@ -754,7 +755,7 @@ def scan(site: Path | None = None, today: date | None = None, max_days: int = MA
     root = Path(site) if site else SITE
     today = today or utc_today()
     known = load_baseline() if known_undated is None else known_undated
-    return {page_name(p, root): judge_page(p.read_text(errors="replace"), today, max_days, warn_days, page_name(p, root), known)
+    return {page_name(p, root): judge_page(offer.mask(p.read_text(errors="replace")), today, max_days, warn_days, page_name(p, root), known)
             for p in pages(root)}
 
 

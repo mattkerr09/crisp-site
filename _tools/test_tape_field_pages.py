@@ -8,6 +8,7 @@ import re
 from urllib.parse import urljoin, urlsplit
 import xml.etree.ElementTree as ET
 
+import offer
 from gate_price_words import Document, PRICE, normal
 from product_box import BOX
 from schema_matches_page import blocks
@@ -96,7 +97,7 @@ def main():
         assert "/founding.js" not in raw and "FOUNDINGCRISP" not in raw, (route, "founding script or code")
         boxes = Counter(BOX.findall(raw))
         assert boxes == {"top": 1, "end": 1}, (route, boxes)
-        assert not PRICE.search(unescape(BOX.sub("", raw))), (route, "currency amount outside product boxes")
+        assert not PRICE.search(unescape(BOX.sub("", offer.mask(raw)))), (route, "currency amount outside product boxes")
         if route == COMPARISON:
             tables = [node for node in block.walk() if node.tag == "table"]
             assert len(tables) == 2, (route, "expected top-first and bottom-first tables")

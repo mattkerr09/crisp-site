@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 import re
 
+import offer as prices
+import sale_clock
 from end_sale import parse_args
 import gate_read_dates as reads
 from test_end_sale import site_at
@@ -101,9 +103,11 @@ class Attributes(HTMLParser):
             self.descriptions.append(description)
             if len(description) > 165:
                 self.errors.append("meta description exceeds 165 characters")
-        bundle = "/buy/bundle" in attrs.get("href", "")
+        bundle = "/buy/bundle" in attrs.get("href", "") or "data-bundle-price" in attrs
         expected = {"bundle": Decimal("79"), "outlier": Decimal("39"), "docket": Decimal("39")}.get(
             attrs.get("data-product"), Decimal("79") if bundle else self.regular_price)
+        if "data-rival" in attrs:
+            expected = Decimal(attrs["data-rival"]) - self.regular_price
         for key in ("data-then", "data-full-price", "data-was", "data-regular-price"):
             if key in attrs and amounts(attrs[key]) != [expected]:
                 self.errors.append(f"{key}: expected {expected}, got {attrs[key]!r}")
@@ -240,7 +244,7 @@ def source_checks(site, active):
     assert thankyou_xsell.list_price("Check Engine SEO") == Decimal("39")
     assert thankyou_xsell.sale_price("Outlier") == Decimal("16.99")
     assert thankyou_xsell.sale_price("Check Engine SEO") == Decimal("19.99")
-    assert thankyou_xsell.block() in (site / "thank-you" / "index.html").read_text()
+    assert thankyou_xsell.block() in prices.render_html((site / "thank-you" / "index.html").read_text(), sale_clock.now())
     expected_quarter = (regular / 4).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     assert {"9.99", f"{regular:.2f}", "2.50", f"{expected_quarter:.2f}", "34.99", "79.00", "8.75", "19.75"} <= price_sources.OURS
     for old_price in (STALE_PRICES | {Decimal("59")}) - {regular}:
@@ -250,6 +254,8 @@ def source_checks(site, active):
     from lang_pages import LanguagePages
     for lang in ("", "de", "es", "ja", "pt-br"):
         home = (site / lang / "index.html").read_text()
+        if not active:
+            home = prices.render_html(home, sale_clock.now())
         graphs = [json.loads(script) for script in LD.findall(home)]
         pro = [offer for graph in graphs for node in graph.get("@graph", [])
                for offer in node.get("offers", []) if offer.get("name") == "Pro"]
@@ -316,7 +322,8 @@ def main(site):
     active = llms_txt.founding_live(crisp)
     selftest()
     facts_checks()
-    source_checks(site, active)
+    with sale_clock.at(sale_clock.now() if active else sale_clock.parse("2026-12-06T08:16:43.999Z")):
+        source_checks(site, active)
     errors = []
     counts = Counter()
     boxes = 0
@@ -326,6 +333,11 @@ def main(site):
         if ".git" in path.parts or "_tools" in path.parts:
             continue
         raw = path.read_text(encoding="utf-8")
+        if not active:
+            if not any(prices.render_html(raw, t) == raw for t in prices.TIMES):
+                errors.append(f"{path.relative_to(site)}: inconsistent static prices")
+            with sale_clock.at(sale_clock.parse("2026-12-06T08:16:43.999Z")):
+                raw = prices.render_html(raw, sale_clock.now())
         lang = re.search(r'<html\b[^>]*lang="([^"]+)"', raw)
         counts[lang.group(1) if lang else "unknown"] += 1
         boxes += len(PBOX.findall(raw))
@@ -334,16 +346,19 @@ def main(site):
         errors += [f"{path.relative_to(site)}: {error}" for error in page_errors(
             raw, active, products, offer_date, static_box_price=not active and path in localized_doors)]
     llms = (site / "llms.txt").read_text(encoding="utf-8")
+    if not active and not any(prices.render_text(llms, t) == llms for t in prices.TIMES):
+        errors.append("llms.txt: inconsistent static sale lines")
+    llms = prices.render_text(llms, sale_clock.now())
     if llms_txt.price_copy(crisp) not in llms or (not active and llms_txt.sale_copy(crisp) in llms):
         errors.append("llms.txt: wrong price sentence for this date")
     lines = llms.splitlines()
-    holiday_price = (crisp["price"] / 2).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-    holiday = f"Holiday sale: 50% off Crisp Pro with code HOLIDAY at checkout, so it costs ${holiday_price:.2f}, through December 31, 2026 at midnight Eastern."
-    if lines.count(holiday) != 1:
-        errors.append("llms.txt: wrong HOLIDAY price or end date")
+    holiday = prices.sale_line(sale_clock.now())
+    if [line for line in lines if line.startswith("Crisp Pro sale:")] != ([holiday] if holiday else []):
+        errors.append("llms.txt: wrong sale price or end date")
     for line in lines:
         if line != holiday:
-            errors += ["llms.txt: " + error for error in text_errors(f"<p>{escape(line)}</p>", crisp["price"])]
+            plain = line.replace(prices.sentence(sale_clock.now()), prices.sentence(prices.TIMES[0]))
+            errors += ["llms.txt: " + error for error in text_errors(f"<p>{escape(plain)}</p>", crisp["price"])]
     if not boxes:
         errors.append("no product boxes checked")
     if errors:

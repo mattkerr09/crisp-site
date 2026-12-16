@@ -4,6 +4,7 @@ from collections import Counter
 from pathlib import Path
 import re
 import sys
+import tempfile
 import unittest
 from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
@@ -12,6 +13,7 @@ import faq_jsonld
 import gate_read_dates
 import landing_pages
 import llms_txt
+import offer
 import page_dates
 import price_sources
 import product_box
@@ -94,7 +96,8 @@ def check_answer(raw, spec):
     quick = QUICK.search(raw)
     assert quick and quick.start() < answer.start() < answer.end() < quick.end()
     first_p = re.search(r"<p\b[^>]*>.*?</p>", raw[h1.end():], re.S)
-    if first_p and first_p.group() in round_one.CRISP_CASE_20261208.values():
+    # The reviewed Crisp paragraph carries a marked price; match it as reviewed (its price is checked in check_comparison).
+    if first_p and offer.mask(first_p.group()) in round_one.CRISP_CASE_20261208.values():
         first_p = re.search(r"<p\b[^>]*>.*?</p>", raw[h1.end() + first_p.end():], re.S)
     assert first_p and 'id="measured-answer"' in first_p.group(), "answer must be first paragraph"
     first_box = re.search(r"<aside\b", raw)
@@ -178,6 +181,17 @@ def check_prices(raw):
     return raw
 
 
+def unsourced_rival_figures(raw):
+    """price_sources.unsourced_figures on the page in its list-price base state (offer.mask).
+
+    That check skips Crisp's own list prices but cannot know the live sale price, which the master renders into
+    the marked spans. Crisp's price now is checked against the master in check_all_prices."""
+    with tempfile.TemporaryDirectory(prefix="head-terms-") as folder:
+        page = Path(folder) / "index.html"
+        page.write_text(offer.mask(raw), encoding="utf-8")
+        return price_sources.unsourced_figures(page)
+
+
 class HeadTerms(unittest.TestCase):
     def test_answers_and_controls(self):
         for name, spec in PAGES.items():
@@ -243,7 +257,11 @@ class HeadTerms(unittest.TestCase):
             with self.subTest(page=name):
                 raw = (ROOT / name).read_text()
                 check_prices(raw)
-                self.assertEqual(price_sources.unsourced_figures(ROOT / name), [])
+                self.assertEqual(unsourced_rival_figures(raw), [])
+                if name.startswith('best/'):  # the check is silent on a page with no dated price block
+                    planted = raw.replace('</article>', '<p>Topaz Video costs $777 once.</p></article>', 1)
+                    self.assertNotEqual(planted, raw)
+                    self.assertIn('777', [figure for figure, _ in unsourced_rival_figures(planted)])
                 claims = gate_read_dates.page_claims(raw, name)
                 for claim in claims:
                     self.assertIsNotNone(claim.covered, claim.text)

@@ -19,6 +19,9 @@ PARAGRAPH = re.compile(r"<p\b[^>]*>(.*?)</p>", re.S | re.I)
 LINK = r"""<a\b[^>]*\shref=["'](?:https://crispvideo\.app)?{}["']"""
 LINK_WITH_TEXT = re.compile(r"""<a\b[^>]*\shref=["']([^"']+)["'][^>]*>(.*?)</a>""", re.S | re.I)
 PRICE_SPAN = re.compile(r"<span\b[^>]*\sdata-launch-price(?=[\s=>])[^>]*>[^<]*</span>", re.I)
+# What offer.py renders from the master: the offer line under the price and its inline script.
+OFFER_LINE = re.compile(r"<p\b[^>]*\sdata-crisp-offer-line(?=[\s=>])[^>]*>[^<]*</p>", re.I)
+OFFER_SCRIPT = re.compile(r"<script data-crisp-offer>.*?</script>\n?", re.S)
 
 
 class WindowsBuyerPages(unittest.TestCase):
@@ -130,7 +133,7 @@ class WindowsBuyerPages(unittest.TestCase):
     def check_prices(self, page):
         body = re.search(r"<body\b[^>]*>(.*?)</body>", page, re.S | re.I)
         self.assertIsNotNone(body, "Missing body")
-        without_price_spans = PRICE_SPAN.sub("", body[1])
+        without_price_spans = OFFER_SCRIPT.sub("", OFFER_LINE.sub("", PRICE_SPAN.sub("", body[1])))
         self.assertNotRegex(unescape(without_price_spans), r"\$\s*\d", "Price outside its generated span")
 
     def test_prices_use_generated_markup(self):

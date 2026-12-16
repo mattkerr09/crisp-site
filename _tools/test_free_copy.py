@@ -8,6 +8,7 @@ from textwrap import dedent
 
 import landing_pages
 import llms_txt
+import offer
 from end_sale import parse_args
 import sale_clock
 from test_end_sale import site_at
@@ -69,13 +70,17 @@ def main() -> None:
         assert f"stop at {changed_cap} seconds" in llms_txt.free_pro_html(changed_cap)
         assert f"stop at {changed_cap} seconds" in llms_txt.free_faq(changed_cap)
 
+        # The sale is on through its last second (the master's endEdge), so it ends at end + 1 s with no gap.
         end = sale_clock.parse(facts["ends"])
-        for instant in (end - timedelta(seconds=1), end, end + timedelta(seconds=1)):
-            active = instant < end
+        last = end + timedelta(seconds=1)
+        for instant in (end - timedelta(seconds=1), end, last - timedelta(milliseconds=1), last,
+                        last + timedelta(seconds=1)):
+            active = instant < last
             with sale_clock.at(instant):
                 heading = llms_txt.free_pro_heading(facts)
                 plain = re.sub(r"<[^>]+>", "", heading)
-                price = facts["now"] if active else facts["price"]
+                # Once the founding offer is over, the Crisp price is the master's amount at that clock.
+                price = facts["now"] if active else offer.amount(sale_clock.now())
                 assert plain == f"Free, or {llms_txt.money(price)} once"
                 assert "data-launch-price" in heading
                 assert f'data-full-price="{llms_txt.money(facts["price"])}"' in heading

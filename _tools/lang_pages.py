@@ -54,6 +54,7 @@ if __name__ == "__main__":
 import landing_pages as landing
 import llms_txt
 import thankyou_xsell
+import sale_clock
 
 
 def load_words(lang: str):
@@ -142,12 +143,15 @@ class LanguagePages:
         return self.words.DATE_FORMAT.format(day=label, month=self.words.MONTHS[day.month - 1])
 
     def price_copy(self, f: dict) -> str:
+        import offer
         if llms_txt.founding_live(f):
             return self.sale_copy(f)
         if llms_txt.change_live(f):
             change = f["change"]
             return self.words.CHANGE_COPY.format(price=self.words.money(f["price"]), ends=self.last_day(change["ends"]),
                                                 then=self.words.money(change["then"]))
+        if f["price"] * 100 == offer.APPS["crisp"][1]:
+            return offer.sentence(sale_clock.now(), self.lang)
         return self.words.PRICE_ONCE.format(price=self.words.money(f["price"]))
 
     def sale_copy(self, f: dict) -> str:
@@ -157,14 +161,16 @@ class LanguagePages:
 
     def price_markup(self, f: dict) -> str:
         regular = self.words.PRICE_ONCE.format(price=self.words.money(f["price"]))
-        copy = self.sale_copy(f) if llms_txt.founding_live(f) else regular
+        copy = regular if llms_txt.change_live(f) else self.price_copy(f)
         return (f'<span data-launch-price data-price-ends="{f["ends"]}" '
                 f'data-full-price="{regular}">{copy}</span>')
 
     def price_short(self, f: dict) -> str:
         """The offer text for a meta description."""
         if not llms_txt.founding_live(f):
-            return self.words.PRICE_ONCE.format(price=self.words.money(f["price"]))
+            if llms_txt.change_live(f):
+                return self.words.PRICE_ONCE.format(price=self.words.money(f["price"]))
+            return self.price_copy(f)
         # A language may supply its metadata wording in the same plain shape.
         short = getattr(self.words, "SALE_META", None)
         if short:
@@ -183,15 +189,14 @@ class LanguagePages:
                     os=self.words.fact(f["os"]), chip=self.words.fact(f["chip"]))
 
     def box(self, src: str, buy_first: bool = False, f: dict | None = None, *, show_change: bool = False) -> str:
+        import offer
         landing.prepare_facts()
         f = f if f is not None else llms_txt.facts()
         v = self.values(f)
         live = llms_txt.founding_live(f)
-        amount = f["now"] if live else f["price"]
+        amount = llms_txt.current_amount(f)
         change = show_change and llms_txt.change_live(f)
-        # The generated download and pricing boxes show a static price after the founding sale.
-        price_attrs = (f' data-launch-price data-price-ends="{f["ends"]}" data-full-price="{v["price"]}"'
-                       if live or not show_change else "")
+        price_attrs = f' data-launch-price data-price-ends="{f["ends"]}" data-full-price="{v["price"]}"'
         price_span = f'<span class="pbox-amt"{price_attrs}>{self.words.money(amount)}</span>'
         dl = (f'<a class="btn{" btn-ghost" if buy_first else ""}" data-track="{src}" '
               f'href="{llms_txt.dl_url(src)}" rel="nofollow">{self.words.BOX["download_mac"]}</a>')
@@ -207,13 +212,15 @@ class LanguagePages:
         split = (f'<span class="pbox-split"> · {self.words.SPLIT.format(amount=self.words.money(llms_txt.quarter(amount)))}</span>'
                  if llms_txt.bnpl_on(f, amount) else "")
         note = f'<p><small>{self.price_copy(f)}</small></p>' if change else ""
+        if not live and not change and not f.get("change"):
+            note = offer.paragraph(sale_clock.now(), self.lang)
         return (f'<!-- {self.lang}-box:begin --><aside class="pbox" data-landing-box>'
                 f'<p class="pbox-name">{self.words.BOX["name"]}</p>'
                 f'<p class="pbox-price">{price_span} {self.words.BOX["once"]}{split}</p>'
                 f'{note}{found}<p class="pbox-cur">{self.words.CURRENCY}</p>'
                 f'<p class="pbox-actions">{buy + " " + dl if buy_first else dl + " " + buy}</p>{windows}'
                 f'<p class="pbox-fine">{self.words.BOX["fine"].format(**v)}</p></aside>'
-                f'{PRICE_SCRIPT}{EXPIRY_SCRIPT}<!-- {self.lang}-box:end -->')
+                f'{PRICE_SCRIPT if live else ""}{EXPIRY_SCRIPT}<!-- {self.lang}-box:end -->')
 
     def speed_section(self, f: dict) -> str:
         if not landing.macos_speed_section(f["os"]):
@@ -229,13 +236,14 @@ class LanguagePages:
                 f'  <p>{text("speed_same")}</p>\n  <p class="muted">{text("speed_measured")}</p>\n')
 
     def bundle(self) -> str:
+        import offer
         if not thankyou_xsell.FACTS.is_file():
             raise SystemExit(f"lang_pages {self.lang}: required regular prices file is missing: {thankyou_xsell.FACTS}")
         # The separate regular prices after the sale ends.
         apart = sum(thankyou_xsell.list_price(name) for name in ("Crisp", "Check Engine SEO", "Outlier"))
         full = self.words.BUNDLE_FULL_PRICE.format(price=self.words.money(landing.BUNDLE_USD))
         bundle = landing.bundle_facts()
-        text = full
+        text = offer.bundle_text(full, sale_clock.now(), self.lang)
         if llms_txt.founding_live(bundle):
             text = self.words.PRICES["bundle"].format(bundle_copy=self.sale_copy(bundle),
                                                      apart=self.words.money(apart), future=self.future_day(bundle["ends"]))
@@ -303,6 +311,7 @@ class LanguagePages:
         return PBOX.sub(replace, source)
 
     def pages(self) -> dict[Path, str]:
+        import offer
         landing.prepare_facts()
         f = llms_txt.facts()
         want = {self.SITE / name: self.page(slug, f) for name, slug in zip(self.FULL_PAGES, (self.download_slug, self.pricing_slug))}
@@ -316,7 +325,9 @@ class LanguagePages:
             source = re.sub(r'("softwareVersion":\s*")[^"]+(")',
                             lambda m: m.group(1) + f["version"] + m.group(2), source)
             want[self.SITE / name] = source
-        return want
+        if llms_txt.founding_live(f) or llms_txt.change_live(f):
+            return want
+        return {path: offer.render_html(source, sale_clock.now(), self.lang) for path, source in want.items()}
 
     def write(self, check: bool = False, home_only: bool = False) -> int:
         want = self.pages()

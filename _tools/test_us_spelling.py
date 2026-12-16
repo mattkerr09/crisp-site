@@ -17,6 +17,7 @@ from tempfile import TemporaryDirectory
 from gate_lang import Document
 import llms_txt
 from run_site_checks import DEFAULT_JOBS, SPELLING_JOBS
+import sale_clock
 from sale_clock import parse
 from test_end_sale import copy_site, hashes
 from us_spelling import SITE, Words, spelling_lines
@@ -266,6 +267,10 @@ def sale_order(folder, before, applied, env, pool=None):
     copy_fixture(before, other)
     end = parse(json.loads((before / "_tools/december_prices.json").read_text())["sale"]["ends"])
     later = (end + timedelta(seconds=1)).isoformat()
+    # Pages carry the price for the clock they were built at, so the spelling
+    # tool's generators must run at an instant the tree is current for. Once
+    # the cutover is past, that instant is now, not the old cutover.
+    pinned = max(end + timedelta(seconds=1), sale_clock.now()).isoformat()
     start = hashes(before)
     spelled = hashes(applied)
 
@@ -282,11 +287,11 @@ def sale_order(folder, before, applied, env, pool=None):
         require_exit("end_sale.py", args, result, 0)
     sale = hashes(other)
     touched = sum(start[p] != spelled[p] and start[p] != sale[p] for p in start)
-    # The sale cutover above uses a future instant. Give the spelling tool's
-    # generator subprocesses the same clock while checking the sale-first tree.
+    # Give the spelling tool's generator subprocesses the post-cutover clock
+    # while checking the sale-first tree.
     clock = other / "_tools/sale_clock.py"
     original = clock.read_bytes()
-    clock.write_bytes(original + f"\n_instant.set(parse({later!r}))\n".encode())
+    clock.write_bytes(original + f"\n_instant.set(parse({pinned!r}))\n".encode())
     try:
         run(other, env, "us_spelling.py", "--apply", expected=0)
     finally:
