@@ -44,7 +44,7 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
   document.addEventListener("click", function (e) {
     if (e.target.closest && e.target.closest('.kc-sale [aria-label="Hide the sale bar"]')) free();
   });
-  window.addEventListener("load", function () {
+  document.addEventListener("DOMContentLoaded", function () {
     if (!document.querySelector("body > .kc-sale")) free();
   });
 })();

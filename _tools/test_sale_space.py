@@ -98,7 +98,7 @@ for (const {starts, ends} of kit.SALES) {
         }
       };
       const keys = [];
-      vm.runInNewContext(script, {document, window: {addEventListener: on},
+      vm.runInNewContext(script, {document,
         Date: {now: () => now}, sessionStorage: {getItem(key) {
           keys.push(key);
           if (mode === "storage denied") throw Error();
@@ -107,7 +107,7 @@ for (const {starts, ends} of kit.SALES) {
       assert.deepEqual(keys, sale ? ["kc-sale-hidden-" + sale.code] : []);
       const reserved = () => classes.has("kc-sale-space");
       assert.equal(reserved(), !!sale && mode !== "hidden");
-      events.load?.();
+      events.DOMContentLoaded?.();
       assert.equal(reserved(), !!sale && !["hidden", "blocked"].includes(mode));
       events.click?.({target: {closest: s => s === '.kc-sale [aria-label="Hide the sale bar"]'}});
       assert.equal(reserved(), false);

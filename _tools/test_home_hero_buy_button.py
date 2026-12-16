@@ -91,10 +91,10 @@ class HomeHeroBuyButton(unittest.TestCase):
                 const html = readFileSync('index.html', 'utf8').replace(
                     /<script\b([^>]*)>[\s\S]*?<\/script>/g, (tag, attrs) => {
                         if (/data-(bundle-sale|home-prices)/.test(attrs)) return tag;
-                        const src = attrs.match(/src="\/(sale-bar\.js|track\.js)"/);
+                        const src = attrs.match(/src="\/(sale-bar\.js|track\.js)(?:\?v=[0-9a-f]{8})?"/);
                         if (!src) return '';
-                        return tag.replace('/' + src[1],
-                            'data:text/javascript;base64,' + readFileSync(src[1]).toString('base64'));
+                        return tag.replace(/src="[^"]*"/,
+                            'src="data:text/javascript;base64,' + readFileSync(src[1]).toString('base64') + '"');
                     });
                 const browser = await chromium.launch();
                 try {

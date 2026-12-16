@@ -357,7 +357,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
     page = (TOOL / 'index.html').read_text()
     assert '<title>Free Background Remover for People | Crisp</title>' in page
     assert '<h1>Remove the background from a photo of a person</h1>' in page
-    assert '<script src="/sale-bar.js" data-app="crisp" defer></script>' in page
+    assert re.search(r'<script src="/sale-bar\.js\?v=[0-9a-f]{8}" data-app="crisp" defer></script>', page)
     assert 'src=tools-background-remover-pbox-end' in page
     assert not re.search(r'\bobjects?\b|click to keep|ONNX|SAM 2', page, re.I)
     for old_id in ['objects', 'object-controls', 'point-help', 'remove', 'undo']:
