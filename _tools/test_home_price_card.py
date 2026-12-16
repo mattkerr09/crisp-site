@@ -96,9 +96,17 @@ def check_card(source, base, cap):
     for column, title, (_, items) in zip(columns, ("Free", "Crisp Pro"), llms_txt.free_pro_lists(cap)):
         name = one((node for node in column.children if has_class(node, "name")), "column name")
         assert name.text() == title, f"expected column named {title}"
-        button = one((node for node in column.walk() if node.tag == "a" and has_class(node, "btn")), f"{title} button")
+        buttons = [node for node in column.walk() if node.tag == "a" and has_class(node, "btn")]
+        if title == "Free":
+            assert [node.text() for node in buttons] == ["Download free for Mac", "Download free for Windows"], \
+                "expected the Free card to offer one labeled button for each system"
+            button = buttons[0]
+            base_label = "Download free"
+        else:
+            button = one(buttons, f"{title} button")
+            base_label = button.text()
         base_button = one((node for node in base_card.walk() if node.tag == "a" and has_class(node, "btn")
-                           and node.text() == button.text()), f"base {title} button")
+                           and node.text() == base_label), f"base {title} button")
         assert all(button.attrs.get(attr, "") == base_button.attrs.get(attr, "") for attr in LINK_ATTRS), \
             f"{title} button attributes changed"
         ul = one((node for node in column.children if node.tag == "ul"), f"{title} list")

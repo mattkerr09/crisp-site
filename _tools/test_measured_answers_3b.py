@@ -29,7 +29,9 @@ PAGES = {
 
 # Source re-reads of 30 November, 1 December and 3 December 2026.
 REREAD_20261201 = {
-    'vs/topaz-alternative-mac/index.html': [   (   'es. For a large catalogue of specialised pro models (Topaz Video lists more than 20, read 2 '
+    'vs/topaz-alternative-mac/index.html': [
+        ('>Download it free</a>.', '>Download it free for Mac</a>.'),
+        (   'es. For a large catalogue of specialised pro models (Topaz Video lists more than 20, read 2 '
             'November 2026) and plugin pipelines, Topaz still has more, we\'re honest about that."}}\n'
             ']}',
             'es. For a large catalogue of specialised pro models (Topaz Video lists more than 20, read 30 '
