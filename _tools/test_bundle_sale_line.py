@@ -208,7 +208,7 @@ def main():
                 b'<a class="btn btn-ghost" data-track="pricing-free" '
                 b'href="https://crispvideo.app/dl/crisp?src=home-pricing-free&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" '
                 b'rel="nofollow">Download free for Mac</a>',
-                b'<a class="btn win-btn" data-track="pricing-free-windows" '
+                b'<a class="btn btn-ghost" data-track="pricing-free-windows" '
                 b'href="https://crispvideo.app/dl/crisp?src=home-pricing-free-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-VERSION-x64-setup.exe" '
                 b'rel="nofollow">Download free for Windows</a>',
             ]

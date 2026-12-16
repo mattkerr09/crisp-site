@@ -64,13 +64,23 @@ def check_card(document):
         ("pricing-free", "Download free for Mac", llms_txt.dl_url("home-pricing-free")),
         ("pricing-free-windows", "Download free for Windows", llms_txt.dl_win_url("home-pricing-free-windows")),
     }
-    # The Windows button uses the pricing page's win-btn class, overridden within
-    # the Free card. Other platform-gated elements must stay outside the block.
+    # Both buttons are plain buttons for every visitor. A platform class on a link,
+    # its wrapper or its label would let a style rule hide one of them.
+    errors = []
+    for link in links:
+        gated = {c for node in (link, *link.walk()) for c in (node.attrs.get("class") or "").split()} & PLATFORM_CLASSES
+        gated |= {c for c in (card.attrs.get("class") or "").split()} & PLATFORM_CLASSES
+        if gated:
+            errors.append(f"index.html: Free card installer link carries a platform class: {sorted(gated)}")
+    for node in card.walk():
+        if node.tag == "div" and "tier-dl" in (node.attrs.get("class") or "").split():
+            gated = set((node.attrs.get("class") or "").split()) & PLATFORM_CLASSES
+            if gated:
+                errors.append(f"index.html: Free card button wrapper carries a platform class: {sorted(gated)}")
     actual = {
         (node.attrs.get("data-track"), label(node), node.attrs.get("href"))
         for node in static_nodes(card) if download(node) and "btn" in (node.attrs.get("class") or "").split()
     }
-    errors = []
     if len(links) != 2 or actual != expected:
         errors.append("index.html: Free card must have exactly the two labeled, tracked installer buttons")
     requirements = {label(node) for node in static_nodes(card, both_systems=True) if node.tag == "p"}
@@ -79,6 +89,26 @@ def check_card(document):
         if line not in requirements:
             errors.append(f"index.html: Free card lacks a static requirements line: {line}")
     return errors
+
+
+def planted_faults():
+    """The card check must fail when the card is damaged, or it proves nothing."""
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    faults = {
+        "mac label loses its system": html.replace("Download free for Mac<", "Download free<", 1),
+        "windows label loses its system": html.replace("Download free for Windows<", "Download free<", 1),
+        "windows button gated by a platform class":
+            html.replace('<a class="btn btn-ghost" data-track="pricing-free-windows"',
+                         '<a class="btn win-btn" data-track="pricing-free-windows"', 1),
+        "windows button points at the Mac installer":
+            re.sub(r'(data-track="pricing-free-windows" href=")[^"]+', lambda m: m[1] + llms_txt.dl_url("home-pricing-free"),
+                   html, count=1),
+    }
+    for name, broken in faults.items():
+        if broken == html:
+            raise SystemExit(f"selftest: could not plant the fault {name!r}")
+        if not check_card(Document(broken)):
+            raise SystemExit(f"selftest: the Free card check did not notice: {name}")
 
 
 def main():
@@ -111,8 +141,11 @@ def main():
             errors.extend(check_card(document))
     if not (ROOT / "index.html").is_file():
         errors.append("index.html: home page is missing")
+    if count < 100:
+        errors.append(f"only {count} installer links found; the scan is not looking at the site")
     if errors:
         raise SystemExit("\n".join(errors))
+    planted_faults()
     print(f"Checked {count} installer links and the home Free card.")
 
 

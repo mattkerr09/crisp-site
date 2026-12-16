@@ -461,14 +461,17 @@ def home(s: str) -> str:
     )
     downloads = (
         '<!-- free-downloads:begin -->\n'
+        '<div class="tier-dl">\n'
         f'<a class="btn btn-ghost" data-track="pricing-free" href="{llms_txt.dl_url(src)}" rel="nofollow">Download free for Mac</a>\n'
-        f'<a class="btn win-btn" data-track="pricing-free-windows" href="{windows_url}" rel="nofollow">Download free for Windows</a>\n'
+        f'<a class="btn btn-ghost" data-track="pricing-free-windows" href="{windows_url}" rel="nofollow">Download free for Windows</a>\n'
+        '</div>\n'
         f'<p class="pricing-fine">{mac_req}</p>\n'
         f'<p class="pricing-fine">Needs {llms_txt.WIN_REQ}. {llms_txt.WIN_AI}.</p>\n'
         '<!-- free-downloads:end -->'
     )
     s, count = FREE_DOWNLOADS.subn(lambda m: indent(downloads, m[1]), s)
-    assert count == 1, f"index.html: expected one marked free-downloads block, found {count}"
+    if count != 1:
+        raise SystemExit(f"index.html: expected one marked free-downloads block, found {count}")
     f = llms_txt.facts()
     cap = f["cap"]
     if not llms_txt.founding_live(bundle_facts()):

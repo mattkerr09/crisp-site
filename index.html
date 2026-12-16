@@ -387,6 +387,8 @@ td.n{color:var(--grey-dim);}
 .tier ul{padding:0 0 0 1.2rem;margin:0 0 1.9rem;display:grid;gap:.65rem;}
 .tier li{font-size:.94rem;color:var(--grey);}
 .tier .btn{width:100%;min-height:44px;margin-top:auto;}
+.tier-dl{margin-top:auto;display:grid;gap:.6rem;}
+.tier-dl .btn{margin-top:0;}
 .tier-refund{margin:.45rem 0 0;color:var(--grey-dim);font-size:.88rem;text-align:center;}
 .pricing-fine{max-width:840px;margin:1rem auto 0;color:var(--grey-dim);font-size:.88rem;text-align:center;}
 
@@ -499,7 +501,7 @@ h2.sub-label{margin:0;}
 .win .win-only{display:inline;}
 .win .mac-only{display:none;}
 .win .win-btn{display:inline-flex;}
-.tier .btn.win-btn,.handheld .tier .btn[href*="crispvideo.app/dl/crisp"]{display:inline-flex;}
+.handheld .tier .btn[href*="crispvideo.app/dl/crisp"]{display:inline-flex;}
 .win .hero-say .cta .btn-primary:not(.win-btn){background:rgba(255,255,255,.03);color:var(--white);border-color:var(--hair-lit);box-shadow:none;}
 .win .hero-say .cta .btn-primary:not(.win-btn):hover{background:rgba(255,255,255,.07);box-shadow:none;}
 .win .hero .win-link,.win .hero .fine,.win .hero .oldmac{display:none;}   
@@ -831,8 +833,10 @@ document.addEventListener("DOMContentLoaded", function () {
           <li>Auto-montage &amp; music mode</li>
         </ul>
         <!-- free-downloads:begin -->
+        <div class="tier-dl">
         <a class="btn btn-ghost" data-track="pricing-free" href="https://crispvideo.app/dl/crisp?src=home-pricing-free&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Download free for Mac</a>
-        <a class="btn win-btn" data-track="pricing-free-windows" href="https://crispvideo.app/dl/crisp?src=home-pricing-free-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2332-x64-setup.exe" rel="nofollow">Download free for Windows</a>
+        <a class="btn btn-ghost" data-track="pricing-free-windows" href="https://crispvideo.app/dl/crisp?src=home-pricing-free-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2332-x64-setup.exe" rel="nofollow">Download free for Windows</a>
+        </div>
         <p class="pricing-fine">Needs a Mac with Apple silicon (M1 or later) and macOS 14 or later.</p>
         <p class="pricing-fine">Needs Windows 10 or 11, 64-bit. AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</p>
         <!-- free-downloads:end -->
