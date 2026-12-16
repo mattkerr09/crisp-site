@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2332",
-  "notes": "Your first video now opens with a before and after of your own clip, shown before any upgrade message.",
-  "pub_date": "2026-12-10T18:43:14Z",
+  "version": "1.0.2349",
+  "notes": "Rotate and Flip now take effect the moment you press them, and the clip keeps its new orientation when you export. Undo now also stops a tool that is still running, including the short Enhance preview, so one press brings back what you had. The editor has a new workspace with a finder for tools (Control-K), side-by-side zoom to compare before and after, and a clearer toolbar. The Auto cleanup preview now uses the same strength as the finished export at 3x and 4x. You can start an Enhance while the welcome sample is still playing.",
+  "pub_date": "2026-12-16T14:12:01Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUZibmszRy9kdEl5L3RsVGJrVVdnbFlrT1doZ2x3WkhwcWlHaHJYWGZzVnRxZUw4U1RUNmJCdVk3S3FlV2lsdXZSWm9VRTdkWWU1ZHFkV3Y0KzFHSmcwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTI4MTkzCWZpbGU6Q3Jpc3AtMS4wLjIzMzIteDY0LXNldHVwLmV4ZQp0d2pETEJCTTFzVXBzaSt3Smt1WndKREtwazFmK0FBTnQ1WW5mYWFEcWExTjRHdlRZOHhadTNLTHFlc01OdndCQTd3RHZLRk0wYk1WNGhFN0lSSXVBUT09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2332-x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYU1JOFo5SGZnOEtwN1pPeUgxbncyWFpTUFZRbEd5ZmpWTXBsakZFbGJRMVhRSEVIZ2RSM0hqQW1ybldieHpsMGZOamFzRWpOL0F6TXJMWjNYRFJaSlFFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NDMwMzIwCWZpbGU6Q3Jpc3AtMS4wLjIzNDkteDY0LXNldHVwLmV4ZQp5QkdVdDM4aGQ4cllYRmVmY0xHZDloMVZjLzFBMzVsaWlNNXdpRWFwYTdZWmdOeXlHVjYyUUo5NUp3YUxBUThWTWY1QnRpZjdsQXdEY2NtdWtOTmhEdz09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2349-x64-setup.exe"
     }
   }
 }
