@@ -49,7 +49,18 @@
     "vs/dvdfab-enlarger-ai-alternative/index.html",
     "vs/nero-ai-video-upscaler-alternative/index.html",
     "vs/topaz-alternative-mac/index.html",
-    "vs/video2x-alternative-mac/index.html"
+    "vs/video2x-alternative-mac/index.html",
+    "learn/what-does-crisp-video-mean/index.html",
+    "learn/is-there-a-crisp-video-apk-for-android/index.html",
+    "vs/png-vs-jpeg/index.html",
+    "learn/what-is-png/index.html",
+    "vs/1080p-vs-4k/index.html",
+    "learn/what-is-frame-rate/index.html",
+    "learn/what-is-jpeg/index.html",
+    "learn/what-is-heic/index.html",
+    "learn/what-is-hdr10-plus/index.html",
+    "learn/lossy-vs-lossless-compression/index.html",
+    "learn/what-is-hevc-h265/index.html"
   ],
   "keep_links": {
     "how-to/loop-video-mac/index.html": [
@@ -157,6 +168,17 @@
     "vs/topaz-alternative-mac/index.html": "reviewed copy pinned by test_measured_answers_3b.py",
     "vs/unifab-vs-topaz-vs-crisp/index.html": "hand-written related section",
     "vs/video2x-alternative-mac/index.html": "hand-written related section",
-    "vs/waifu2x-alternative-mac/index.html": "hand-written related section"
+    "vs/waifu2x-alternative-mac/index.html": "hand-written related section",
+    "learn/what-does-crisp-video-mean/index.html": "Source-pack article with topic-specific related links.",
+    "learn/is-there-a-crisp-video-apk-for-android/index.html": "Source-pack article with topic-specific related links.",
+    "vs/png-vs-jpeg/index.html": "Source-pack article with topic-specific related links.",
+    "learn/what-is-png/index.html": "Source-pack article with topic-specific related links.",
+    "vs/1080p-vs-4k/index.html": "Source-pack article with topic-specific related links.",
+    "learn/what-is-frame-rate/index.html": "Source-pack article with topic-specific related links.",
+    "learn/what-is-jpeg/index.html": "Source-pack article with topic-specific related links.",
+    "learn/what-is-heic/index.html": "Source-pack article with topic-specific related links.",
+    "learn/what-is-hdr10-plus/index.html": "Source-pack article with topic-specific related links.",
+    "learn/lossy-vs-lossless-compression/index.html": "Source-pack article with topic-specific related links.",
+    "learn/what-is-hevc-h265/index.html": "Source-pack article with topic-specific related links."
   }
 }

@@ -45,6 +45,8 @@ Crisp Pro sale: 50% off, $14.50 until December 31 at midnight Eastern, with code
 - [Can I make an SDR video brighter in HDR and keep its colors?](https://crispvideo.app/vs/bt2446-method-a-vs-knee-log/): Compare two SDR-to-HDR curves on the same street and phone clips, including peak light and color after a return to SDR.
 - [Can coloring one frame cut color flicker in old video?](https://crispvideo.app/vs/ddcolor-vs-debvc-keyframe-propagation/): See how three lab color tests handle flicker and wrong hues in a phone clip and an archival street scene.
 - [Should I deblock or denoise a video with square patches?](https://crispvideo.app/vs/deblock-filter-vs-denoise-model-on-blocks/): See what a deblock filter and Enhance did to square compression seams, edge detail and error on two aerial shots.
+- [PNG vs JPEG: what is the difference?](https://crispvideo.app/vs/png-vs-jpeg/): PNG compression is lossless and a PNG can carry transparency.
+- [1080p vs 4K vs 720p: what is the difference?](https://crispvideo.app/vs/1080p-vs-4k/): 1080p is 1920 x 1080 and 4K is 3840 x 2160, which is four times the pixels.
 - [AI video enhancers for Mac compared](https://crispvideo.app/best/ai-video-enhancer-mac/): Compare Mac AI video enhancement tools, free limits, billing terms, model restrictions and uploads, with sources read on 20 November 2026.
 - [Image upscalers for Mac compared](https://crispvideo.app/best/image-upscaler-mac/): Mac image enlargement tools compared by cost, free limits, system support and uploads, with dated sources and our separate photo timing results.
 - [Photo enhancers for Mac compared](https://crispvideo.app/best/photo-enhancer-mac/): Photo enhancers for Mac compared by grain cleanup, enlargement, free limits, prices and uploads.
@@ -61,6 +63,15 @@ Crisp Pro sale: 50% off, $14.50 until December 31 at midnight Eastern, with code
 - [Is my video underexposed or meant to look dark?](https://crispvideo.app/learn/low-key-lighting-vs-underexposed-video/): Look at the bright parts of a dark shot before you lift it.
 - [Can I upscale a video and keep its original colors?](https://crispvideo.app/learn/preserve-source-color-in-ai-upscaling/): See how keeping the source color changed three aerial shots in a measured 4x upscale test.
 - [Why does a tool say my progressive video is interlaced?](https://crispvideo.app/learn/why-progressive-video-gets-called-interlaced/): Compare a progressive file flag with what a field detector saw on a PAL clip and software-made credit rolls.
+- [What does crisp video mean?](https://crispvideo.app/learn/what-does-crisp-video-mean/): Crisp video means clearly defined, sharp footage.
+- [Is there a Crisp Video APK for Android?](https://crispvideo.app/learn/is-there-a-crisp-video-apk-for-android/): Crisp Video runs on a Mac or a Windows PC; there is no Android or iPhone version.
+- [What is a PNG file?](https://crispvideo.app/learn/what-is-png/): PNG stands for Portable Network Graphics.
+- [What is a JPEG (JPG) file?](https://crispvideo.app/learn/what-is-jpeg/): JPEG is named for the Joint Photographic Experts Group.
+- [What is a HEIC file?](https://crispvideo.app/learn/what-is-heic/): A HEIC file is a HEIF image with HEVC encoding.
+- [What is frame rate (fps)?](https://crispvideo.app/learn/what-is-frame-rate/): Frame rate is how many frames per second a video holds, written fps.
+- [What is HDR10+?](https://crispvideo.app/learn/what-is-hdr10-plus/): HDR10+ is HDR10 with dynamic metadata for brightness, contrast and color, according to the HDR10+ organization.
+- [What is HEVC (H.265) video?](https://crispvideo.app/learn/what-is-hevc-h265/): HEVC (High Efficiency Video Coding) and H.265 are two names for one standard.
+- [What is lossy vs lossless compression?](https://crispvideo.app/learn/lossy-vs-lossless-compression/): Lossless compression can be undone exactly.
 - [How can I spot smearing after an AI upscale?](https://crispvideo.app/learn/archive-upscale-blind-sample-selection/): Two blind-reviewed archival cuts show why we checked for smearing before choosing an upscaling sample.
 - [Does smoothing fix color flicker in video?](https://crispvideo.app/learn/ddcolor-static-color-flicker-on-phone/): A phone-style test clip shows how smoothing changed color flicker and how the result compared with the color reference.
 - [Can AI upscaling bring back detail in a night shot?](https://crispvideo.app/learn/iss-night-city-16x-still-pair/): See a city-at-night still before and after a 16x test, with the input, intermediate result and display sizes spelled out.

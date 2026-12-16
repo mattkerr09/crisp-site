@@ -84,13 +84,24 @@ COMPARISONS = ["/vs/topaz-alternative-mac/", "/vs/switch-from-topaz-video-ai-to-
                "/vs/dvdfab-enlarger-ai-alternative/",         # SaaSHub lists Crisp as a verified DVDFab Enlarger AI rival (2026-11-24)
                "/vs/bt2446-method-a-vs-knee-log/",
                "/vs/ddcolor-vs-debvc-keyframe-propagation/",
-               "/vs/deblock-filter-vs-denoise-model-on-blocks/"]
+               "/vs/deblock-filter-vs-denoise-model-on-blocks/",
+               "/vs/png-vs-jpeg/",
+               "/vs/1080p-vs-4k/"]
 LEARN = ["/learn/is-topaz-video-ai-free/", "/learn/what-is-ai-video-upscaling/", "/learn/why-topaz-ended-perpetual-licences/",
          "/learn/why-vhs-tapes-degrade/", "/learn/is-it-safe-to-upload-family-videos-to-an-ai-upscaler/",
          "/learn/realesr-general-x4v3/", "/learn/rife-v4-6/",
          "/learn/low-key-lighting-vs-underexposed-video/",
          "/learn/preserve-source-color-in-ai-upscaling/",
-         "/learn/why-progressive-video-gets-called-interlaced/"]
+         "/learn/why-progressive-video-gets-called-interlaced/",
+         "/learn/what-does-crisp-video-mean/",
+         "/learn/is-there-a-crisp-video-apk-for-android/",
+         "/learn/what-is-png/",
+         "/learn/what-is-jpeg/",
+         "/learn/what-is-heic/",
+         "/learn/what-is-frame-rate/",
+         "/learn/what-is-hdr10-plus/",
+         "/learn/what-is-hevc-h265/",
+         "/learn/lossy-vs-lossless-compression/"]
 LEARN_EXHIBITS = (
     "/learn/archive-upscale-blind-sample-selection/",
     "/learn/ddcolor-static-color-flicker-on-phone/",
