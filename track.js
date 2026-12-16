@@ -7,11 +7,12 @@ window.plausible = window.plausible || function () { (window.plausible.q = windo
     var href = a.getAttribute("href") || "";
     var tracked = a.getAttribute("data-track");
     var goal;
-    if (/(?:\/|%2[Ff])Crisp\.dmg(?:[&#?]|$)|(?:\/|%2[Ff])Crisp-[\d.]+-x64-setup\.exe(?:[&#?]|$)/.test(href)) {
+    var ownerBuy = /^https:\/\/kerr-affiliate-hub\.kerrco\.workers\.dev\/owner\/go\?/.test(href);
+    if (!ownerBuy && /(?:\/|%2[Ff])Crisp\.dmg(?:[&#?]|$)|(?:\/|%2[Ff])Crisp-[\d.]+-x64-setup\.exe(?:[&#?]|$)/.test(href)) {
       goal = "Download";
     } else if (/^(?:https:\/\/crispvideo\.app)?\/download\/(?:\?|$)/.test(href) && tracked) {
       goal = "Download Page";
-    } else if (/^https:\/\/(checkout\.dodopayments\.com\/|kerr-affiliate-hub\.kerrco\.workers\.dev\/buy\/|crispvideo\.app\/buy\/)/.test(href)) {
+    } else if (ownerBuy || /^https:\/\/(checkout\.dodopayments\.com\/|kerr-affiliate-hub\.kerrco\.workers\.dev\/buy\/|crispvideo\.app\/buy\/)/.test(href)) {
       goal = "Buy";
     }
     if (!goal || (e.type === "auxclick" && goal !== "Buy")) return;
