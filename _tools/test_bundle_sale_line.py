@@ -88,11 +88,22 @@ PHOTO_MAX_SIZE_FAQ = json.dumps({
 }).encode("utf-8")
 
 
+WHO_IS_CRISP_FOR_FAQ = json.dumps({
+    "@type": "Question",
+    "name": "Who is Crisp for?",
+    "acceptedAnswer": {
+        "@type": "Answer",
+        "text": 'Anyone with video that looks small and soft on a modern screen and who wants it sharper: family films and tapes that are already files on your computer, old phone clips, and footage from older cameras. It runs on a Mac or a Windows PC, on your own computer, so your videos never leave it. You do not need editing skills: drop the file in, pick what to fix, and export.',
+    },
+}).encode("utf-8")
+
+
 def schema(page, path):
     blocks = []
     for block in SCHEMA.findall(page):
         if path == "index.html" and b'"@type": "FAQPage"' in block:
             block = block.replace(PHOTO_MAX_SIZE_FAQ + b", ", b"", 1)
+            block = block.replace(WHO_IS_CRISP_FOR_FAQ + b", ", b"", 1)
         block = VERSION.sub(rb"\1VERSION\2", block)
         for pattern in PER_RELEASE:
             block = pattern.sub(rb"\1PER_RELEASE\2", block)
