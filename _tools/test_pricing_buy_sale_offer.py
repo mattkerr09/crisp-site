@@ -94,8 +94,6 @@ class PricingBuySaleOffer(unittest.TestCase):
                         '$53.50 once through December 31');
                     await page.locator('.kc-sale [aria-label="Hide the sale bar"]').click();
                     await page.setViewportSize({width: 1280, height: 720});
-                    await advance('2027-01-01T04:59:59.001Z');
-                    await check('$29', '', '', '$79 once');
                     await advance('2027-01-01T05:00:00Z');
                     await check('$19.43', ', 33% off, $19.43 until January 31',
                         'This price already includes the 33% discount. The offer ends January 31.',

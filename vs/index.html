@@ -38,7 +38,7 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
   var sales = [["HOLIDAY",1796545004000,1798779599000],["NEWYEAR",1798779600000,1801457999000]];
   for (var i = 0; i < sales.length; i++) {
     var sale = sales[i];
-    if (now >= sale[1] && now <= sale[2]) {
+    if (now >= sale[1] && now < sale[2] + 1000) {
       try { if (sessionStorage.getItem("kc-sale-hidden-" + sale[0])) return; } catch (e) {}
       root.classList.add("kc-sale-space");
       break;
@@ -53,7 +53,7 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
   });
 })();
 </script>
-<script src="/sale-bar.js?v=6d45993b" data-app="crisp" defer></script></head>
+<script src="/sale-bar.js?v=ede8c361" data-app="crisp" defer></script></head>
 <body>
 <nav><div class="wrap nav-inner">
   <a class="nav-brand" href="https://crispvideo.app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/></svg> Crisp Video</a>

@@ -132,12 +132,10 @@ class HomeHeroBuyButton(unittest.TestCase):
                             'https://crispvideo.app/buy/crisp?src=cd-20261205-crisp-next' + (win ? '-win' : ''));
                     }
                     await page.locator('.kc-sale [aria-label="Hide the sale bar"]').click();
-                    await advance(holiday.ends + 1);
-                    await check('$29', '', 'Buy Crisp Pro, $29 once');
                     await advance(january.starts);
                     await check('$19.43', 'This price already includes the 33% discount. The offer ends January 31.',
                         'Buy Crisp Pro, 33% off, $19.43 until January 31');
-                    await advance(january.ends + 1);
+                    await advance(january.ends + 1000);
                     await check('$29', '', 'Buy Crisp Pro, $29 once');
                 } finally {
                     await browser.close();

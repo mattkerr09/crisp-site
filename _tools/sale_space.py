@@ -59,7 +59,7 @@ html.kc-sale-space body>.kc-sale{{left:0;right:0;box-sizing:border-box;min-heigh
   var sales = {json.dumps(sales, separators=(",", ":"))};
   for (var i = 0; i < sales.length; i++) {{
     var sale = sales[i];
-    if (now >= sale[1] && now <= sale[2]) {{
+    if (now >= sale[1] && now < sale[2] + 1000) {{
       try {{ if (sessionStorage.getItem("kc-sale-hidden-" + sale[0])) return; }} catch (e) {{}}
       root.classList.add("kc-sale-space");
       break;
@@ -80,6 +80,6 @@ def generate(source):
     """Return the entire head insertion and the first millisecond after the last sale."""
     sales = windows(source.decode("ascii"))
     last = max(row[2] for row in sales)
-    cutoff = datetime.fromtimestamp(last / 1000, timezone.utc) + timedelta(milliseconds=1)
+    cutoff = datetime.fromtimestamp(last / 1000, timezone.utc) + timedelta(milliseconds=1000)
     tag = f'<script src="/sale-bar.js?v={stamp(source)}" data-app="crisp" defer></script>'
     return block(sales) + "\n" + tag, cutoff

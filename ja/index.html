@@ -566,7 +566,7 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
   var sales = [["HOLIDAY",1796545004000,1798779599000],["NEWYEAR",1798779600000,1801457999000]];
   for (var i = 0; i < sales.length; i++) {
     var sale = sales[i];
-    if (now >= sale[1] && now <= sale[2]) {
+    if (now >= sale[1] && now < sale[2] + 1000) {
       try { if (sessionStorage.getItem("kc-sale-hidden-" + sale[0])) return; } catch (e) {}
       root.classList.add("kc-sale-space");
       break;
@@ -581,7 +581,7 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
   });
 })();
 </script>
-<script src="/sale-bar.js?v=6d45993b" data-app="crisp" defer></script>
+<script src="/sale-bar.js?v=ede8c361" data-app="crisp" defer></script>
 </head>
 <body>
 <p class="app-language">アプリ本体は英語です。このページでは日本語で説明しています。</p>
