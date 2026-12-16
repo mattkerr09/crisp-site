@@ -421,6 +421,8 @@ def home_bundle_sale(source: str) -> str:
     source, count = re.subn(pattern, lambda m: m[1] + BUNDLE_LEAD + BUNDLE_PRICE + BUNDLE_ACTION, source)
     assert count == 1, f"index.html: expected one bundle price, found {count}"
     source = re.sub(rf"^{BUNDLE_SCRIPT_TAG}.*?</script>\n", "", source, flags=re.M | re.S)
+    if sitewide_chrome.sale_ended():
+        return source.replace("</head>", bundle_sale_script() + "</head>", 1)
     tag = sitewide_chrome.SALE_BAR
     assert source.count(tag) == 1, "index.html: expected one sale bar tag to place the bundle script"
     return source.replace(tag, bundle_sale_script() + tag, 1)

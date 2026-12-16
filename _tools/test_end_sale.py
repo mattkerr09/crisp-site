@@ -357,6 +357,25 @@ def main():
         stale = run(extra, "end_sale.py", "--site", extra, expected=1)
         assert "stale NOT_OUR_SALE" in stale and f"{file}: {phrase!r}" in stale, stale
 
+        last = sitewide_chrome.SALE_CUTOFF - timedelta(milliseconds=1)
+        # Keep exercising the cutover on a copy even after the site has retired the bar.
+        fixture = site / "sale-test.html"
+        with sale_clock.at(last):
+            fixture.write_text(sitewide_chrome.add_sale_bar("<head></head><body>Keep this.</body>"))
+        tagged = [p for p in public_paths(site) if p.suffix == ".html" and "sale-bar.js" in p.read_text()]
+        assert fixture in tagged
+        at_end = hashes(site)
+        run(site, "end_sale.py", "--apply", "--site", site, "--today", last.isoformat())
+        assert hashes(site) == at_end, "shared bar removed during the last sale"
+        after = (last + timedelta(milliseconds=1)).isoformat()
+        run(site, "end_sale.py", "--apply", "--site", site, "--today", after)
+        for page in tagged:
+            text = page.read_text()
+            assert "sale-bar.js" not in text and "kc-sale-space" not in text and "--sale-bar-space" not in text, page
+        assert fixture.read_text() == "<head></head><body>Keep this.</body>"
+        retired = hashes(site)
+        run(site, "end_sale.py", "--apply", "--site", site, "--today", after)
+        assert hashes(site) == retired, "second shared bar cleanup changed files"
     print(f"end sale: {len(before)} sale pages, five home offers, product boxes, four-payment figures, "
           "allowlist, gates, refusals and repeat apply passed")
     return 0

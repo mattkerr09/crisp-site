@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 """Check the shared sale bar script and where published pages load it."""
 
+from datetime import timedelta
+from hashlib import sha256
 import re
 import unittest
 
+import sale_clock
 from shipped_comments import SITE, shipped
-from sitewide_chrome import META_REFRESH
+from sitewide_chrome import META_REFRESH, SALE_CUTOFF, add_sale_bar, sale_ended
 
 
-TAG = '<script src="/sale-bar.js" data-app="crisp" defer></script>'
+STAMP = sha256((SITE / "sale-bar.js").read_bytes()).hexdigest()[:8]
+TAG = f'<script src="/sale-bar.js?v={STAMP}" data-app="crisp" defer></script>'
 
 
 class SaleBarTag(unittest.TestCase):
@@ -30,6 +34,11 @@ class SaleBarTag(unittest.TestCase):
                     self.assertNotIn("sale-bar.js", source)
                     continue
                 checked += 1
+                if sale_ended():
+                    self.assertNotIn("sale-bar.js", source)
+                    self.assertNotIn("kc-sale-space", source)
+                    with sale_clock.at(SALE_CUTOFF - timedelta(milliseconds=1)):
+                        source = add_sale_bar(source)
                 self.assertEqual(source.count("sale-bar.js"), 1)
                 self.assertEqual(source.count(TAG), 1)
                 # on its own line just above </head>, or inline right before a </head> that shares a line with other markup

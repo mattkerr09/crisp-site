@@ -52,7 +52,14 @@ HOME_SIBLING = re.compile(r'  <div class="wrap foot foot-sibling">\n.*?\n  </div
 
 #: Plausible custom events ("Download" on every Crisp.dmg link, "Buy" on every checkout link) — first-party
 TRACK = '<script src="/track.js" defer></script>'
-SALE_BAR = '<script src="/sale-bar.js" data-app="crisp" defer></script>'
+SALE_FILE = SITE / "sale-bar.js"
+if SALE_FILE.is_file():
+    import sale_space
+    SALE_BAR, SALE_CUTOFF = sale_space.generate(SALE_FILE.read_bytes())
+else:
+    # Historical text-only checkouts predate the kit script.
+    SALE_BAR = None
+    SALE_CUTOFF = None
 HEAD_END = re.compile(r'^[ \t]*</head>|</head>', re.I | re.M)
 META_REFRESH = re.compile(r'''<meta\b[^>]*\shttp-equiv\s*=\s*(?:"refresh"|'refresh'|refresh(?=[\s/>]))''', re.I)
 
@@ -282,15 +289,25 @@ def has_footer(s: str) -> bool:
     return "</footer>" in s
 
 
+def sale_ended() -> bool:
+    import sale_clock
+    return SALE_CUTOFF is not None and sale_clock.now() >= SALE_CUTOFF
+
+
 def add_sale_bar(source: str) -> str:
-    end = HEAD_END.search(source)
-    if end is None or SALE_BAR in source or META_REFRESH.search(source):
+    if not HEAD_END.search(source) or META_REFRESH.search(source) or sale_ended():
         return source
+    if SALE_BAR is None:
+        raise FileNotFoundError(SALE_FILE)
+    source = sale_space.BLOCK.sub("", source)
+    end = HEAD_END.search(source)
     before = source[:end.start()]
-    if not before.endswith("\n"):
-        # </head> shares a line with other markup: put the tag on that same line, so the page changes by the tag alone.
-        return before + SALE_BAR + source[end.start():]
-    return before + SALE_BAR + "\n" + source[end.start():]
+    # Refresh in place on either a shared line or a standalone line.
+    tags = list(sale_space.TAG.finditer(before))
+    if len(tags) == 1 and before[tags[0].end():] in ("", "\n"):
+        return source[:tags[0].start()] + SALE_BAR + source[tags[0].end():]
+    before = sale_space.TAG.sub("", before)
+    return before + SALE_BAR + ("\n" if before.endswith("\n") else "") + source[end.start():]
 
 
 def excludes_sale_bar(p: Path) -> bool:
@@ -356,12 +373,17 @@ def missing(p: Path) -> list[str]:
     out = []
     if REDIRECT_STUB.search(s):
         return ["founding markup after the sale"] if has_founding_markup(s) and not founding_tag() else out
-    if excludes_sale_bar(p):
-        if "sale-bar.js" in s:
+    if excludes_sale_bar(p) or sale_ended():
+        if "sale-bar.js" in s or "data-kc-sale-space" in s:
             out.append("sale-bar.js on an excluded page")
     elif (end := HEAD_END.search(s)) and not META_REFRESH.search(s):
         before = s[:end.start()]
-        if s.count("sale-bar.js") != 1 or not (before.endswith("\n" + SALE_BAR + "\n") or before.endswith(SALE_BAR)):
+        if SALE_BAR is None:
+            # A historical fixture may include the current tag but no script to hash.
+            placed = re.search(r'<script src="/sale-bar\.js\?v=[a-f0-9]{8}" data-app="crisp" defer></script>\n?\Z', before)
+        else:
+            placed = before.endswith("\n" + SALE_BAR + "\n") or before.endswith(SALE_BAR)
+        if s.count("sale-bar.js") != 1 or not placed:
             out.append("sale-bar.js before </head>")
     head = s[:s.find("</head>")] if "</head>" in s else ""
     if head.count(MSVALIDATE) != 1:

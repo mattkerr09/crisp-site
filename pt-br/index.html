@@ -554,7 +554,33 @@ footer{border-top:1px solid var(--hair);padding:2.8rem 0;color:var(--grey-dim);f
 <link rel="alternate" hreflang="ja" href="https://crispvideo.app/ja/">
 <link rel="alternate" hreflang="pt-BR" href="https://crispvideo.app/pt-br/">
 <link rel="alternate" hreflang="x-default" href="https://crispvideo.app/">
-<script src="/sale-bar.js" data-app="crisp" defer></script>
+<style data-kc-sale-space>
+html.kc-sale-space body{--sale-bar-space:44px}@media(max-width:1340px){html.kc-sale-space body{--sale-bar-space:66px}}@media(max-width:760px){html.kc-sale-space body{--sale-bar-space:34px}}@media(max-width:520px){html.kc-sale-space body{--sale-bar-space:54px}}
+html.kc-sale-space body{padding-top:var(--sale-bar-space)}
+html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height:var(--sale-bar-space)}
+</style>
+<script data-kc-sale-space>
+(function () {
+  var root = document.documentElement, now = Date.now();
+  var sales = [["HOLIDAY",1796545004000,1798779599000],["NEWYEAR",1798779600000,1801457999000]];
+  for (var i = 0; i < sales.length; i++) {
+    var sale = sales[i];
+    if (now >= sale[1] && now <= sale[2]) {
+      try { if (sessionStorage.getItem("kc-sale-hidden-" + sale[0])) return; } catch (e) {}
+      root.classList.add("kc-sale-space");
+      break;
+    }
+  }
+  function free() { root.classList.remove("kc-sale-space"); }
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest('.kc-sale [aria-label="Hide the sale bar"]')) free();
+  });
+  window.addEventListener("load", function () {
+    if (!document.querySelector("body > .kc-sale")) free();
+  });
+})();
+</script>
+<script src="/sale-bar.js?v=6d45993b" data-app="crisp" defer></script>
 </head>
 <body>
 <p class="app-language">O app em si está em inglês; estas páginas o explicam em português.</p>

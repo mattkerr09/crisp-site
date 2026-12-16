@@ -21,6 +21,7 @@ import landing_pages
 import llms_txt
 import page_dates
 import sale_clock
+import sale_space
 import sitemap_dates
 import sitewide_chrome
 import thankyou_xsell
@@ -478,7 +479,19 @@ class Rewrite:
         return self.plain()
 
 
-def plan(site, sale):
+def expired_bar(site, when, *, applying=False):
+    script = site / "sale-bar.js"
+    if not script.is_file():
+        return None
+    head, cutoff = sale_space.generate(script.read_bytes())
+    if when < cutoff:
+        return None
+    if applying and early_checkout(site, datetime.now(timezone.utc), cutoff):
+        raise ValueError("the last shared sale has not ended in this checkout")
+    return head
+
+
+def plan(site, sale, bar=None):
     changes, counts, files, unknown = {}, Counter(), defaultdict(set), []
     dated = set()
     unseen = {(file, phrase) for file, phrases in NOT_OUR_SALE.items() for phrase in phrases}
@@ -492,6 +505,13 @@ def plan(site, sale):
                 unseen.remove((name, phrase))
         update = Rewrite(sale, relative, source)
         after = update.run()
+        if bar and path.suffix == ".html" and ("sale-bar.js" in after or "data-kc-sale-space" in after):
+            if after.count(bar) != 1:
+                raise ValueError(f"{name}: unrecognized shared sale bar")
+            after = after.replace(bar + "\n", "").replace(bar, "")
+            if "sale-bar.js" in after or "data-kc-sale-space" in after:
+                raise ValueError(f"{name}: extra shared sale markup")
+            update.count("shared sale bar and reservation")
         counts.update(update.counts)
         for key in update.counts:
             files[key].add(relative)
@@ -550,7 +570,8 @@ def main():
             print(f"The sale ends at {end.isoformat()}. No files changed.")
             return 2
         sale = Sale(site)
-        changes, counts, files, unknown, dated = plan(site, sale)
+        bar = expired_bar(site, when, applying=args.apply)
+        changes, counts, files, unknown, dated = plan(site, sale, bar)
     except (OSError, ValueError, KeyError) as error:
         print(f"end sale: {error}", file=sys.stderr)
         return 1

@@ -87,9 +87,78 @@
       for (var i = 0; i < own.length; i++) { css(own[i], { display: show ? "" : "none" }); }
     }
 
+    var compact = win.matchMedia && win.matchMedia("(max-width: 760px), (max-height: 500px)");
+    var observer, nav, dismissed, boundaryTimer;
+    function measureStack() {
+      var height = bar ? Math.ceil(bar.getBoundingClientRect().height) : 0;
+      if (doc.documentElement.classList.contains("kc-sale-space")) {
+        doc.body.style.paddingTop = height + "px";
+      }
+      if (nav) {
+        nav.style.top = height + "px";
+        height += Math.ceil(nav.getBoundingClientRect().height);
+      }
+      doc.documentElement.style.scrollPaddingTop = (height + 8) + "px";
+    }
+
+    function pinStack() {
+      if (!doc.documentElement || !win.getComputedStyle) { return; }
+      var root = doc.documentElement;
+      if (!bar && doc.body.hasAttribute("data-kc-reserved")) {
+        doc.body.style.removeProperty("padding-top");
+        doc.body.removeAttribute("data-kc-reserved");
+      }
+      if (root.classList.contains("kc-sale-space")) {
+        if (bar) {
+          doc.body.setAttribute("data-kc-reserved", "");
+          bar.style.setProperty("position", "fixed", "important");
+        } else {
+          doc.body.style.removeProperty("padding-top");
+          root.classList.remove("kc-sale-space");
+        }
+      }
+      if (!observer) {
+        nav = doc.querySelector("body > header, body > nav, .wrap > nav.crumbs, .wrap > a.back");
+        var body = win.getComputedStyle(doc.body);
+        if (body.overflowX === "hidden" && body.overflowY === "auto") {
+          doc.body.style.overflowX = "clip";
+        }
+        if (nav) {
+          var style = win.getComputedStyle(nav);
+          if (style.backgroundColor === "rgba(0, 0, 0, 0)") {
+            nav.style.backgroundColor = body.backgroundColor !== "rgba(0, 0, 0, 0)" ?
+              body.backgroundColor : win.getComputedStyle(doc.documentElement).backgroundColor;
+          }
+          if (style.display === "inline") { nav.style.display = "block"; }
+          css(nav, { position: "sticky", zIndex: "50" });
+        }
+        if (win.ResizeObserver) {
+          observer = new win.ResizeObserver(measureStack);
+        } else {
+          win.addEventListener("resize", measureStack);
+          observer = { disconnect: function () {}, observe: function () {} };
+        }
+      }
+      observer.disconnect();
+      if (nav) { observer.observe(nav); }
+      if (bar) { observer.observe(bar); }
+      measureStack();
+    }
+
     function render() {
+      renderOffer();
+      pinStack();
+    }
+
+    function renderOffer() {
       var now = Date.now();
       var st = state(now, app);
+      if (win.setTimeout && win.clearTimeout && !NOT_ON_SALE[app]) {
+        win.clearTimeout(boundaryTimer);
+        var nextSale = SALES.find(function (s) { return s.starts > now; });
+        var edge = st ? st.ends + 1 : nextSale && nextSale.starts;
+        if (edge) { boundaryTimer = win.setTimeout(render, Math.min(2147483647, edge - now)); }
+      }
       var text = offerText(st);
       var offers = doc.querySelectorAll("[data-sale-offer]");
       for (var i = 0; i < offers.length; i++) {
@@ -99,15 +168,17 @@
       if (bar) { bar.parentNode && bar.parentNode.removeChild(bar); bar = null; }
       ownBars(!st);
       if (!st) {
+        // The clock can tick in the gap between promotions. Wake for the next one.
         var pending = !NOT_ON_SALE[app] && SALES.some(function (sale) { return sale.starts > now; });
         if (!pending && timer !== null) { win.clearInterval(timer); timer = null; }
         return;
       }
+      if (dismissed === st.code) { return; }
       try { if (win.sessionStorage.getItem(hiddenKey(st.code))) { return; } } catch (e) {}
 
       bar = css(doc.createElement("div"), {
         background: "#111827", color: "#ffffff", font: "15px/1.45 system-ui, -apple-system, Segoe UI, sans-serif",
-        padding: "9px 44px 9px 14px", textAlign: "center", position: "relative", zIndex: "50"
+        padding: "9px 44px 9px 14px", textAlign: "center", position: "sticky", top: "0", zIndex: "51"
       });
       bar.className = "kc-sale";
       shownSoon = st.soon;
@@ -130,7 +201,8 @@
       copy.setAttribute("aria-label", "Copy code " + st.code);
       copy.addEventListener("click", function () {
         var done = function () { copy.textContent = "Copied"; };
-        try { win.navigator.clipboard.writeText(st.code).then(done, done); } catch (e) { done(); }
+        var failed = function () { copy.textContent = "Select code"; };
+        try { win.navigator.clipboard.writeText(st.code).then(done, failed); } catch (e) { failed(); }
       });
       var tail = doc.createElement("span");
       tail.textContent = " " + st.tail + " ";
@@ -146,11 +218,21 @@
       close.textContent = "\u00d7";
       close.setAttribute("aria-label", "Hide the sale bar");
       close.addEventListener("click", function () {
+        dismissed = st.code;
         try { win.sessionStorage.setItem(hiddenKey(st.code), "1"); } catch (e) {}
         if (bar && bar.parentNode) { bar.parentNode.removeChild(bar); }
         bar = null;
+        pinStack();
+        var link = nav && (nav.tagName === "A" ? nav : nav.querySelector("a[href], button"));
+        if (link && link.focus) { link.focus({ preventScroll: true }); }
       });
 
+      if (compact && compact.matches) {
+        lead.textContent = st.pct + " off " + st.app + ", " + st.price + " until " + (st.endsShort || st.endsText) + ". ";
+        tail.textContent = st.soon ? " " + st.tail : "";
+        left.style.display = "none";
+        css(bar, { padding: "5px 38px 5px 8px", fontSize: "13px" });
+      }
       bar.appendChild(lead); bar.appendChild(code); bar.appendChild(copy);
       bar.appendChild(tail); bar.appendChild(left); bar.appendChild(close);
       doc.body.insertBefore(bar, doc.body.firstChild);
@@ -166,6 +248,7 @@
 
     if (!app || !APPS[app]) { return; }
     function start() {
+      if (compact && compact.addEventListener) { compact.addEventListener("change", render); }
       timer = win.setInterval(tick, 30000);
       render();
     }
