@@ -233,6 +233,8 @@ async function checkGuard() {
       assert.deepEqual(await shownApps(at, cents), [app], at + ' one cent under the quoted price shows only ' + app);
       const equal = good.offers.map(() => quote);
       assert.deepEqual(await shownApps(at, equal), [], at + ' the quoted price itself shows nothing');
+      const near = good.offers.map(() => quote - 0.4);
+      assert.deepEqual(await shownApps(at, near), [], at + ' a price that rounds to the quoted price shows nothing');
       const over = good.offers.map(() => quote + 1);
       assert.deepEqual(await shownApps(at, over), [], at + ' above the quoted price shows nothing');
       const one = good.offers.map(offer => offer.app === app ? quote - 1 : 99999);
