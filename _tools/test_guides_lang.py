@@ -105,7 +105,7 @@ def spelling_errors(source: str, lang: str, query: str) -> list[str]:
             return ' '.join(visible(child) for child in node.children)
 
         text = normal(visible(doc.root))
-        text = re.sub(r'\b(?:Crisp Video|Topaz Video AI)\b', '', text)
+        text = re.sub(r'\b(?:Crisp Video|Topaz Video AI|Video Max|Photo Max)\b', '', text)
         # Permit the registered query, including natural articles and accents.
         accents = dict(zip('aeioun', ('[aá]', '[eé]', '[ií]', '[oó]', '[uúü]', '[nñ]')))
         tokens = [''.join(accents.get(c, re.escape(c)) for c in token) for token in words(query)]
@@ -299,6 +299,9 @@ def selftest():
     assert spelling_errors('<script>"Handbrake"</script>', 'es', 'cortar video')
     assert not spelling_errors('<p>HandBrake</p>', 'pt-br', 'converter video')
     assert not spelling_errors('<p>Reducir el tamaño de un video. Vídeos en Crisp Video y Topaz Video AI.</p><code>Export video</code>', 'es', 'reducir tamaño de video')
+    assert not spelling_errors('<p>Photo Max ha vuelto. Video Max está en pausa.</p>', 'es', 'cortar video')
+    assert spelling_errors('<p>Video Max está en pausa. Otro video.</p>', 'es', 'cortar video')
+    assert spelling_errors('<p>video max está en pausa.</p>', 'es', 'cortar video')
     assert not spelling_errors('<p>Cortar vídeo.</p>', 'es', 'cortar video')
     assert spelling_errors('<p>Cortar video. Otro video.</p>', 'es', 'cortar video')
     assert spelling_errors('<table><tr><td>Videos</td></tr></table>', 'es', 'cortar video')

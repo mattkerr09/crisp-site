@@ -17,12 +17,12 @@ Pro adds
 - Enhanced videos at full length.
 - No mark.
 - Batch processing to queue a whole folder. The free version does one at a time.
-- Max, our strongest restore, is paused while we add an invisible label that marks AI-restored files. Everything else in Pro works today.
+- Photo Max is back. Video Max is paused until its watermark is reliable. Everything else in Pro works today.
 
 ## Product and pricing
 - Already bought? Click Unlock Pro in Crisp and paste the key from your email. If Unlock Pro doesn't open, choose Crisp > Enter Your Key… from the menu bar on a Mac, or Help > Enter Your Key… on Windows.
 - [Crisp Video](https://crispvideo.app/): what it does, real before/after clips, and the free download
-- [Pricing](https://crispvideo.app/#pricing): Free: the full editor, the full preview and the standard enhancement lanes; upscaling, restoring and colour exports stop at 15 seconds, everything else runs at full length, and every video export carries a small “crispvideo.app” mark. Pro: 50% off, $14.50 until December 31, paid once. Every 1.x update included; removes the mark and the limit and adds batch processing. Max, our strongest restore, is paused while we add an invisible label that marks AI-restored files. Everything else in Pro works today.
+- [Pricing](https://crispvideo.app/#pricing): Free: the full editor, the full preview and the standard enhancement lanes; upscaling, restoring and colour exports stop at 15 seconds, everything else runs at full length, and every video export carries a small “crispvideo.app” mark. Pro: 50% off, $14.50 until December 31, paid once. Every 1.x update included; removes the mark and the limit and adds batch processing. Photo Max is back. Video Max is paused until its watermark is reliable. Everything else in Pro works today.
 Crisp Pro sale: 50% off, $14.50 until December 31 at midnight Eastern, with code HOLIDAY applied when you press Buy.
 - [System requirements](https://crispvideo.app/#download): Mac: macOS 14.0 or later, Apple Silicon (M1 or later); Windows: Windows 10 or 11, 64-bit; AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI
 - [Licence terms](https://crispvideo.app/legal/terms/): one Pro licence runs on up to 3 computers at a time, Mac or Windows

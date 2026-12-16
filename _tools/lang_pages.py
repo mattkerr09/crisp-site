@@ -99,11 +99,14 @@ PRICE_SCRIPT = (
 # Keep the pricing copy clear about the Max pause.
 PRO_MAX_HOLD = {
     "es": (" y, en Mac, el modo de restauración Max.",
-           "Max, nuestra restauración más potente, está en pausa mientras añadimos una etiqueta invisible "
-           "que marca los archivos restaurados con IA. Todo lo demás en Pro funciona hoy."),
+           ". Photo Max ha vuelto. Video Max está en pausa hasta que su marca de agua sea fiable. "
+           "Todo lo demás en Pro funciona hoy."),
     "pt-br": (" e, no Mac, o modo de restauração Max.",
-              "O Max, nossa restauração mais forte, está em pausa enquanto adicionamos um rótulo invisível "
-              "que marca os arquivos restaurados com IA. Todo o resto do Pro funciona hoje."),
+              ". O Photo Max voltou. O Video Max está em pausa até que sua marca d'água seja confiável. "
+              "Todo o resto do Pro funciona hoje."),
+    "ja": ("MacではMax修復モードも使えます。",
+           "Photo Maxが復活しました。Video Maxは、透かしが確実になるまで一時停止中です。"
+           "Proのそのほかの機能は今日から使えます。"),
 }
 
 
@@ -261,7 +264,7 @@ class LanguagePages:
             pro = copy["pro"]
             if self.lang in PRO_MAX_HOLD:
                 old, hold = PRO_MAX_HOLD[self.lang]
-                pro = pro.replace(old, ". " + hold)
+                pro = pro.replace(old, hold)
             lede += f'</p>\n  <p>{pro.format(**v)}</p>\n  <p>{self.bundle()}'
         # Reuse the English chrome so assets, nav and analytics cannot drift.
         source = landing.page("download" if download else "pricing", escape(copy["title"].format(**v)),

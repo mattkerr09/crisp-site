@@ -171,10 +171,8 @@ def read_founding_mount(home: str, site: Path, engine: str | None = None) -> str
 #: Rotate, Split, GIF ...) runs its full length, still with the mark. ONE sentence, read by the product box, the pricing and download
 #: pages, the new-page template and llms.txt, so no page can claim the cap covers a tool it does not.
 CAPPED_LANES = "upscaling, restoring and colour exports"
-MAX_PAUSE = (
-    "Max, our strongest restore, is paused while we add an invisible label that marks AI-restored files. "
-    "Everything else in Pro works today."
-)
+MAX_STATUS = "Photo Max is back. Video Max is paused until its watermark is reliable."
+MAX_PRO_STATUS = MAX_STATUS + " Everything else in Pro works today."
 
 
 def free_tier(cap: int, open_q: str = "“", close_q: str = "”") -> str:
@@ -196,7 +194,7 @@ def free_pro_lists(cap: int) -> tuple[tuple[str, tuple[str, ...]], ...]:
             "Enhanced videos at full length.",
             "No mark.",
             "Batch processing to queue a whole folder. The free version does one at a time.",
-            MAX_PAUSE,
+            MAX_PRO_STATUS,
         )),
     )
 
@@ -218,7 +216,7 @@ def free_faq(cap: int) -> str:
             f"AI exports for upscale, restore and colour stop at {cap} seconds, free video exports carry a small "
             '"crispvideo.app" mark, and photo upscales on a Mac are unmarked, one photo at a time. '
             "All other exports run at full length, and Pro adds full-length AI exports, no mark and batch processing for one payment. "
-            + MAX_PAUSE)
+            + MAX_PRO_STATUS)
 
 
 def current_amount(f):
@@ -643,7 +641,7 @@ def build() -> str:
         f"- [Crisp Video]({BASE}/): what it does, real before/after clips, and the free download",
         f"- [Pricing]({BASE}/#pricing): Free: the full editor, the full preview and the standard enhancement lanes; "
         f"{CAPPED_LANES} stop at {f['cap']} seconds, everything else runs at full length, and every video export carries a small “crispvideo.app” mark. Pro: {price_copy(f)} {f['updates'].capitalize()}; removes the mark and the limit and adds "
-        f"batch processing. {MAX_PAUSE}",
+        f"batch processing. {MAX_PRO_STATUS}",
         *([sale] if sale else []),
     ]
     if founding_live(f):

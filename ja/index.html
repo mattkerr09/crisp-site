@@ -628,7 +628,7 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
     <li>AIによるアップスケール、修復、カラールックの書き出しは15秒までです。編集、変換、圧縮など、それ以外は全編を処理できます。</li>
     <li>動画とGIFには小さなcrispvideo.appの透かしが入ります。写真には入りません。</li>
   </ul>
-  <p><strong>Pro</strong>は月額料金のない買い切りです。透かしと秒数制限がなくなり、複数ファイルの一括処理が使えます。Macでは、時間をかけて生成AIで映像を修復するMaxも使えます。バージョン1.xの全アップデートが含まれます。1ライセンスでMac・Windows合わせて同時に3台まで使えます。ご満足いただけない場合は、購入から30日以内なら理由を問わず返金いたします。</p>
+  <p><strong>Pro</strong>は月額料金のない買い切りです。透かしと秒数制限がなくなり、複数ファイルの一括処理が使えます。Photo Maxが復活しました。Video Maxは、透かしが確実になるまで一時停止中です。Proのそのほかの機能は今日から使えます。バージョン1.xの全アップデートが含まれます。1ライセンスでMac・Windows合わせて同時に3台まで使えます。ご満足いただけない場合は、購入から30日以内なら理由を問わず返金いたします。</p>
   <p>詳しい違いは<a href="/ja/free-or-pro/">無料版とProの比較</a>をご覧ください。現在の価格は<a href="/ja/pricing/">料金ページ</a>に掲載しています。</p>
 
   <h2>動画はお使いのパソコンに保管したまま</h2>
@@ -638,7 +638,7 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
   <table class="req">
     <tr><th scope="row">Mac</th><td>Apple Silicon M1以降、macOS 14以降が必要です。macOS 14では、macOS 15以降に比べてアップスケールに約1.5倍の時間がかかります。</td></tr>
     <tr><th scope="row">Windows</th><td>Windows 10または11の64ビット版。AIによるアップスケールにはVulkan対応のGPUが必要です（2016年以降のPCの多くが対応しています）。それ以外のPCでは、AIを使わない標準のアップスケールになります。</td></tr>
-    <tr><th scope="row">Macのみの機能</th><td>JPEG、PNG、HEICの写真の処理とMaxが使えます。顔や指定範囲のぼかしも、現在はMacのみです。</td></tr>
+    <tr><th scope="row">Macのみの機能</th><td>JPEG、PNG、HEICの写真を処理できます。Photo Maxが復活しました。Video Maxは、透かしが確実になるまで一時停止中です。Proのそのほかの機能は今日から使えます。顔や指定範囲のぼかしも、現在はMacのみです。</td></tr>
   </table>
   <p>両OSでのダウンロードとインストールは<a href="/ja/download/">ダウンロードページ</a>をご覧ください。</p>
 
@@ -650,7 +650,8 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
     <details><summary>音声が消えたり、映像とずれたりしませんか。</summary><p>音声は時間を変えずにそのままコピーします。フレームレートを上げても同期を保ちます。色空間も正しく変換し色情報を保持するため、書き出し後に色が薄くなりません。</p></details>
     <details><summary>家族の顔が変わってしまいませんか。</summary><p>標準のEnhanceには顔専用のモデルがなく、顔を探して描き直す処理もしません。顔もほかの部分と同じ方法できれいにします。小さすぎたり、ピントが外れていたりする顔は、元の細部が記録されていないため、ぼやけたままです。時間のかかるMaxは、顔も含めて画面全体の細部を再構成します。Maxは、看板に存在しない文字を描き足したり、まつ毛を加えたりすることがあります。同じ映像で試したところ、Enhanceは元からある部分を鮮明にしただけでした。看板やナンバープレートにはEnhanceのほうが安全です。家族や知人の顔が映る動画は、まずEnhanceで処理し、等倍で見比べてください。</p></details>
     <details><summary>写真の処理や動画編集もできますか。</summary><p>はい。MacではJPEG、PNG、HEICの写真をドラッグすると、数秒でアップスケールして修復できます。Montageモードでは、長い動画から見どころを集めた動画、短くまとめた動画、音楽の拍に合わせた動画を自動で作れます。すべてパソコン上で処理します。</p></details>
-    <details><summary>Crispはいくらですか。</summary><p>月額料金はありません。無料版には使用期限がありません。AI処理の書き出しは15秒までで、動画とGIFには小さなcrispvideo.appの透かしが入ります。Crisp Proは買い切りです。透かしと秒数制限がなくなり、一括処理と、MacではMaxが使えます。回数制のクレジット購入やクラウド利用料も不要です。</p></details>
+    <details><summary>Photo Maxで扱える写真の大きさは？</summary><p>Photo Maxは、メモリが32 GB未満のMacでは短辺1080ピクセルまで、32 GBでは1440ピクセルまで、64 GB以上では2160ピクセルまでの写真に対応します。それより大きい写真はEnhanceで処理します。</p></details>
+    <details><summary>Crispはいくらですか。</summary><p>月額料金はありません。無料版には使用期限がありません。AI処理の書き出しは15秒までで、動画とGIFには小さなcrispvideo.appの透かしが入ります。Crisp Proは買い切りです。透かしと秒数制限がなくなり、一括処理が使えます。Photo Maxが復活しました。Video Maxは、透かしが確実になるまで一時停止中です。Proのそのほかの機能は今日から使えます。回数制のクレジット購入やクラウド利用料も不要です。</p></details>
   </div>
   <!-- ja-box:begin --><aside class="pbox" data-landing-box><p class="pbox-name"><strong>Crisp Video</strong>は動画を修復し、ノイズ除去と4Kまでのアップスケールを行います。MacやPC上で、オフラインのまま処理します。</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-price-ends="2026-12-03T07:59:59Z" data-full-price="$29.00">$14.50</span> 買い切り</p><p class="pbox-change" data-crisp-offer-line>50%オフ、12月31日まで$14.50の買い切りです。</p><p class="pbox-cur">価格は米ドルです。購入画面では、お住まいの地域の通貨と税額が表示されます。</p><p class="pbox-actions"><a class="btn" data-track="ja-home-pbox-bottom" href="https://crispvideo.app/dl/crisp?src=ja-home-pbox-bottom&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Mac版を無料ダウンロード</a> <a class="btn btn-ghost" data-crisp-checkout data-track="ja-home-pbox-bottom-buy" href="https://crispvideo.app/buy/crisp?src=ja-home-pbox-bottom" rel="nofollow">Crisp Proを購入</a></p><p class="win-link">Windows 10/11（64ビット版）をお使いの方はこちら <a data-track="ja-home-pbox-bottom-windows" href="https://crispvideo.app/dl/crisp?src=ja-home-pbox-bottom-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2355-x64-setup.exe" rel="nofollow">Windows版Crisp 1.0.2355をダウンロード</a> <span class="win-gpu">AIによるアップスケールにはVulkan対応のGPUが必要です（2016年以降のPCの多くが対応しています）。それ以外のPCでは、AIを使わない標準のアップスケールになります。</span></p><p class="pbox-fine">無料版では、AIによるアップスケール、修復、カラールックの書き出しは15秒までです。それ以外は全編を書き出せます。動画とGIFには小さなcrispvideo.appの透かしが入ります。 · macOS 14.0以降 · Apple Silicon M1以降 · 30日以内なら理由を問わず返金します。</p></aside><script>(function(){var n=Date.now();document.querySelectorAll('[data-until]').forEach(function(e){if(Date.parse(e.getAttribute('data-until'))<=n)e.remove();});})();</script><!-- ja-box:end -->
 

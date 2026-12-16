@@ -75,8 +75,8 @@ PRICES = {
              "Sekunden; alles andere, etwa Umwandeln, Stummschalten, Komprimieren und Endlosschleife, läuft in voller Länge. Jeder kostenlose "
              "Videoexport trägt ein kleines &bdquo;crispvideo.app&ldquo;-Wasserzeichen."),
     "pro": ("{price_copy} Kein Abo. Pro entfernt das Wasserzeichen und die {cap}-Sekunden-Grenze und bietet die "
-            "Stapelverarbeitung. Max, unser stärkster Restore, ist pausiert, während wir ein unsichtbares Label "
-            "hinzufügen, das KI-restaurierte Dateien kennzeichnet. Alles andere in Pro funktioniert heute. "
+            "Stapelverarbeitung. Photo Max ist zurück. Video Max ist pausiert, bis sein Wasserzeichen zuverlässig ist. "
+            "Alles andere in Pro funktioniert heute. "
             "Eine Lizenz gilt für bis zu drei Computer gleichzeitig, Mac oder "
             "Windows. Alle Updates der Version 1.x sind enthalten, und Sie bekommen {refund_days} Tage lang Ihr Geld zurück, ohne Angabe "
             "von Gründen."),

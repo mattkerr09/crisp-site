@@ -42,36 +42,60 @@ MAX_HOLD_SENTENCES = (
     "Max vuelve con la próxima " "actualización.",
     "O Max volta na próxima " "atualização.",
     "Maxは次の" "アップデートで戻ります。",
-    "Max, our strongest restore, is paused while we add an invisible label that marks AI-restored files. "
+    "Max, our strongest restore, is paused while we " "add an invisible label that marks AI-restored files. "
     "Everything else in Pro works today.",
-    "Max is paused while we add its AI label.",
-    "Max, unser stärkster Restore, ist pausiert, während wir ein unsichtbares Label hinzufügen, "
+    "Max is paused while we " "add its AI label.",
+    "Max, unser stärkster Restore, ist pausiert, während " "wir ein unsichtbares Label hinzufügen, "
     "das KI-restaurierte Dateien kennzeichnet. Alles andere in Pro funktioniert heute.",
-    "Max ist pausiert, während wir sein KI-Label hinzufügen.",
-    "Max, nuestra restauración más potente, está en pausa mientras añadimos una etiqueta invisible "
+    "Max ist pausiert, während " "wir sein KI-Label hinzufügen.",
+    "Max, nuestra restauración más potente, está en pausa mientras " "añadimos una etiqueta invisible "
     "que marca los archivos restaurados con IA. Todo lo demás en Pro funciona hoy.",
-    "Max está en pausa mientras añadimos su etiqueta de IA.",
-    "O Max, nossa restauração mais forte, está em pausa enquanto adicionamos um rótulo invisível "
+    "Max está en pausa mientras " "añadimos su etiqueta de IA.",
+    "O Max, nossa restauração mais forte, está em pausa enquanto " "adicionamos um rótulo invisível "
     "que marca os arquivos restaurados com IA. Todo o resto do Pro funciona hoje.",
-    "O Max está em pausa enquanto adicionamos o rótulo de IA.",
-    "Max(最も強力な復元)は、AIで復元したファイルに印を付ける見えないラベルを追加するため、一時停止中です。"
+    "O Max está em pausa enquanto " "adicionamos o rótulo de IA.",
+    "Max(最も強力な復元)は、AIで復元したファイルに印を付ける見えないラベルを" "追加するため、一時停止中です。"
     "Proのそのほかの機能は今日から使えます。",
-    "Maxは、AIラベルを追加するため一時停止中です。",
+    "Maxは、AIラベルを" "追加するため一時停止中です。",
+    # Approved status copy, with and without the Pro sentence.
+    "Photo Max is back. Video Max is paused until its watermark is reliable." " Everything else in Pro works today.",
+    "Photo Max ist zurück. Video Max ist pausiert, bis sein Wasserzeichen zuverlässig ist." " Alles andere in Pro funktioniert heute.",
+    "Photo Max ha vuelto. Video Max está en pausa hasta que su marca de agua sea fiable." " Todo lo demás en Pro funciona hoy.",
+    "O Photo Max voltou. O Video Max está em pausa até que sua marca d'água seja confiável." " Todo o resto do Pro funciona hoje.",
+    "Photo Maxが復活しました。Video Maxは、透かしが確実になるまで一時停止中です。" "Proのほかの機能はすべて今も使えます。",
+    "Photo Max is back. Video Max is paused until its watermark is reliable.",
+    "Photo Max ist zurück. Video Max ist pausiert, bis sein Wasserzeichen zuverlässig ist.",
+    "Photo Max ha vuelto. Video Max está en pausa hasta que su marca de agua sea fiable.",
+    "O Photo Max voltou. O Video Max está em pausa até que sua marca d'água seja confiável.",
+    "Photo Maxが復活しました。Video Maxは、透かしが確実になるまで一時停止中です。",
 )
 MAX_HOLD = re.compile(b"|".join(
     re.escape(json.dumps(sentence, ensure_ascii=ascii_only)[1:-1].encode("utf-8"))
     for sentence in MAX_HOLD_SENTENCES for ascii_only in (False, True)
 ))
+PHOTO_MAX_SIZE_FAQ = json.dumps({
+    "@type": "Question",
+    "name": "How big a photo can Photo Max take?",
+    "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Photo Max works on photos up to 1080 pixels on the short side on Macs with less than 32 GB "
+                "of memory, 1440 at 32 GB, and 2160 at 64 GB or more. Bigger photos go through Enhance instead.",
+    },
+}).encode("utf-8")
 
 
-def schema(page):
-    out = []
+def schema(page, path):
+    blocks = []
     for block in SCHEMA.findall(page):
+        if path == "index.html" and b'"@type": "FAQPage"' in block:
+            block = block.replace(PHOTO_MAX_SIZE_FAQ + b", ", b"", 1)
         block = VERSION.sub(rb"\1VERSION\2", block)
         for pattern in PER_RELEASE:
             block = pattern.sub(rb"\1PER_RELEASE\2", block)
-        out.append(MAX_HOLD.sub(b"MAX_HOLD", block))
-    return out
+        blocks.append(MAX_HOLD.sub(b"MAX_HOLD", block))
+    return blocks
+
+
 BANNED = re.compile(
     r"%|\b(?:percent|save|saving|was|off|half|discount|regular\s+price|normally|hurry)\b"
     r"|\bonly\s+\d+\s+left\b|</?(?:s|del|strike)\b|line-through|:\s*:|\.\s*\.", re.I
@@ -151,7 +175,7 @@ def main():
         tag = f'/buy/bundle?src={src}"'.encode("utf-8")
         current, approved = (offer.mask(text).encode() for text in (source, base))
         assert links(current, tag)[0] == links(approved, tag)[0], f"{path}: link markup changed"
-        assert schema(current) == schema(approved), f"{path}: JSON-LD changed"
+        assert schema(current, path) == schema(approved, path), f"{path}: JSON-LD changed"
         if path == 'index.html':
             for key in ('hero-buy-btn','pricing-free','pricing-free-windows'):
                 assert current.count(f'data-track="{key}"'.encode()) == 1
