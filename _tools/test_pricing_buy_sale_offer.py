@@ -36,7 +36,7 @@ class PricingBuySaleOffer(unittest.TestCase):
         self.assertEqual([child.tag for child in children if isinstance(child, Node)], ["span"])
 
     def test_other_pages(self):
-        for path in ("download/index.html", "w/index.html", "404.html", "ja/pricing/index.html"):
+        for path in ("download/index.html", "w/index.html", "restored/index.html", "404.html", "ja/pricing/index.html"):
             with self.subTest(path=path):
                 page = (SITE / path).read_text(encoding="utf-8")
                 for _, label in ANCHOR.findall(page):

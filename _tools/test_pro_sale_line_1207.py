@@ -121,6 +121,7 @@ def main():
         page("pricing/index.html", ".pbox-price", ".pbox-amt[data-launch-price]", ".pbox-change"),
         page("download/index.html", ".pbox-price", ".pbox-amt[data-launch-price]", ".pbox-change"),
         page("w/index.html", ".pbox-price", ".pbox-amt[data-launch-price]", ".pbox-change"),
+        page("restored/index.html", ".pbox-price", ".pbox-amt[data-launch-price]", ".pbox-change"),
     ]
     payload = dict(pages=pages, track=match[1], cases=CASES, listPrice=llms_txt.money(llms_txt.facts()["price"]))
     result = subprocess.run([node, "-e", PROBE], input=json.dumps(payload), text=True, cwd=SITE)

@@ -298,6 +298,21 @@ def pages() -> dict[Path, str]:
             "That mark is on every free export from Crisp Video. Crisp restores, denoises and upscales old and low-res video up to 4K "
             "on your own Mac or Windows PC, offline: your videos never leave your computer. It is free to use, and Pro removes the mark.",
             "watermark", False),
+        # THE ADDRESS ON THE SHARE TAG (CEO, 2026-12-17): the last second of Crisp's "Share before/after" clip says
+        # "Restored with Crisp · crispvideo.app/restored" (crisp scripts/make_share_tag.py). This is that door, a page of its own so
+        # Plausible counts the visits a shared clip sends apart from direct traffic. Same box as /w (the price and the sale line from
+        # the offer master, Download tagged src=restored); noindex like the other doors, so it adds nothing to the sitemap.
+        SITE / "restored" / "index.html": page(
+            "restored", "Restored with Crisp: restore and upscale old video, offline",
+            "You saw a before-and-after made with Crisp. Crisp restores, denoises and upscales old video up to 4K on your own Mac or PC, offline. Free to use.",
+            "You saw a video restored with Crisp",
+            "The clip wipes from the original footage to the version Crisp restored. Crisp restores, denoises and upscales old and "
+            "low-res video up to 4K on your own Mac or Windows PC, offline: your videos never leave your computer. It is free to use, "
+            "and Pro removes the mark and the limit.",
+            "restored", False,
+            "  <h2>Your own before and after</h2>\n"
+            "  <p>Open an old home video, a VHS transfer or an early phone clip in Crisp, run Enhance, and use Compare to see the "
+            "original and the result side by side before you export. The restore runs on your computer.</p>\n"),
     }
     if founding_bundle or llms_txt.change_live(f):
         return result
@@ -430,7 +445,7 @@ def selftest() -> int:
         f = llms_txt.facts()
         assert llms_txt.windows(), "selftest needs the repo's published Windows manifest"
         rendered = pages()
-        for slug, src in (("download", "download-page"), ("pricing", "pricing-page"), ("w", "watermark")):
+        for slug, src in (("download", "download-page"), ("pricing", "pricing-page"), ("w", "watermark"), ("restored", "restored")):
             s = rendered[SITE / slug / "index.html"]
             assert s.index(WINDOWS_HEAD) < s.index('<link rel="stylesheet"')
             assert f'<link rel="canonical" href="{llms_txt.BASE}/{slug}/">' in s

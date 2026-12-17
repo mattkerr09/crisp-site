@@ -7,7 +7,7 @@ const site = path.resolve(__dirname, "..");
 const quiet = "scripts/quiet_playwright.mjs";
 const wrapper = [path.dirname(site), "/Users/matthewkerr/Projects/Outlier/crisp"]
   .map(root => path.join(root, quiet)).find(file => fs.existsSync(file));
-const names = ["", "pricing/", "download/", "w/", "vs/", "vs/aiarty-video-enhancer-alternative-mac/",
+const names = ["", "pricing/", "download/", "w/", "restored/", "vs/", "vs/aiarty-video-enhancer-alternative-mac/",
   "vs/videoproc-alternative-mac/", "ja/pricing/", "de/preise/", "thank-you/"];
 const origin = "https://crisp.invalid";
 const fixtures = JSON.parse(execFileSync("python3", ["-B", "-c", `

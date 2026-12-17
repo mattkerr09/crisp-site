@@ -72,7 +72,7 @@ class Offer(unittest.TestCase):
             self.assertEqual(offer.render_text(rival, when), rival)
 
     def test_transitions(self):
-        for rel in ('', 'pricing/', 'download/', 'w/', 'vs/', 'ja/pricing/'):
+        for rel in ('', 'pricing/', 'download/', 'w/', 'restored/', 'vs/', 'ja/pricing/'):
             source = (offer.SITE / rel / 'index.html').read_text()
             for a, b in itertools.product(INSTANTS, repeat=2):
                 with self.subTest(page=rel, start=a, end=b):
