@@ -164,17 +164,30 @@ window.plausible = window.plausible || function () { (window.plausible.q = windo
 /* send-mac-link:end */
 
 /* next-steps:begin */
-function crispNextProText() {
+function crispNextPrice() {
   var amount = document.querySelector('.pbox-amt[data-launch-price]');
-  var change = document.querySelector('.pbox-change');
-  if (!amount) {
-    amount = document.querySelector('.tier.pro .price [data-launch-price]');
-    change = document.querySelector('.tier.pro .price-change');
+  if (!amount) amount = document.querySelector('.tier.pro .price [data-launch-price]');
+  return amount ? amount.textContent.trim() : '';
+}
+
+function crispNextBuyLabel() {
+  var offers = document.querySelectorAll ? document.querySelectorAll('[data-sale-offer]') : [];
+  for (var i = 0; i < offers.length; i++) {
+    var words = (offers[i].textContent || '').replace(/\s+/g, ' ').replace(/^[\s,]+/, '').trim();
+    if (words && !offers[i].hidden) return 'Buy Crisp Pro, ' + words;
   }
-  var price = amount ? amount.textContent.trim() : '';
-  var note = change ? change.textContent.trim() : '';
-  return 'Want full-length exports with no mark? ' +
-    (price ? price + ' once. ' + (note ? note + ' ' : '') : 'Pro is paid once. ');
+  var note = document.querySelector('.pbox-change') || document.querySelector('.tier.pro .price-change');
+  var line = note && !note.hidden ? (note.textContent || '').replace(/\s+/g, ' ').replace(/\.$/, '').trim() : '';
+  if (line) return 'Buy Crisp Pro, ' + line;
+  var price = crispNextPrice();
+  return price ? 'Buy Crisp Pro, ' + price + ' once' : 'Buy Crisp Pro';
+}
+
+function crispNextPlace() {
+  var path = (typeof window !== 'undefined' && window.location && window.location.pathname) || '/';
+  if (path === '/' || path === '/index.html') return 'home';
+  var m = /^\/(download|pricing)\//.exec(path);
+  return m ? m[1] : 'page';
 }
 
 function crispNextSteps(a, win) {
@@ -189,7 +202,9 @@ function crispNextSteps(a, win) {
       '.crisp-next ol{margin:0;padding-left:1.25rem;color:var(--grey,#b4bbc6);}.crisp-next li{margin:.2rem 0;}' +
       '.crisp-next li span{color:var(--white,#f2f4f7);}' +
       '.crisp-next p.crisp-next-pro{margin:.55rem 0 0;font-size:inherit;color:var(--white,#f2f4f7);}' +
-      '.crisp-next-pro a{color:var(--ice,#a8e4ff);text-decoration:underline;}';
+      '.crisp-next-buy{display:inline-block;max-width:100%;margin-top:.55rem;padding:.8rem 1.45rem;border-radius:999px;box-sizing:border-box;' +
+      'background:#5ac8fa;color:#04121b;font-weight:600;font-size:1rem;line-height:1.3;text-align:center;text-decoration:none;}' +
+      '.crisp-next-buy:hover{background:#7ad6fd;text-decoration:none;}';
     document.head.appendChild(st);
   }
   var steps = win
@@ -218,14 +233,17 @@ function crispNextSteps(a, win) {
   if (checkout) {
     var pro = document.createElement('p');
     pro.className = 'crisp-next-pro';
-    pro.textContent = crispNextProText();
+    pro.textContent = 'Want full-length exports with no mark?';
     var buy = document.createElement('a');
-    var src = win ? 'src=cd-20261205-crisp-next-win' : 'src=cd-20261205-crisp-next';
+    var src = 'src=' + crispNextPlace() + '-after-download' + (win ? '-win' : '');
+    buy.className = 'crisp-next-buy';
     buy.href = new URL('/buy/crisp?' + src, checkout.href).href;
     buy.rel = 'nofollow';
-    buy.textContent = 'Unlock Pro';
-    pro.appendChild(buy);
+    buy.setAttribute('data-track', 'after-download-buy');
+    buy.setAttribute('data-crisp-checkout', '');
+    buy.textContent = crispNextBuyLabel();
     box.appendChild(pro);
+    box.appendChild(buy);
   }
   host.parentNode.insertBefore(box, host.nextSibling);
 }

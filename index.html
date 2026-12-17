@@ -1776,7 +1776,7 @@ var CRISP_BUY_VIA = "https://crispvideo.app/buy/crisp";
   vs.forEach(function (v) { io.observe(v); });
 })();</script>
 <script src="/assistant.js" defer></script>
-<script src="/track.js?v=bfde707a" defer></script>
+<script src="/track.js?v=4a21a9e5" defer></script>
 
 
 <script src="/notify.js" defer></script>
@@ -1797,8 +1797,8 @@ var CRISP_BUY_VIA = "https://crispvideo.app/buy/crisp";
       if(el.textContent!==text)el.textContent=text;
       el.hidden=el.hasAttribute("data-sale-bar")?!!i:!text;
     });
-    var next=document.querySelector(".crisp-next-pro");
-    if(next&&typeof crispNextProText==="function")next.firstChild.nodeValue=crispNextProText();
+    var next=document.querySelector(".crisp-next-buy");
+    if(next&&typeof crispNextBuyLabel==="function")next.textContent=crispNextBuyLabel();
     document.documentElement.classList.remove("crisp-stale");
     clearTimeout(timer);
     var edge=windows.find(function(w){return now<w[1]});

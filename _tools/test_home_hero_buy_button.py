@@ -116,6 +116,7 @@ class HomeHeroBuyButton(unittest.TestCase):
                     const card = page.locator('.tier.pro .price');
                     const note = page.locator('.tier.pro .price + [data-crisp-offer-line]:not([hidden])');
                     const confirmation = page.locator('.crisp-next-pro');
+                    const unlock = page.locator('.crisp-next-buy');
                     const check = async (price, copy, label) => {
                         assert.equal(await page.locator('.hero-buy-btn').innerText(), label);
                         assert.equal(await page.locator('.lede-price [data-launch-price]').innerText(), copy ? copy.slice(0,-1) + ', paid once.' : price + ' once.');
@@ -127,9 +128,8 @@ class HomeHeroBuyButton(unittest.TestCase):
                         }[price]);
                         assert.equal(await note.count(), copy ? 1 : 0);
                         if (copy) assert.equal(await note.innerText(), copy);
-                        assert.equal(await confirmation.textContent(),
-                            'Want full-length exports with no mark? ' + price + ' once. ' +
-                            (copy ? copy + ' ' : '') + 'Unlock Pro');
+                        assert.equal(await confirmation.textContent(), 'Want full-length exports with no mark?');
+                        assert.equal(await unlock.innerText(), 'Buy Crisp Pro, ' + (copy ? copy.slice(0, -1) : price + ' once'));
                     };
                     const advance = async time => {
                         await page.evaluate(t => { window.saleTime = t; }, time);
@@ -141,8 +141,8 @@ class HomeHeroBuyButton(unittest.TestCase):
                             win ? '[data-track="hero-windows"]' : '[data-track="hero"]'), win), win);
                         await check('$14.50', '50% off, $14.50 until December 31.',
                             'Buy Crisp Pro, 50% off, $14.50 until December 31');
-                        assert.equal(await confirmation.locator('a').getAttribute('href'),
-                            'https://crispvideo.app/buy/crisp?src=cd-20261205-crisp-next' + (win ? '-win' : ''));
+                        assert.equal(await unlock.getAttribute('href'),
+                            'https://crispvideo.app/buy/crisp?src=page-after-download' + (win ? '-win' : ''));
                     }
                     await page.locator('.kc-sale [aria-label="Hide the sale bar"]').click();
                     await advance(holiday.ends + 999);

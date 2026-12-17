@@ -72,7 +72,7 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
   <p>&#9670; <strong style="color:var(--text-mid)">Crisp</strong>はオフラインで動くAIアプリです。Macでは動画と写真のアップスケールと自動編集、Windowsでは動画のアップスケールと編集ができます。 <a href="https://crispvideo.app/ja/" aria-label="crispvideo.app, 日本語サイト">crispvideo.app</a> &middot; <a href="https://crispvideo.app/about/">運営会社について</a></p>
   <div class="kco" data-kco><ul class="kco-list"><li><a href="https://kerrandcompanyholdings.com/">Kerr &amp; Companyが制作</a></li></ul></div>
 </div></footer>
-<script src="/track.js?v=bfde707a" defer></script>
+<script src="/track.js?v=4a21a9e5" defer></script>
 <script data-crisp-offer>
 (function(){
   var windows=[[1796545004000,1798779600000],[1798779600000,1801458000000]], rows=[["$29.00の買い切りです。","50%オフ、12月31日まで$14.50の買い切りです。","33%オフ、1月31日まで$19.43の買い切りです。"],["Crisp、Check Engine SEO、Outlierの3本セットです。$79.00の買い切りです。","Crisp、Check Engine SEO、Outlierの3本セットです。$53.50の買い切りです。","Crisp、Check Engine SEO、Outlierの3本セットです。$71.69の買い切りです。"],["$29.00","$14.50","$19.43"],["","50%オフ、12月31日まで$14.50の買い切りです。","33%オフ、1月31日まで$19.43の買い切りです。"]], nodes=document.querySelectorAll("[data-launch-price],[data-bundle-price],[data-crisp-offer-line],[data-sale-offer],[data-sale-bar],[data-xsell-cents]");
@@ -89,8 +89,8 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
       if(el.textContent!==text)el.textContent=text;
       el.hidden=el.hasAttribute("data-sale-bar")?!!i:!text;
     });
-    var next=document.querySelector(".crisp-next-pro");
-    if(next&&typeof crispNextProText==="function")next.firstChild.nodeValue=crispNextProText();
+    var next=document.querySelector(".crisp-next-buy");
+    if(next&&typeof crispNextBuyLabel==="function")next.textContent=crispNextBuyLabel();
     document.documentElement.classList.remove("crisp-stale");
     clearTimeout(timer);
     var edge=windows.find(function(w){return now<w[1]});

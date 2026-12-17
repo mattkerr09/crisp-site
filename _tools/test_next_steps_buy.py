@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the Pro line in the download next-steps box without a browser."""
+"""Check the Buy button in the download next-steps box without a browser."""
 import json
 from pathlib import Path
 import re
@@ -35,14 +35,16 @@ class Element {
   }
 }
 
-function checkLine(prices, win, expectedPrice) {
+function checkLine(prices, win, offers, path, expectedLabel, expectedSrc) {
   let box;
   const checkout = 'https://crispvideo.app/buy/crisp';
+  global.window = {location: {pathname: path}};
   global.document = {
     documentElement: {lang: 'en', classList: {contains: () => false}},
     head: new Element('head'),
     getElementById: () => null,
     createElement: tag => new Element(tag),
+    querySelectorAll: selector => selector === '[data-sale-offer]' ? offers : [],
     querySelector(selector) {
       if (selector === 'a[href*="//crispvideo.app/buy/crisp"]') {
         return {href: checkout + '?src=page-buy#checkout'};
@@ -51,25 +53,39 @@ function checkLine(prices, win, expectedPrice) {
     },
   };
   crispNextSteps({parentNode: {insertBefore: node => { box = node; }}}, win);
-  assert.deepEqual(box.children.map(child => child.tag), ['strong', 'ol', 'p']);
+  assert.deepEqual(box.children.map(child => child.tag), ['strong', 'ol', 'p', 'a']);
   assert.equal(box.children[1].children.length, 3);
   const pro = box.children[2];
   assert.equal(pro.className, 'crisp-next-pro');
-  assert.equal(pro.textContent, 'Want full-length exports with no mark? ' + expectedPrice + ' Unlock Pro');
-  assert.equal(pro.children.length, 1);
-  const [buy] = pro.children;
-  assert.equal(buy.tag, 'a');
-  assert.equal(buy.textContent, 'Unlock Pro');
-  assert.equal(buy.href, checkout + '?src=cd-20261205-crisp-next' + (win ? '-win' : ''));
+  assert.equal(pro.textContent, 'Want full-length exports with no mark?');
+  const buy = box.children[3];
+  assert.equal(buy.className, 'crisp-next-buy');
+  assert.equal(buy.textContent, expectedLabel);
+  assert.equal(buy.href, checkout + '?src=' + expectedSrc);
   assert.equal(buy.rel, 'nofollow');
+  assert.equal(buy['data-track'], 'after-download-buy');
+  assert.equal(buy['data-crisp-checkout'], '');
 }
 
-const note = 'Through January 31. Then $29.';
-checkLine({'.pbox-amt[data-launch-price]': '$19', '.pbox-change': note}, false, '$19 once. ' + note);
-checkLine({'.tier.pro .price [data-launch-price]': '$19', '.tier.pro .price-change': note}, false, '$19 once. ' + note);
-checkLine({'.pbox-amt[data-launch-price]': shownPrice}, true, shownPrice + ' once.');
-checkLine({'.tier.pro .price [data-launch-price]': shownPrice}, false, shownPrice + ' once.');
-checkLine({}, true, 'Pro is paid once.');
+const saleWords = ', 50% off, $14.50 until December 31';
+const sale = [{textContent: saleWords, hidden: false}];
+const none = [{textContent: '', hidden: true}, {textContent: '', hidden: true}];
+checkLine({}, false, sale, '/', 'Buy Crisp Pro' + saleWords, 'home-after-download');
+checkLine({}, true, sale, '/download/', 'Buy Crisp Pro' + saleWords, 'download-after-download-win');
+checkLine({}, false, sale, '/pricing/', 'Buy Crisp Pro' + saleWords, 'pricing-after-download');
+checkLine({}, false, sale, '/vs/topaz-alternative-mac/', 'Buy Crisp Pro' + saleWords, 'page-after-download');
+checkLine({}, false, [{textContent: ', 33% off, $19.43 until January 31', hidden: true}].concat(sale), '/',
+  'Buy Crisp Pro' + saleWords, 'home-after-download');
+const note = '50% off, $14.50 until December 31.';
+checkLine({'.pbox-amt[data-launch-price]': '$14.50', '.pbox-change': note}, false, [], '/download/',
+  'Buy Crisp Pro, 50% off, $14.50 until December 31', 'download-after-download');
+checkLine({'.tier.pro .price-change': note}, false, none, '/',
+  'Buy Crisp Pro, 50% off, $14.50 until December 31', 'home-after-download');
+checkLine({'.pbox-amt[data-launch-price]': shownPrice}, false, none, '/download/',
+  'Buy Crisp Pro, ' + shownPrice + ' once', 'download-after-download');
+checkLine({'.tier.pro .price [data-launch-price]': shownPrice}, true, [], '/pricing/',
+  'Buy Crisp Pro, ' + shownPrice + ' once', 'pricing-after-download-win');
+checkLine({}, true, [], '/', 'Buy Crisp Pro', 'home-after-download-win');
 """
 
 
@@ -80,9 +96,9 @@ def main():
     assert match, "missing next-steps block"
     block = match.group(1)
     for expected in (
-        "crisp-next-pro", "src=cd-20261205-crisp-next", "src=cd-20261205-crisp-next-win",
-        "crispvideo.app/buy/crisp", "Unlock Pro",
-        ".pbox-amt[data-launch-price]", ".pbox-change", "Pro is paid once.",
+        "crisp-next-pro", "crisp-next-buy", "-after-download", "after-download-buy",
+        "crispvideo.app/buy/crisp", "Buy Crisp Pro", "[data-sale-offer]",
+        ".pbox-amt[data-launch-price]", ".pbox-change",
     ):
         assert expected in block, f"missing {expected} in next-steps block"
     assert not re.search(r"\$\s*\d", source), "price written in track.js"
@@ -107,7 +123,7 @@ def main():
     if node:
         probe = f"const shownPrice = {json.dumps(shown)};\n" + FAKE_DOCUMENT
         subprocess.run([node, "-"], input=block + probe, text=True, check=True)
-        print("Next-steps Buy link checks passed")
+        print("Next-steps Buy button checks passed")
     else:
         print("node missing, static checks only")
 

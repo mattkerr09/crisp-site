@@ -48,7 +48,7 @@ for (const {path, script, nodes, amountIndex, noteIndex, checkout, amountSelecto
     const state = require('./sale-bar.js').state(Date.parse(time), 'crisp');
     const expectedPrice = state ? state.price : listPrice;
     const where = path + ' at ' + time;
-    const elements = nodes.map(([textContent,bar])=>({textContent,hasAttribute:k=>k==='data-sale-bar'&&bar}));
+    const elements = nodes.map(([textContent,bar,saleOffer])=>({textContent,saleOffer,hasAttribute:k=>k==='data-sale-bar'&&bar}));
     let box;
     const download = {parentNode: {insertBefore: el => { box = el; }}};
     const document = {
@@ -56,7 +56,7 @@ for (const {path, script, nodes, amountIndex, noteIndex, checkout, amountSelecto
       head: new Element('head'),
       getElementById: () => null,
       createElement: tag => new Element(tag),
-      querySelectorAll: () => elements,
+      querySelectorAll: selector => selector === '[data-sale-offer]' ? elements.filter(el => el.saleOffer) : elements,
       querySelector(selector) {
         if (selector === amountSelector) return elements[amountIndex];
         if (selector === noteSelector) return elements[noteIndex];
@@ -73,8 +73,20 @@ for (const {path, script, nodes, amountIndex, noteIndex, checkout, amountSelecto
     assert.equal(elements[noteIndex].hidden, !expected, where);
     vm.runInContext(track + '\ncrispNextSteps(download, false)', context, {timeout: 1000});
     const pro = box.children.find(el => el.className === 'crisp-next-pro');
-    assert.equal(pro.textContent, 'Want full-length exports with no mark? ' + expectedPrice +
-      ' once. ' + (expected ? expected + ' ' : '') + 'Unlock Pro', where);
+    assert.equal(pro.textContent, 'Want full-length exports with no mark?', where);
+    const buy = box.children.find(el => el.className === 'crisp-next-buy');
+    const words = elements.filter(el => el.saleOffer && !el.hidden && el.textContent.trim());
+    const note = elements[noteIndex];
+    if (expected) {
+      const said = words.length ? words[0].textContent.replace(/\s+/g, ' ').replace(/^[\s,]+/, '').trim()
+        : note.textContent.replace(/\s+/g, ' ').replace(/\.$/, '').trim();
+      assert.equal(buy.textContent, 'Buy Crisp Pro, ' + said, where);
+      assert(buy.textContent.includes(expectedPrice) && /^Buy Crisp Pro, \d+% off, /.test(buy.textContent), where + ': ' + buy.textContent);
+    } else {
+      assert.equal(words.length, 0, where + ': sale words outside a sale');
+      assert.equal(buy.textContent, 'Buy Crisp Pro, ' + expectedPrice + ' once', where);
+    }
+    assert(/^https:\/\/crispvideo\.app\/buy\/crisp\?src=(?:home|pricing|download|page)-after-download$/.test(buy.href), where + ': ' + buy.href);
   }
 }
 """
@@ -86,7 +98,7 @@ def page(path, price_selector, amount_selector, note_selector):
     assert any(offer.render_html(source, t) == source for t in offer.TIMES), f'{path}: stale static price or note'
     script, = re.findall(r'<script data-crisp-offer>(.*?)</script>', source, re.S)
     markers = list(offer.MARK.finditer(source))
-    nodes = [(m[4], m[3] == "sale-bar") for m in markers]
+    nodes = [(m[4], m[3] == "sale-bar", m[3] == "sale-offer") for m in markers]
     note_index, = (i for i, m in enumerate(markers) if m[3] == "crisp-offer-line")
     amount_index = note_index - 1
     for instant, expected in CASES.items():

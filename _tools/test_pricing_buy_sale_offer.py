@@ -82,16 +82,15 @@ class PricingBuySaleOffer(unittest.TestCase):
                     const links = () => page.locator('a').evaluateAll(nodes => nodes.map(a => a.href));
                     const original = await links();
                     await page.evaluate(() => crispNextSteps(document.querySelector('[data-track="pricing-page"]'), false));
-                    const unlock = 'https://crispvideo.app/buy/crisp?src=cd-20261205-crisp-next';
+                    const unlock = 'https://crispvideo.app/buy/crisp?src=pricing-after-download';
                     async function check(amount, label, note, total) {
                         assert.equal(await page.locator('.lede [data-launch-price]').innerText(), note ? note.slice(0,-1) + ', paid once.' : amount + ' once.');
                         assert.equal(await page.locator('.pbox-price').innerText(), amount + ' once');
                         assert.equal(await buy.innerText(), 'Buy Crisp Pro' + label);
                         assert.deepEqual(await page.locator('.pbox-change:not([hidden])').allInnerTexts(), note ? [note] : []);
                         assert.equal(await bundle.locator('[data-bundle-price]').innerText(), total);
-                        assert.equal(await page.locator('.crisp-next-pro').innerText(),
-                            'Want full-length exports with no mark? ' + amount + ' once. ' +
-                            (note ? note + ' ' : '') + 'Unlock Pro');
+                        assert.equal(await page.locator('.crisp-next-pro').innerText(), 'Want full-length exports with no mark?');
+                        assert.equal(await page.locator('.crisp-next-buy').innerText(), 'Buy Crisp Pro' + (label || ', ' + amount + ' once'));
                         assert.deepEqual((await links()).sort(), [...original, unlock].sort());
                         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
                     }

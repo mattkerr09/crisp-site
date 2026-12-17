@@ -132,7 +132,7 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
 <script src="/tools/video-checker/checker.js" defer></script>
 <script src="/tools/fit-video-to-size/size-budget.js" defer></script>
 <script src="/tools/fit-video-to-size/fit.js" defer></script>
-<script src="/track.js?v=bfde707a" defer></script>
+<script src="/track.js?v=4a21a9e5" defer></script>
 <script data-crisp-offer>
 (function(){
   var windows=[[1796545004000,1798779600000],[1798779600000,1801458000000]], rows=[["$29","$14.50","$19.43"],["","50% off, $14.50 until December 31.","33% off, $19.43 until January 31."],["$29","$14.50","$19.43"],["","50% off, $14.50 until December 31.","33% off, $19.43 until January 31."]], nodes=document.querySelectorAll("[data-launch-price],[data-bundle-price],[data-crisp-offer-line],[data-sale-offer],[data-sale-bar],[data-xsell-cents]");
@@ -149,8 +149,8 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
       if(el.textContent!==text)el.textContent=text;
       el.hidden=el.hasAttribute("data-sale-bar")?!!i:!text;
     });
-    var next=document.querySelector(".crisp-next-pro");
-    if(next&&typeof crispNextProText==="function")next.firstChild.nodeValue=crispNextProText();
+    var next=document.querySelector(".crisp-next-buy");
+    if(next&&typeof crispNextBuyLabel==="function")next.textContent=crispNextBuyLabel();
     document.documentElement.classList.remove("crisp-stale");
     clearTimeout(timer);
     var edge=windows.find(function(w){return now<w[1]});

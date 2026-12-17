@@ -258,8 +258,8 @@ INLINE = '''<script data-crisp-offer>
       if(el.textContent!==text)el.textContent=text;
       el.hidden=el.hasAttribute("data-sale-bar")?!!i:!text;
     });
-    var next=document.querySelector(".crisp-next-pro");
-    if(next&&typeof crispNextProText==="function")next.firstChild.nodeValue=crispNextProText();
+    var next=document.querySelector(".crisp-next-buy");
+    if(next&&typeof crispNextBuyLabel==="function")next.textContent=crispNextBuyLabel();
     document.documentElement.classList.remove("crisp-stale");
     clearTimeout(timer);
     var edge=windows.find(function(w){return now<w[1]});
