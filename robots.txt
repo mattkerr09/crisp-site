@@ -17,6 +17,13 @@ Disallow: /_tools/
 Disallow: /.githooks/
 Disallow: /README.md
 
+# Buy and download links are redirects to the checkout and the installer, one URL per button
+# and page (the ?src= tag). They are not pages: a generic crawler that fetches them reads
+# hundreds of non-page URLs for nothing. The named search and AI groups below are unchanged,
+# so an agent that follows the Buy link for a person still can.
+Disallow: /buy/
+Disallow: /dl/
+
 # NOT listed: /thank-you/. It carries a noindex, and a page Google is forbidden to fetch
 # is a page whose noindex Google can never read.
 
