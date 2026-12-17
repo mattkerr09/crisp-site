@@ -27,7 +27,6 @@ Idempotent: a re-run replaces the boxes it wrote (data-pbox) with freshly genera
 """
 from __future__ import annotations
 
-import html
 import re
 import sys
 from decimal import Decimal
@@ -57,23 +56,6 @@ WINDOWS_FIRST_PAGES = (
 OLD_END_CTA = re.compile(
     r'  <p><a class="btn" href="(?:https://crispvideo\.app)?/#download">Download Crisp for Mac</a>[^\n]*?</p>\n')
 BOX = re.compile(r'<aside class="pbox" data-pbox="(top|end)">.*?</aside>\n?', re.S)
-# The two hand-written Windows buyer pages also carry one in-body Download link of their own. Its installer URL was typed, so
-# the 1.0.2355 release left it a version behind the boxes (CEO, 2026-12-17). It is now read from the Windows manifest through
-# llms_txt.dl_win_url, the same way the boxes are, so every Windows release (scripts/windows_release.py runs this tool) moves it.
-BODY_WINDOWS_PAGES = ("vs/topaz-alternative-windows", "how-to/restore-vhs-tapes-with-ai-windows")
-BODY_WINDOWS_LINK = re.compile(r'(<a href=")[^"]*(" data-track="windows-download" rel="nofollow">)')
-
-
-def body_windows_link(p: Path, s: str) -> str:
-    rel = p.parent.relative_to(SITE).as_posix()
-    if rel not in BODY_WINDOWS_PAGES:
-        return s
-    url = llms_txt.dl_win_url(rel.replace("/", "-") + "-windows")
-    if not url:
-        return s
-    return BODY_WINDOWS_LINK.sub(lambda m: m.group(1) + html.escape(url, quote=True) + m.group(2), s)
-
-
 def arms() -> set[str]:
     if not ARMS_FILE.is_file():
         raise SystemExit("product_box: ~/ops/search/ARMS.md is missing — refusing to guess which pages are experiment arms")
@@ -171,7 +153,6 @@ def apply(p: Path) -> bool:
     if "data-pbox=" in s:
         # regenerate IN PLACE — a re-run must not move a box or leave its indent behind
         s = BOX.sub(lambda m: box(m.group(1), page_of(p)), s)
-        s = body_windows_link(p, s)
     else:
         if wants_top(p):
             m = re.search(r'<div class="quick">.*?</div>\n', s, re.S)
@@ -192,6 +173,8 @@ def apply(p: Path) -> bool:
                 at -= len("</div>")          # inside the content column (.wrap), not after it
             assert at > 0, f"{p}: nowhere to place the end box"
             s = s[:at] + "  " + box("end", page_of(p)) + s[at:]
+    # Every Windows installer link and label on the page, typed or generated, is the one the manifest says is live.
+    s = llms_txt.current_windows(s)
     f = llms_txt.facts()
     if not llms_txt.founding_live(f) and not llms_txt.change_live(f):
         s = offer.render_html(s, sale_clock.now())
@@ -211,8 +194,8 @@ def missing(p: Path) -> list[str]:
     for b in BOX.finditer(s):
         if b.group(0).rstrip("\n") != box(b.group(1), page_of(p)).rstrip("\n"):
             out.append(f"stale {b.group(1)} box")
-    if body_windows_link(p, s) != s:
-        out.append("stale Windows link")
+    if llms_txt.current_windows(s) != s:
+        out.append("stale Windows installer link")
     return out
 
 

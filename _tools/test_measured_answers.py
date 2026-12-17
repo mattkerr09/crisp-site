@@ -227,7 +227,11 @@ def without_update_dates(source):
         lambda m: re.sub(r"(last updated )" + DATE_TEXT, r"\1DATE", m[0]), source)
 
 
-def reviewed_december_edits(test, name, approved):
+PHOTO_MAX_OLD = "Max is paused while we add its AI label."
+PHOTO_MAX_NEW = "Photo Max is back. Video Max is paused until its watermark is reliable."
+
+
+def reviewed_december_edits(test, name, approved, source=None):
     # Only the changed lines of the four merged Max hold edits (635f493d,
     # e8e111f9, 8562cb34, b79c7089). Keep all other bytes from the old review.
     before = "c4d40ff358baee94ec3e1d5e6befee6f1bf0001c"
@@ -241,10 +245,20 @@ def reviewed_december_edits(test, name, approved):
         test.assertEqual(approved.count(original), 1, f"{name}: expected one Max edit at line {i + 1}")
         approved = approved.replace(original, "".join(new[k:end]), 1)
 
-    # Windows release 9c730cb9. Pin both the destination and visible version in each box.
+    # The Photo Max wording (a7f4b7f7, 2026-12-16) replaced one sentence on the pages that name Max. That commit did not
+    # re-pin this review and left test_head_terms_1 red on how-to/upscale-a-photo-mac. It is one exact sentence, so it is
+    # re-pinned as one exact sentence (a line diff would also have to carry the price lines it shares), and only where the
+    # page under test already says it.
+    if source is not None and PHOTO_MAX_NEW in source:
+        approved = approved.replace(PHOTO_MAX_OLD, PHOTO_MAX_NEW)
+
+    # Every Windows release rewrites the installer link and the visible version in each box. The reviewed page holds 1.0.2193;
+    # the current version is read from the Windows manifest, the way the generators read it. (Typed per release it went stale
+    # at 1.0.2332 and this test failed on every Windows release after it, 2026-12-17.)
+    version = llms_txt.windows()["version"]
     for original, replacement in (
-        ("Crisp-1.0.2193-x64-setup.exe", "Crisp-1.0.2332-x64-setup.exe"),
-        ("Download Crisp 1.0.2193 for Windows", "Download Crisp 1.0.2332 for Windows"),
+        ("Crisp-1.0.2193-x64-setup.exe", f"Crisp-{version}-x64-setup.exe"),
+        ("Download Crisp 1.0.2193 for Windows", f"Download Crisp {version} for Windows"),
     ):
         test.assertEqual(approved.count(original), 2, f"{name}: expected two copies of {original}")
         approved = approved.replace(original, replacement)
@@ -274,7 +288,7 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls
             approved = approved.replace(f'{old} once.', f'{new} once.')
             approved = approved.replace(f'one-time purchase for Mac at {old}.', f'one-time purchase for Mac at {new}.')
     if current_urls:
-        approved = reviewed_december_edits(test, name, approved)
+        approved = reviewed_december_edits(test, name, approved, source)
         approved = approved.replace('"https://crispvideo.app/og.png?v=20261102"',
                                     '"https://crispvideo.app/og.png?v=20261206"')
         for route in (BUY, DOWNLOAD):
@@ -282,6 +296,11 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls
     # Allow the shared sale bar only in the exact form the generator writes.
     if "sale-bar.js" in source:
         approved = sitewide_chrome.add_sale_bar(approved)
+    # The shared track.js tag carries a content stamp (73dda044, 2026-12-16) that moves whenever track.js does; the reviewed
+    # copy holds the unstamped tag, so it takes the stamp the generators write now (only when the page under test carries it:
+    # test_reviewed_pages_survive_sale_end builds its source from the reviewed copy, unstamped).
+    if sitewide_chrome.TRACK and sitewide_chrome.TRACK in source:
+        approved = sitewide_chrome.TRACK_RE.sub(lambda m: sitewide_chrome.TRACK, approved)
     test.assertEqual(without_update_dates(offer.mask(approved)), without_update_dates(offer.mask(source)),
                      f"{name}: copy differs from reviewed page")
     return approved

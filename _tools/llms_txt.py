@@ -552,6 +552,24 @@ def dl_win_url(src: str) -> str:
     return f"{DL_BASE}?src={src}&to={w['url']}" if w else ""
 
 
+#: Every place a page names a Windows installer: its GitHub URL and the "Download Crisp N for Windows" label.
+WIN_INSTALLER_URL = re.compile(
+    r"https://github\.com/mattkerr09/crisp-site/releases/download/v1/Crisp-[0-9]+(?:\.[0-9]+)+-x64-setup\.exe")
+WIN_LABEL = re.compile(r"(Download Crisp )[0-9]+(?:\.[0-9]+)+( for Windows)")
+
+
+def current_windows(s: str) -> str:
+    """s with every Windows installer URL and "Download Crisp N for Windows" label set to what updater-windows.json says is
+    live. A page that types its own installer link is stranded by the next Windows release (the 1.0.2355 and 1.0.2332 links
+    on three hand-written pages, 2026-12-17); product_box.py runs this on every English page, so no link stays typed. The Mac
+    link names Crisp.dmg, which every Mac release replaces in place, so it needs no version. Unchanged without a manifest."""
+    w = windows()
+    if not w:
+        return s
+    s = WIN_INSTALLER_URL.sub(w["url"], s)
+    return WIN_LABEL.sub(lambda m: m.group(1) + w["version"] + m.group(2), s)
+
+
 def windows_line(src: str) -> str:
     """The Windows download, through the hub's counting route like the Mac's (src = this place + "-windows"). Empty until a
     Windows release exists. Claims are only what the release run proved: the version, the requirement, the signer. ONE definition
