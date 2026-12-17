@@ -66,13 +66,24 @@ function setup() {
     window.addEventListener('click', e => state.cancel('earlier window bubble', e));
 }
 
+// A plain launch first, as every other browser test does. --single-process is Chromium's unsupported mode: on a real Mac it
+// died at start or at close with EXC_BREAKPOINT and put a crash box on the screen (chrome-headless-shell, 2026-12-17 06:46Z).
+// It is kept only as the fallback for a runner whose Mach service restrictions stop a plain launch from starting at all.
+let launchArgs = [];
+async function launchChromium() {
+    try {
+        return await chromium.launch({args: launchArgs});
+    } catch (plain) {
+        if (process.platform !== 'darwin' || launchArgs.length) throw plain;
+        launchArgs = ['--single-process', '--no-zygote'];
+        return await chromium.launch({args: launchArgs});
+    }
+}
+
 async function openFixture(platform, path, options = {}) {
     let browser;
     try {
-        browser = await chromium.launch({
-            // Keep Chromium inside the macOS runner's Mach service restrictions.
-            args: process.platform === 'darwin' ? ['--single-process', '--no-zygote'] : [],
-        });
+        browser = await launchChromium();
     } catch (error) {
         throw new Error('Muted Chromium is required for the cancelled click check: ' + error.message);
     }
@@ -335,6 +346,13 @@ console.log('Mac and Windows at 390 px: home and about passed; planted capture g
 
 
 class CancelledClicks(unittest.TestCase):
+    def test_a_mac_never_starts_in_single_process_mode_unless_a_plain_launch_failed(self):
+        self.assertEqual(SCRIPT.count("'--single-process'"), 1, "one place may pass the unsupported single-process flag")
+        flag = SCRIPT.index("'--single-process'")
+        self.assertIn("let launchArgs = [];", SCRIPT[:flag], "the first launch must carry no flags")
+        self.assertIn("} catch (plain) {", SCRIPT[:flag], "single-process may only follow a failed plain launch")
+        self.assertNotIn("args: process.platform", SCRIPT, "no launch may pick single-process by platform")
+
     def test_real_pages_and_capture_control(self):
         result = subprocess.run(
             ["node", "--input-type=module", "-e", SCRIPT], cwd=SITE,
