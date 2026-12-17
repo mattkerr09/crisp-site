@@ -318,6 +318,38 @@ def fix_social(source: str, reference: str) -> str:
     return source[:anchor.end()] + "\n" + "\n".join(lines) + source[anchor.end():]
 
 
+FONT_PRELOADS = ("dmsans-latin.woff2", "bricolage-700.woff2")
+FONT_PRELOAD_TAG = '<link rel="preload" href="/fonts/{}" as="font" type="font/woff2" crossorigin>'
+FONT_PRELOAD_ANY = re.compile(r'<link rel="preload" href="/fonts/[^"]+" as="font" type="font/woff2" crossorigin>')
+
+
+def add_font_preloads(source: str) -> str:
+    """Every page that uses the site stylesheet asks for the two web fonts its text uses before the stylesheet is parsed.
+
+    Without it the text first paints in the fallback font and reflows when DM Sans and Bricolage Grotesque
+    arrive: 0.149 layout shift on /pricing/ at 375px, 0.032 on /download/ (measured 17 Dec; with the fonts
+    blocked the shift is 0.000, with these two preloads it is 0.000 at 375px and 1280px on /download/,
+    /pricing/, a /vs/ page and a /best/ page). The stylesheet asks for Bricolage at weight 600, which is the
+    bricolage-700 file; a page that already preloads bricolage-500 for its own markup keeps it.
+    """
+    if "/style.css" not in source and not FONT_PRELOAD_ANY.search(source):
+        return source
+    missing = [name for name in FONT_PRELOADS if FONT_PRELOAD_TAG.format(name) not in source]
+    if not missing:
+        return source
+    tags = "".join(FONT_PRELOAD_TAG.format(name) for name in missing)
+    existing = list(FONT_PRELOAD_ANY.finditer(source))
+    if existing:
+        at = existing[-1].end()
+    else:
+        at = source.find('<link rel="stylesheet"')
+        if at == -1:
+            at = source.find("</head>")
+        if at == -1:
+            return source
+    return source[:at] + tags + source[at:]
+
+
 def fix_page(rel: str, source: str, reference: str) -> str:
     lang = page_lang(source)
     masked, held = mask(source)
@@ -337,6 +369,7 @@ def fix_page(rel: str, source: str, reference: str) -> str:
     if rel in SOCIAL_PAGES:
         updated = fix_social(updated, reference)
     updated = fix_og_url(updated)
+    updated = add_font_preloads(updated)
     return updated
 
 
