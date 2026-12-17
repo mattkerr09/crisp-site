@@ -101,7 +101,7 @@ class TopazOwnerFactsTests(unittest.TestCase):
         self.assertIn(DOCS, Links(self.section).hrefs)
 
     def test_owner_table(self):
-        table = re.search(r'<div class="cmp-wrap"><table>(.*?)</table>', self.section, re.S)[1]
+        table = re.search(r'<div class="cmp-wrap"><table[^>]*>(.*?)</table>', self.section, re.S)[1]
         rows = re.findall(r"<tr>(.*?)</tr>", re.search(r"<tbody>(.*?)</tbody>", table, re.S)[1], re.S)
         self.assertEqual(len(rows), 5)
         self.assertIn("What Topaz says", table)

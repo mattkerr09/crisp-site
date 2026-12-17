@@ -180,30 +180,9 @@ def macos_speed_section(os_line: str) -> str:
 
 
 def alternates(slug: str) -> str:
-    """Link only to doors owned by a strings module and present on disk."""
-    if slug not in ("download", "pricing"):
-        return ""
-    import importlib
-
-    english = f"/{slug}/"
-    translations = []
-    for path in sorted(Path(__file__).parent.glob("strings_*.py")):
-        lang = path.stem.removeprefix("strings_").replace("_", "-")
-        # Use the chrome's ownership rule before loading a language module.
-        if sitewide_chrome.language(SITE / lang / "index.html") != lang:
-            continue
-        # the module this loop found, loaded from where it was found (lang_pages.load_words resolves beside lang_pages.__file__,
-        # which gate_lang's selftest points at a temporary folder; that made the German selftest fail on 10 Nov)
-        words = importlib.import_module(path.stem)
-        route = dict(words.ROUTES).get(english)
-        if route and (SITE / route.lstrip("/") / "index.html").is_file():
-            translations.append((getattr(words, "HREFLANG", lang), route))
-    # Preserve the established German-only output, including its line order.
-    routes = (translations + [("en", english)] if len(translations) == 1
-              else [("en", english)] + translations)
-    routes.append(("x-default", english))
-    return "".join(f'<link rel="alternate" hreflang="{lang}" href="{llms_txt.BASE}{route}">\n'
-                   for lang, route in routes)
+    """The door pages (/download/ and /pricing/) are noindex, so they carry no hreflang: an alternate may only name an indexable,
+    final, self-canonical page (RULES 112, 17 Dec 2026)."""
+    return ""
 
 
 def page(slug: str, title: str, desc: str, h1: str, lede: str, src: str, buy_first: bool, extra: str = "",
@@ -270,6 +249,7 @@ def pages() -> dict[Path, str]:
                           f'<span class="win-only">{llms_txt.WIN_REQ}. {llms_txt.WIN_AI}.</span>')
         if speed:
             speed = f'<div class="mac-only">\n{speed}</div>\n'
+    import site_score_fixes
     result = {
         SITE / "pricing" / "index.html": page(
             "pricing", "Crisp pricing: free to use, Pro with one payment",
@@ -315,8 +295,8 @@ def pages() -> dict[Path, str]:
             "original and the result side by side before you export. The restore runs on your computer.</p>\n"),
     }
     if founding_bundle or llms_txt.change_live(f):
-        return result
-    return {p: offer.render_html(s, sale_clock.now()) for p, s in result.items()}
+        return {p: site_score_fixes.finish(p, s) for p, s in result.items()}
+    return {p: site_score_fixes.finish(p, offer.render_html(s, sale_clock.now())) for p, s in result.items()}
 
 
 def windows_line(src: str) -> str:
@@ -415,7 +395,9 @@ def home(s: str) -> str:
     s = WIN_HERO.sub(lambda _m: "<!-- windows-hero:begin -->" + llms_txt.windows_hero_button("home-hero-win") + "<!-- windows-hero:end -->", s, count=1)
     s = WIN_STEP.sub(lambda _m: "<!-- windows-step:begin -->" + windows_line("home-download-section") + "<!-- windows-step:end -->", s, count=1)
     s = WIN_FINE.sub(lambda _m: "<!-- windows-fine:begin -->" + llms_txt.windows_hero_fine(cap, "home-hero-win") + "<!-- windows-fine:end -->", s, count=1)
-    return s if llms_txt.founding_live(f) or llms_txt.change_live(f) else offer.render_html(s, sale_clock.now())
+    import site_score_fixes
+    s = s if llms_txt.founding_live(f) or llms_txt.change_live(f) else offer.render_html(s, sale_clock.now())
+    return site_score_fixes.finish(SITE / "index.html", s)
 
 
 def page404(s: str) -> str:
@@ -516,6 +498,8 @@ def _run(args) -> int:
         want[p404] = offer.render_html(want[p404], sale_clock.now())
     ph = SITE / "index.html"
     want[ph] = home(ph.read_text())
+    import site_score_fixes
+    want = {p: site_score_fixes.finish(p, s) for p, s in want.items()}
     stale = [str(p.relative_to(SITE)) for p, s in want.items() if not p.is_file() or p.read_text() != s]
     if check:
         print(f"landing pages: {'stale ' + ', '.join(stale) if stale else 'current'}")

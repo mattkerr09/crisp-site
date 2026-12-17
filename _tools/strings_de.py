@@ -169,7 +169,7 @@ def gate_cases(generator, origin, lastmod, win_version, en_desc, crisp, bundle):
         ("wrong canonical", "de/index.html", 'rel="canonical" href="' + ORIGIN + '/de/"', 'rel="canonical" href="' + ORIGIN + '/"', "canonical must", True),
         ("German hreflang", "de/index.html", 'hreflang="de"', 'hreflang="fr"', "hreflang", True),
         ("English hreflang", "index.html", 'hreflang="en"', 'hreflang="fr"', "hreflang", True),
-        ("default hreflang", "de/preise/index.html", 'hreflang="x-default"', 'hreflang="fr"', "hreflang", True),
+        ("default hreflang", "de/index.html", 'hreflang="x-default"', 'hreflang="fr"', "hreflang", True),
         ("missing stylesheet", "de/download/index.html", '<link rel="stylesheet" href="/style.css">', '', "generated German page is stale", True),
         ("changed stylesheet", "de/download/index.html", 'href="/style.css"', 'href="/other.css"', "generated German page is stale", True),
         ("changed Plausible", "de/index.html", 'src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"', 'src="/wrong.js"', "script src must preserve", True),

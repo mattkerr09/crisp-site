@@ -275,8 +275,11 @@ class LanguageGate:
                 if target_source != generated[self.generator.SITE / target_path]:
                     fail(target_path, f"generated {self.words.LANGUAGE_NAME} page is stale: copy, prices, versions, codes or links differ")
             else:
-                expected = self.generator.refresh_boxes(target_source, target_path, self.generator.llms_txt.facts())
-                if expected != target_source:
+                # RULES 112: the on-page rules (one main, named tables, links that say where they are) apply to both sides.
+                import site_score_fixes
+                expected = site_score_fixes.finish(self.generator.SITE / target_path,
+                                                   self.generator.refresh_boxes(target_source, target_path, self.generator.llms_txt.facts()))
+                if expected != site_score_fixes.finish(self.generator.SITE / target_path, target_source):
                     fail(target_path, f"generated {self.words.LANGUAGE_NAME} box is stale: prices, versions, codes or links differ")
                 # The writer owns the boxes, while the person owns the surrounding
                 # scaffold. Compare that scaffold separately, including its facts.
@@ -1012,7 +1015,8 @@ class LanguageGate:
                     fixture_alternates = '\n'.join(
                         f'<link rel="alternate" hreflang="{language}" href="{ORIGIN + route}">'
                         for language, route in ((code, routes[english]), ("en", english), ("x-default", english)))
-                    source = source.replace('</head>', fixture_alternates + '\n</head>', 1)
+                    if english not in ("/download/", "/pricing/"):
+                        source = source.replace('</head>', fixture_alternates + '\n</head>', 1)
                     path.write_text(source, encoding="utf-8")
             (root / "sitemap.xml").write_text(rebase((self.ROOT / "sitemap.xml").read_text()), encoding="utf-8")
             # The master renders prices in the page's own language, so the temporary locale joins its table.
@@ -1024,7 +1028,7 @@ class LanguageGate:
                     assert generator.write() == 0
                     assert generator.write(check=True) == 0
                 source = (root / gate.download_file).read_text(encoding="utf-8")
-                assert f'lang="{code}"' in source and f'hreflang="{code}"' in source
+                assert f'lang="{code}"' in source and "hreflang=" not in source
                 assert f'{ORIGIN}/{code}/get-test/' in source
                 assert words.APP_LANGUAGE in source and words.CONTACT in source
                 assert words.money(master_amounts(generator)[0]) in source

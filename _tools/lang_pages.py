@@ -63,7 +63,9 @@ def load_words(lang: str):
 
 
 def alternate_routes(english: str, words) -> tuple[tuple[str, str], ...]:
-    """Available translations, plus the locale currently being generated."""
+    """Available translations, plus the locale currently being generated. The noindex door pages have none (RULES 112)."""
+    if english in ("/download/", "/pricing/"):
+        return ()
     locales = {}
     site = Path(__file__).resolve().parent.parent
     for path in sorted(Path(__file__).parent.glob("strings_*.py")):
@@ -328,12 +330,14 @@ class LanguagePages:
             source = re.sub(r'("softwareVersion":\s*")[^"]+(")',
                             lambda m: m.group(1) + f["version"] + m.group(2), source)
             want[self.SITE / name] = source
-        if llms_txt.founding_live(f) or llms_txt.change_live(f):
-            return want
-        return {path: offer.render_html(source, sale_clock.now(), self.lang) for path, source in want.items()}
+        import site_score_fixes
+        if not (llms_txt.founding_live(f) or llms_txt.change_live(f)):
+            want = {path: offer.render_html(source, sale_clock.now(), self.lang) for path, source in want.items()}
+        return {path: site_score_fixes.finish(path, source) for path, source in want.items()}
 
     def write(self, check: bool = False, home_only: bool = False) -> int:
-        want = self.pages()
+        import site_score_fixes
+        want = {p: site_score_fixes.finish(p, source) for p, source in self.pages().items()}
         if home_only:
             home = self.SITE / self.folder / "index.html"
             want = {home: want[home]}

@@ -13,7 +13,7 @@ import sale_clock
 SITE = Path(__file__).resolve().parents[1]
 HREF = "https://crispvideo.app/buy/crisp?src=home-hero-btn"
 OLD_LINK = (
-    '<a href="https://crispvideo.app/buy/crisp?src=home-hero" '
+    '<a aria-label="Buy Pro, main section" href="https://crispvideo.app/buy/crisp?src=home-hero" '
     'data-track="hero-buy" rel="nofollow">Buy Pro</a>'
 )
 ANCHOR = re.compile(r"<a\b([^>]*)>(.*?)</a>", re.S)

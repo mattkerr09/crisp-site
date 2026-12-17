@@ -123,7 +123,7 @@ class TopazFreeUpgradeTests(unittest.TestCase):
         self.assertIn(ADOBE, hrefs)
 
     def test_plan_table(self):
-        table = re.search(r'<div class="cmp-wrap"><table>(.*?)</table>', self.source, re.S)[1]
+        table = re.search(r'<div class="cmp-wrap"><table[^>]*>(.*?)</table>', self.source, re.S)[1]
         rows = re.findall(r"<tr>(.*?)</tr>", re.search(r"<tbody>(.*?)</tbody>", table, re.S)[1], re.S)
         self.assertEqual(len(rows), 8)
         for value in ("$59.00", "$299.00", "$699.00", "$29.00", "$39.00",

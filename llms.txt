@@ -66,11 +66,11 @@ Crisp Pro sale: 50% off, $14.50 until December 31 at midnight Eastern, with code
 - [Why does a tool say my progressive video is interlaced?](https://crispvideo.app/learn/why-progressive-video-gets-called-interlaced/): Compare a progressive file flag with what a field detector saw on a PAL clip and software-made credit rolls.
 - [What does crisp video mean?](https://crispvideo.app/learn/what-does-crisp-video-mean/): Crisp video means clearly defined, sharp footage.
 - [Is there a Crisp Video APK for Android?](https://crispvideo.app/learn/is-there-a-crisp-video-apk-for-android/): Crisp Video runs on a Mac or a Windows PC; there is no Android or iPhone version.
-- [What is a PNG file?](https://crispvideo.app/learn/what-is-png/): PNG stands for Portable Network Graphics.
+- [What is a PNG file? The lossless image format explained](https://crispvideo.app/learn/what-is-png/): PNG stands for Portable Network Graphics.
 - [What is a JPEG (JPG) file?](https://crispvideo.app/learn/what-is-jpeg/): JPEG is named for the Joint Photographic Experts Group.
-- [What is a HEIC file?](https://crispvideo.app/learn/what-is-heic/): A HEIC file is a HEIF image with HEVC encoding.
+- [What is a HEIC file? The iPhone photo format explained](https://crispvideo.app/learn/what-is-heic/): A HEIC file is a HEIF image with HEVC encoding.
 - [What is frame rate (fps)?](https://crispvideo.app/learn/what-is-frame-rate/): Frame rate is how many frames per second a video holds, written fps.
-- [What is HDR10+?](https://crispvideo.app/learn/what-is-hdr10-plus/): HDR10+ is HDR10 with dynamic metadata for brightness, contrast and color, according to the HDR10+ organization.
+- [What is HDR10+? Dynamic HDR metadata explained](https://crispvideo.app/learn/what-is-hdr10-plus/): HDR10+ is HDR10 with dynamic metadata for brightness, contrast and color, according to the HDR10+ organization.
 - [What is HEVC (H.265) video?](https://crispvideo.app/learn/what-is-hevc-h265/): HEVC (High Efficiency Video Coding) and H.265 are two names for one standard.
 - [What is lossy vs lossless compression?](https://crispvideo.app/learn/lossy-vs-lossless-compression/): Lossless compression can be undone exactly.
 - [How can I spot smearing after an AI upscale?](https://crispvideo.app/learn/archive-upscale-blind-sample-selection/): Two blind-reviewed archival cuts show why we checked for smearing before choosing an upscaling sample.
@@ -111,9 +111,9 @@ Crisp Pro sale: 50% off, $14.50 until December 31 at midnight Eastern, with code
 - [Upscale old YouTube videos up to 4K on a Mac (2026)](https://crispvideo.app/for/youtubers/): Upscale old YouTube videos up to 4K on a Mac, offline: why 4K uploads survive YouTube's encoder better, whether re-uploading is worth it, and when it is not.
 
 ## Legal
-- [Terms of Use](https://crispvideo.app/legal/terms/): The terms governing your use of Crisp, including licence, warranties, and limitation of liability.
-- [Privacy Policy](https://crispvideo.app/legal/privacy/): Crisp processes your photos and videos entirely on your Mac or PC.
-- [Refund Policy](https://crispvideo.app/legal/refunds/): 30-day refunds, no reason needed.
+- [Terms of Use | Crisp Video for Mac and Windows](https://crispvideo.app/legal/terms/): The terms governing your use of Crisp, including licence, warranties, and limitation of liability.
+- [Privacy Policy | Crisp Video for Mac and Windows](https://crispvideo.app/legal/privacy/): Crisp processes your photos and videos entirely on your Mac or PC.
+- [Refund Policy | Crisp Video: 30-day refund](https://crispvideo.app/legal/refunds/): 30-day refunds, no reason needed.
 
 ## Company
 - [About Crisp, made by Matthew Kerr in Grand Rapids](https://crispvideo.app/about/): Made by Matthew Kerr in Grand Rapids, Michigan: offline video restore and upscale.

@@ -95,7 +95,8 @@ def box(where: str, page: str = "") -> str:
     else:
         lead = f'<a class="btn" data-track="pbox-{where}" href="{llms_txt.dl_url(src)}" rel="nofollow">Download free for Mac</a> '
         second = llms_txt.windows_line(src)
-    return (f'<aside class="pbox" data-pbox="{where}">'
+    import site_score_fixes
+    return site_score_fixes.label_box(f'<aside class="pbox" data-pbox="{where}">'
             f'<p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p>'
             f'<p class="pbox-price">{price_span} once{split}</p>'
             f'{change}{found}'
@@ -113,7 +114,7 @@ def box(where: str, page: str = "") -> str:
             f'<p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p>'
             f'<p class="pbox-fine">Free to use: {llms_txt.free_tier(f["cap"], "&ldquo;", "&rdquo;")} · Mac: {f["os"]}{llms_txt.speed_note(f["os"])} · '
             f'{f["chip"]} · {f["refund_days"]}-day refund, no reason needed.</p>'
-            f'</aside>\n')
+            f'</aside>\n', where)
 
 
 def page_of(p: Path) -> str:

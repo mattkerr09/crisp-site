@@ -18,6 +18,7 @@ from end_sale import Rewrite, Sale
 import llms_txt
 import offer
 import sale_clock
+import site_score_fixes
 import sitewide_chrome
 from sale_test_facts import sale_engine
 import schema_matches_page as schema
@@ -301,6 +302,10 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls
     # test_reviewed_pages_survive_sale_end builds its source from the reviewed copy, unstamped).
     if sitewide_chrome.TRACK and sitewide_chrome.TRACK in source:
         approved = sitewide_chrome.TRACK_RE.sub(lambda m: sitewide_chrome.TRACK, approved)
+    # The on-page rules (RULES 112: one <main>, named tables, links that say where they are) are written by site_score_fixes into every
+    # page; the reviewed copy takes them too, so the comparison is still about the copy.
+    approved = site_score_fixes.finish(site_score_fixes.SITE / name, approved)
+    source = site_score_fixes.finish(site_score_fixes.SITE / name, source)
     test.assertEqual(without_update_dates(offer.mask(approved)), without_update_dates(offer.mask(source)),
                      f"{name}: copy differs from reviewed page")
     return approved
