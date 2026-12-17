@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2355",
-  "notes": "Every place Crisp asks you to unlock Pro now shows the holiday price: 50% off, $14.50 until December 31. The Buy button in the unlock window, the export limit sheet, the watermark prompt, the finished-export line, the compare panel and the corner pill all carry that price, and checkout applies the discount for you. From January 1 they read 33% off, $19.43 until January 31, and after that the plain $29. If you already have Pro you will not see any of it.",
-  "pub_date": "2026-12-16T18:57:56Z",
+  "version": "1.0.2371",
+  "notes": "A finished restore now has a Share before & after button on its row in the Jobs list. It makes a vertical 9:16 clip for Reels, TikTok and Shorts, 10 to 15 seconds long: your original, then a wipe across to the restored footage, with a small \"Restored with Crisp\" tag in the last second. Options lets you choose the vertical clip or the square one for group chats, and Crisp Pro can turn the tag off. The clip is made on your computer. Black-and-white footage, and anything restored with Flicker turned on, now keeps its full range of black and white. Before this, those clips came out a little flat, with the darkest areas lifted and the brightest dimmed. The Flicker fix also no longer shifts colors.",
+  "pub_date": "2026-12-17T05:55:55Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUl6bVQ5KzQ1NWYwbmZkNjcvZC9oRWs3WWxqTWU1RlN5WGhHTmgybFNheEhzTWIrNlB1T3pqT2dSb21qUUpGcWl0ZG9YRlpwaVpBSDNpQUZVdFVWMWcwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NDQ3NDc2CWZpbGU6Q3Jpc3AtMS4wLjIzNTUteDY0LXNldHVwLmV4ZQpXRzBIUlFSeFl5MGVVSlNIRDdlN3ZXSFQ2aGZGOWt5L0VTTjZxNGM0RWZ1dThLUHdSRW1nTEJIandQc3Y4bG9lN25udmJjRnk2Zi8xcDNNVHJIVHlDQT09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2355-x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUNMM1pYaVpPMjFERmZTR25LdWZkOCtLbFJQRkprQ2ZDV1duK2lnN1BOYS9uYnkzWU1rZXc0N1VXTy9sOTcydjFtQmdBWEsyRW4vR3ZpcGNoY1pQYXdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NDg2OTU1CWZpbGU6Q3Jpc3AtMS4wLjIzNzEteDY0LXNldHVwLmV4ZQptUFdUNzlqZW5xR09qSHlGMFlrRmhSVG5GUUxqaW95NDVrenRoVG5tbi9kU3ltZWpod0xVRm8yREJzOHhzSm8vQ0Njb0JUZzRtMEZkeTEyL2gyNGFEQT09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2371-x64-setup.exe"
     }
   }
 }
