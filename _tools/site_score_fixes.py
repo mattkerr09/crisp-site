@@ -141,7 +141,7 @@ def where_from(href: str, lang: str) -> str | None:
     key = None
     if "pbox-top" in src or src.endswith("-top") or re.search(r"pbox-1(?:-|$)", src):
         key = "top"
-    elif "pbox-end" in src or src.endswith("-end") or re.search(r"pbox-2(?:-|$)", src):
+    elif "pbox-end" in src or "pbox-bottom" in src or src.endswith(("-end", "-bottom")) or re.search(r"pbox-2(?:-|$)", src):
         key = "end"
     elif src.endswith("-cta"):
         key = "cta"
@@ -158,17 +158,24 @@ def internal(href: str) -> bool:
     return href.startswith("/") or urlparse(html.unescape(href)).netloc in ("crispvideo.app", "www.crispvideo.app")
 
 
-SITE_NAMES = {"": "main site", "de": "German site", "es": "Spanish site", "ja": "Japanese site", "pt-br": "Portuguese site"}
+SITE_NAMES = {
+    "en": {"": "main site", "de": "German site", "es": "Spanish site", "ja": "Japanese site", "pt-br": "Portuguese site"},
+    "es": {"": "sitio principal", "de": "sitio en alemán", "es": "sitio en español", "ja": "sitio en japonés", "pt-br": "sitio en portugués"},
+    "pt-br": {"": "site principal", "de": "site em alemão", "es": "site em espanhol", "ja": "site em japonês", "pt-br": "site em português"},
+    "de": {"": "Hauptseite", "de": "deutsche Seite", "es": "spanische Seite", "ja": "japanische Seite", "pt-br": "portugiesische Seite"},
+    "ja": {"": "メインサイト", "de": "ドイツ語サイト", "es": "スペイン語サイト", "ja": "日本語サイト", "pt-br": "ポルトガル語サイト"},
+}
 
 
-def destination(href: str) -> str:
+def destination(href: str, lang: str = "en") -> str:
     parts = urlparse(html.unescape(href))
     if parts.scheme in ("http", "https") and parts.netloc not in ("crispvideo.app", "www.crispvideo.app"):
         return parts.netloc.removeprefix("www.")
-    first = parts.path.strip("/").split("/")[0]
-    if parts.path.strip("/") in ("", "de", "es", "ja", "pt-br"):
-        return SITE_NAMES[parts.path.strip("/")]
-    return parts.path.strip("/") or "main site"
+    names = SITE_NAMES.get(lang) or SITE_NAMES["en"]
+    key = parts.path.strip("/")
+    if key in ("", "de", "es", "ja", "pt-br"):
+        return names[key]
+    return key or names[""]
 
 
 def label_links(masked: str, lang: str) -> str:
@@ -194,7 +201,7 @@ def label_links(masked: str, lang: str) -> str:
         place = where_from(href, lang) if internal(href) else None
         if place is None and href == first_href[name.lower()]:
             continue
-        wanted.append((match, href, name, place or destination(href), place is None))
+        wanted.append((match, href, name, place or destination(href, lang), place is None))
     by_text: dict[str, set[str]] = {}
     for _, href, name, place, _ in wanted:
         by_text.setdefault(f"{name}, {place}".lower(), set()).add(href)
