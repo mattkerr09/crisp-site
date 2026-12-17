@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2371",
-  "notes": "A finished restore now has a Share before & after button on its row in the Jobs list. It makes a vertical 9:16 clip for Reels, TikTok and Shorts, 10 to 15 seconds long: your original, then a wipe across to the restored footage, with a small \"Restored with Crisp\" tag in the last second. Options lets you choose the vertical clip or the square one for group chats, and Crisp Pro can turn the tag off. The clip is made on your computer. Black-and-white footage, and anything restored with Flicker turned on, now keeps its full range of black and white. Before this, those clips came out a little flat, with the darkest areas lifted and the brightest dimmed. The Flicker fix also no longer shifts colors.",
-  "pub_date": "2026-12-17T05:18:13Z",
+  "version": "1.0.2378",
+  "notes": "Crisp now quotes the same price as crispvideo.app in every message it shows. During the holiday sale that is 50% off, $14.50 until December 31, then 33% off, $19.43 until January 31, and $29 once after that. The price follows the date on your computer, so it is right offline too. A very short piece exported with Flicker turned on no longer comes out darker.",
+  "pub_date": "2026-12-17T18:18:40Z",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUg2L05HS0Y3N0FzaEVvRjRTaldxVzl4UGIwYzd2YkFwWXNLK0owaXhjc0lYNjlVM200QlpOQ1VPYkhKMmdWTmpvQzBuL1Z3bXJreDlXT3JuamVSQmdJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NDg0NDIzCWZpbGU6Q3Jpc3AuYXBwLnRhci5negp2dTAwb3p6N0NsTE5LMkd0c2JOU1F4U2M5MVJ4dlJ2bTJOL2c2YnprZXdNYjA5SVZuVVFEenVqd0xRRUdqZm5neTFCbkZWY3pKU1JQK1I1L1hERVREZz09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2371.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUN3V25FdmhaZDYycFJoRE4zYU9wMVltTUlwMExVdGhtTlZxTXl3VGRCUDc0cmZIcjhDVHYxbjIzWTBCdnVwazVzRXJlcXJHNHZVeXkyd2x2TjdDYVFFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NTMxNDAxCWZpbGU6Q3Jpc3AuYXBwLnRhci5negpIcHArTWtBMjJUSlI0eEs3bHBORVp5QkJRS091Y0luYkNMZ1FsUzRCYlpvdjdXbFp3UjRxaFBMQmdxSnFMYXpXVjdxQUlyeS9QcHYrNXBNbWpWUTNBZz09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2378.app.tar.gz"
     }
   }
 }
