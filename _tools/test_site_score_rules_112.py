@@ -85,7 +85,12 @@ def test_no_two_links_share_a_name_and_lead_to_different_places():
 
 def test_the_paired_buy_and_download_links_say_where_they_are():
     page = masked(SITE / "how-to/compress-video-on-mac/index.html")
-    labels = re.findall(r'<a aria-label="([^"]+)"[^>]*href="https://crispvideo.app/(?:dl|buy)/crisp\?src=[^"]*pbox-(top|end)', page)
+    labels = []
+    for tag in re.findall(r'<a\b[^>]*>', page):
+        href = re.search(r'href="https://crispvideo.app/(?:dl|buy)/crisp\?src=[^"]*pbox-(top|end)', tag)
+        label = re.search(r'aria-label="([^"]+)"', tag)
+        if href and label:
+            labels.append((label[1], href[1]))
     assert {where for _, where in labels} == {"top", "end"}
     assert any(text.startswith("Buy Pro, ") for text, _ in labels) and any(text.startswith("Download free for Mac, ") for text, _ in labels)
 

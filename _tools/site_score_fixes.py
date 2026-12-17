@@ -212,9 +212,12 @@ def label_links(masked: str, lang: str) -> str:
             place = (parts.netloc.removeprefix("www.") if parts.netloc else "crispvideo.app") + parts.path.rstrip("/")
             place = place.removesuffix("/index.html") + (f"#{parts.fragment}" if parts.fragment else "")
         text = f"{name}, {place}"
-        out.append(masked[last:match.start()] + f'<a aria-label="{attr(text)}"' + masked[match.start() + 2:match.end()])
+        out.append(masked[last:match.start()] + '<a' + match.group(1) + f' aria-label="{attr(text)}"' + masked[match.start() + 2 + len(match.group(1)):match.end()])
         last = match.end()
     return "".join(out) + masked[last:] if out else masked
+
+
+LABEL_FIRST = re.compile(r'<a aria-label="([^"]*)"([^<>]*)>')
 
 
 PBOX_BLOCK = re.compile(r'<aside class="pbox" data-pbox="(top|end)">.*?</aside>', re.S)
@@ -227,7 +230,7 @@ def label_box(box_html: str, where: str, lang: str = "en") -> str:
     def one(match: re.Match) -> str:
         if re.search(r"\baria-label=", match.group(1)) or not re.search(r"\bhref=", match.group(1)):
             return match.group(0)
-        return f'<a aria-label="{attr(text_of(match.group(2)) + ", " + place)}"{match.group(1)}>{match.group(2)}</a>'
+        return f'<a{match.group(1)} aria-label="{attr(text_of(match.group(2)) + ", " + place)}">{match.group(2)}</a>'
 
     return ANCHOR.sub(one, box_html)
 
@@ -320,6 +323,7 @@ def fix_page(rel: str, source: str, reference: str) -> str:
     masked, held = mask(source)
     masked = add_main(masked)
     masked = name_tables(masked)
+    masked = LABEL_FIRST.sub(r'<a\2 aria-label="\1">', masked)
     masked = label_boxes(masked, lang)
     masked = label_links(masked, lang)
     masked = fix_forms(masked)
