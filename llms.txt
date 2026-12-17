@@ -33,6 +33,7 @@ Crisp Pro sale: 50% off, $14.50 until December 31 at midnight Eastern, with code
 
 ## Comparisons
 - [Crisp compared with other Mac video tools](https://crispvideo.app/vs/): every comparison, with sources and dates
+- [Crisp review | Enhance vs a plain resize on my Mac](https://crispvideo.app/review/): I make Crisp and tested Enhance against a plain resize on archival film and a degraded phone demo.
 - [Topaz Video AI alternative for Mac (2026): offline, one-time](https://crispvideo.app/vs/topaz-alternative-mac/): The best Topaz alternative for Mac: AI upscaling and restore that runs 100% on-device, no subscription, with an editor built in.
 - [Switch from Topaz Video AI to Crisp: pricing](https://crispvideo.app/vs/switch-from-topaz-video-ai-to-crisp/): Topaz went subscription-only in October 2025; Topaz Video costs $299/yr.
 - [UniFab alternative for Mac (2026): native, with a timeline](https://crispvideo.app/vs/unifab-alternative-mac/): UniFab All-In-One: US$219.99 now (US$319.99 standard), 19 tools, 5 computers.

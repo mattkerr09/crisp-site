@@ -693,6 +693,7 @@ def build() -> str:
         "",
         "## Comparisons",
         link("/vs/", "every comparison, with sources and dates"),
+        link("/review/"),
         *[link(r) for r in COMPARISONS],
         *[link(r) for r in BEST],
         "",

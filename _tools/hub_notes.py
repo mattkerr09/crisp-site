@@ -19,6 +19,7 @@ from pathlib import Path
 
 HUB = Path(__file__).resolve().parent.parent / "how-to" / "index.html"
 LEARN_HUB = HUB.parent.parent / "learn" / "index.html"
+VS_HUB = HUB.parent.parent / "vs" / "index.html"
 EXHIBITS_START = "  <!-- learn-exhibits:begin -->\n"
 EXHIBITS_END = "  <!-- learn-exhibits:end -->"
 
@@ -123,6 +124,20 @@ def rewrite_learn(html):
     return before + start + "".join(entries) + end + after
 
 
+def rewrite_vs(html):
+    from llms_txt import BASE, page_meta
+
+    if not (VS_HUB.parent.parent / "review/index.html").is_file():
+        return html  # Earlier site snapshots have no review to link to.
+    title, _ = page_meta("/review/")
+    url = BASE + "/review/"
+    anchor = '  <h2>Side-by-side video tests</h2>\n  <ul class="hub-list">\n'
+    if html.count(anchor) != 1:
+        raise ValueError("Missing side-by-side list in comparison hub")
+    html = re.sub(r'    <li><a href="' + re.escape(url) + r'">[^<]*</a></li>\n', '', html)
+    return html.replace(anchor, anchor + f'    <li><a href="{url}">{escape(title)}</a></li>\n')
+
+
 def main():
     from _writer_args import flags
 
@@ -135,12 +150,18 @@ def main():
         return 2
     learn = LEARN_HUB.read_text(encoding="utf-8")
     new_learn = rewrite_learn(learn)
+    vs = VS_HUB.read_text(encoding="utf-8")
+    new_vs = rewrite_vs(vs)
     if check:
         if new != html:
             print(f"how-to hub: {len(added)} entries are missing their note")
         if new_learn != learn:
             print("learn hub: exhibit entries are stale")
-        return int(new != html or new_learn != learn)
+        if new_vs != vs:
+            print("comparison hub: review entry is stale")
+        return int(new != html or new_learn != learn or new_vs != vs)
+    if new_vs != vs:
+        VS_HUB.write_text(new_vs, encoding="utf-8")
     if new != html:
         HUB.write_text(new, encoding="utf-8")
         print(f"how-to hub: added {len(added)} notes")
