@@ -18,9 +18,10 @@ Disallow: /.githooks/
 Disallow: /README.md
 
 # Buy and download links are redirects to the checkout and the installer, one URL per button
-# and page (the ?src= tag). They are not pages: a generic crawler that fetches them reads
-# hundreds of non-page URLs for nothing. The named search and AI groups below are unchanged,
-# so an agent that follows the Buy link for a person still can.
+# and page (the ?src= tag). They are not pages: a crawler that fetches them reads hundreds
+# of non-page URLs for nothing. The search and training groups below carry the same two lines
+# (a named group replaces this one, so it must repeat them). ChatGPT-User and Claude-User do
+# not: they act for a person, and an agent that follows the Buy link for a buyer still can.
 Disallow: /buy/
 Disallow: /dl/
 
@@ -32,30 +33,40 @@ Allow: /
 Disallow: /_tools/
 Disallow: /.githooks/
 Disallow: /README.md
+Disallow: /buy/
+Disallow: /dl/
 
 User-agent: Bingbot
 Allow: /
 Disallow: /_tools/
 Disallow: /.githooks/
 Disallow: /README.md
+Disallow: /buy/
+Disallow: /dl/
 
 User-agent: Applebot
 Allow: /
 Disallow: /_tools/
 Disallow: /.githooks/
 Disallow: /README.md
+Disallow: /buy/
+Disallow: /dl/
 
 User-agent: GPTBot
 Allow: /
 Disallow: /_tools/
 Disallow: /.githooks/
 Disallow: /README.md
+Disallow: /buy/
+Disallow: /dl/
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /_tools/
 Disallow: /.githooks/
 Disallow: /README.md
+Disallow: /buy/
+Disallow: /dl/
 
 User-agent: ChatGPT-User
 Allow: /
@@ -68,12 +79,16 @@ Allow: /
 Disallow: /_tools/
 Disallow: /.githooks/
 Disallow: /README.md
+Disallow: /buy/
+Disallow: /dl/
 
 User-agent: Claude-SearchBot
 Allow: /
 Disallow: /_tools/
 Disallow: /.githooks/
 Disallow: /README.md
+Disallow: /buy/
+Disallow: /dl/
 
 User-agent: Claude-User
 Allow: /
@@ -86,5 +101,7 @@ Allow: /
 Disallow: /_tools/
 Disallow: /.githooks/
 Disallow: /README.md
+Disallow: /buy/
+Disallow: /dl/
 
 Sitemap: https://crispvideo.app/sitemap.xml
