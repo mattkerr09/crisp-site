@@ -1,7 +1,7 @@
 {
   "version": "1.0.2383",
-  "notes": "When a free export stops at the 15-second limit, the unlock window now shows the sale price and one Buy button, with nothing else beside it. If you already bought, the key box is still there and opens ready to paste.",
-  "pub_date": "2026-12-18T06:40:44Z",
+  "notes": "When a free export stops at the 15-second limit, the unlock window now shows the holiday offer and one Buy button, with nothing else beside it. If you already bought, the key box is still there and opens ready to paste.",
+  "pub_date": "2026-12-18T06:47:53Z",
   "platforms": {
     "darwin-aarch64": {
       "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUQrUU91OG13NkNxalNKNkVtZmJGRk5NNG9PQTB2N1N1ZmJmZTNZWWp5SVVPNnYwTHdwdno1S3BrVVBnYUZyVVVGZ1o0RDl1anF4SmgrV0lYOEN5c0E0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NTc1ODMwCWZpbGU6Q3Jpc3AuYXBwLnRhci5negpuQlJCTHJ6OTdsbHdnVm1sZ29nR2l5Q2xBdzIzTGFyVHBXK3VSOTVQa3lFMyt3K241SWNPdml6Njl1eHpOY2VlU2hsSVRTdWU0KzRrWTNlZWo5OFJEdz09Cg==",
