@@ -45,7 +45,7 @@ TITLES = {
 DESCRIPTIONS = {
     "free-vs-pro/index.html": (
         "Crisp restores and upscales video offline on Mac and Windows. Free, with no account or time limit. One payment, no subscription.",
-        "Free or Pro in Crisp: what the free version does, what Pro adds, and how the one payment works. Offline on Mac and Windows, no account.",
+        "Free forever on your computer: edit, preview and export. Enhanced videos stop at 15 seconds and carry a small mark. Pro, paid once, removes both. No subscription.",
     ),
 }
 

@@ -145,7 +145,7 @@ class FreeUpscalerAnswer(unittest.TestCase):
     def test_comparison_links_prices_and_free_terms(self):
         check_comparison(self.source, 'Free video upscalers for Mac compared')
         shown = schema_matches_page.text_of(self.source)
-        for phrase in ("Crisp's free version works offline", "no account or time limit", "full editor and preview",
+        for phrase in ("Crisp's free version works offline", "Enhanced videos stop at 15 seconds and carry a small mark", "full editor and preview",
                        "AI exports for upscale, restore and colour stop at 15 seconds per export",
                        'video and GIF exports carry a small "crispvideo.app" mark',
                        "All other exports run at full length", "Upscaling a whole tape needs Pro",

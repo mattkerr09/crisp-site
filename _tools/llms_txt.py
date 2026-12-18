@@ -195,7 +195,7 @@ def free_pro_lists(cap: int) -> tuple[tuple[str, tuple[str, ...]], ...]:
     """The same terms on the home, pricing and Free vs Pro pages, and in llms.txt."""
     return (
         ("Free", (
-            "The whole app on Mac and Windows, offline, with no account and no time limit.",
+            "Free forever on your computer: edit, preview and export, offline on Mac and Windows, with no account.",
             "The full editor and preview.",
             f"Every export at full length, except enhanced videos (upscaled, restored or coloured), which stop at {cap} seconds.",
             'Free video exports carry a small "crispvideo.app" mark.',
@@ -223,10 +223,12 @@ def free_pro_html(cap: int) -> str:
 
 
 def free_faq(cap: int) -> str:
-    return ("Crisp's free version runs on Mac and Windows, offline, with no account or time limit, and includes the full editor and preview. "
-            f"AI exports for upscale, restore and colour stop at {cap} seconds, free video exports carry a small "
+    return ("Free forever on your computer: edit, preview and export. "
+            f"Enhanced videos stop at {cap} seconds and carry a small mark. Pro, paid once, removes both. No upload, no subscription. "
+            "The free version runs on Mac and Windows, offline, with no account, and includes the full editor and preview. "
+            "Enhanced videos are upscale, restore and colour exports. Every other video and GIF export runs at full length, still with the small "
             '"crispvideo.app" mark, and photo upscales on a Mac are unmarked, one photo at a time. '
-            "All other exports run at full length, and Pro adds full-length AI exports, no mark and batch processing for one payment. "
+            "Pro adds full-length enhanced exports, no mark and batch processing for one payment. "
             + MAX_PRO_STATUS)
 
 

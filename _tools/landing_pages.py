@@ -253,9 +253,10 @@ def pages() -> dict[Path, str]:
     result = {
         SITE / "pricing" / "index.html": page(
             "pricing", "Crisp pricing: free to use, Pro with one payment",
-            f"Crisp restores and upscales video offline on Mac and Windows. Free, with no account or time limit. One payment, no subscription.",
+            f"Free forever on your computer: edit, preview and export. Enhanced videos stop at {f['cap']} seconds and carry a small mark. Pro, paid once, removes both. No subscription.",
             "Crisp pricing",
-            f"Crisp's free version runs on Mac and Windows, offline, with no account or time limit. To spend the free "
+            f"Free forever on your computer: edit, preview and export, offline on Mac and Windows, with no account. "
+            f"Enhanced videos stop at {f['cap']} seconds and carry a small mark. To spend the free "
             f"{f['cap']} seconds on the part you care about, trim the clip to it, then run Enhance on it or export with Upscale on "
             f"export. Pro is one payment. "
             f"{llms_txt.price_markup(f)} {f['updates'].replace(' included', ' is included').capitalize()}. "

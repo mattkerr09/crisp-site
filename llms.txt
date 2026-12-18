@@ -6,7 +6,7 @@
 
 Free
 
-- The whole app on Mac and Windows, offline, with no account and no time limit.
+- Free forever on your computer: edit, preview and export, offline on Mac and Windows, with no account.
 - The full editor and preview.
 - Every export at full length, except enhanced videos (upscaled, restored or coloured), which stop at 15 seconds.
 - Free video exports carry a small "crispvideo.app" mark.

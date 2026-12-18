@@ -52,6 +52,15 @@ REREAD_20261201 = {
         (': Sale $236.00 one-time, regular $295; ', ': $295 one-time; '),
     ),
 }
+# CEO order 18 December 2026: the free version's limits lead the free-upscaler answer, so the reviewed sentence about "no time limit" is replaced.
+FREE_LINE_20261218 = {
+    'best/free-video-upscaler-mac/index.html': (
+        ("Crisp's free version works offline, with no account or time limit, and includes the full editor and preview.",
+         "Free forever on your computer: edit, preview and export. Enhanced videos stop at 15 seconds and carry a small mark. "
+         "Pro, paid once, removes both. No upload, no subscription. "
+         "Crisp's free version works offline, with no account, and includes the full editor and preview."),
+    ),
+}
 # Reviewed first paragraphs from 8 December 2026.
 CRISP_CASE_20261208 = {
     "best/ai-video-enhancer-mac/index.html": (
@@ -388,7 +397,7 @@ class MeasuredAnswers(unittest.TestCase):
                     self.assertEqual(dated["datePublished"], original["datePublished"])
                 # e56761a8 and 5614d4cf rewrote the upscale guide titles;
                 # 15c8ef19 includes the subsequent shared page updates.
-                edits = REREAD_20261201.get(name, ())
+                edits = REREAD_20261201.get(name, ()) + FREE_LINE_20261218.get(name, ())
                 if name in CRISP_CASE_20261208:
                     quick = '<div class="quick">'
                     edits += ((quick, CRISP_CASE_20261208[name] + '\n' + quick),)
