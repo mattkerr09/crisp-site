@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2378",
-  "notes": "Crisp now quotes the same price as crispvideo.app in every message it shows. During the holiday sale that is 50% off, $14.50 until December 31, then 33% off, $19.43 until January 31, and $29 once after that. The price follows the date on your computer, so it is right offline too. A very short piece exported with Flicker turned on no longer comes out darker.",
-  "pub_date": "2026-12-17T19:29:39Z",
+  "version": "1.0.2383",
+  "notes": "When a free export stops at the 15-second limit, the unlock window now shows the holiday offer and one Buy button, with nothing else beside it. If you already bought, the key box is still there and opens ready to paste.",
+  "pub_date": "2026-12-18T11:26:31Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUd3V1BRSGhaajFLOXJpOGUvd1R5NUVUSlpvNEhQSnZDazAra2szaStlMEEzWW1EeEFZaitRZ1pkV1ZtcG9rTFRWTkpwNFN1U0VSUWk4RTc2UVdCVkFnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NTM1Nzc5CWZpbGU6Q3Jpc3AtMS4wLjIzNzgteDY0LXNldHVwLmV4ZQo2dEJhbTdGbEdlclo3akJYaVd5UGtuSWtLSUZudy9qWU96VmxTelJSdC91cUNFazZzT0FjUW0zYStZdlRiT3liZ3JucVlwN3gxeG5sWFJDalFJTjZBQT09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2378-x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUJDY2x6MUZraUtHR0ZRVWdOSzd3bTR0S3hQU1kybUZoQW1xcTk5aUg0YkVEZGNXa0p1V21GdzBKSmhCODlrQ0hETGxWZmNDYkhFMVp0NXc0dWFKZEF3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NTkzMTkwCWZpbGU6Q3Jpc3AtMS4wLjIzODMteDY0LXNldHVwLmV4ZQp3MCt3emZRNVVoZXhiaHpnZTBBbGVyYmZQd2xPSmcwclk0OElPeUNzaTFNay8rT1R4TmhPNXZZdGp2Y1hHU1JqWHpBRVVkRWt2UnJ4YnMvb2dzQ0REQT09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2383-x64-setup.exe"
     }
   }
 }
