@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2383",
-  "notes": "When a free export stops at the 15-second limit, the unlock window now shows the holiday offer and one Buy button, with nothing else beside it. If you already bought, the key box is still there and opens ready to paste.",
-  "pub_date": "2026-12-18T11:26:31Z",
+  "version": "1.0.2386",
+  "notes": "The unlock window, and the Buy button on the sheet that appears when a free export reaches its 15-second limit, now show the same holiday offer as checkout and crispvideo.app, so the amount you see in the app is the amount you pay.",
+  "pub_date": "2026-12-18T23:55:02Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUJDY2x6MUZraUtHR0ZRVWdOSzd3bTR0S3hQU1kybUZoQW1xcTk5aUg0YkVEZGNXa0p1V21GdzBKSmhCODlrQ0hETGxWZmNDYkhFMVp0NXc0dWFKZEF3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NTkzMTkwCWZpbGU6Q3Jpc3AtMS4wLjIzODMteDY0LXNldHVwLmV4ZQp3MCt3emZRNVVoZXhiaHpnZTBBbGVyYmZQd2xPSmcwclk0OElPeUNzaTFNay8rT1R4TmhPNXZZdGp2Y1hHU1JqWHpBRVVkRWt2UnJ4YnMvb2dzQ0REQT09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2383-x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUd5Vndza2t3ZXJ6c2xvSlIzalkzdTJOT1Mxb1JpN1ZzeE5PV2RyN0ZVL2V3YmVUQ252MTF0YzNvcHpNSDUycTBnMWEvZE5FS2F4U3Fsajk1TnB5R2dJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NjM4MTAyCWZpbGU6Q3Jpc3AtMS4wLjIzODYteDY0LXNldHVwLmV4ZQpLK3ZrUmpRSTBFOUw1ZFJDQkhDSlg5eXc3R1dUOFVCN2Nmd2I4clNKRHZ3RlhVNlpZYUtwRHJOKzRMbkpyaFkyMjVnY3Yvdkd6bDZ0VkdNeEpEUUxCZz09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2386-x64-setup.exe"
     }
   }
 }
