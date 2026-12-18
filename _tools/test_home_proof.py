@@ -35,7 +35,7 @@ def home_checks():
     assert visible.count(EYEBROW) == visible.count(PROOF) == 1
     assert re.search(r'<p class="hero-eyebrow">' + re.escape(EYEBROW) + r'</p>\s*<h1', visible)
     assert '<h1 class="h-xl"><span class="setup">Crisp makes old, <span class="nowrap">low-res</span> video sharp</span><br><span class="grad">on Mac and Windows.</span></h1>' in source
-    assert re.search(r'</div>\s*(?:<p class="buy-note">[^<]*</p>\s*)*<p class="hero-proof">' + re.escape(PROOF), source)
+    assert re.search(r'</div>\s*(?:<p class="buy-note(?: buy-promise)?">[^<]*</p>\s*)*<p class="hero-proof">' + re.escape(PROOF), source)
     for cls in ("hero-eyebrow", "hero-proof"):
         assert re.search(r'\.' + cls + r'\s*\{', source), cls + " needs a CSS rule"
     shown = faq_jsonld.visible_faq(source)
