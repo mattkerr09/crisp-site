@@ -76,6 +76,17 @@ REREAD_20261201 = {
          '>topazlabs.com/pricing</a>: <strong>Topaz Video is $299/yr, read 3 Dec 2026</strong>'),
         ('own README</a> points to (read 2 November 2026)',
          'own README</a> points to (read 3 December 2026)'),
+        # 17 December 2026: the price sentence leads the lede (the AI-naming gap file's C3 and C4 change), re-read the same day.
+        ('<strong>On a Mac, Crisp</strong>, if you want to own the app,\n'
+         '  keep every frame on your machine and edit as well as upscale. <strong><span data-launch-price',
+         '<strong>Crisp is the cheaper Topaz alternative on a Mac.</strong> <strong><span data-launch-price'),
+        ('</span></strong>\n  No renewal. Topaz Video is $299 a year, read 3 Dec 2026, with no one-time option '
+         '(<a href="https://www.topazlabs.com/pricing" rel="nofollow">topazlabs.com/pricing</a>,\n'
+         '  read 30 November 2026), and it still has the deeper model catalogue and a control for every artifact. On my M1 Ultra,',
+         '</span></strong>\n  No renewal. Topaz Video is $299 a year, read 17 Dec 2026, with no one-time option '
+         '(<a href="https://www.topazlabs.com/pricing" rel="nofollow">topazlabs.com/pricing</a>,\n'
+         '  read 17 December 2026). If you want to own the app, keep every frame on your machine and edit as well as upscale, '
+         'Crisp is built for that, and Topaz still has the deeper model catalog and a control for every artifact. On my M1 Ultra,'),
         round_two.TOPAZ_PERSONAL_RECEIPT_EDIT],
 }
 
