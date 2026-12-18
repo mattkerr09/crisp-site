@@ -288,7 +288,7 @@ class ComparedPages(unittest.TestCase):
         span = re.search(r'<span data-launch-price data-full-price="[^"]*">[^<]*</span>', page)
         self.assertIsNotNone(span)
         listed = offer.money(offer.amount(offer.TIMES[0]))
-        other = next(p for p in (listed, '$14.50', '$19.43') if p != measured.live_price())
+        other = next(p for p in (listed, '$9.50', '$12.73') if p != measured.live_price())
         for planted, message in (
                 (page.replace(span[0], listed, 1), 'needs one marked Crisp price'),
                 (page.replace(span[0], re.sub(r'>[^<]*<', f'>{other}<', span[0]), 1), 'the master gives')):

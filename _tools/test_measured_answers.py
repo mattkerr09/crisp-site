@@ -65,31 +65,31 @@ FREE_LINE_20261218 = {
 CRISP_CASE_20261208 = {
     "best/ai-video-enhancer-mac/index.html": (
         '<p data-crisp-case>Crisp runs offline on your own Mac or Windows computer, sharpens video and '
-        'uses AI to upscale it on supported hardware, and offers a free version or Pro for $29 once.</p>'
+        'uses AI to upscale it on supported hardware, and offers a free version or Pro for $19 once.</p>'
     ),
     "best/free-video-upscaler-mac/index.html": (
         '<p data-crisp-case>Crisp upscales video offline on your own Mac or Windows computer and has a '
-        'free version with Pro available for $29 once.</p>'
+        'free version with Pro available for $19 once.</p>'
     ),
     "best/image-upscaler-mac/index.html": (
         '<p data-crisp-case>Crisp works offline to enlarge photos and upscale video on Mac, and to '
-        'upscale video, not photos, on Windows, with a free version and Pro for $29 once.</p>'
+        'upscale video, not photos, on Windows, with a free version and Pro for $19 once.</p>'
     ),
     "best/index.html": (
         '<p data-crisp-case>Crisp restores, denoises and upscales video up to 4K offline on your own '
-        'Mac or Windows computer, and it has a free version with Pro available for $29 once.</p>'
+        'Mac or Windows computer, and it has a free version with Pro available for $19 once.</p>'
     ),
     "best/photo-enhancer-mac/index.html": (
         '<p data-crisp-case>Crisp works offline to sharpen photos, reduce their grain and upscale '
-        'video on Mac, and to upscale video, not photos, on Windows, with a free version and Pro for $29 once.</p>'
+        'video on Mac, and to upscale video, not photos, on Windows, with a free version and Pro for $19 once.</p>'
     ),
     "best/video-compressor-for-mac/index.html": (
         '<p data-crisp-case>Crisp compresses videos offline on your own Mac or Windows computer and has '
-        'a free version with Pro available for $29 once.</p>'
+        'a free version with Pro available for $19 once.</p>'
     ),
     "best/video-converter-for-mac/index.html": (
         '<p data-crisp-case>Crisp converts videos offline on your own Mac or Windows computer and has '
-        'a free version with Pro available for $29 once.</p>'
+        'a free version with Pro available for $19 once.</p>'
     ),
 }
 CASE = re.compile(r'<p data-crisp-case>.*?</p>', re.S)
@@ -233,6 +233,7 @@ def check_page_dates(test, root, name, source, minimum):
 
 def without_update_dates(source):
     source = re.sub(r'("dateModified":\s*")\d{4}-\d{2}-\d{2}(?=")', r"\1DATE", source)
+    source = re.sub(r"(sale-bar\.js\?v=)[0-9a-f]{8}", r"\1HASH", source)
     return schema.BYLINE.sub(
         lambda m: re.sub(r"(last updated )" + DATE_TEXT, r"\1DATE", m[0]), source)
 
@@ -241,12 +242,12 @@ PHOTO_MAX_OLD = "Max is paused while we add its AI label."
 PHOTO_MAX_NEW = "Photo Max is back. Video Max is paused until its watermark is reliable."
 
 
-def reviewed_december_edits(test, name, approved, source=None):
+def reviewed_december_edits(test, name, approved, source=None, reprice=lambda text: text):
     # Only the changed lines of the four merged Max hold edits (635f493d,
     # e8e111f9, 8562cb34, b79c7089). Keep all other bytes from the old review.
     before = "c4d40ff358baee94ec3e1d5e6befee6f1bf0001c"
     after = "b79c7089b88f4541b1f1e6cead277a0169d3506e"
-    old, new = (without_update_dates(git("show", f"{rev}:{name}")).splitlines(keepends=True)
+    old, new = ([reprice(line) for line in without_update_dates(git("show", f"{rev}:{name}")).splitlines(keepends=True)]
                 for rev in (before, after))
     for kind, i, j, k, end in SequenceMatcher(None, old, new, autojunk=False).get_opcodes():
         if kind == "equal":
@@ -284,6 +285,8 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls
     with sale_engine():
         reviewed_sale = Sale(ROOT)
     sale = sale if sale is not None else Sale(ROOT)
+    reviewed_price = llms_txt.money(reviewed_sale.products["crisp"]["price"])
+    current_price = llms_txt.money(sale.products["crisp"]["price"])
     path = Path(name)
     # If any sale edits remain, the whole page must still match the original review.
     with sale_clock.at(sale.end):
@@ -298,9 +301,14 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls
             approved = approved.replace(f'{old} once.', f'{new} once.')
             approved = approved.replace(f'one-time purchase for Mac at {old}.', f'one-time purchase for Mac at {new}.')
     if current_urls:
-        approved = reviewed_december_edits(test, name, approved, source)
+        def reprice(text):
+            # Those two commits quote the price the reviewed pages held; the page under test quotes today's.
+            for form in ('{} once.', 'one-time purchase for Mac at {}.'):
+                text = text.replace(form.format(reviewed_price), form.format(current_price))
+            return text
+        approved = reviewed_december_edits(test, name, approved, source, reprice)
         approved = approved.replace('"https://crispvideo.app/og.png?v=20261102"',
-                                    '"https://crispvideo.app/og.png?v=20261206"')
+                                    '"https://crispvideo.app/og.png?v=20261218"')
         for route in (BUY, DOWNLOAD):
             approved = approved.replace(f'href="{HUB}{route}?', f'href="{ORIGIN}{route}?')
     # Allow the shared sale bar only in the exact form the generator writes.

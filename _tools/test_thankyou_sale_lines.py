@@ -67,7 +67,7 @@ def main():
     before, block, after = BLOCK.split(source)
     before, after = (TRACK.sub(b'src="/track.js"', part) for part in (before, after))
     base_before, base_block, base_after = BLOCK.split(base)
-    base_before = base_before.replace(b"og.png?v=20261204", b"og.png?v=20261206")
+    base_before = base_before.replace(b"og.png?v=20261204", b"og.png?v=20261218")
     price = llms_txt.facts()["price"]
     base_after = (base_after.replace(b"purchase(19)", f"purchase({price})".encode())
                   .replace(b"amt <= 19 ? amt : 19);   ", f"amt <= {price} ? amt : {price});".encode()))

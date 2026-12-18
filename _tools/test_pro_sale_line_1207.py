@@ -11,8 +11,8 @@ import offer
 import sale_clock
 from gate_price_words import Document
 SITE = offer.SITE
-HOLIDAY = "50% off, $14.50 until December 31"
-NEW_YEAR = "33% off, $19.43 until January 31"
+HOLIDAY = "50% off, $9.50 until December 31"
+NEW_YEAR = "33% off, $12.73 until January 31"
 
 
 CASES = {

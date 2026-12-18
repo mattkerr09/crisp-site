@@ -44,18 +44,18 @@ CODE_DISCOUNT = re.compile(
     r"(?<![\w.,+%-])(?:50% off(?: Crisp Pro)? with code HOLIDAY|33% off(?: Crisp Pro)? with code NEWYEAR)(?![\w-])"
 )
 OFFER_LINES = (
-    "50% off, $14.50 until December 31",
-    "33% off, $19.43 until January 31",
-    "50 % Rabatt, 14,50 $ bis 31. Dezember",
-    "33 % Rabatt, 19,43 $ bis 31. Januar",
-    "50 % de descuento, 14,50 US$ hasta el 31 de diciembre",
-    "33 % de descuento, 19,43 US$ hasta el 31 de enero",
-    "50% de desconto, US$ 14,50 até 31 de dezembro",
-    "33% de desconto, US$ 19,43 até 31 de janeiro",
+    "50% off, $9.50 until December 31",
+    "33% off, $12.73 until January 31",
+    "50 % Rabatt, 9,50 $ bis 31. Dezember",
+    "33 % Rabatt, 12,73 $ bis 31. Januar",
+    "50 % de descuento, 9,50 US$ hasta el 31 de diciembre",
+    "33 % de descuento, 12,73 US$ hasta el 31 de enero",
+    "50% de desconto, US$ 9,50 até 31 de dezembro",
+    "33% de desconto, US$ 12,73 até 31 de janeiro",
 )
 OFFER_LINES_JA = (
-    "50%オフ、12月31日まで$14.50",
-    "33%オフ、1月31日まで$19.43",
+    "50%オフ、12月31日まで$9.50",
+    "33%オフ、1月31日まで$12.73",
 )
 OFFER_LINE = re.compile(
     r"(?<![\w.,+%-])(?:" + "|".join(re.escape(line) for line in OFFER_LINES) + r")(?![\w-])"

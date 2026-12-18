@@ -15,7 +15,7 @@
   ];
 
   var APPS = {
-    crisp:          ["Crisp Pro", 2900],
+    crisp:          ["Crisp Pro", 1900],
     outlier:        ["Outlier", 3900],
     checkengine:    ["Check Engine SEO", 3900],
     gridhound:      ["Grid Hound Pro", 2900],

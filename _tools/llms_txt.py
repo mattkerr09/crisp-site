@@ -271,7 +271,7 @@ PRICE_ONCE = "{price} once."
 CHANGE_COPY = "{price} once {through}. Then {then}."
 CHANGE_NOTE = "{Through}. Then {then}."
 
-# Matthew Kerr restored the $29 list price on 2026-12-06, with sale codes applied at checkout.
+# The day the holiday offer window opened (the sale bar's first start); the $19 list price took effect on 2026-12-18 at 20:06:33Z.
 PRICE_FROM = "2026-12-06"
 
 
