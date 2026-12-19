@@ -17,6 +17,7 @@ import xml.etree.ElementTree as ET
 from end_sale import Rewrite, Sale
 import llms_txt
 import offer
+import product_box
 import sale_clock
 import site_score_fixes
 import sitewide_chrome
@@ -232,6 +233,8 @@ def check_page_dates(test, root, name, source, minimum):
 
 
 def without_update_dates(source):
+    # The first-screen strip (product_box.strip) is generated chrome with its own test, like the boxes and the sale bar hash.
+    source = product_box.STRIP.sub("", source)
     source = re.sub(r'("dateModified":\s*")\d{4}-\d{2}-\d{2}(?=")', r"\1DATE", source)
     source = re.sub(r"(sale-bar\.js\?v=)[0-9a-f]{8}", r"\1HASH", source)
     return schema.BYLINE.sub(
@@ -322,7 +325,7 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls
     # The on-page rules (RULES 112: one <main>, named tables, links that say where they are) are written by site_score_fixes into every
     # page; the reviewed copy takes them too, so the comparison is still about the copy.
     approved = site_score_fixes.finish(site_score_fixes.SITE / name, approved)
-    source = site_score_fixes.finish(site_score_fixes.SITE / name, source)
+    source = site_score_fixes.finish(site_score_fixes.SITE / name, product_box.STRIP.sub("", source))
     test.assertEqual(without_update_dates(offer.mask(approved)), without_update_dates(offer.mask(source)),
                      f"{name}: copy differs from reviewed page")
     return approved

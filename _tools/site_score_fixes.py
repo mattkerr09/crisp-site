@@ -25,7 +25,7 @@ SITE = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {"_tools", ".git", "node_modules", "vendor"}
 
 WHERE = {
-    "en": {"top": "top of the page", "end": "end of the page", "hero": "main section", "pricing": "pricing section",
+    "en": {"top": "top of the page", "end": "end of the page", "strip": "start of the page", "hero": "main section", "pricing": "pricing section",
            "download": "download section", "final": "end of the page", "buy": "price card", "cta": "call to action"},
     "es": {"top": "principio de la página", "end": "final de la página"},
     "pt-BR": {"top": "topo da página", "end": "fim da página"},

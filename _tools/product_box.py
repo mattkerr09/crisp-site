@@ -20,6 +20,10 @@ WHERE:
 NOT ON: the homepage (it IS the product page), /thank-you/, merge stubs that canonicalise elsewhere, and the
 arms of a running experiment (~/ops/search/ARMS.md) — a box is new copy and new links on the arm.
 
+FIRST SCREEN (CEO, 2026-12-18, RULES 107/111): ChatGPT sent 29 of Crisp's 58 real downloads in a week and 1 Buy click. On the pages its
+answers link to, the in-article box sits below the first screen (heading, byline and answer come first), so a short strip with the
+sale line, Download and Buy sits above the answer (FIRST_SCREEN_PAGES, data-first-buy). The box below it stays as it was.
+
 Idempotent: a re-run replaces the boxes it wrote (data-pbox) with freshly generated ones.
 
     python3 _tools/product_box.py          # apply
@@ -52,6 +56,20 @@ WINDOWS_FIRST_PAGES = (
     "vs/topaz-alternative-windows",
     "how-to/restore-vhs-tapes-with-ai-windows",
 )
+
+# The pages ChatGPT answers link to (research/ai-visibility, fix lines C1-C9, and the learn page it sends people to): the strip goes here.
+FIRST_SCREEN_PAGES = (
+    "how-to/upscale-video-on-mac",
+    "best/free-video-upscaler-mac",
+    "learn/is-topaz-video-ai-free",
+    "vs/topaz-alternative-mac",
+    "vs/switch-from-topaz-video-ai-to-crisp",
+    "best/ai-video-enhancer-mac",
+    "how-to/restore-vhs-tapes-with-ai-windows",
+    "vs/topaz-alternative-windows",
+    "for/family-archivists",
+)
+STRIP = re.compile(r'<div class="first-buy" data-first-buy[^>]*>.*?</div>\n?\s*', re.S)
 
 OLD_END_CTA = re.compile(
     r'  <p><a class="btn" href="(?:https://crispvideo\.app)?/#download">Download Crisp for Mac</a>[^\n]*?</p>\n')
@@ -117,6 +135,46 @@ def box(where: str, page: str = "") -> str:
             f'</aside>\n', where)
 
 
+def strip(page: str) -> str:
+    """The first-screen line: free to use, the sale line the home hero shows (same words, same markers), Download and Buy.
+    Windows buyer pages lead with the Windows installer and the facts their first paragraph must carry (Windows, offline, one-time)."""
+    f = llms_txt.facts()
+    src = page.strip("/").replace("/", "-") + "-pbox-strip"
+    full = llms_txt.PRICE_ONCE.format(price=llms_txt.money(f["price"]))
+    price = f'<span data-launch-price data-full-price="{full}">{llms_txt.price_copy(f)}</span>'
+    buy = f'<a class="btn btn-ghost" data-track="pbox-strip-buy" href="{BUY}?src={src}" rel="nofollow">Buy Pro</a>'
+    if page.strip("/") in WINDOWS_FIRST_PAGES and llms_txt.windows():
+        line = f'<strong>Windows 10 or 11, offline, one-time Pro.</strong> Free to use. Crisp Pro: {price}'
+        actions = (f'<a class="btn" data-track="pbox-strip-windows" href="{llms_txt.dl_win_url(src + "-windows")}" rel="nofollow">'
+                   f'Download free for Windows</a> {buy} '
+                   f'<a class="first-buy-mac" data-track="pbox-strip-mac" href="{llms_txt.dl_url(src + "-mac")}" rel="nofollow">'
+                   'On a Mac? Download Crisp for Mac</a>')
+    else:
+        win = (llms_txt.windows_hero_button(src + "-windows").replace('data-track="hero-windows"', 'data-track="pbox-strip-windows"')
+               .replace("btn btn-primary win-btn", "btn win-btn"))
+        line = f'<strong>Free to use.</strong> Crisp Pro: {price}'
+        actions = (f'{win}<a class="btn" data-track="pbox-strip" href="{llms_txt.dl_url(src)}" rel="nofollow">Download free for Mac</a> '
+                   f'{buy}')
+    import site_score_fixes
+    return site_score_fixes.label_box('<div class="first-buy" data-first-buy role="group" aria-label="Crisp Pro: price, free download and buy">'
+                                      f'<p class="first-buy-line">{line}</p><p class="first-buy-actions">{actions}</p></div>\n', "strip")
+
+
+def place_strip(s: str, page: str) -> str:
+    """Regenerate the strip in place, or put it right above the Quick answer (after the byline when the page has no Quick answer)."""
+    if page.strip("/") not in FIRST_SCREEN_PAGES:
+        return STRIP.sub("", s)
+    if STRIP.search(s):
+        return STRIP.sub(lambda m: strip(page) + "  ", s, count=1)
+    q = s.find('<div class="quick">')
+    if q > 0:
+        return s[:q] + strip(page) + "  " + s[q:]
+    u = s.find('<div class="updated">')
+    assert u > 0, f"{page}: no byline to place the first-screen strip after"
+    end = s.find("</div>", u) + len("</div>\n")
+    return s[:end] + "  " + strip(page) + s[end:]
+
+
 def page_of(p: Path) -> str:
     return "/" + p.parent.relative_to(SITE).as_posix() + "/"
 
@@ -174,6 +232,7 @@ def apply(p: Path) -> bool:
                 at -= len("</div>")          # inside the content column (.wrap), not after it
             assert at > 0, f"{p}: nowhere to place the end box"
             s = s[:at] + "  " + box("end", page_of(p)) + s[at:]
+    s = place_strip(s, page_of(p))
     # Every Windows installer link and label on the page, typed or generated, is the one the manifest says is live.
     s = llms_txt.current_windows(s)
     f = llms_txt.facts()
@@ -195,6 +254,14 @@ def missing(p: Path) -> list[str]:
     for b in BOX.finditer(s):
         if b.group(0).rstrip("\n") != box(b.group(1), page_of(p)).rstrip("\n"):
             out.append(f"stale {b.group(1)} box")
+    want = page_of(p).strip("/") in FIRST_SCREEN_PAGES
+    have = len(STRIP.findall(s))
+    if want and have != 1:
+        out.append("first-screen strip")
+    elif not want and have:
+        out.append("stray first-screen strip")
+    elif want and STRIP.search(s).group(0).strip() != strip(page_of(p)).strip():
+        out.append("stale first-screen strip")
     if llms_txt.current_windows(s) != s:
         out.append("stale Windows installer link")
     return out

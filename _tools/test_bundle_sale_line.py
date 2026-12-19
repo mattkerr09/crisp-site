@@ -18,7 +18,7 @@ import sale_clock
 
 
 SITE = Path(__file__).resolve().parents[1]
-BASE = "2597fe4c9629005365d91f76e3dd709076458fe9"
+BASE = "b213e217"
 MASTER = Path("/Users/matthewkerr/ops/kit/sale-bar/sale-bar.js")
 PAGES = {"index.html": "crisp-home", "pricing/index.html": "crisp-pricing"}
 LINK = re.compile(rb"<a\b[^>]*>.*?</a>|<link\b[^>]*>", re.I | re.S)
@@ -119,8 +119,8 @@ BANNED = re.compile(
 LEAD = "Or all three apps, Crisp, Check Engine SEO and Outlier, "
 END = ". Get the bundle."
 LIST = "$79 once"
-BUNDLE_HOLIDAY = "$53.50 once through December 31"
-BUNDLE_NEW_YEAR = "$71.69 once through January 31"
+BUNDLE_HOLIDAY = "$48.50 once through December 31"
+BUNDLE_NEW_YEAR = "$64.99 once through January 31"
 CASES = {
     "2026-12-06T08:16:43Z": LIST,
     "2026-12-06T08:16:44Z": BUNDLE_HOLIDAY,
@@ -181,7 +181,7 @@ def main():
     if not node:
         raise SystemExit("Node.js is required to run the bundle sale line test")
 
-    holiday_total = Decimal("14.50") + Decimal("19.50") + Decimal("19.50")
+    holiday_total = Decimal("9.50") + Decimal("19.50") + Decimal("19.50")
     assert BUNDLE_HOLIDAY.split()[0] == f"${holiday_total:.2f}"
 
     for path, src in PAGES.items():

@@ -11,6 +11,7 @@ import faq_jsonld
 from gate_price_words import Document, normal
 import landing_pages
 import llms_txt
+import product_box
 from schema_matches_page import text_of
 
 SITE = Path(__file__).resolve().parents[1]
@@ -172,7 +173,8 @@ class OldHomeAndEnhancer(unittest.TestCase):
                 for cls in (node.attrs.get('class') or '').split():
                     self.assertRegex(css, r'\.' + re.escape(cls) + r'(?![\w-])', cls)
             self.assertNotRegex(article(source).text(), '[\u2013\u2014]')
-        self.assertLess(len(normal(article(self.family).text()).split()), 1200,
+        # Reading time counts the prose; the generated first-screen buy line (product_box.strip) is chrome with its own test.
+        self.assertLess(len(normal(article(product_box.STRIP.sub('', self.family)).text()).split()), 1200,
                         'family article should take under six minutes at 200 words a minute')
 
     def test_links_llms_and_sitemap(self):

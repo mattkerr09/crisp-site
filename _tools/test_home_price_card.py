@@ -14,7 +14,7 @@ import llms_txt
 from test_end_sale import copy_site, run
 from test_first_party_links_1207 import BUY, DOWNLOAD, HUB, ORIGIN
 
-BASE = "6a1b87e919402ffae0fee50f49c781b47bdee69f"
+BASE = "b213e217"
 LINK_ATTRS = ("href", "data-track", "data-crisp-checkout", "rel")
 
 
@@ -73,7 +73,8 @@ def check_card(source, base, cap):
         base = base.replace(f'href="{HUB}{route}?', f'href="{ORIGIN}{route}?')
     doc, original = Document(source), Document(base)
     body = one(doc.elements("body"), "body")
-    siblings = [node for node in body.children if node.tag != "#text"]
+    page = next(iter(doc.elements("main")), body)
+    siblings = [node for node in page.children if node.tag != "#text"]
     hero = one((node for node in siblings if has_class(node, "hero")), "hero")
     base_hero = one((node for node in original.root.walk() if has_class(node, "hero")), "base hero")
     card, base_card = pricing(doc), pricing(original)
@@ -101,7 +102,7 @@ def check_card(source, base, cap):
             assert [node.text() for node in buttons] == ["Download free for Mac", "Download free for Windows"], \
                 "expected the Free card to offer one labeled button for each system"
             button = buttons[0]
-            base_label = "Download free"
+            base_label = "Download free for Mac"
         else:
             button = one(buttons, f"{title} button")
             base_label = button.text()

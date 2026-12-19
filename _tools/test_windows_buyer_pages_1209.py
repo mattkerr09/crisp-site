@@ -116,7 +116,7 @@ class WindowsBuyerPages(unittest.TestCase):
             with self.subTest(route=route):
                 page = route.strip("/").replace("/", "-")
                 expected = [dl_win_url(page + suffix) for suffix in
-                            ("-windows", "-pbox-top-windows", "-pbox-end-windows")]
+                            ("-windows", "-pbox-strip-windows", "-pbox-top-windows", "-pbox-end-windows")]
                 links = [unescape(href) for href, _ in LINK_WITH_TEXT.findall(self.pages[route])
                          if href.endswith(".exe")]
                 self.assertCountEqual(links, expected)

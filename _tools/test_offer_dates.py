@@ -5,7 +5,9 @@ import content_hash
 import offer
 from test_offer import I2, I4, I5
 
-BASE = '2597fe4c9629005365d91f76e3dd709076458fe9'
+BASE = 'a329ff4b'
+# The first-screen Download and Buy strip (product_box.strip) is the only content added since BASE.
+STRIP_PAGES = sorted(page + '/index.html' for page in __import__('product_box').FIRST_SCREEN_PAGES)
 
 
 def main():
@@ -26,8 +28,8 @@ def main():
             if content_hash.hash_of(original) not in hashes:
                 changed.append(rel)
     assert git.returncode == 0
-    assert changed == ['learn/why-4k-exports-take-so-long/index.html'], changed
-    print(f'{len(paths)} hashes stable across all prices. Only the 4K correction changes content.')
+    assert changed == STRIP_PAGES, changed
+    print(f'{len(paths)} hashes stable across all prices. Only the first-screen strip pages change content.')
 
 
 if __name__ == '__main__':

@@ -15,6 +15,7 @@ from test_bundle_sale_line import run_script
 SITE = Path(__file__).resolve().parent.parent
 PAGE = "thank-you/index.html"
 BASE = "6fc98ba96234e9fa9ac74399c00fd0b72079dae2"
+PAGE_BASE = "b213e217"
 BLOCK = re.compile(rb"(<!-- xsell:begin\b.*?<!-- xsell:end -->)", re.S)
 LINK = re.compile(rb"<a\b[^>]*>.*?</a>", re.I | re.S)
 TRACK = re.compile(rb'src="/track\.js\?v=[0-9a-f]{8}"')
@@ -66,7 +67,10 @@ def main():
     assert LINK.findall(source) == LINK.findall(base), "thank-you links changed"
     before, block, after = BLOCK.split(source)
     before, after = (TRACK.sub(b'src="/track.js"', part) for part in (before, after))
-    base_before, base_block, base_after = BLOCK.split(base)
+    base_before, base_block, _ = BLOCK.split(base)
+    shipped = subprocess.check_output(["git", "show", f"{PAGE_BASE}:{PAGE}"], cwd=SITE)
+    base_before, _, base_after = (TRACK.sub(b'src="/track.js"', part) if i != 1 else part
+                                  for i, part in enumerate(BLOCK.split(shipped)))
     base_before = base_before.replace(b"og.png?v=20261204", b"og.png?v=20261218")
     price = llms_txt.facts()["price"]
     base_after = (base_after.replace(b"purchase(19)", f"purchase({price})".encode())
