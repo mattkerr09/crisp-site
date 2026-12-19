@@ -62,6 +62,19 @@ FREE_LINE_20261218 = {
          "Crisp's free version works offline, with no account, and includes the full editor and preview."),
     ),
 }
+# Order 2 (CEO, 19 December 2026): a quotable four-step answer and the blurry-video heading under the Quick answer, and the
+# 1080p ratio from 640 by 480 corrected to about 7 (6.75) on 16 December (413c78cf).
+ANSWER_STEPS_20261219 = {
+    "how-to/upscale-video-on-mac/index.html": (
+        ("1920 by 1080 about 5 (the sweet spot)", "1920 by 1080 about 7 (the sweet spot)"),
+        ('<p class="lede">Drop the clip into Crisp and press <strong>Run</strong> in',
+         '<h2 id="upscale-in-four-steps">Upscale a video on a Mac in four steps</h2>\n  <ol>\n    <li><strong>Crisp (free, offline).</strong> Download it, open it and drop your video in. Crisp does the work on your own Mac.</li>\n    <li><strong>Choose the size.</strong> Pick Auto, or set Scale to 2× on 1080p footage for 4K (3840 by 2160); from a 480p source, aim for 1080p.</li>\n    <li><strong>Try 15 seconds first.</strong> Free enhanced exports stop at 15 seconds and carry a small crispvideo.app mark.</li>\n    <li><strong>Export.</strong> Crisp saves a new file beside your original; Pro, paid once, removes the mark and the limit.</li>\n  </ol>\n  <h2 id="blurry-video-clearer">Make a blurry video clearer</h2>\n  <p>To make a blurry video clearer on a Mac, open it in Crisp, let Auto sharpen, denoise and upscale it on your computer, and export a short piece first, because how much detail comes back depends on how soft the original is.</p>' + "\n  " + '<p class="lede">Drop the clip into Crisp and press <strong>Run</strong> in'),
+    ),
+}
+# Order 2 C2 (19 December 2026): the title and heading take the question's own words, "AI" included.
+RETITLED_20261219 = {
+    "best/free-video-upscaler-mac/index.html": ("Free video upscalers for Mac compared", "Free AI video upscalers for Mac compared"),
+}
 # Reviewed first paragraphs from 8 December 2026.
 CRISP_CASE_20261208 = {
     "best/ai-video-enhancer-mac/index.html": (
@@ -281,6 +294,8 @@ def reviewed_december_edits(test, name, approved, source=None, reprice=lambda te
 
 def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls=False):
     approved = git("show", f"{REVIEWED}:{name}")
+    if name in RETITLED_20261219:
+        approved = approved.replace(*RETITLED_20261219[name])
     # Later reviewed edits, applied to the reviewed page: each must land exactly once.
     for old, new in edits:
         test.assertEqual(approved.count(old), 1, f"{name}: re-pinned edit does not land once: {old[:60]!r}")
@@ -401,14 +416,14 @@ class MeasuredAnswers(unittest.TestCase):
                 after = (ROOT / name).read_text(encoding="utf-8")
                 if name.startswith('best/'):
                     from test_head_terms_1 import check_comparison
-                    check_comparison(after, 'Free video upscalers for Mac compared')
+                    check_comparison(after, 'Free AI video upscalers for Mac compared')
                     approved = git("show", f"{COMPARED}:{name}")
                     dated = next(b for b in schema.blocks(after) if b.get("@type") == "Article")
                     original = next(b for b in schema.blocks(approved) if b.get("@type") == "Article")
                     self.assertEqual(dated["datePublished"], original["datePublished"])
                 # e56761a8 and 5614d4cf rewrote the upscale guide titles;
                 # 15c8ef19 includes the subsequent shared page updates.
-                edits = REREAD_20261201.get(name, ()) + FREE_LINE_20261218.get(name, ())
+                edits = REREAD_20261201.get(name, ()) + FREE_LINE_20261218.get(name, ()) + ANSWER_STEPS_20261219.get(name, ())
                 if name in CRISP_CASE_20261208:
                     quick = '<div class="quick">'
                     edits += ((quick, CRISP_CASE_20261208[name] + '\n' + quick),)

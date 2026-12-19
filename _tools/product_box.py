@@ -69,6 +69,31 @@ FIRST_SCREEN_PAGES = (
     "vs/topaz-alternative-windows",
     "for/family-archivists",
 )
+# The first sentence of the strip on each page, in the words a reader (or an AI answer) can quote whole: what Crisp is, the platform,
+# offline, and what it costs. A page that answers a Topaz question leads with Topaz's own price from that page's own read.
+LEAD = "Crisp Video is an offline AI video enhancer for Mac and Windows: free to use, no subscription."
+LEADS = {
+    "best/free-video-upscaler-mac": "Crisp is a free AI video upscaler for Mac: it runs offline, free exports stop at 15 seconds, no subscription.",
+    "how-to/upscale-video-on-mac": "Crisp is a free, offline way to upscale video on a Mac, up to 4K: your videos never leave your computer.",
+    "for/family-archivists": "Crisp is for old family videos: it enhances VHS and camcorder footage on your own Mac or PC, "
+                             "and your videos never leave your computer.",
+}
+TOPAZ_READS = {
+    "vs/topaz-alternative-mac": r"Topaz Video is \$(\d+) a year, read (\d{1,2} \w+ \d{4})",
+    "vs/switch-from-topaz-video-ai-to-crisp": r"<strong>\$(\d+) a year, read (\d{1,2} \w+ \d{4})</strong>",
+}
+
+
+def lead_for(page: str, html: str) -> str:
+    """The strip's first sentence. A Topaz page quotes the Topaz price and read date the page itself states (outside the strip)."""
+    page = page.strip("/")
+    if page in TOPAZ_READS:
+        found = re.search(TOPAZ_READS[page], STRIP.sub("", html))
+        assert found, f"{page}: the page no longer states Topaz's yearly price and read date; the strip cannot quote it"
+        return f"Topaz Video is ${found[1]} a year, read {found[2]}; Crisp is paid once and runs offline, with no subscription."
+    return LEADS.get(page, LEAD)
+
+
 STRIP = re.compile(r'<div class="first-buy" data-first-buy[^>]*>.*?</div>\n?\s*', re.S)
 
 OLD_END_CTA = re.compile(
@@ -135,7 +160,7 @@ def box(where: str, page: str = "") -> str:
             f'</aside>\n', where)
 
 
-def strip(page: str) -> str:
+def strip(page: str, html: str = "") -> str:
     """The first-screen line: free to use, the sale line the home hero shows (same words, same markers), Download and Buy.
     Windows buyer pages lead with the Windows installer and the facts their first paragraph must carry (Windows, offline, one-time)."""
     f = llms_txt.facts()
@@ -152,7 +177,7 @@ def strip(page: str) -> str:
     else:
         win = (llms_txt.windows_hero_button(src + "-windows").replace('data-track="hero-windows"', 'data-track="pbox-strip-windows"')
                .replace("btn btn-primary win-btn", "btn win-btn"))
-        line = f'<strong>Free to use.</strong> Crisp Pro: {price}'
+        line = f'<strong>{lead_for(page, html)}</strong> Crisp Pro: {price}'
         actions = (f'{win}<a class="btn" data-track="pbox-strip" href="{llms_txt.dl_url(src)}" rel="nofollow">Download free for Mac</a> '
                    f'{buy}')
     import site_score_fixes
@@ -165,14 +190,14 @@ def place_strip(s: str, page: str) -> str:
     if page.strip("/") not in FIRST_SCREEN_PAGES:
         return STRIP.sub("", s)
     if STRIP.search(s):
-        return STRIP.sub(lambda m: strip(page) + "  ", s, count=1)
+        return STRIP.sub(lambda m: strip(page, s) + "  ", s, count=1)
     q = s.find('<div class="quick">')
     if q > 0:
-        return s[:q] + strip(page) + "  " + s[q:]
+        return s[:q] + strip(page, s) + "  " + s[q:]
     u = s.find('<div class="updated">')
     assert u > 0, f"{page}: no byline to place the first-screen strip after"
     end = s.find("</div>", u) + len("</div>\n")
-    return s[:end] + "  " + strip(page) + s[end:]
+    return s[:end] + "  " + strip(page, s) + s[end:]
 
 
 def page_of(p: Path) -> str:
@@ -260,7 +285,7 @@ def missing(p: Path) -> list[str]:
         out.append("first-screen strip")
     elif not want and have:
         out.append("stray first-screen strip")
-    elif want and STRIP.search(s).group(0).strip() != strip(page_of(p)).strip():
+    elif want and STRIP.search(s).group(0).strip() != strip(page_of(p), s).strip():
         out.append("stale first-screen strip")
     if llms_txt.current_windows(s) != s:
         out.append("stale Windows installer link")

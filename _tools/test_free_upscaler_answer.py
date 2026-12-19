@@ -143,7 +143,7 @@ class FreeUpscalerAnswer(unittest.TestCase):
 
     # cx-20261120-1420-crispsite-best-compared-tests, 20 November 2026: expanded rivals need sourced prices and dated links, not old link counts.
     def test_comparison_links_prices_and_free_terms(self):
-        check_comparison(self.source, 'Free video upscalers for Mac compared')
+        check_comparison(self.source, 'Free AI video upscalers for Mac compared')
         shown = schema_matches_page.text_of(self.source)
         for phrase in ("Crisp's free version works offline", "Enhanced videos stop at 15 seconds and carry a small mark", "full editor and preview",
                        "AI exports for upscale, restore and colour stop at 15 seconds per export",

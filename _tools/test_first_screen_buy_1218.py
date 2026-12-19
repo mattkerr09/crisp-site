@@ -46,10 +46,22 @@ def main():
         assert at < (quick if quick > 0 else first_h2), f"{page}: strip is below the Quick answer"
         # the box that follows the answer is still there, once, as before
         assert s.count('data-pbox="top"') == 1 and s.count('data-pbox="end"') == 1, f"{page}: boxes changed"
-        # the words are the home hero's: "Free to use." then the same sentence offer.sentence() gives, in the same marker
-        line = re.search(r'<p class="first-buy-line"><strong>(?:Free to use\.|Windows 10 or 11, offline, one-time Pro\.)</strong>(?: Free to use\.)? Crisp Pro: '
+        # the sale sentence is the home hero's, in the same marker; the first sentence is the page's own quotable line
+        line = re.search(r'<p class="first-buy-line"><strong>([^<]+)</strong>(?: Free to use\.)? Crisp Pro: '
                          r'<span data-launch-price data-full-price="([^"]+)">([^<]+)</span></p>', strip)
         assert line, f"{page}: the strip's line is not the hero's"
+        lead, line = line[1], (line[0], line[2], line[3])
+        if page in product_box.WINDOWS_FIRST_PAGES and llms_txt.windows():
+            assert lead == "Windows 10 or 11, offline, one-time Pro.", f"{page}: lead {lead!r}"
+        else:
+            assert lead == product_box.lead_for(page, s), f"{page}: lead {lead!r}"
+            assert "Crisp" in lead and ("offline" in lead or "never leave your computer" in lead), f"{page}: lead says too little: {lead!r}"
+        if page in product_box.TOPAZ_READS:
+            # the Topaz price and read date in the strip are the ones the page itself states, outside the strip
+            figure = re.search(r"\$(\d+) a year, read (\d{1,2} \w+ \d{4})", lead)
+            assert figure, f"{page}: no Topaz figure in the lead"
+            outside = product_box.STRIP.sub("", s)
+            assert f"${figure[1]} a year, read {figure[2]}" in outside, f"{page}: the page does not state {figure[0]!r} itself"
         assert line[1] == llms_txt.PRICE_ONCE.format(price=llms_txt.money(FACTS["price"])), f"{page}: full price attribute {line[1]!r}"
         assert line[2] == llms_txt.price_copy(FACTS), f"{page}: sale sentence {line[2]!r}"
         if offer.offer_text("crisp", NOW):

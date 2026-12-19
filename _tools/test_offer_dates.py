@@ -5,9 +5,19 @@ import content_hash
 import offer
 from test_offer import I2, I4, I5
 
-BASE = 'a329ff4b'
-# The first-screen Download and Buy strip (product_box.strip) is the only content added since BASE.
-STRIP_PAGES = sorted(page + '/index.html' for page in __import__('product_box').FIRST_SCREEN_PAGES)
+BASE = '033a4e4b'
+# Order 2 (19 December 2026): the strip's own first sentence per page, the four-step answer and blurry-video heading on the upscale
+# page, and two retitles (the free upscaler comparison and the family archivists page).
+CHANGED_PAGES = [
+    'best/ai-video-enhancer-mac/index.html',
+    'best/free-video-upscaler-mac/index.html',
+    'best/index.html',
+    'for/family-archivists/index.html',
+    'how-to/upscale-video-on-mac/index.html',
+    'learn/is-topaz-video-ai-free/index.html',
+    'vs/switch-from-topaz-video-ai-to-crisp/index.html',
+    'vs/topaz-alternative-mac/index.html',
+]
 
 
 def main():
@@ -28,8 +38,8 @@ def main():
             if content_hash.hash_of(original) not in hashes:
                 changed.append(rel)
     assert git.returncode == 0
-    assert changed == STRIP_PAGES, changed
-    print(f'{len(paths)} hashes stable across all prices. Only the first-screen strip pages change content.')
+    assert changed == CHANGED_PAGES, changed
+    print(f'{len(paths)} hashes stable across all prices. Only the pages edited for the AI-visibility order change content.')
 
 
 if __name__ == '__main__':

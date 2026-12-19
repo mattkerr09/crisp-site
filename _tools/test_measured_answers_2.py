@@ -85,7 +85,10 @@ def check_answer(raw, spec):
     assert quick and quick.start() < match.start() < match.end() < quick.end(), "answer must be in quick box"
     h1 = re.search(r"<h1\b.*?</h1>", raw, re.S | re.I)
     assert h1 and h1.end() < quick.start(), "answer must follow h1"
-    assert len(visible(raw[h1.end():quick.start()]).text.split()) < 40, "too much prose before answer"
+    # The first-screen Download and Buy strip (CEO order 4) sits between the byline and the answer; it is generated chrome with
+    # its own test, so the prose count leaves it out.
+    before = round_one.product_box.STRIP.sub("", raw[h1.end():quick.start()])
+    assert len(visible(before).text.split()) < 40, "too much prose before answer"
     for landmark in (r"<aside\b", r"<figure\b"):
         first = re.search(landmark, raw, re.I)
         assert not first or match.end() < first.start(), "answer must precede product boxes and figures"
