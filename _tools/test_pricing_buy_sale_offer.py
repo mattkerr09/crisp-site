@@ -89,7 +89,7 @@ class PricingBuySaleOffer(unittest.TestCase):
                         assert.equal(await buy.innerText(), 'Buy Crisp Pro' + label);
                         assert.deepEqual(await page.locator('.pbox-change:not([hidden])').allInnerTexts(), note ? [note] : []);
                         assert.equal(await bundle.locator('[data-bundle-price]').innerText(), total);
-                        assert.equal(await page.locator('.crisp-next-pro').innerText(), 'Want full-length exports with no mark?');
+                        assert.equal(await page.locator('.crisp-next-pro').innerText(), 'Free exports carry a small mark. Pro removes it' + (note ? ': ' + note.slice(0, -1) : '') + '.');
                         assert.equal(await page.locator('.crisp-next-buy').innerText(), 'Buy Crisp Pro' + (label || ', ' + amount + ' once'));
                         assert.deepEqual((await links()).sort(), [...original, unlock].sort());
                         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

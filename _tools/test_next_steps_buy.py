@@ -57,7 +57,8 @@ function checkLine(prices, win, offers, path, expectedLabel, expectedSrc) {
   assert.equal(box.children[1].children.length, 3);
   const pro = box.children[2];
   assert.equal(pro.className, 'crisp-next-pro');
-  assert.equal(pro.textContent, 'Want full-length exports with no mark?');
+  const said = /^Buy Crisp Pro, (\d+% off, .*)$/.exec(expectedLabel);
+  assert.equal(pro.textContent, 'Free exports carry a small mark. Pro removes it' + (said ? ': ' + said[1] : '') + '.');
   const buy = box.children[3];
   assert.equal(buy.className, 'crisp-next-buy');
   assert.equal(buy.textContent, expectedLabel);

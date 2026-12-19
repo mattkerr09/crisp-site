@@ -73,19 +73,21 @@ for (const {path, script, nodes, amountIndex, noteIndex, checkout, amountSelecto
     assert.equal(elements[noteIndex].hidden, !expected, where);
     vm.runInContext(track + '\ncrispNextSteps(download, false)', context, {timeout: 1000});
     const pro = box.children.find(el => el.className === 'crisp-next-pro');
-    assert.equal(pro.textContent, 'Want full-length exports with no mark?', where);
     const buy = box.children.find(el => el.className === 'crisp-next-buy');
     const words = elements.filter(el => el.saleOffer && !el.hidden && el.textContent.trim());
     const note = elements[noteIndex];
+    let proSaid = '';
     if (expected) {
       const said = words.length ? words[0].textContent.replace(/\s+/g, ' ').replace(/^[\s,]+/, '').trim()
         : note.textContent.replace(/\s+/g, ' ').replace(/\.$/, '').trim();
       assert.equal(buy.textContent, 'Buy Crisp Pro, ' + said, where);
+      proSaid = said;
       assert(buy.textContent.includes(expectedPrice) && /^Buy Crisp Pro, \d+% off, /.test(buy.textContent), where + ': ' + buy.textContent);
     } else {
       assert.equal(words.length, 0, where + ': sale words outside a sale');
       assert.equal(buy.textContent, 'Buy Crisp Pro, ' + expectedPrice + ' once', where);
     }
+    assert.equal(pro.textContent, 'Free exports carry a small mark. Pro removes it' + (proSaid ? ': ' + proSaid : '') + '.', where);
     assert(/^https:\/\/crispvideo\.app\/buy\/crisp\?src=(?:home|pricing|download|page)-after-download$/.test(buy.href), where + ': ' + buy.href);
   }
 }

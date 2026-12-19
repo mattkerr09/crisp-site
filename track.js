@@ -170,15 +170,25 @@ function crispNextPrice() {
   return amount ? amount.textContent.trim() : '';
 }
 
-function crispNextBuyLabel() {
+function crispNextSaleWords() {
   var offers = document.querySelectorAll ? document.querySelectorAll('[data-sale-offer]') : [];
   for (var i = 0; i < offers.length; i++) {
     var words = (offers[i].textContent || '').replace(/\s+/g, ' ').replace(/^[\s,]+/, '').trim();
-    if (words && !offers[i].hidden) return 'Buy Crisp Pro, ' + words;
+    if (words && !offers[i].hidden) return words;
   }
   var note = document.querySelector('.pbox-change') || document.querySelector('.tier.pro .price-change');
-  var line = note && !note.hidden ? (note.textContent || '').replace(/\s+/g, ' ').replace(/\.$/, '').trim() : '';
-  if (line) return 'Buy Crisp Pro, ' + line;
+  return note && !note.hidden ? (note.textContent || '').replace(/\s+/g, ' ').replace(/\.$/, '').trim() : '';
+}
+
+function crispNextProLine(words) {
+  return 'Free exports carry a small mark. Pro removes it' + (words ? ': ' + words : '') + '.';
+}
+
+function crispNextBuyLabel() {
+  var words = crispNextSaleWords();
+  var pro = document.querySelector('.crisp-next-pro');
+  if (pro) pro.textContent = crispNextProLine(words);
+  if (words) return 'Buy Crisp Pro, ' + words;
   var price = crispNextPrice();
   return price ? 'Buy Crisp Pro, ' + price + ' once' : 'Buy Crisp Pro';
 }
@@ -233,7 +243,7 @@ function crispNextSteps(a, win) {
   if (checkout) {
     var pro = document.createElement('p');
     pro.className = 'crisp-next-pro';
-    pro.textContent = 'Want full-length exports with no mark?';
+    pro.textContent = crispNextProLine(crispNextSaleWords());
     var buy = document.createElement('a');
     var src = 'src=' + crispNextPlace() + '-after-download' + (win ? '-win' : '');
     buy.className = 'crisp-next-buy';

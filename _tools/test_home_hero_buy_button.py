@@ -128,7 +128,7 @@ class HomeHeroBuyButton(unittest.TestCase):
                         }[price]);
                         assert.equal(await note.count(), copy ? 1 : 0);
                         if (copy) assert.equal(await note.innerText(), copy);
-                        assert.equal(await confirmation.textContent(), 'Want full-length exports with no mark?');
+                        assert.equal(await confirmation.textContent(), 'Free exports carry a small mark. Pro removes it' + (copy ? ': ' + copy.slice(0, -1) : '') + '.');
                         assert.equal(await unlock.innerText(), 'Buy Crisp Pro, ' + (copy ? copy.slice(0, -1) : price + ' once'));
                     };
                     const advance = async time => {
