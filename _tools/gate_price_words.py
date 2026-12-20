@@ -46,15 +46,15 @@ CODE_DISCOUNT = re.compile(
 OFFER_LINES = (
     "50% off, $9.50 until December 24",
     "33% off, $12.73 until January 31",
-    "50 % Rabatt, 9,50 $ bis 31. Dezember",
+    "50 % Rabatt, 9,50 $ bis 24. Dezember",
     "33 % Rabatt, 12,73 $ bis 31. Januar",
-    "50 % de descuento, 9,50 US$ hasta el 31 de diciembre",
+    "50 % de descuento, 9,50 US$ hasta el 24 de diciembre",
     "33 % de descuento, 12,73 US$ hasta el 31 de enero",
-    "50% de desconto, US$ 9,50 até 31 de dezembro",
+    "50% de desconto, US$ 9,50 até 24 de dezembro",
     "33% de desconto, US$ 12,73 até 31 de janeiro",
 )
 OFFER_LINES_JA = (
-    "50%オフ、12月31日まで$9.50",
+    "50%オフ、12月24日まで$9.50",
     "33%オフ、1月31日まで$12.73",
 )
 OFFER_LINE = re.compile(
