@@ -12,6 +12,7 @@ import re
 from zoneinfo import ZoneInfo
 
 import sale_clock
+import sale_space
 import strings_de
 import strings_es
 import strings_ja
@@ -70,7 +71,9 @@ def parse_master(source):
 
 
 try:
-    SALES, APPS, NOT_ON_SALE = parse_master((SITE / 'sale-bar.js').read_text())
+    BAR_SOURCE = (SITE / 'sale-bar.js').read_bytes()
+    BAR_STAMP = sale_space.stamp(BAR_SOURCE)
+    SALES, APPS, NOT_ON_SALE = parse_master(BAR_SOURCE.decode())
 except OSError as exc:
     raise SystemExit(f"sale-bar.js: {exc}") from exc
 TIMES = [SALES[0]['starts'] - 1] + [s['starts'] for s in SALES]
@@ -280,26 +283,30 @@ INLINE = '''<script data-crisp-offer>
     if(!link||!link.href||!link.href.startsWith("https:"))return;
     var url=new URL(link.href);
     var product=url.pathname.split("/")[2];
+    OWNER_LINK
     if(url.pathname!=="/buy/"+product)return;
     if(product==="crisp"?url.host==="crispvideo.app":
        url.host==="kerr-affiliate-hub.kerrco.workers.dev"&&/^(bundle|docket|outlier)$/.test(product)){
-      return {link:link,product:product,price:prices[product][current]};
+      return {link:link,product:product,price:PUBLIC_PRICE};
     }
   }
-  function update(){
-    var now=Date.now(), i=windows.findIndex(function(w){return now>=w[0]&&now<w[1]})+1;
+  OFFER_PRICE
+  function update(STAMP){
+    var now=CLOCK, i=windows.findIndex(function(w){return now>=w[0]&&now<w[1]})+1;
     if(current!==undefined&&current!==i){
       for(var p in prices){
-        changed[p]=prices[p][current]!==prices[p][i]?now+15000:0;
+        changed[p]=PREVIOUS_PRICE!==NEXT_PRICE?now+15000:0;
       }
       if(note)note.hidden=true;
     }
+    SYNC_BAR
     current=i;
     nodes.forEach(function(el,n){
       var text=rows[n][i];
       if(el.textContent!==text)el.textContent=text;
       el.hidden=el.hasAttribute("data-sale-bar")?!!i:!text;
     });
+    SYNC_OWNER
     var next=document.querySelector(".crisp-next-buy");
     if(next&&typeof crispNextBuyLabel==="function")next.textContent=crispNextBuyLabel();
     document.documentElement.classList.remove("crisp-stale");
@@ -331,7 +338,7 @@ INLINE = '''<script data-crisp-offer>
     presses.delete(id);
     released=undefined;
     update();
-    var price=prices[buy.product][current];
+    var price=ACTIVE_PRICE;
     if(press&&press.link!==buy.link){
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -349,7 +356,7 @@ INLINE = '''<script data-crisp-offer>
       note.setAttribute("aria-live","polite");
       note.setAttribute("style","position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;box-sizing:border-box;background:#111827;color:white;padding:.75rem;z-index:100;pointer-events:none");
     }
-    buy.link.insertAdjacentElement("afterend",note);
+    NOTICE_TARGET.insertAdjacentElement("afterend",note);
     note.hidden=false;
     note.textContent="The price just changed to "+price+". Press Buy again to confirm.";
   }
@@ -357,6 +364,7 @@ INLINE = '''<script data-crisp-offer>
   window.addEventListener("auxclick",activate,true);
   window.addEventListener("pageshow",update);
   window.addEventListener("visibilitychange",update,true);
+  BIND_REFRESH
   update();
 })();
 </script>
@@ -423,7 +431,35 @@ def inline_script(source, now, lang=None):
     prices = {slug: [money(Decimal(c) / 100) for c in row] for slug, row in checkout_cents().items()}
     fields = list(schema_updates(source, lang))
     update = SCHEMA_UPDATE.replace('FIELDS', encode(fields)) if fields else ''
-    return (INLINE.replace('WINDOWS', encode(WINDOWS))
+    owner = 'data-owner-offer' in source
+    # Only a matching pinned banner can participate in the shared clock.
+    bar = f'src="/sale-bar.js?v={BAR_STAMP}"' in source
+    def price(product, slot):
+        return f'offerPrice({product},{slot})' if owner else f'prices[{product}][{slot}]'
+    def optional(template, key, code):
+        return template.replace(key, code) if code else re.sub(r'(?m)^ +' + key + r'\n', '', template)
+
+    script = INLINE.replace('STAMP', 'stamp' if bar else '')
+    script = script.replace('CLOCK', 'typeof stamp==="number"?stamp:Date.now()' if bar else 'Date.now()')
+    script = optional(script, 'SYNC_BAR', bar and
+                      'if(current!==i&&typeof stamp!=="number"&&window.crispRenderSale)window.crispRenderSale(now);')
+    script = optional(script, 'BIND_REFRESH', (bar or owner) and
+                      'window.crispUpdateOffer=update;\n  window.addEventListener("resume",update,true);')
+    script = optional(script, 'OWNER_LINK', owner and '''if(url.host==="kerr-affiliate-hub.kerrco.workers.dev"&&url.pathname==="/owner/go"){
+      var match=/^ty-crisp-owner-(docket|outlier)$/.exec(link.getAttribute("data-track"));
+      if(match)return {link:link,product:match[1],price:offerPrice(match[1],current)};
+      return;
+    }''')
+    script = optional(script, 'OFFER_PRICE', owner and '''function offerPrice(product,slot){
+    var item=window.crispOwnerOffer&&window.crispOwnerOffer.winner(product,slot);
+    return item&&item.price||prices[product][slot];
+  }''')
+    script = optional(script, 'SYNC_OWNER', owner and 'if(window.crispOwnerOffer)window.crispOwnerOffer.render(i);')
+    return (script.replace('WINDOWS', encode(WINDOWS))
+            .replace('PUBLIC_PRICE', price('product', 'current'))
+            .replace('PREVIOUS_PRICE', price('p', 'current')).replace('NEXT_PRICE', price('p', 'i'))
+            .replace('ACTIVE_PRICE', price('buy.product', 'current'))
+            .replace('NOTICE_TARGET', '(window.crispOwnerOffer?window.crispOwnerOffer.mount:buy.link)' if owner else 'buy.link')
             .replace('    SCHEMA_UPDATE\n', '    ' + update + '\n' if update else '')
             .replace('var prices=PRICES', 'var schemaSlot, prices=PRICES' if fields else 'var prices=PRICES')
             .replace('SELECTOR', SELECTOR).replace('PRICES', encode(prices))

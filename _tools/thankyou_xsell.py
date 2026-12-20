@@ -76,15 +76,6 @@ OWNER_SCRIPT = r"""  <script>
       })) return;
       if (data.offers.length === 2 && data.offers[0].app === data.offers[1].app) return;
 
-      const stamp = Date.now();
-      const slot = windows.findIndex(function (w) { return stamp >= w[0] && stamp < w[1]; }) + 1;
-      const shown = data.offers.filter(function (offer) {
-        const quoted = quotes[offer.app][slot];
-        if (offer.price_usd === null) return quoted === quotes[offer.app][0];
-        return Math.round(offer.price_usd * 100) < quoted;
-      });
-      if (!shown.length) return;
-
       const expires = new Date(data.expires + 'T00:00:00Z');
       if (expires.toISOString().slice(0, 10) !== data.expires) return;
       const date = expires.toLocaleDateString('en-US', {
@@ -92,21 +83,21 @@ OWNER_SCRIPT = r"""  <script>
       });
       const lead = document.createElement('p');
       lead.textContent = 'Owner price, for you only:';
-      const rows = shown.map(function (offer) {
+      const rows = data.offers.map(function (offer) {
         let name = typeof offer.name === 'string' ? offer.name.trim() : '';
         if (!name || comparison.test(name)) name = names[offer.app];
         const row = document.createElement('p');
-        if (offer.price_usd !== null) {
-          const price = offer.price_usd.toFixed(2).replace(/\.00$/, '');
-          row.textContent = name + ': $' + price + ' once. ';
-        }
+        const cents = offer.price_usd === null ? null : Math.round(offer.price_usd * 100);
+        const price = cents === null ? null : '$' + (cents / 100).toFixed(2).replace(/\.00$/, '');
+        if (price) row.textContent = name + ': ' + price + ' once. ';
         const link = document.createElement('a');
         link.textContent = 'Get ' + name;
         link.setAttribute('href', offer.buy_url);
         link.setAttribute('rel', 'nofollow');
         link.setAttribute('data-track', 'ty-crisp-owner-' + offer.app);
+        if (cents !== null) link.setAttribute('data-owner-cents', String(cents));
         row.append(link);
-        return row;
+        return {app: offer.app, row, link, cents, price};
       });
       const closing = document.createElement('p');
       closing.textContent = 'Works once, until ' + date + '. If the checkout asks for a code, paste ';
@@ -114,12 +105,37 @@ OWNER_SCRIPT = r"""  <script>
       code.textContent = data.code;
       closing.append(code, '.');
 
-      mount.append.apply(mount, [lead].concat(rows, [closing]));
-      const offeredApps = new Set(shown.map(offer => offer.app));
-      for (const sister of sisters) {
-        if (offeredApps.has(sister.getAttribute('data-xsell-app'))) sister.hidden = true;
+      function winner(app, slot) {
+        const item = rows.find(item => item.app === app);
+        if (!item) return;
+        const quoted = quotes[app][slot];
+        if (item.cents === null ? quoted === quotes[app][0] : item.cents < quoted) return item;
       }
-      mount.hidden = false;
+      function render(slot) {
+        const shown = rows.filter(item => winner(item.app, slot));
+        if (!mount.children.length) {
+          if (!shown.length) return;
+          mount.append.apply(mount, [lead].concat(shown.map(item => item.row), [closing]));
+        } else {
+          let next = closing;
+          for (let i = rows.length - 1; i >= 0; i--) {
+            const item = rows[i];
+            item.row.hidden = !shown.includes(item);
+            if (!item.row.hidden && !item.row.parentNode) mount.insertBefore(item.row, next);
+            if (item.row.parentNode) next = item.row;
+          }
+        }
+        for (const sister of sisters) {
+          sister.hidden = !!winner(sister.getAttribute('data-xsell-app'), slot);
+        }
+        mount.hidden = !shown.length;
+      }
+      window.crispOwnerOffer = {winner, render, mount};
+      if (window.crispUpdateOffer) window.crispUpdateOffer();
+      else {
+        const stamp = Date.now();
+        render(windows.findIndex(w => stamp >= w[0] && stamp < w[1]) + 1);
+      }
     } catch (e) {
     } finally {
       clearTimeout(timer);

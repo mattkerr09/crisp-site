@@ -62,7 +62,7 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   });
 })();
 </script>
-<script src="/sale-bar.js?v=08f22424" data-app="crisp" integrity="sha256-CPIkJLyZMdEqxjuPTKrjRBJ/z0iDg9b4+rJkt3lNatU=" defer></script></head>
+<script src="/sale-bar.js?v=4977b18d" data-app="crisp" integrity="sha256-SXexjTVi5WkIrtiY1y/aEQmrsKTelo27NOOi2CxJMuI=" defer></script></head>
 <body>
 <nav><div class="wrap nav-inner">
   <a class="nav-brand" href="https://crispvideo.app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/></svg> Crisp Video</a>
@@ -164,7 +164,7 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   <p>◆ <strong style="color:var(--text-mid)">Crisp</strong>: offline AI video &amp; photo upscaler and auto-editor for Mac, and a video upscaler and editor for Windows. <a href="https://crispvideo.app/">crispvideo.app</a> &middot; <a href="https://crispvideo.app/about/">About</a></p>
   <div class="kco" data-kco><ul class="kco-list"><li><a href="https://kerrandcompanyholdings.com/">Made by Kerr &amp; Company</a></li></ul></div>
 </div></footer>
-<script src="/track.js?v=63d03163" defer></script>
+<script src="/track.js?v=95e5e731" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can an enhancer make a face look sharper but less accurate?","acceptedAnswer":{"@type":"Answer","text":"Yes. A model can draw plausible marks that were never recorded. Compare a face against the source and keep the original as the record of the event."}},{"@type":"Question","name":"Are the clip results here scores for all the video tools?","acceptedAnswer":{"@type":"Answer","text":"No. The measured result belongs to Crisp on the selected source clips. We have not run the same footage through every listed option."}},{"@type":"Question","name":"Does every Mac video model run on the Mac itself?","acceptedAnswer":{"@type":"Answer","text":"No. Check the local-or-upload column and any model-specific limits. A Mac download can also offer cloud features."}},{"@type":"Question","name":"What should I put in an enhancement sample?","acceptedAnswer":{"@type":"Answer","text":"Use a moving face, a pan and fine repeating texture when available. Play the result as well as pausing it, because changing texture between frames may be missed in a still image."}}]}</script>
 <script data-crisp-offer>
 (function(){
@@ -182,14 +182,15 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
       return {link:link,product:product,price:prices[product][current]};
     }
   }
-  function update(){
-    var now=Date.now(), i=windows.findIndex(function(w){return now>=w[0]&&now<w[1]})+1;
+  function update(stamp){
+    var now=typeof stamp==="number"?stamp:Date.now(), i=windows.findIndex(function(w){return now>=w[0]&&now<w[1]})+1;
     if(current!==undefined&&current!==i){
       for(var p in prices){
         changed[p]=prices[p][current]!==prices[p][i]?now+15000:0;
       }
       if(note)note.hidden=true;
     }
+    if(current!==i&&typeof stamp!=="number"&&window.crispRenderSale)window.crispRenderSale(now);
     current=i;
     nodes.forEach(function(el,n){
       var text=rows[n][i];
@@ -252,6 +253,8 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   window.addEventListener("auxclick",activate,true);
   window.addEventListener("pageshow",update);
   window.addEventListener("visibilitychange",update,true);
+  window.crispUpdateOffer=update;
+  window.addEventListener("resume",update,true);
   update();
 })();
 </script>

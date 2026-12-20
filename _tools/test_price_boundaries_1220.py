@@ -29,7 +29,9 @@ EDGES = [sale_clock.parse(stamp) for stamp in (
     "2026-12-25T04:59:59Z", "2027-01-01T05:00:00Z", "2027-02-01T04:59:59Z")]
 # 5f1d86a9 section 1 requires correcting both layouts. Section 5 reproduces
 # the stale resume. Retain the prior site bytes in the cache replay too.
-CURRENT_BAR = "08f22424"
+# 66af6c32 section 1 and test_astra_1143.test_banner_after_each_task:
+# 08f22424 can still display the expired discount after the hero changes.
+CURRENT_BAR = "4977b18d"
 
 
 def instants(now):
@@ -155,7 +157,12 @@ class Element {
   addEventListener(){}
   appendChild(n){this.children.push(n);n.parentNode=this}
   append(...nodes){for(const n of nodes)if(typeof n!=="string")this.appendChild(n)}
-  insertBefore(n){this.appendChild(n)}
+  replaceChildren(...nodes){this.children=[];this.append(...nodes)}
+  insertBefore(n,ref){
+    if(!ref)return this.appendChild(n);
+    assert.ok(this.children.includes(ref));
+    this.children.splice(this.children.indexOf(ref),0,n);n.parentNode=this;
+  }
   removeChild(n){this.children=this.children.filter(c=>c!==n)}
   querySelector(q){return this.children.find(c=>"."+c.className===q)}
   getBoundingClientRect(){return {height:54}}
@@ -198,7 +205,7 @@ function load(page,now,compact=false,hold=false,blocked=false){
     if(!hold)for(const [id,v] of timeouts)if(v.d===600){v.f();timeouts.delete(id)}
     return e.defaultPrevented;
   }
-  return {ctx,fire,nodes,body,events,nav,classes,set:t=>now=t,finish(which){
+  return {ctx,fire,nodes,body,events,nav,classes,timeouts,set:t=>now=t,finish(which){
     if(which==="callback")return callback();
     const task=[...timeouts.values()].find(v=>v.d===600);
     assert.ok(task);task.f();
@@ -374,6 +381,7 @@ def interactions(pages, reader, book, now):
     bars = {"94927211": git("show", OLD + ":sale-bar.js").decode(),
             "8ff8d38e": git("show", BASE + ":sale-bar.js").decode(),
             "57b729d6": git("show", "93ec779429:sale-bar.js").decode(),
+            "08f22424": git("show", "49363e3b:sale-bar.js").decode(),
             CURRENT_BAR: (SITE / "sale-bar.js").read_text()}
     assert "94927211" in old["tag"][0]
     clocks = []
@@ -639,6 +647,19 @@ def snapshots(pages, reader, book, now):
         win.addEventListener("visibilitychange", tick, true);
       }
       timer = win.setInterval''')
+    assert git("show", "49363e3b:sale-bar.js") == expected
+    # 66af6c32 section 1, PRICE-1214. Keep the exact prior kit check above.
+    # Only allow the synchronous refresh, using the initiating clock sample.
+    expected = expected.replace(b'''    function render() {
+      renderOffer();''', b'''    function render(now) {
+      if (typeof now !== "number") {
+        now = Date.now();
+        if (win.crispUpdateOffer) { win.crispUpdateOffer(now); }
+      }
+      renderOffer(now);''')
+    expected = expected.replace(b'function renderOffer() {\n      var now = Date.now();', b'function renderOffer(now) {')
+    expected = expected.replace(b'    function start() {', b'''    function start() {
+      if (app === "crisp") { win.crispRenderSale = render; }''')
     assert bar == expected
     assert sitewide_chrome.SALE_CUTOFF == EDGES[-1]
     states = json.loads(subprocess.check_output(["node", "-e", """

@@ -146,13 +146,16 @@
       measureStack();
     }
 
-    function render() {
-      renderOffer();
+    function render(now) {
+      if (typeof now !== "number") {
+        now = Date.now();
+        if (win.crispUpdateOffer) { win.crispUpdateOffer(now); }
+      }
+      renderOffer(now);
       pinStack();
     }
 
-    function renderOffer() {
-      var now = Date.now();
+    function renderOffer(now) {
       var st = state(now, app);
       if (win.setTimeout && win.clearTimeout && !NOT_ON_SALE[app]) {
         win.clearTimeout(boundaryTimer);
@@ -249,6 +252,7 @@
 
     if (!app || !APPS[app]) { return; }
     function start() {
+      if (app === "crisp") { win.crispRenderSale = render; }
       if (compact && compact.addEventListener) { compact.addEventListener("change", render); }
       if (win.addEventListener) {
         win.addEventListener("pageshow", tick);

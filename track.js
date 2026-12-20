@@ -1,10 +1,14 @@
 window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
 (function () {
   var checkoutTable = {"windows":[[1796545004000,1798174799000],[1798779600000,1801457999000]],"cents":{"crisp":[1900,950,1273],"docket":[3900,1950,2613],"outlier":[3900,1950,2613],"bundle":[6900,4850,6499]}};
-  function checkoutPrice(product) {
+  function checkoutQuote(product, url, ownerCents) {
     var now = Date.now();
     var slot = checkoutTable.windows.findIndex(function (w) { return now >= w[0] && now < w[1]; }) + 1;
-    return checkoutTable.cents[product][slot];
+    var cents = checkoutTable.cents[product][slot];
+    if (ownerCents) return { cents: Math.min(ownerCents, cents), url: url };
+    var owner = window.crispOwnerOffer && window.crispOwnerOffer.winner(product, slot);
+    if (owner && owner.cents) return { cents: owner.cents, url: owner.link.getAttribute("href") };
+    return { cents: cents, url: url };
   }
 
   function displayedPrice(product) {
@@ -48,19 +52,23 @@ window.plausible = window.plausible || function () { (window.plausible.q = windo
       e.preventDefault();
       var url = a.href;
       var purchase = /^https:\/\/(?:crispvideo\.app|kerr-affiliate-hub\.kerrco\.workers\.dev)\/buy\/(crisp|bundle|docket|outlier)(?:[?#]|$)/.exec(url);
-      var accepted = purchase && displayedPrice(purchase[1]);
+      var owner = ownerBuy && /^ty-crisp-owner-(docket|outlier)$/.exec(tracked);
+      var product = owner ? owner[1] : purchase && purchase[1];
+      var ownerCents = owner && Number(a.getAttribute("data-owner-cents"));
+      var accepted = ownerCents || (product && displayedPrice(product));
       var done = false;
       var go = function () {
         if (done) return;
         done = true;
-        if (purchase) {
-          var price = checkoutPrice(purchase[1]);
-          while (price !== accepted) {
-            var amount = "$" + (price / 100).toFixed(2).replace(/\.00$/, "");
+        if (product) {
+          var quote = checkoutQuote(product, url, ownerCents);
+          while (quote.cents !== accepted) {
+            var amount = "$" + (quote.cents / 100).toFixed(2).replace(/\.00$/, "");
             if (!window.confirm("The price just changed to " + amount + ". Continue to checkout?")) return;
-            accepted = price;
-            price = checkoutPrice(purchase[1]);
+            accepted = quote.cents;
+            quote = checkoutQuote(product, url, ownerCents);
           }
+          url = quote.url;
         }
         window.location.href = url;
       };
