@@ -15,6 +15,9 @@ CHANGED_PAGES = [
     'for/family-archivists/index.html',
     'how-to/upscale-video-on-mac/index.html',
     'learn/is-topaz-video-ai-free/index.html',
+    # Order 3 (20 December 2026, Matthew 19 Dec: handle Europe in the legal pages, never by cutting features): the EU AI Act
+    # section in the Terms (jobs 0600 and 1144). Its hash is the same at every price, like the pages above.
+    'legal/terms/index.html',
     'vs/switch-from-topaz-video-ai-to-crisp/index.html',
     'vs/topaz-alternative-mac/index.html',
 ]
