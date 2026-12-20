@@ -1,6 +1,5 @@
 window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
 (function () {
-  // Written by _tools/offer.py. Owner links have their own fixed quote.
   var checkoutTable = {"windows":[[1796545004000,1798174799000],[1798779600000,1801457999000]],"cents":{"crisp":[1900,950,1273],"docket":[3900,1950,2613],"outlier":[3900,1950,2613],"bundle":[6900,4850,6499]}};
   function checkoutPrice(product) {
     var now = Date.now();
@@ -8,8 +7,6 @@ window.plausible = window.plausible || function () { (window.plausible.q = windo
     return checkoutTable.cents[product][slot];
   }
 
-  // Read the amount accepted in capture. The clock can cross an edge even
-  // before this event reaches the analytics listener in the bubble phase.
   function displayedPrice(product) {
     var nodes = document.querySelectorAll("[data-launch-price],[data-bundle-price],[data-xsell-cents]");
     for (var i = 0; i < nodes.length; i++) {
@@ -18,7 +15,6 @@ window.plausible = window.plausible || function () { (window.plausible.q = windo
       var slug = node.hasAttribute("data-bundle-price") || /\/buy\/bundle\?/.test(node.getAttribute("href"))
         ? "bundle" : node.getAttribute("data-product") || "crisp";
       if (slug !== product) continue;
-      // USD can precede or follow the number. The five languages use . or ,.
       var amount = /\$\s*(\d+(?:[.,]\d{2})?)|(\d+(?:[.,]\d{2})?)\s*(?:US)?\$/.exec(node.textContent);
       if (amount) return Math.round(Number((amount[1] || amount[2]).replace(",", ".")) * 100);
     }
