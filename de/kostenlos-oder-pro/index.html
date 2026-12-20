@@ -35,32 +35,42 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"de","mainEntity":[{"@type":"Question","name":"Ist die kostenlose Version eine Testversion?","acceptedAnswer":{"@type":"Answer","text":"Nein. Es gibt keine Frist und keine Anmeldung. Die kostenlose Version läuft mit denselben zwei Grenzen, solange Sie sie nutzen."}},{"@type":"Question","name":"Bekommen Fotos in der kostenlosen Version ein Wasserzeichen?","acceptedAnswer":{"@type":"Answer","text":"Nein. Das Wasserzeichen kommt nur auf Video- und GIF-Exporte. Ein hochskaliertes oder bereinigtes Foto aus der kostenlosen Version ist in voller Größe und ohne Wasserzeichen."}},{"@type":"Question","name":"Auf wie vielen Computern gilt Pro?","acceptedAnswer":{"@type":"Answer","text":"Auf bis zu drei gleichzeitig, Mac oder Windows, mit einem Lizenzschlüssel. Nach der einmaligen Aktivierung läuft Crisp auf dem Computer offline."}},{"@type":"Question","name":"Gibt es die Stufe „Max“ in der Windows-App?","acceptedAnswer":{"@type":"Answer","text":"Nein. Die Stufe „Max“ gibt es nur auf dem Mac. Die Windows-App hat dieselben kostenlosen Grenzen und denselben Pro-Preis, ohne „Max“."}},{"@type":"Question","name":"Und wenn Pro nicht das Richtige war?","acceptedAnswer":{"@type":"Answer","text":"Bitten Sie innerhalb von 30 Tagen um eine Erstattung, und Sie bekommen Ihr Geld zurück, ohne Angabe von Gründen."}}]}</script>
 <script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Crisp","item":"https://crispvideo.app/de/"},{"@type":"ListItem","position":2,"name":"Kostenlos oder Pro","item":"https://crispvideo.app/de/kostenlos-oder-pro/"}]}</script>
 <!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end --><style data-kc-sale-space>
-html.kc-sale-space body{--sale-bar-space:44px}@media(max-width:1340px){html.kc-sale-space body{--sale-bar-space:66px}}@media(max-width:760px){html.kc-sale-space body{--sale-bar-space:34px}}@media(max-width:520px){html.kc-sale-space body{--sale-bar-space:54px}}
+html.kc-sale-space body{--sale-bar-space:44px}html.crisp-reserved body{--sale-bar-space:44px}@media(max-width:1340px){html.kc-sale-space body{--sale-bar-space:66px}}@media(max-width:1340px){html.crisp-reserved body{--sale-bar-space:66px}}@media(max-width:760px){html.kc-sale-space body{--sale-bar-space:34px}}@media(max-width:760px){html.crisp-reserved body{--sale-bar-space:34px}}@media(max-width:520px){html.kc-sale-space body{--sale-bar-space:54px}}@media(max-width:520px){html.crisp-reserved body{--sale-bar-space:54px}}
 html.kc-sale-space body{padding-top:var(--sale-bar-space)}
+html.crisp-reserved body{padding-top:var(--sale-bar-space)}
 html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height:var(--sale-bar-space)}
+html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-sizing:border-box;min-height:var(--sale-bar-space)}
 </style>
 <script data-kc-sale-space>
 (function () {
   var root = document.documentElement, now = Date.now();
-  var sales = [["HOLIDAY",1796545004000,1798779599000],["NEWYEAR",1798779600000,1801457999000]];
+  var sales = [["HOLIDAY",1796545004000,1798174799000],["NEWYEAR",1798779600000,1801457999000]];
   for (var i = 0; i < sales.length; i++) {
     var sale = sales[i];
+    if (i > 0 && now >= sales[i-1][2] + 1000 && now < sale[1]) {
+      root.classList.add("crisp-reserved");
+      break;
+    }
     if (now >= sale[1] && now < sale[2] + 1000) {
       try { if (sessionStorage.getItem("kc-sale-hidden-" + sale[0])) return; } catch (e) {}
       root.classList.add("kc-sale-space");
+      root.classList.add("crisp-reserved");
       break;
     }
   }
   function free() { root.classList.remove("kc-sale-space"); }
   document.addEventListener("click", function (e) {
-    if (e.target.closest && e.target.closest('.kc-sale [aria-label="Hide the sale bar"]')) free();
+    if (e.target.closest && e.target.closest('.kc-sale [aria-label="Hide the sale bar"]')) {
+      root.classList.remove("crisp-reserved");
+      free();
+    }
   });
   document.addEventListener("DOMContentLoaded", function () {
     if (!document.querySelector("body > .kc-sale")) free();
   });
 })();
 </script>
-<script src="/sale-bar.js?v=94927211" data-app="crisp" defer></script></head>
+<script src="/sale-bar.js?v=8ff8d38e" data-app="crisp" integrity="sha256-j/jTjqNxbTwcndE8IXo0KJ4THWsRLjhzVNfsH4lTNpw=" defer></script></head>
 <body>
 <p class="app-language">Die App selbst ist auf Englisch; diese Seiten erklären sie auf Deutsch.</p>
 <nav><div class="wrap nav-inner">
@@ -76,7 +86,7 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
   ohne Anmeldung und ohne Testfrist. Die kostenlose Version hat zwei Grenzen: KI-Exporte (Hochskalieren, Wiederherstellen, Farblooks)
   enden nach 15 Sekunden, und Video- und GIF-Exporte tragen ein kleines &bdquo;crispvideo.app&ldquo;-Wasserzeichen. Alles andere läuft in voller
   Länge, und Fotos bekommen nie ein Wasserzeichen. Pro ist ein Einmalkauf und hebt beide Grenzen auf.</p></div>
-  <!-- de-box:begin --><aside class="pbox" data-landing-box><p class="pbox-name"><strong>Crisp Video</strong> stellt Videos wieder her, entfernt Rauschen und skaliert sie bis auf 4K hoch, offline auf Ihrem Mac oder PC.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-price-ends="2026-12-03T07:59:59Z" data-full-price="19 $">9,50 $</span> einmalig</p><p class="pbox-change" data-crisp-offer-line>50 % Rabatt, 9,50 $ bis 24. Dezember, einmalig.</p><p class="pbox-cur">Preise in US-Dollar. An der Kasse sehen Sie Ihre Währung und gegebenenfalls die Steuer Ihres Landes.</p><p class="pbox-actions"><a class="btn" data-track="de-kostenlos-oder-pro-pbox-1" href="https://crispvideo.app/dl/crisp?src=de-kostenlos-oder-pro-pbox-1&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow" aria-label="Kostenlos für den Mac herunterladen, oben auf der Seite">Kostenlos für den Mac herunterladen</a> <a class="btn btn-ghost" data-crisp-checkout data-track="de-kostenlos-oder-pro-pbox-1-buy" href="https://crispvideo.app/buy/crisp?src=de-kostenlos-oder-pro-pbox-1" rel="nofollow" aria-label="Crisp Pro kaufen, oben auf der Seite">Crisp Pro kaufen</a></p><p class="win-link">Windows 10 oder 11, 64 Bit? <a data-track="de-kostenlos-oder-pro-pbox-1-windows" href="https://crispvideo.app/dl/crisp?src=de-kostenlos-oder-pro-pbox-1-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2386-x64-setup.exe" rel="nofollow" aria-label="Crisp 1.0.2386 für Windows herunterladen, oben auf der Seite">Crisp 1.0.2386 für Windows herunterladen</a> <span class="win-gpu">KI-Hochskalierung braucht eine Grafikkarte mit Vulkan-Unterstützung (die haben die meisten PCs ab 2016); auf anderen PCs macht Crisp eine Standard-Hochskalierung, ohne KI.</span></p><p class="pbox-fine">Kostenlos nutzbar: KI-Exporte (Hochskalieren, Wiederherstellen, Farblooks) bis 15 Sekunden, alles andere in voller Länge, Video- und GIF-Exporte mit einem kleinen &bdquo;crispvideo.app&ldquo;-Wasserzeichen · macOS 14.0 oder neuer · Apple Silicon (M1 oder neuer) · 30 Tage Geld zurück, ohne Angabe von Gründen.</p></aside><script>(function(){var n=Date.now();document.querySelectorAll('[data-until]').forEach(function(e){if(Date.parse(e.getAttribute('data-until'))<=n)e.remove();});})();</script><!-- de-box:end -->
+  <!-- de-box:begin --><aside class="pbox" data-landing-box><p class="pbox-name"><strong>Crisp Video</strong> stellt Videos wieder her, entfernt Rauschen und skaliert sie bis auf 4K hoch, offline auf Ihrem Mac oder PC.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-price-ends="2026-12-03T07:59:59Z" data-full-price="19 $">9,50 $</span> einmalig</p><p class="pbox-change" data-crisp-offer-line>50 % Rabatt, 9,50 $ bis 24. Dezember, einmalig.</p><p class="pbox-cur">Preise in US-Dollar. An der Kasse sehen Sie Ihre Währung und gegebenenfalls die Steuer Ihres Landes.</p><p class="pbox-actions"><a class="btn" data-track="de-kostenlos-oder-pro-pbox-1" href="https://crispvideo.app/dl/crisp?src=de-kostenlos-oder-pro-pbox-1&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow" aria-label="Kostenlos für den Mac herunterladen, oben auf der Seite">Kostenlos für den Mac herunterladen</a> <a class="btn btn-ghost" data-crisp-checkout data-track="de-kostenlos-oder-pro-pbox-1-buy" href="https://crispvideo.app/buy/crisp?src=de-kostenlos-oder-pro-pbox-1" rel="nofollow" aria-label="Crisp Pro kaufen, oben auf der Seite">Crisp Pro kaufen</a></p><p class="windows-download">Windows 10 oder 11, 64 Bit? <a data-track="de-kostenlos-oder-pro-pbox-1-windows" href="https://crispvideo.app/dl/crisp?src=de-kostenlos-oder-pro-pbox-1-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2386-x64-setup.exe" rel="nofollow" aria-label="Crisp 1.0.2386 für Windows herunterladen, oben auf der Seite">Crisp 1.0.2386 für Windows herunterladen</a> <span class="win-gpu">KI-Hochskalierung braucht eine Grafikkarte mit Vulkan-Unterstützung (die haben die meisten PCs ab 2016); auf anderen PCs macht Crisp eine Standard-Hochskalierung, ohne KI.</span></p><p class="pbox-fine">Kostenlos nutzbar: KI-Exporte (Hochskalieren, Wiederherstellen, Farblooks) bis 15 Sekunden, alles andere in voller Länge, Video- und GIF-Exporte mit einem kleinen &bdquo;crispvideo.app&ldquo;-Wasserzeichen · macOS 14.0 oder neuer · Apple Silicon (M1 oder neuer) · 30 Tage Geld zurück, ohne Angabe von Gründen.</p></aside><script>(function(){var n=Date.now();document.querySelectorAll('[data-until]').forEach(function(e){if(Date.parse(e.getAttribute('data-until'))<=n)e.remove();});})();</script><!-- de-box:end -->
 
   <h2>Kostenlos und Pro, Punkt für Punkt</h2>
   <div class="cmp-wrap"><table aria-label="Kostenlos und Pro, Punkt für Punkt">
@@ -121,7 +131,7 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
   <p>Nein. Die Stufe „Max“ gibt es nur auf dem Mac. Die Windows-App hat dieselben kostenlosen Grenzen und denselben Pro-Preis, ohne „Max“.</p>
   <h3>Und wenn Pro nicht das Richtige war?</h3>
   <p>Bitten Sie innerhalb von 30 Tagen um eine Erstattung, und Sie bekommen Ihr Geld zurück, ohne Angabe von Gründen.</p>
-  <!-- de-box:begin --><aside class="pbox" data-landing-box><p class="pbox-name"><strong>Crisp Video</strong> stellt Videos wieder her, entfernt Rauschen und skaliert sie bis auf 4K hoch, offline auf Ihrem Mac oder PC.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-price-ends="2026-12-03T07:59:59Z" data-full-price="19 $">9,50 $</span> einmalig</p><p class="pbox-change" data-crisp-offer-line>50 % Rabatt, 9,50 $ bis 24. Dezember, einmalig.</p><p class="pbox-cur">Preise in US-Dollar. An der Kasse sehen Sie Ihre Währung und gegebenenfalls die Steuer Ihres Landes.</p><p class="pbox-actions"><a class="btn" data-track="de-kostenlos-oder-pro-pbox-2" href="https://crispvideo.app/dl/crisp?src=de-kostenlos-oder-pro-pbox-2&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow" aria-label="Kostenlos für den Mac herunterladen, am Ende der Seite">Kostenlos für den Mac herunterladen</a> <a class="btn btn-ghost" data-crisp-checkout data-track="de-kostenlos-oder-pro-pbox-2-buy" href="https://crispvideo.app/buy/crisp?src=de-kostenlos-oder-pro-pbox-2" rel="nofollow" aria-label="Crisp Pro kaufen, am Ende der Seite">Crisp Pro kaufen</a></p><p class="win-link">Windows 10 oder 11, 64 Bit? <a data-track="de-kostenlos-oder-pro-pbox-2-windows" href="https://crispvideo.app/dl/crisp?src=de-kostenlos-oder-pro-pbox-2-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2386-x64-setup.exe" rel="nofollow" aria-label="Crisp 1.0.2386 für Windows herunterladen, am Ende der Seite">Crisp 1.0.2386 für Windows herunterladen</a> <span class="win-gpu">KI-Hochskalierung braucht eine Grafikkarte mit Vulkan-Unterstützung (die haben die meisten PCs ab 2016); auf anderen PCs macht Crisp eine Standard-Hochskalierung, ohne KI.</span></p><p class="pbox-fine">Kostenlos nutzbar: KI-Exporte (Hochskalieren, Wiederherstellen, Farblooks) bis 15 Sekunden, alles andere in voller Länge, Video- und GIF-Exporte mit einem kleinen &bdquo;crispvideo.app&ldquo;-Wasserzeichen · macOS 14.0 oder neuer · Apple Silicon (M1 oder neuer) · 30 Tage Geld zurück, ohne Angabe von Gründen.</p></aside><script>(function(){var n=Date.now();document.querySelectorAll('[data-until]').forEach(function(e){if(Date.parse(e.getAttribute('data-until'))<=n)e.remove();});})();</script><!-- de-box:end -->
+  <!-- de-box:begin --><aside class="pbox" data-landing-box><p class="pbox-name"><strong>Crisp Video</strong> stellt Videos wieder her, entfernt Rauschen und skaliert sie bis auf 4K hoch, offline auf Ihrem Mac oder PC.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-price-ends="2026-12-03T07:59:59Z" data-full-price="19 $">9,50 $</span> einmalig</p><p class="pbox-change" data-crisp-offer-line>50 % Rabatt, 9,50 $ bis 24. Dezember, einmalig.</p><p class="pbox-cur">Preise in US-Dollar. An der Kasse sehen Sie Ihre Währung und gegebenenfalls die Steuer Ihres Landes.</p><p class="pbox-actions"><a class="btn" data-track="de-kostenlos-oder-pro-pbox-2" href="https://crispvideo.app/dl/crisp?src=de-kostenlos-oder-pro-pbox-2&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow" aria-label="Kostenlos für den Mac herunterladen, am Ende der Seite">Kostenlos für den Mac herunterladen</a> <a class="btn btn-ghost" data-crisp-checkout data-track="de-kostenlos-oder-pro-pbox-2-buy" href="https://crispvideo.app/buy/crisp?src=de-kostenlos-oder-pro-pbox-2" rel="nofollow" aria-label="Crisp Pro kaufen, am Ende der Seite">Crisp Pro kaufen</a></p><p class="windows-download">Windows 10 oder 11, 64 Bit? <a data-track="de-kostenlos-oder-pro-pbox-2-windows" href="https://crispvideo.app/dl/crisp?src=de-kostenlos-oder-pro-pbox-2-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2386-x64-setup.exe" rel="nofollow" aria-label="Crisp 1.0.2386 für Windows herunterladen, am Ende der Seite">Crisp 1.0.2386 für Windows herunterladen</a> <span class="win-gpu">KI-Hochskalierung braucht eine Grafikkarte mit Vulkan-Unterstützung (die haben die meisten PCs ab 2016); auf anderen PCs macht Crisp eine Standard-Hochskalierung, ohne KI.</span></p><p class="pbox-fine">Kostenlos nutzbar: KI-Exporte (Hochskalieren, Wiederherstellen, Farblooks) bis 15 Sekunden, alles andere in voller Länge, Video- und GIF-Exporte mit einem kleinen &bdquo;crispvideo.app&ldquo;-Wasserzeichen · macOS 14.0 oder neuer · Apple Silicon (M1 oder neuer) · 30 Tage Geld zurück, ohne Angabe von Gründen.</p></aside><script>(function(){var n=Date.now();document.querySelectorAll('[data-until]').forEach(function(e){if(Date.parse(e.getAttribute('data-until'))<=n)e.remove();});})();</script><!-- de-box:end -->
 </div></article></main>
 
 <section class="kontakt"><h2>Kontakt</h2><p>Kerr &amp; Company LLC<br>E-Mail: <a href="mailto:support@crispvideo.app">support@crispvideo.app</a><br>Web: <a href="https://crispvideo.app/">crispvideo.app</a></p></section>
@@ -133,12 +143,26 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
 <script data-crisp-offer>
 (function(){
   var windows=[[1796545004000,1798174800000],[1798779600000,1801458000000]], rows=[["19 $","9,50 $","12,73 $"],["","50 % Rabatt, 9,50 $ bis 24. Dezember, einmalig.","33 % Rabatt, 12,73 $ bis 31. Januar, einmalig."],["19 $ einmalig.","50 % Rabatt, 9,50 $ bis 24. Dezember, einmalig.","33 % Rabatt, 12,73 $ bis 31. Januar, einmalig."],["19 $","9,50 $","12,73 $"],["","50 % Rabatt, 9,50 $ bis 24. Dezember, einmalig.","33 % Rabatt, 12,73 $ bis 31. Januar, einmalig."]], nodes=document.querySelectorAll("[data-launch-price],[data-bundle-price],[data-crisp-offer-line],[data-sale-offer],[data-sale-bar],[data-xsell-cents]");
-  var current, timer, confirmUntil=0, note;
+  var prices={"crisp":["$19","$9.50","$12.73"],"docket":["$39","$19.50","$26.13"],"outlier":["$39","$19.50","$26.13"],"bundle":["$79","$48.50","$64.99"]}, current, timer, note, changed={}, presses=new Map(), released;
+  function checkout(e){
+    if(!e.target || !e.target.closest)return;
+    var link=e.target.closest("a[href]");
+    if(!link||!link.href||!link.href.startsWith("https:"))return;
+    var url=new URL(link.href);
+    var product=url.pathname.split("/")[2];
+    if(url.pathname!=="/buy/"+product)return;
+    if(product==="crisp"?url.host==="crispvideo.app":
+       url.host==="kerr-affiliate-hub.kerrco.workers.dev"&&/^(bundle|docket|outlier)$/.test(product)){
+      return {link:link,product:product,price:prices[product][current]};
+    }
+  }
   function update(){
     var now=Date.now(), i=windows.findIndex(function(w){return now>=w[0]&&now<w[1]})+1;
     if(current!==undefined&&current!==i){
-      confirmUntil=now+15000;
-      if(note)note.textContent="";
+      for(var p in prices){
+        changed[p]=prices[p][current]!==prices[p][i]?now+15000:0;
+      }
+      if(note)note.hidden=true;
     }
     current=i;
     nodes.forEach(function(el,n){
@@ -153,22 +177,55 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
     var edge=windows.find(function(w){return now<w[1]});
     if(edge)timer=setTimeout(update,Math.min(2147483647,edge[now<edge[0]?0:1]-now));
   }
-  window.addEventListener("click",function(e){
-    var buy=e.target.closest&&e.target.closest("[data-crisp-checkout]");
+  function begin(e){
+    if(e.defaultPrevented)return;
+    var buy=checkout(e);
+    if(buy)presses.set(e.type==="keydown"?"key":e.pointerId,buy);
+  }
+  window.addEventListener("pointerdown",begin,true);
+  window.addEventListener("pointerup",function(e){released=e.pointerId},true);
+  window.addEventListener("pointercancel",function(e){presses.delete(e.pointerId)},true);
+  window.addEventListener("keydown",function(e){
+    if(e.key!=="Enter"||!checkout(e))return;
+    if(e.repeat)e.preventDefault();
+    else begin(e);
+  },true);
+  window.addEventListener("keyup",function(e){if(e.key==="Enter")presses.delete("key")},true);
+  function activate(e){
+    if(e.defaultPrevented||e.type==="auxclick"&&e.button!==1)return;
+    var buy=checkout(e);
     if(!buy)return;
+    var id=e.detail===0?"key":(e.pointerId===undefined?released:e.pointerId);
+    var press=presses.get(id);
+    presses.delete(id);
+    released=undefined;
     update();
-    if(Date.now()>=confirmUntil)return;
-    confirmUntil=0;
+    var price=prices[buy.product][current];
+    if(press&&press.link!==buy.link){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    if(!(Date.now()<changed[buy.product])&&(!press||press.price===price)){
+      if(note)note.hidden=true;
+      return;
+    }
+    changed[buy.product]=0;
     e.preventDefault();
     e.stopImmediatePropagation();
     if(!note){
       note=document.createElement("p");
       note.setAttribute("aria-live","polite");
+      note.setAttribute("style","position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;box-sizing:border-box;background:#111827;color:white;padding:.75rem;z-index:100;pointer-events:none");
     }
-    buy.insertAdjacentElement("afterend",note);
-    note.textContent="The price just changed to "+["$19","$9.50","$12.73"][current]+". Press Buy again to confirm.";
-  },true);
+    buy.link.insertAdjacentElement("afterend",note);
+    note.hidden=false;
+    note.textContent="The price just changed to "+price+". Press Buy again to confirm.";
+  }
+  window.addEventListener("click",activate,true);
+  window.addEventListener("auxclick",activate,true);
   window.addEventListener("pageshow",update);
+  window.addEventListener("visibilitychange",update,true);
   update();
 })();
 </script>

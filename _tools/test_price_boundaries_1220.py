@@ -1,0 +1,681 @@
+#!/usr/bin/env python3
+"""Offline checkout regression. A conflict with the independently captured book is a failure."""
+import base64
+from collections import Counter
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+from functools import lru_cache
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+from urllib.parse import parse_qs, urlsplit
+from zoneinfo import ZoneInfo
+
+import offer
+import sale_clock
+from gate_lang import Document
+
+SITE = Path(__file__).resolve().parents[1]
+OPS = Path("/Users/matthewkerr/ops")
+BASE = "25dfcd7dee2abb43f0cfb66f31dadf36708b4d3a"
+OLD = "b213e217"
+EASTERN = ZoneInfo("America/New_York")
+PRODUCTS = ("crisp", "checkengine", "outlier")
+EDGES = [datetime.fromisoformat(day + "T05:00:00+00:00")
+         for day in ("2026-12-25", "2027-01-01", "2027-02-01")]
+ORIGIN = "https://crispvideo.app"
+MARKERS = ("launch-price", "bundle-price", "crisp-offer-line", "sale-offer", "sale-bar", "xsell-cents")
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=SITE)
+
+
+def inventory():
+    paths = git("ls-tree", "-r", "--name-only", BASE).decode().splitlines()
+    paths = {p for p in paths if p.endswith(".html")}
+    actual = {str(p.relative_to(SITE)) for p in SITE.rglob("*.html") if ".git" not in p.parts}
+    assert paths and paths <= actual, sorted(paths - actual)
+    return {p: (SITE / p).read_text() for p in sorted(actual)}
+
+
+def scripts(source):
+    return re.findall(r'<script data-crisp-offer>(.*?)</script>', source, re.S)
+
+
+def controls(source):
+    doc = Document(source)
+    links = [a.attrs for a in doc.elements("a") if re.search(r"/(?:buy|dl)/", a.attrs.get("href", ""))]
+    marks = [n for n in doc.root.walk() if any("data-" + k in n.attrs for k in MARKERS)]
+    return dict(links=links, nodes=[[n.attrs, n.text()] for n in marks],
+                code="".join(scripts(source)), tag=re.findall(r'<script [^>]*src="/sale-bar\.js[^>]+>', source),
+                reserve="".join(re.findall(r'<script data-kc-sale-space>(.*?)</script>', source, re.S)))
+
+
+def platforms(pages):
+    css = (SITE / "style.css").read_text()
+    version = json.loads((SITE / "updater-windows.json").read_text())["version"]
+    hidden = []
+    checked = 0
+    # Audit all translated consumers too, including both ends of guide pages.
+    localized = 0
+    for name, source in pages.items():
+        if name.split("/")[0] not in ("de", "es", "pt-br", "ja"):
+            continue
+        for box in Document(source).elements("aside"):
+            if "data-landing-box" in box.attrs:
+                localized += 1
+                exe = [n for n in box.walk() if n.tag == "a" and n.attrs["href"].endswith(".exe")]
+                assert len(exe) == 1 and version in exe[0].text(), name
+                assert "Windows" in exe[0].text() and "Vulkan" in box.text(), name
+    assert localized >= 76
+    for lang, routes in {"de": ("download", "preise"), "es": ("descargar", "precios"),
+                         "pt-br": ("download", "precos"), "ja": ("download", "pricing"),
+                         "": ("download", "pricing")}.items():
+        for slug in ("", *routes):
+            path = "/".join(filter(None, [lang, slug, "index.html"]))
+            source = pages[path]
+            doc = Document(source)
+            boxes = [a for a in doc.elements("aside") if "data-landing-box" in a.attrs]
+            if path == "index.html":
+                assert 'data-track="hero-windows"' in source and 'data-track="pricing-free-windows"' in source
+                continue
+            assert len(boxes) == (1 if slug else 2), path
+            head = next(s for s in re.findall(r'<script>(.*?)</script>', source, re.S) if "Windows NT" in s)
+            subprocess.run(["node", "-e", PLATFORM_JS], input=head, text=True, check=True)
+            for box in boxes:
+                text = box.text()
+                links = [n for n in box.walk() if n.tag == "a"]
+                exe = [n for n in links if n.attrs["href"].endswith(".exe")]
+                assert exe and all(n.attrs["href"].endswith("Crisp-" + version + "-x64-setup.exe")
+                                   and "Windows" in n.text() for n in exe), path
+                assert any(n.attrs["href"].endswith("Crisp.dmg") and "Mac" in n.text() for n in links), path
+                assert "macOS 14" in text and "M1" in text and "64" in text and "10" in text and "11" in text, path
+                assert all("hidden" not in n.attrs for n in box.walk() if n.tag in ("a", "p")), path
+                if lang in ("de", "es", "pt-br"):
+                    checked += 1
+                    assert links.index(exe[0]) > next(i for i, n in enumerate(links) if "/buy/" in n.attrs["href"])
+                selector = ".win .pbox[data-landing-box] .win-link"
+                if (len(exe) == 1 and selector + "{display:none" in css and selector + "{display:block" not in source
+                        and any(n.attrs.get("class") == "win-link" for n in box.walk())):
+                    hidden.append(path)
+    assert checked == 12 and not hidden, (checked, len(hidden), hidden)
+    assert ".win .pbox[data-landing-box] .win-link{display:none" not in css
+    assert not re.search(r"[^{}]*\.windows-download[^{}]*\{[^}]*display:\s*none", css)
+    assert sum(s.count('class="windows-download"') for s in pages.values()) == localized
+    print("Windows source: 12 sole installers on 9 pages, EN and JA controls, Mac, unknown and static choices")
+
+
+PLATFORM_JS = r"""
+const vm=require("vm"), assert=require("assert/strict"), script=require("fs").readFileSync(0,"utf8");
+for(const userAgent of ["Windows NT 10.0; Win64; x64","Macintosh; Intel Mac OS X","unknown"]){
+  const classes=new Set();
+  vm.runInNewContext(script,{navigator:{userAgent},document:{documentElement:{classList:{add:c=>classes.add(c)}}}});
+  assert.equal(classes.has("win"),userAgent.startsWith("Windows"));
+}
+"""
+
+EVENT_JS = r"""
+const vm=require("node:vm"), assert=require("node:assert/strict"), crypto=require("node:crypto");
+const {pages,track,edges,prices,old,fresh,bars,clocks,owner}=JSON.parse(require("fs").readFileSync(0,"utf8"));
+const tracker=new vm.Script(track);
+let errors=0, tested=0, guarded={}, missed={}, total=0;
+function check(ok,why){
+  tested++;
+  if(!ok && ++errors<=5)console.error(why);
+}
+class Element {
+  constructor(attrs={},text=""){
+    this.attrs={...attrs};this.textContent=text;this.children=[];this.style={setProperty(){},removeProperty(){}};
+    this.href=attrs.href;this.hidden="hidden" in attrs;
+  }
+  hasAttribute(k){return k in this.attrs}
+  getAttribute(k){return this.attrs[k]??null}
+  setAttribute(k,v){this.attrs[k]=v}
+  removeAttribute(k){delete this.attrs[k]}
+  addEventListener(){}
+  appendChild(n){this.children.push(n);n.parentNode=this}
+  append(...nodes){for(const n of nodes)if(typeof n!=="string")this.appendChild(n)}
+  insertBefore(n){this.appendChild(n)}
+  removeChild(n){this.children=this.children.filter(c=>c!==n)}
+  querySelector(q){return this.children.find(c=>"."+c.className===q)}
+  getBoundingClientRect(){return {height:54}}
+  insertAdjacentElement(pos,n){this.note=n}
+  closest(q){
+    if(q==="a[href]" || (q==="[data-crisp-checkout]" && this.hasAttribute("data-crisp-checkout")))return this;
+    return null;
+  }
+}
+function load(page,now,compact=false){
+  let listeners=[],timeouts=new Map(), next=0,events=[],nav=[],classes=new Set();
+  const on=(type,f,capture)=>listeners.push({type,f,capture:!!capture});
+  const nodes=page.nodes.map(([a,t])=>new Element(a,t));
+  const body=new Element(), root=new Element();
+  root.classList={add:c=>classes.add(c),contains:c=>classes.has(c),remove:c=>classes.delete(c)};
+  const doc={body,documentElement:root,readyState:"interactive",addEventListener:on,
+    currentScript:new Element({"data-app":"crisp"}), createElement:()=>new Element(),
+    querySelector:q=>q==="body > .kc-sale"?body.querySelector(".kc-sale"):null,
+    querySelectorAll:q=>nodes.filter(n=>q.split(",").some(s=>n.hasAttribute(s.slice(1,-1))))};
+  const win={document:doc,Date:class extends Date {static now(){return now}},URL,addEventListener:on,sessionStorage:{getItem:()=>null},
+    navigator:{},matchMedia:()=>({matches:compact}), getComputedStyle:()=>({}),setInterval(){},clearInterval(){},
+    setTimeout(f,d){timeouts.set(++next,{f,d});return next},clearTimeout:id=>timeouts.delete(id),
+    plausible(goal,o){events.push(goal);o.callback?.()},location:{set href(url){nav.push(url)}}};
+  win.window=win;
+  const ctx=vm.createContext(win);
+  if(page.reserve)vm.runInContext(page.reserve,ctx);
+  tracker.runInContext(ctx);
+  vm.runInContext(page.code,ctx);
+  function fire(type,a,cancel=false,repeat=false,id=17,detail=1){
+    const e=new Event(type,{cancelable:true});
+    let stop=false;
+    Object.defineProperties(e,{target:{value:{closest:q=>a?.closest(q)}},key:{value:"Enter"},
+      repeat:{value:repeat},button:{value:0},pointerId:{value:id===null?undefined:id},detail:{value:detail},
+      stopImmediatePropagation:{value:()=>{stop=true}}});
+    if(cancel)e.preventDefault();
+    for(const phase of [true,false])for(const l of listeners)
+      if(!stop&&l.type===type&&l.capture===phase)l.f(e);
+    if(type==="click"&&!e.defaultPrevented)nav.push(a.href);
+    for(const [id,v] of timeouts)if(v.d===600){v.f();timeouts.delete(id)}
+    return e.defaultPrevented;
+  }
+  return {ctx,fire,nodes,body,events,nav,classes,set:t=>now=t,tick(){
+    const due=[...timeouts.entries()].filter(([,v])=>v.d===1);
+    check(due.length>0,"missing edge timer");
+    for(const [id,v] of due){timeouts.delete(id);v.f()}
+  }};
+}
+for(const [name,page] of Object.entries(pages)){
+ for(const attrs of page.links){
+  const href=attrs.href, url=new URL(href), app=url.pathname.split("/").pop(), dl=url.pathname.startsWith("/dl/");
+  const a=new Element(attrs);
+  total++;
+  const ordinary=load(page,edges[0]-500);
+  ordinary.fire("pointerdown",a);ordinary.fire("pointercancel",a);
+  ordinary.fire("touchcancel",a);ordinary.fire("click",a,true);
+  check(!ordinary.events.length&&!ordinary.nav.length,name+" cancelled click");
+  ordinary.fire("click",a);
+  check(ordinary.events.join()===(dl?"Download":"Buy")&&ordinary.nav.join()===href,name+" ordinary "+href);
+  if(dl)continue;
+  for(const [i,at] of edges.entries()){
+   for(const key of [false,true]){
+    const s=load(page,at-1), down=key?"keydown":"pointerdown";
+    s.fire(down,a);
+    s.set(at);
+    if(key)s.fire("visibilitychange");else s.tick();
+    const click=cancel=>s.fire("click",a,cancel,false,key?-1:17,key?0:1);
+    if(key)click(true);
+    check(!s.nav.length&&!s.events.length,name+" cancelled boundary");
+    if(!key)s.fire("pointerup",a);
+    click(false);
+    const stopped=!s.nav.length&&!s.events.length;
+    if(!i&&!key){const bucket=stopped?guarded:missed;bucket[app]=(bucket[app]||0)+1}
+    check(stopped,name+" crossed "+app);
+    check(a.note?.textContent.includes(prices[i][app]),name+" wrong confirmation "+app);
+    if(key){
+      const prevented=s.fire("keydown",a,false,true);
+      if(!prevented)s.fire("click",a);
+      check(!s.nav.length&&!s.events.length,name+" held Enter");
+      s.fire("keyup",a);
+    }
+    s.fire(down,a);click(false);
+    check(s.events.join()==="Buy"&&s.nav.length===1&&s.nav[0]===href&&a.href===href,name+" retry "+app);
+   }
+  }
+ }
+}
+console.log({total,guarded,missed,tested,errors});
+// An open full-price tab can acquire its first bar at the January edge.
+for(const [i,at] of edges.entries()){
+  const s=load(fresh,at-1);
+  vm.runInContext(bars["8ff8d38e"],s.ctx);
+  s.fire("DOMContentLoaded");
+  const reserved=s.classes.has("crisp-reserved");
+  s.set(at);s.tick();
+  const appears=!!s.body.querySelector(".kc-sale");
+  console.log("open edge",i,"reserved before",reserved,"bar after",appears);
+  check(appears===(i===1)&&reserved&&s.classes.has("crisp-reserved"),
+        "open page has unreserved bar at edge "+i);
+}
+for(const [i,at] of edges.entries()){
+  const a=new Element(fresh.links.find(a=>a["data-track"]==="hero-buy-btn"));
+  const s=load(fresh,at-1);
+  s.fire("pointerdown",a);
+  s.set(at);s.tick();
+  s.fire("pointerdown",a,false,false,23);
+  s.set(at+20000);
+  s.fire("pointerup",a);
+  s.fire("click",a,false,false,null);
+  check(!s.events.length&&!s.nav.length&&a.note?.textContent.includes(prices[i].crisp),"long mixed press");
+  s.fire("pointercancel",a,false,false,23);
+  s.fire("pointerdown",a);s.fire("click",a);
+  check(s.events.join()==="Buy"&&s.nav.join()===a.href,"mixed retry");
+}
+for(const page of [old,fresh])for(const [stamp,bytes] of Object.entries(bars)){
+ const digest=crypto.createHash("sha256").update(bytes).digest();
+ assert.equal(digest.toString("hex").slice(0,8),stamp);
+ const sri=page.tag[0].match(/integrity="sha256-([^"]+)"/);
+ const executes=!sri||sri[1]===digest.toString("base64");
+ let failures=0;
+ for(const [t,money,until] of clocks)for(const compact of [true,false]){
+   const s=load(page,t,compact);
+   const prices=()=>s.nodes.filter(n=>!n.hidden).map(n=>n.textContent).join(" ");
+   const valid=txt=>txt.includes(money)&&!txt.includes("December 31")&&(!until||txt.includes(until));
+   const before=valid(prices());
+   if(executes)vm.runInContext(bytes,s.ctx);
+   s.fire("DOMContentLoaded");
+   const bar=s.body.querySelector(".kc-sale");
+   const ok=before&&valid(prices())&&(!bar||valid(bar.children[0].textContent))&&
+      (!!bar===!!(executes&&until))&&(!until||s.classes.has("kc-sale-space")||s.classes.has("crisp-reserved"));
+   if(!ok)failures++;
+ }
+ console.log(page===old?"immutable":"current",stamp,executes?"loaded":"integrity rejection","mismatches",failures);
+ check(!failures,"bar or static HTML mismatch");
+}
+async function owners(){
+  for(const at of edges){
+    const s=load(pages["thank-you/index.html"],at-1);
+    const mount=new Element(), apps=["outlier","docket"];
+    mount.previousElementSibling={children:apps.map(app=>new Element({"data-xsell-app":app}))};
+    s.ctx.document.querySelector=q=>q==="[data-owner-offer]"?mount:null;
+    s.ctx.performance={now:()=>0};
+    s.ctx.__crispReturn={payment_id:"fixture",status:"succeeded"};
+    s.ctx.fetch=async (url,opts)=>{
+      assert.equal(opts.credentials,"omit");
+      return {status:200,json:async()=>({code:"OWNABCDEFGHJ",expires:"2027-03-01",
+        offers:apps.map(app=>({app,price_usd:12,buy_url:url.split("?")[0]+"/go?app="+app}))})};
+    };
+    await vm.runInContext(owner,s.ctx);
+    const links=mount.children.flatMap(row=>row.children).filter(n=>n.getAttribute("href"));
+    assert.equal(links.length,2);
+    s.set(at);s.fire("visibilitychange");
+    for(const link of links){
+      link.href=link.getAttribute("href");
+      s.fire("click",link,true);
+      s.fire("click",link);
+    }
+    check(s.events.join()==="Buy,Buy"&&s.nav.join()===links.map(a=>a.href).join(),"unchanged owner offer");
+  }
+}
+owners().then(()=>{
+  console.log("Event and bar checks",tested,"errors",errors);
+  process.exitCode=errors?1:0;
+}).catch(e=>{console.error(e);process.exitCode=1});
+"""
+
+def quote(book, reader, t, *, kit=False):
+    # The kit treats the recorded last second as inclusive. Test both readings.
+    active = [s for s in book.discounts if set(s.products).intersection(PRODUCTS)
+              and (reader.is_active(s, t) or (kit and s.ends_at is not None and
+                   s.ends_at <= t < s.ends_at + timedelta(seconds=1)))]
+    assert len(active) <= 1, "conflicting discounts"
+    sale = active[0] if active else None
+    lines = {p: book.prices[p] for p in PRODUCTS}
+    if sale:
+        assert set(PRODUCTS) <= set(sale.products) and sale.ends_at
+        lines = {p: reader.discounted_price(c, sale.bp) for p, c in lines.items()}
+        total = sum(lines.values())
+    else:
+        assert book.bundle_code and reader.is_active(book.bundle_code, t), "missing ALLTHREE"
+        total = sum(lines.values()) - book.bundle_code.cents_off
+    return dict(crisp=lines["crisp"], docket=lines["checkengine"], outlier=lines["outlier"],
+                bundle=total), sale
+
+
+def usd(cents):
+    return ("$%d.%02d" % divmod(cents, 100)).removesuffix(".00")
+
+
+def end_day(sale):
+    return sale.ends_at.astimezone(EASTERN).strftime("%B %d")
+
+
+def ms(t):
+    return round(t.timestamp() * 1000)
+
+
+def interactions(pages, reader, book, now):
+    inputs = {p: controls(src) for p, src in pages.items()}
+    counts = Counter(urlsplit(a["href"]).path for item in inputs.values() for a in item["links"])
+    assert counts == {"/buy/crisp": 395, "/buy/bundle": 6, "/buy/outlier": 1,
+                      "/buy/docket": 1, "/dl/crisp": 788}, counts
+    for p, item in inputs.items():
+        if item["links"]:
+            assert item["code"], p
+    old = controls(git("show", OLD + ":index.html").decode())
+    bars = {"94927211": git("show", OLD + ":sale-bar.js").decode(),
+            "8ff8d38e": (SITE / "sale-bar.js").read_text()}
+    assert "94927211" in old["tag"][0]
+    clocks = []
+    for t in [now, *EDGES]:
+        amounts, sale = quote(book, reader, t)
+        clocks.append([ms(t), usd(amounts["crisp"]), end_day(sale) if sale else ""])
+    owner, = [s for s in re.findall(r"<script>(.*?)</script>", pages["thank-you/index.html"], re.S)
+              if "[data-owner-offer]" in s]
+    data = dict(pages=inputs, owner=owner, edges=list(map(ms, EDGES)), clocks=clocks, bars=bars,
+                prices=[{k: usd(v) for k, v in quote(book, reader, t)[0].items()} for t in EDGES],
+                old=old, fresh=inputs["index.html"], track=(SITE / "track.js").read_text())
+    return subprocess.run(["node", "-e", EVENT_JS], input=json.dumps(data), text=True, cwd=SITE).returncode
+
+
+def load_book():
+    sys.path.insert(0, str(OPS / "bin"))
+    import dodo_prices as reader
+    book = reader.load()
+    assert set(PRODUCTS) <= book.prices.keys() and all(book.prices[p] > 0 for p in PRODUCTS)
+    assert book.bundle_code and sum(book.prices[p] for p in PRODUCTS) > book.bundle_code.cents_off > 0
+    for t, expected in zip([EDGES[0] - timedelta(days=5), *EDGES], ["HOLIDAY", None, "NEWYEAR", None]):
+        _, sale = quote(book, reader, t)
+        assert (sale.code if sale else None) == expected, "incomplete or conflicting windows"
+        if sale:
+            assert sale.bp == {"HOLIDAY": 5000, "NEWYEAR": 3300}[expected]
+            assert sale.ends_at in (EDGES[0 if expected == "HOLIDAY" else 2] - timedelta(seconds=1),
+                                    EDGES[0 if expected == "HOLIDAY" else 2])
+            if expected == "NEWYEAR":
+                assert sale.starts_at == EDGES[1]
+    return reader, book
+
+
+CURRENCY = re.compile(r"(?:US)?\$\s*(\d+(?:[.,]\d{2})?)(?!\d)|(?<!\d)(\d+(?:[.,]\d{2})?)\s*(?:US)?\$")
+MONTHS = {"de": ("Dezember", "Januar"), "es": ("diciembre", "enero"),
+          "pt-br": ("dezembro", "janeiro"), "en": ("December", "January")}
+
+
+def currency(text):
+    return [int(Decimal((a or b).replace(",", ".")) * 100) for a, b in CURRENCY.findall(text)]
+
+
+def terms(text, sale, lang):
+    assert "December 31" not in text and not re.search(r"December 2(?!\d)", text), text[:140]
+    if not sale:
+        assert not re.search(r"(?:50|33)\s*%|HOLIDAY|NEWYEAR", text), text[:140]
+        return
+    assert re.search(str(sale.bp // 100) + r"\s*%", text), text[:140]
+    d = sale.ends_at.astimezone(EASTERN)
+    if lang == "ja":
+        assert f"{d.month}月{d.day}日" in text, text[:140]
+    else:
+        assert MONTHS[lang][d.month == 1] in text and str(d.day) in text, text[:140]
+
+
+def objects(v):
+    if isinstance(v, dict):
+        yield v
+        for child in v.values():
+            yield from objects(child)
+    elif isinstance(v, list):
+        for child in v:
+            yield from objects(child)
+
+
+def inspect_page(name, source, amounts, sale, counts, book, known):
+    doc = Document(source)
+    lang = next(iter(doc.elements("html")), doc.root).attrs.get("lang", "en").lower()
+    counts["pages"] += 1
+    counts["links"] += len(list(doc.elements("a")))
+    for node in doc.root.walk():
+        attrs = node.attrs
+        if node.tag in ("title", "meta"):
+            text = attrs.get("content", "") if node.tag == "meta" else node.text()
+            counts["head"] += 1
+            # Competitor quotes in comparison headlines must stay verbatim.
+            if currency(text) and any(v != amounts["crisp"] for v in currency(text)):
+                assert text in historical_head(name), (name, text)
+            if re.search(r"(?:50|33)\s*%|HOLIDAY|NEWYEAR", text):
+                terms(text, sale, lang)
+        if node.tag == "script" and attrs.get("type") == "application/ld+json":
+            counts["schema"] += 1
+            for obj in objects(json.loads(source[node.open_end:node.close_start])):
+                kind = obj.get("@type")
+                if kind in ("FAQPage", "SoftwareApplication", "Answer"):
+                    counts[kind] += 1
+                if kind == "Offer":
+                    cents = Decimal(str(obj["price"])) * 100
+                    if obj.get("name") == "Pro":
+                        counts["Pro"] += 1
+                        assert cents == amounts["crisp"] and obj["priceCurrency"] == "USD", (name, cents)
+                        start = "2027-01-01" if sale and sale.code == "NEWYEAR" else "2026-12-06"
+                        assert obj.get("validFrom") == start, name
+                        until = sale.ends_at.astimezone(EASTERN).date().isoformat() if sale else None
+                        assert obj.get("priceValidUntil") == until, (name, obj)
+                        if sale:
+                            terms(obj["description"], sale, lang)
+                    else:
+                        assert cents == 0, (name, cents)
+                        counts["free"] += 1
+                for value in obj.values():
+                    if isinstance(value, str):
+                        if re.search(r"(?:50|33)\s*% (?:off|Rabatt|de desc)|(?:50|33)%オフ", value):
+                            terms(value, sale, lang)
+                            assert amounts["crisp"] in currency(value), (name, value)
+                        for c in currency(value):
+                            if c in known:
+                                assert c == amounts["crisp"], (name, value)
+        kind = next((k for k in MARKERS if "data-" + k in attrs), None)
+        if not kind:
+            continue
+        counts["marks"] += 1
+        counts["lang:" + lang] += 1
+        text = node.text()
+        if kind == "sale-bar":
+            assert ("hidden" in attrs) == bool(sale)
+            if sale:
+                continue
+        elif kind in ("sale-offer", "crisp-offer-line"):
+            assert ("hidden" in attrs) != bool(sale)
+            if not sale:
+                assert not text
+                continue
+            terms(text, sale, lang)
+        else:
+            assert "hidden" not in attrs, (name, text)
+        expected = amounts["crisp"]
+        if kind == "bundle-price" or "/buy/bundle?" in attrs.get("href", ""):
+            counts["bundle"] += 1
+            expected = amounts["bundle"]
+            if lang == "en" and sale:
+                assert end_day(sale) in text
+        elif kind == "xsell-cents":
+            product = attrs["data-product"]
+            expected = amounts[product]
+            counts[product] += 1
+            regular = book.prices["checkengine" if product == "docket" else product]
+            assert int(attrs["data-xsell-cents"]) == regular and currency(attrs["data-regular-price"]) == [regular]
+            if sale:
+                terms(text, sale, "en")
+                assert sale.code in text and "midnight Eastern" in text
+                continue
+        elif "data-rival" in attrs:
+            expected = int(Decimal(attrs["data-rival"]) * 100) - expected
+        elif kind == "launch-price" and len(text) > 12:
+            terms(text, sale, lang)
+        if currency(text) != [expected] and (kind == "bundle-price" or "/buy/bundle?" in attrs.get("href", "")):
+            counts["bundle discrepancy"] += 1
+        else:
+            assert currency(text) == [expected], (name, text, expected)
+
+
+@lru_cache(None)
+def historical_head(name):
+    head = Document(git("show", BASE + ":" + name).decode())
+    return {n.attrs.get("content", "") for n in head.elements("meta")} | {n.text() for n in head.elements("title")}
+
+
+def original_controls(pages):
+    # Compare every destination, tracking attribute and position to the unmodified pin.
+    def anchors(html):
+        return [n.attrs for n in Document(html).elements("a")]
+    def without_offer_code(html):
+        return re.sub(r'<(script|style) (?:data-kc-sale-space|data-crisp-offer(?:-stale)?|'
+                      r'src="/sale-bar\.js\?v=[0-9a-f]+"[^>]*)>.*?</\1>', '', html, flags=re.S)
+    with subprocess.Popen(["git", "cat-file", "--batch"], cwd=SITE, stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE) as proc:
+        for name, src in pages.items():
+            proc.stdin.write(f"{BASE}:{name}\n".encode())
+            proc.stdin.flush()
+            size = int(proc.stdout.readline().split()[2])
+            before = proc.stdout.read(size).decode()
+            assert proc.stdout.read(1) == b"\n"
+            assert anchors(src) == anchors(before), name
+            if name.startswith("legal/") or name == "de/datenschutz/index.html":
+                after = without_offer_code(src)
+                if name.startswith("de/"):
+                    after = after.replace('class="windows-download"', 'class="win-link"')
+                assert after == without_offer_code(before), name
+    assert proc.returncode == 0
+    routes = Counter()
+    for source in pages.values():
+        for a in anchors(source):
+            href = a.get("href", "")
+            if not href.startswith((ORIGIN + "/buy/", ORIGIN + "/dl/")):
+                continue
+            parts = urlsplit(href)
+            params = parse_qs(parts.query)
+            assert parts.path in ("/buy/crisp", "/dl/crisp") and len(params["src"]) == 1
+            routes[parts.path] += 1
+            if parts.path == "/dl/crisp":
+                assert href.endswith("&to=" + params["to"][0])
+                assert params["to"][0].endswith(("Crisp.dmg", "-x64-setup.exe"))
+    assert routes == {"/buy/crisp": 395, "/dl/crisp": 788}, routes
+    print("Original first-party destinations and src", routes)
+    # Use the supplied same-host, trusted-click, retry and download fixtures.
+    # All provider requests in these tests go to the local recorder.
+    suite = OPS / "affiliate-hub"
+    pattern = ("^same-host (buy|download)|^snippet: only trusted clicks|^/buy/crisp (sends|retries)"
+               "|^/dl/<app>: counts a person")
+    run = subprocess.run(["node", "--test", "--test-reporter=tap", "--test-name-pattern=" + pattern,
+                          str(suite / "snippet.test.mjs"), str(suite / "worker.test.mjs")],
+                         cwd=SITE, text=True, capture_output=True)
+    assert run.returncode == 0 and "# pass 6\n" in run.stdout and "# skipped 0\n" in run.stdout, \
+        "missing or failing offline route fixtures"
+
+
+def retired_sale(pages):
+    from end_sale import Rewrite, Sale
+    sale = Sale(SITE)
+    for day, rejected in ((2, True), (24, False)):
+        source = f"<body><p>$48.50 once through December {day}</p></body>"
+        update = Rewrite(sale, Path("index.html"), source)
+        update.run()
+        assert bool(update.unknown) == rejected, source
+    error = Document(pages["404.html"])
+    assert [h.text() for h in error.elements("h1")] == ["404"]
+    assert any(a.attrs.get("href") == "/" and a.text() == "Back to Crisp" for a in error.elements("a"))
+
+
+def snapshots(pages, reader, book, now):
+    import sitewide_chrome
+    import thankyou_xsell
+    from gate_one_price import unmarked
+    problems = 0
+    times = [now] + [edge + timedelta(milliseconds=i) for edge in EDGES for i in (-1001, -1000, -1, 0, 1)]
+    known = {quote(book, reader, t)[0]["crisp"] for t in times}
+    kit = (SITE / "sale-bar.js").read_bytes()
+    digest = base64.b64encode(hashlib.sha256(kit).digest()).decode()
+    assert kit == (OPS / "kit/sale-bar/sale-bar.js").read_bytes()
+    assert kit == subprocess.check_output(["git", "-C", str(OPS), "show", "6074a177c2:kit/sale-bar/sale-bar.js"])
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+        original = root / "original"
+        for name, src in pages.items():
+            path = original / name
+            path.parent.mkdir(exist_ok=True, parents=True)
+            if not sitewide_chrome.excludes_sale_bar(Path(name)):
+                src = sitewide_chrome.add_sale_bar(src)
+            path.write_text(src)
+        (original / "llms.txt").write_bytes((SITE / "llms.txt").read_bytes())
+        for i, t in enumerate(times):
+            actual, active = quote(book, reader, t)
+            displayed, sale = quote(book, reader, t, kit=True)
+            counts = Counter()
+            failures = Counter()
+            if active != sale:
+                failures["exclusive end vs kit"] += 1
+            target = root / "render"
+            with sale_clock.at(t):
+                offer.render_site(original, t, out=target)
+                ty = target / "thank-you/index.html"
+                ty.write_text(thankyou_xsell.render_page(ty.read_text()))
+                for name in pages:
+                    path = target / name
+                    src = path.read_text()
+                    if not sitewide_chrome.excludes_sale_bar(path.relative_to(target)):
+                        src = sitewide_chrome.add_sale_bar(src)
+                    if t >= EDGES[-1]:
+                        src = src.replace(sitewide_chrome.SALE_BAR, "")
+                    if i == 0 and src != pages[name]:
+                        failures["stale checked-in HTML"] += 1
+                    if 'src="/sale-bar.js' in src:
+                        assert t < EDGES[-1] and f'integrity="sha256-{digest}"' in src, name
+                        counts["bar"] += 1
+                    assert not list(unmarked(name, src)), name
+                    try:
+                        inspect_page(name, src, displayed, sale, counts, book, known)
+                    except AssertionError as exc:
+                        if not failures["quote"]:
+                            print(t.isoformat(), "rejected", name, str(exc)[:150])
+                        failures["quote"] += 1
+                llms = (target / "llms.txt").read_text()
+                if not i:
+                    assert llms == (original / "llms.txt").read_text()
+                assert llms.count("Crisp Pro sale:") == int(bool(sale))
+                assert usd(displayed["crisp"]) in llms
+                if sale:
+                    assert sale.code in llms
+                    terms(llms, sale, "en")
+                assert all(v == displayed["crisp"] for v in currency(llms) if v in known)
+            if counts["bundle discrepancy"]:
+                failures["bundle discrepancy"] = counts["bundle discrepancy"]
+            for k, minimum in dict(pages=len(pages), links=5281, marks=893, schema=503, Pro=11,
+                                   free=8, bundle=6, outlier=1, docket=1, Answer=1, SoftwareApplication=1,
+                                   FAQPage=137, bar=200 if t < EDGES[-1] else 0).items():
+                if counts[k] < minimum:
+                    failures["missing " + k] += 1
+            assert all(counts["lang:" + lang] for lang in (*MONTHS, "ja"))
+            problems += sum(failures.values())
+            print(t.isoformat(), "book", active.code if active else "ALLTHREE", list(actual.values()),
+                  "pages", counts["pages"], "links", counts["links"], "checks", sum(counts.values()),
+                  "failures", dict(failures), flush=True)
+            if i == 0:
+                src = (target / "index.html").read_text()
+                mutant, edits = re.subn(r'(<span data-launch-price[^>]*>[^<]*?)' +
+                                        re.escape(usd(displayed["crisp"])), r'\g<1>$8.01', src, count=1)
+                assert edits == 1
+                assert mutant != src
+                try:
+                    inspect_page("index.html", mutant, displayed, sale, Counter(), book, known)
+                except AssertionError:
+                    print("Rejected altered quote")
+                else:
+                    raise AssertionError("mutant accepted")
+    return problems
+
+
+def main():
+    if not __debug__:
+        raise SystemExit("Run with assertions enabled")
+    pages = inventory()
+    try:
+        reader, book = load_book()
+    except (ImportError, ValueError, KeyError, AssertionError):
+        raise SystemExit("WAIT: require a fresh, complete, unambiguous authorized price snapshot")
+    now = datetime.now(timezone.utc)
+    failures = 0
+    for test in (original_controls, retired_sale, platforms, interactions, snapshots):
+        try:
+            if test in (interactions, snapshots):
+                failures += test(pages, reader, book, now)
+            else:
+                test(pages)
+        except (AssertionError, subprocess.CalledProcessError) as exc:
+            print("FAILED", test.__name__, str(exc)[:250], flush=True)
+            failures += 1
+    print("Price boundary failures:", failures)
+    return int(bool(failures))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

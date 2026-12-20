@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check the shared sale bar script and where published pages load it."""
 
+from base64 import b64encode
 from datetime import timedelta
 from hashlib import sha256
 import re
@@ -12,7 +13,8 @@ from sitewide_chrome import META_REFRESH, SALE_CUTOFF, add_sale_bar, sale_ended
 
 
 STAMP = sha256((SITE / "sale-bar.js").read_bytes()).hexdigest()[:8]
-TAG = f'<script src="/sale-bar.js?v={STAMP}" data-app="crisp" defer></script>'
+DIGEST = b64encode(sha256((SITE / "sale-bar.js").read_bytes()).digest()).decode("ascii")
+TAG = f'<script src="/sale-bar.js?v={STAMP}" data-app="crisp" integrity="sha256-{DIGEST}" defer></script>'
 
 
 class SaleBarTag(unittest.TestCase):

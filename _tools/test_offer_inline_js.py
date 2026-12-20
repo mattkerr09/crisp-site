@@ -25,7 +25,7 @@ for(const {name, samples, script} of pages){
         querySelector:()=>null,
         createElement:tag=>({tag,setAttribute(k,v){this[k]=v}})
       };
-      const context=vm.createContext({document, Date:{now:()=>t},
+      const context=vm.createContext({document, URL, Date:{now:()=>t},
         window:{addEventListener(k,f,capture){if(k==='click')assert.equal(capture,true);listeners[k]=f}},
         setTimeout(f,ms){timer=f;delay=ms;return 1},clearTimeout(){delay=timer=undefined}});
       guard.runInContext(context);
@@ -38,9 +38,9 @@ for(const {name, samples, script} of pages){
         assert.equal(delay,edge?Math.min(2147483647,edge-t):undefined,name);
       };
       function click(stop){
-        const buy={insertAdjacentElement(pos,n){note=n}};
+        const buy={href:"https://crispvideo.app/buy/crisp?src=home-hero",insertAdjacentElement(pos,n){note=n}};
         let prevented=0, halted=0;
-        listeners.click({target:{closest:q=>q==='[data-crisp-checkout]'?buy:null},
+        listeners.click({target:{closest:q=>q==='a[href]'?buy:null},
           preventDefault(){prevented++},stopImmediatePropagation(){halted++}});
         assert.equal(prevented,+stop,name);
         assert.equal(halted,+stop,name);
@@ -51,7 +51,7 @@ for(const {name, samples, script} of pages){
       }
       verify(b);click(false);
       t=a.t;listeners.pageshow();verify(a);
-      const start=a.index?edges[a.index-1]:edges.at(-1);
+      const start=a.index?edges.filter(e=>samples.some(s=>s.t===e&&s.index===a.index))[0]:edges.at(-1);
       t=b.t;listeners.pageshow();t=start;listeners.pageshow();
       t+=14999;click(a.index!==b.index);
       click(false);

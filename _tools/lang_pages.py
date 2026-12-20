@@ -210,7 +210,8 @@ class LanguagePages:
         found = (f'<p class="pbox-found" data-until="{f["ends"]}">{self.words.BOX["found"].format(**v)}</p>'
                  if llms_txt.founding_live(f) else "")
         win = llms_txt.windows()
-        windows = (f'<p class="win-link">{self.words.BOX["windows_q"]} '
+        # This is the only EXE in a localized box, even with cached English styles.
+        windows = (f'<p class="windows-download">{self.words.BOX["windows_q"]} '
                    f'<a data-track="{src}-windows" href="{llms_txt.dl_win_url(src + "-windows")}" rel="nofollow">'
                    f'{self.words.BOX["windows_dl"].format(win_version=win["version"])}</a> '
                    f'<span class="win-gpu">{self.words.BOX["windows_gpu"]}</span></p>') if win else ""

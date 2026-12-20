@@ -28,32 +28,42 @@
 <script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Crisp","item":"https://crispvideo.app/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://crispvideo.app/learn/"},{"@type":"ListItem","position":3,"name":"Color guesses on Market Street","item":"https://crispvideo.app/learn/market-street-colorization-neutral-control/"}]}</script>
 <!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end --><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does the gray version tell me?","acceptedAnswer":{"@type":"Answer","text":"It shows the source tones and the existing picture breaks. It cannot tell you what color the road, clothes or buildings had in 1906."}}]}</script>
 <style data-kc-sale-space>
-html.kc-sale-space body{--sale-bar-space:44px}@media(max-width:1340px){html.kc-sale-space body{--sale-bar-space:66px}}@media(max-width:760px){html.kc-sale-space body{--sale-bar-space:34px}}@media(max-width:520px){html.kc-sale-space body{--sale-bar-space:54px}}
+html.kc-sale-space body{--sale-bar-space:44px}html.crisp-reserved body{--sale-bar-space:44px}@media(max-width:1340px){html.kc-sale-space body{--sale-bar-space:66px}}@media(max-width:1340px){html.crisp-reserved body{--sale-bar-space:66px}}@media(max-width:760px){html.kc-sale-space body{--sale-bar-space:34px}}@media(max-width:760px){html.crisp-reserved body{--sale-bar-space:34px}}@media(max-width:520px){html.kc-sale-space body{--sale-bar-space:54px}}@media(max-width:520px){html.crisp-reserved body{--sale-bar-space:54px}}
 html.kc-sale-space body{padding-top:var(--sale-bar-space)}
+html.crisp-reserved body{padding-top:var(--sale-bar-space)}
 html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height:var(--sale-bar-space)}
+html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-sizing:border-box;min-height:var(--sale-bar-space)}
 </style>
 <script data-kc-sale-space>
 (function () {
   var root = document.documentElement, now = Date.now();
-  var sales = [["HOLIDAY",1796545004000,1798779599000],["NEWYEAR",1798779600000,1801457999000]];
+  var sales = [["HOLIDAY",1796545004000,1798174799000],["NEWYEAR",1798779600000,1801457999000]];
   for (var i = 0; i < sales.length; i++) {
     var sale = sales[i];
+    if (i > 0 && now >= sales[i-1][2] + 1000 && now < sale[1]) {
+      root.classList.add("crisp-reserved");
+      break;
+    }
     if (now >= sale[1] && now < sale[2] + 1000) {
       try { if (sessionStorage.getItem("kc-sale-hidden-" + sale[0])) return; } catch (e) {}
       root.classList.add("kc-sale-space");
+      root.classList.add("crisp-reserved");
       break;
     }
   }
   function free() { root.classList.remove("kc-sale-space"); }
   document.addEventListener("click", function (e) {
-    if (e.target.closest && e.target.closest('.kc-sale [aria-label="Hide the sale bar"]')) free();
+    if (e.target.closest && e.target.closest('.kc-sale [aria-label="Hide the sale bar"]')) {
+      root.classList.remove("crisp-reserved");
+      free();
+    }
   });
   document.addEventListener("DOMContentLoaded", function () {
     if (!document.querySelector("body > .kc-sale")) free();
   });
 })();
 </script>
-<script src="/sale-bar.js?v=94927211" data-app="crisp" defer></script></head>
+<script src="/sale-bar.js?v=8ff8d38e" data-app="crisp" integrity="sha256-j/jTjqNxbTwcndE8IXo0KJ4THWsRLjhzVNfsH4lTNpw=" defer></script></head>
 <body>
 <nav><div class="wrap nav-inner">
   <a class="nav-brand" href="https://crispvideo.app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/></svg> Crisp Video</a>
@@ -115,12 +125,26 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
 <script data-crisp-offer>
 (function(){
   var windows=[[1796545004000,1798174800000],[1798779600000,1801458000000]], rows=[["$19","$9.50","$12.73"],["","50% off, $9.50 until December 24.","33% off, $12.73 until January 31."],["$19","$9.50","$12.73"],["","50% off, $9.50 until December 24.","33% off, $12.73 until January 31."]], nodes=document.querySelectorAll("[data-launch-price],[data-bundle-price],[data-crisp-offer-line],[data-sale-offer],[data-sale-bar],[data-xsell-cents]");
-  var current, timer, confirmUntil=0, note;
+  var prices={"crisp":["$19","$9.50","$12.73"],"docket":["$39","$19.50","$26.13"],"outlier":["$39","$19.50","$26.13"],"bundle":["$79","$48.50","$64.99"]}, current, timer, note, changed={}, presses=new Map(), released;
+  function checkout(e){
+    if(!e.target || !e.target.closest)return;
+    var link=e.target.closest("a[href]");
+    if(!link||!link.href||!link.href.startsWith("https:"))return;
+    var url=new URL(link.href);
+    var product=url.pathname.split("/")[2];
+    if(url.pathname!=="/buy/"+product)return;
+    if(product==="crisp"?url.host==="crispvideo.app":
+       url.host==="kerr-affiliate-hub.kerrco.workers.dev"&&/^(bundle|docket|outlier)$/.test(product)){
+      return {link:link,product:product,price:prices[product][current]};
+    }
+  }
   function update(){
     var now=Date.now(), i=windows.findIndex(function(w){return now>=w[0]&&now<w[1]})+1;
     if(current!==undefined&&current!==i){
-      confirmUntil=now+15000;
-      if(note)note.textContent="";
+      for(var p in prices){
+        changed[p]=prices[p][current]!==prices[p][i]?now+15000:0;
+      }
+      if(note)note.hidden=true;
     }
     current=i;
     nodes.forEach(function(el,n){
@@ -135,22 +159,55 @@ html.kc-sale-space body>.kc-sale{left:0;right:0;box-sizing:border-box;min-height
     var edge=windows.find(function(w){return now<w[1]});
     if(edge)timer=setTimeout(update,Math.min(2147483647,edge[now<edge[0]?0:1]-now));
   }
-  window.addEventListener("click",function(e){
-    var buy=e.target.closest&&e.target.closest("[data-crisp-checkout]");
+  function begin(e){
+    if(e.defaultPrevented)return;
+    var buy=checkout(e);
+    if(buy)presses.set(e.type==="keydown"?"key":e.pointerId,buy);
+  }
+  window.addEventListener("pointerdown",begin,true);
+  window.addEventListener("pointerup",function(e){released=e.pointerId},true);
+  window.addEventListener("pointercancel",function(e){presses.delete(e.pointerId)},true);
+  window.addEventListener("keydown",function(e){
+    if(e.key!=="Enter"||!checkout(e))return;
+    if(e.repeat)e.preventDefault();
+    else begin(e);
+  },true);
+  window.addEventListener("keyup",function(e){if(e.key==="Enter")presses.delete("key")},true);
+  function activate(e){
+    if(e.defaultPrevented||e.type==="auxclick"&&e.button!==1)return;
+    var buy=checkout(e);
     if(!buy)return;
+    var id=e.detail===0?"key":(e.pointerId===undefined?released:e.pointerId);
+    var press=presses.get(id);
+    presses.delete(id);
+    released=undefined;
     update();
-    if(Date.now()>=confirmUntil)return;
-    confirmUntil=0;
+    var price=prices[buy.product][current];
+    if(press&&press.link!==buy.link){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    if(!(Date.now()<changed[buy.product])&&(!press||press.price===price)){
+      if(note)note.hidden=true;
+      return;
+    }
+    changed[buy.product]=0;
     e.preventDefault();
     e.stopImmediatePropagation();
     if(!note){
       note=document.createElement("p");
       note.setAttribute("aria-live","polite");
+      note.setAttribute("style","position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;box-sizing:border-box;background:#111827;color:white;padding:.75rem;z-index:100;pointer-events:none");
     }
-    buy.insertAdjacentElement("afterend",note);
-    note.textContent="The price just changed to "+["$19","$9.50","$12.73"][current]+". Press Buy again to confirm.";
-  },true);
+    buy.link.insertAdjacentElement("afterend",note);
+    note.hidden=false;
+    note.textContent="The price just changed to "+price+". Press Buy again to confirm.";
+  }
+  window.addEventListener("click",activate,true);
+  window.addEventListener("auxclick",activate,true);
   window.addEventListener("pageshow",update);
+  window.addEventListener("visibilitychange",update,true);
   update();
 })();
 </script>

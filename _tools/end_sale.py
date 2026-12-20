@@ -177,11 +177,11 @@ class Sale:
                 if lang == "ja":
                     fragments.append(re.escape(v["ends"] + template[1].split("。", 1)[0]))
                 else:
-                    fragments.append(re.escape(before.strip().split()[-1] + " " + v["ends"]))
+                    fragments.append(re.escape(before.strip().split()[-1] + " " + v["ends"]) + r"(?!\d)")
                 fragments.append(re.escape(self.notes[lang]))
             else:
                 self.notes[lang] = BUY_NOTE
-                fragments.append(re.escape(llms_txt.offer_last_day(crisp)))
+                fragments.append(re.escape(llms_txt.offer_last_day(crisp)) + r"(?!\d)")
             split = local.words.SPLIT if local else "or 4 × {amount}"
             self.splits[lang] = {}
             for f in self.products.values():

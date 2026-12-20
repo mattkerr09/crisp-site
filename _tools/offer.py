@@ -54,7 +54,7 @@ def parse_master(source):
         for s in sales:
             if (set(s) != set("name code bp starts ends endsText endsShort".split())
                     or any(type(s[k]) is not int for k in ('bp', 'starts', 'ends'))
-                    or not 0 < s['bp'] < 10000 or not previous <= s['starts'] < s['ends']
+                    or not 0 < s['bp'] < 10000 or previous > s['starts'] or s['ends'] - s['starts'] <= 0
                     or not all(isinstance(s[k], str) and s[k] for k in ('name','code','endsText','endsShort'))
                     or not s['endsText'].startswith(s['endsShort'])
                     or not re.fullmatch(r'[A-Z][a-z]+ \d{1,2}', s['endsShort'])):
@@ -245,12 +245,26 @@ def stale_guard(now):
 INLINE = '''<script data-crisp-offer>
 (function(){
   var windows=WINDOWS, rows=ROWS, nodes=document.querySelectorAll("SELECTOR");
-  var current, timer, confirmUntil=0, note;
+  var prices=PRICES, current, timer, note, changed={}, presses=new Map(), released;
+  function checkout(e){
+    if(!e.target || !e.target.closest)return;
+    var link=e.target.closest("a[href]");
+    if(!link||!link.href||!link.href.startsWith("https:"))return;
+    var url=new URL(link.href);
+    var product=url.pathname.split("/")[2];
+    if(url.pathname!=="/buy/"+product)return;
+    if(product==="crisp"?url.host==="crispvideo.app":
+       url.host==="kerr-affiliate-hub.kerrco.workers.dev"&&/^(bundle|docket|outlier)$/.test(product)){
+      return {link:link,product:product,price:prices[product][current]};
+    }
+  }
   function update(){
     var now=Date.now(), i=windows.findIndex(function(w){return now>=w[0]&&now<w[1]})+1;
     if(current!==undefined&&current!==i){
-      confirmUntil=now+15000;
-      if(note)note.textContent="";
+      for(var p in prices){
+        changed[p]=prices[p][current]!==prices[p][i]?now+15000:0;
+      }
+      if(note)note.hidden=true;
     }
     current=i;
     nodes.forEach(function(el,n){
@@ -265,22 +279,55 @@ INLINE = '''<script data-crisp-offer>
     var edge=windows.find(function(w){return now<w[1]});
     if(edge)timer=setTimeout(update,Math.min(2147483647,edge[now<edge[0]?0:1]-now));
   }
-  window.addEventListener("click",function(e){
-    var buy=e.target.closest&&e.target.closest("[data-crisp-checkout]");
+  function begin(e){
+    if(e.defaultPrevented)return;
+    var buy=checkout(e);
+    if(buy)presses.set(e.type==="keydown"?"key":e.pointerId,buy);
+  }
+  window.addEventListener("pointerdown",begin,true);
+  window.addEventListener("pointerup",function(e){released=e.pointerId},true);
+  window.addEventListener("pointercancel",function(e){presses.delete(e.pointerId)},true);
+  window.addEventListener("keydown",function(e){
+    if(e.key!=="Enter"||!checkout(e))return;
+    if(e.repeat)e.preventDefault();
+    else begin(e);
+  },true);
+  window.addEventListener("keyup",function(e){if(e.key==="Enter")presses.delete("key")},true);
+  function activate(e){
+    if(e.defaultPrevented||e.type==="auxclick"&&e.button!==1)return;
+    var buy=checkout(e);
     if(!buy)return;
+    var id=e.detail===0?"key":(e.pointerId===undefined?released:e.pointerId);
+    var press=presses.get(id);
+    presses.delete(id);
+    released=undefined;
     update();
-    if(Date.now()>=confirmUntil)return;
-    confirmUntil=0;
+    var price=prices[buy.product][current];
+    if(press&&press.link!==buy.link){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    if(!(Date.now()<changed[buy.product])&&(!press||press.price===price)){
+      if(note)note.hidden=true;
+      return;
+    }
+    changed[buy.product]=0;
     e.preventDefault();
     e.stopImmediatePropagation();
     if(!note){
       note=document.createElement("p");
       note.setAttribute("aria-live","polite");
+      note.setAttribute("style","position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;box-sizing:border-box;background:#111827;color:white;padding:.75rem;z-index:100;pointer-events:none");
     }
-    buy.insertAdjacentElement("afterend",note);
-    note.textContent="The price just changed to "+PRICES[current]+". Press Buy again to confirm.";
-  },true);
+    buy.link.insertAdjacentElement("afterend",note);
+    note.hidden=false;
+    note.textContent="The price just changed to "+price+". Press Buy again to confirm.";
+  }
+  window.addEventListener("click",activate,true);
+  window.addEventListener("auxclick",activate,true);
   window.addEventListener("pageshow",update);
+  window.addEventListener("visibilitychange",update,true);
   update();
 })();
 </script>
@@ -295,8 +342,13 @@ def inline_script(source, now, lang=None):
 
     def encode(x):
         return json.dumps(x, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    from landing_pages import BUNDLE_USD
+    prices = {slug: [money(amount(t, app)) for t in TIMES]
+              for slug, app in (('crisp', 'crisp'), ('docket', 'checkengine'), ('outlier', 'outlier'))}
+    prices['bundle'] = [money(BUNDLE_USD)] + [
+        money(sum(amount(t, app) for app in ('crisp', 'checkengine', 'outlier'))) for t in TIMES[1:]]
     return (INLINE.replace('WINDOWS', encode([[s['starts'], s['ends'] + 1000] for s in SALES]))
-            .replace('SELECTOR', SELECTOR).replace('PRICES', encode([money(amount(t)) for t in TIMES]))
+            .replace('SELECTOR', SELECTOR).replace('PRICES', encode(prices))
             .replace('ROWS', encode(rows)))
 
 
@@ -360,6 +412,16 @@ def render_text(source, now):
 
 
 def mask(source):
+    # The pre-cutoff snapshots are still read by the content-date walker.
+    # Normalize only their exact old offer, never a stray date in current copy.
+    if 'src="/sale-bar.js?v=94927211"' in source:
+        lang = language(source)
+        prior = {'en': 'December 31', 'de': '31. Dezember', 'es': '31 de diciembre',
+                 'pt-br': '31 de dezembro', 'ja': '12月31日'}
+        if lang in prior:
+            current = sentence(TIMES[1], lang)
+            old = current.replace(prior[lang].replace('31', '24'), prior[lang])
+            source = source.replace(old, current)
     source = BLOCKS.sub('', source)
     source = re.sub(r"<script>\(function\(\)\{var n=Date.now\(\);document.querySelectorAll\('\[data-price-ends\]'\).*?</script>", "", source)
     if 'data-' not in source and '$' not in source and '"Offer"' not in source:

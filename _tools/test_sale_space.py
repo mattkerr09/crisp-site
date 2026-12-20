@@ -67,6 +67,7 @@ class SaleSpace(unittest.TestCase):
         bands = re.findall(r"@media\(max-width:(\d+)px\)\{" + prop + r"\}", css)
         self.assertIn("html.kc-sale-space body{padding-top:var(--sale-bar-space)}", css)
         self.assertRegex(css, r"html\.kc-sale-space body>\.kc-sale\{[^}]*min-height:var\(--sale-bar-space\)")
+        self.assertRegex(css, r"html\.crisp-reserved body>\.kc-sale\{position:fixed!important;[^}]*min-height:var\(--sale-bar-space\)")
         for width in range(320, 1441):
             height = default
             for limit, pixels in bands:
@@ -109,8 +110,11 @@ for (const {starts, ends} of kit.SALES) {
       assert.equal(reserved(), !!sale && mode !== "hidden");
       events.DOMContentLoaded?.();
       assert.equal(reserved(), !!sale && !["hidden", "blocked"].includes(mode));
+      const gap = !sale && now >= kit.SALES[0].starts && now < kit.SALES.at(-1).starts;
+      assert.equal(classes.has("crisp-reserved"), gap || (!!sale && mode !== "hidden"));
       events.click?.({target: {closest: s => s === '.kc-sale [aria-label="Hide the sale bar"]'}});
       assert.equal(reserved(), false);
+      assert(!classes.has("crisp-reserved"));
     }
   }
 }

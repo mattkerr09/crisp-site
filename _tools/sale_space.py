@@ -1,4 +1,5 @@
 """Build the first-paint reservation and cache key from the shared kit script."""
+from base64 import b64encode
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import json
@@ -13,7 +14,8 @@ STYLE = '<style data-kc-sale-space>'
 SCRIPT = '<script data-kc-sale-space>'
 BLOCK = re.compile(re.escape(STYLE) + r'[^<]*</style>\s*' + re.escape(SCRIPT)
                    + r'(?:(?!</script>).)*</script>\s*', re.S)
-TAG = re.compile(r'<script src="/sale-bar\.js(?:\?v=[0-9a-f]+)?" data-app="crisp" defer></script>')
+TAG = re.compile(r'<script src="/sale-bar\.js(?:\?v=[0-9a-f]+)?" data-app="crisp"'
+                 r'(?: integrity="sha256-[A-Za-z0-9+/=]+")? defer></script>')
 
 
 def windows(source):
@@ -47,11 +49,17 @@ def block(sales):
     rules = []
     for width, height in BANDS:
         rule = f"html.kc-sale-space body{{--sale-bar-space:{height}px}}"
-        rules.append(f"@media(max-width:{width}px){{{rule}}}" if width else rule)
+        for selector in ("kc-sale-space", "crisp-reserved"):
+            css = rule.replace("kc-sale-space", selector)
+            rules.append(f"@media(max-width:{width}px){{{css}}}" if width else css)
+    # The kit removes kc-sale-space on expiry. An open page must retain
+    # the same slot when the next bar is inserted, even during a sale gap.
     return f'''{STYLE}
 {"".join(rules)}
 html.kc-sale-space body{{padding-top:var(--sale-bar-space)}}
+html.crisp-reserved body{{padding-top:var(--sale-bar-space)}}
 html.kc-sale-space body>.kc-sale{{left:0;right:0;box-sizing:border-box;min-height:var(--sale-bar-space)}}
+html.crisp-reserved body>.kc-sale{{position:fixed!important;left:0;right:0;box-sizing:border-box;min-height:var(--sale-bar-space)}}
 </style>
 {SCRIPT}
 (function () {{
@@ -59,15 +67,23 @@ html.kc-sale-space body>.kc-sale{{left:0;right:0;box-sizing:border-box;min-heigh
   var sales = {json.dumps(sales, separators=(",", ":"))};
   for (var i = 0; i < sales.length; i++) {{
     var sale = sales[i];
+    if (i > 0 && now >= sales[i-1][2] + 1000 && now < sale[1]) {{
+      root.classList.add("crisp-reserved");
+      break;
+    }}
     if (now >= sale[1] && now < sale[2] + 1000) {{
       try {{ if (sessionStorage.getItem("kc-sale-hidden-" + sale[0])) return; }} catch (e) {{}}
       root.classList.add("kc-sale-space");
+      root.classList.add("crisp-reserved");
       break;
     }}
   }}
   function free() {{ root.classList.remove("kc-sale-space"); }}
   document.addEventListener("click", function (e) {{
-    if (e.target.closest && e.target.closest('.kc-sale [aria-label="Hide the sale bar"]')) free();
+    if (e.target.closest && e.target.closest('.kc-sale [aria-label="Hide the sale bar"]')) {{
+      root.classList.remove("crisp-reserved");
+      free();
+    }}
   }});
   document.addEventListener("DOMContentLoaded", function () {{
     if (!document.querySelector("body > .kc-sale")) free();
@@ -81,5 +97,7 @@ def generate(source):
     sales = windows(source.decode("ascii"))
     last = max(row[2] for row in sales)
     cutoff = datetime.fromtimestamp(last / 1000, timezone.utc) + timedelta(milliseconds=1000)
-    tag = f'<script src="/sale-bar.js?v={stamp(source)}" data-app="crisp" defer></script>'
+    # A versioned URL alone cannot stop a stale response from rewriting the hero.
+    digest = b64encode(sha256(source).digest()).decode("ascii")
+    tag = f'<script src="/sale-bar.js?v={stamp(source)}" data-app="crisp" integrity="sha256-{digest}" defer></script>'
     return block(sales) + "\n" + tag, cutoff
