@@ -81,12 +81,14 @@ DOWNLOAD = {
     "speed_measured": "Medição em um Mac Studio com M1 Ultra, em outubro de 2026: um clipe de 3 segundos, com a resolução dobrada para 720p, levou 3,4 segundos com Core ML e 5,0 segundos com o mecanismo ncnn usado pelo macOS 14. O mecanismo do macOS 14 foi medido em um macOS mais recente. Ainda não foi medido em um Mac com o próprio macOS 14.",
     "more": 'Veja tudo o que o Pro oferece, os termos da licença e as respostas às dúvidas comuns na <a href="/pt-br/">página inicial</a>.',
 }
+MAX_STATUS = "No Mac, o Pro inclui o Photo Max e o Video Max."
+
 PRICES = {
     "title": "Preços do Crisp: use grátis, compre o Pro uma vez",
     "meta": "Grátis: IA até {cap} segundos, o resto completo, com marca d'água. Em pagamento único.",
     "h1": "Preços do Crisp",
     "free": "Grátis: o editor completo e a prévia completa. Exportações com IA para aumentar a resolução, restaurar e aplicar estilos de cor param em {cap} segundos. Todo o resto, como converter, comprimir, tirar o som e repetir em ciclo, mantém a duração completa. Cada vídeo exportado grátis tem uma pequena marca d'água crispvideo.app. Para usar os {cap} segundos na parte que importa, corte o clipe nessa parte e execute Enhance ou exporte com Upscale on export.",
-    "pro": "{price_copy} Sem assinatura. O Pro remove a marca d'água e o limite de {cap} segundos e inclui processamento em lote e, no Mac, o modo de restauração Max. Uma licença vale para até três computadores ao mesmo tempo, Mac ou Windows. Todas as atualizações da versão 1.x estão incluídas. Reembolso em até {refund_days} dias, sem precisar dar um motivo.",
+    "pro": "{price_copy} Sem assinatura. O Pro remove a marca d'água e o limite de {cap} segundos e inclui processamento em lote. " + MAX_STATUS + " Uma licença vale para até três computadores ao mesmo tempo, Mac ou Windows. Todas as atualizações da versão 1.x estão incluídas. Reembolso em até {refund_days} dias, sem precisar dar um motivo.",
     "bundle": "Os três apps: Crisp, Check Engine SEO e Outlier. {bundle_copy} Separados, a partir de {future}: {apart}.",
     "more": DOWNLOAD["more"],
 }

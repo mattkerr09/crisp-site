@@ -96,19 +96,6 @@ PRICE_SCRIPT = (
     "if(Date.parse(e.getAttribute('data-price-ends'))<=n)e.textContent=e.getAttribute('data-full-price');});})();</script>"
 )
 
-# Keep the pricing copy clear about the Max pause.
-PRO_MAX_HOLD = {
-    "es": (" y, en Mac, el modo de restauración Max.",
-           ". Photo Max ha vuelto. Video Max está en pausa hasta que su marca de agua sea fiable. "
-           "Todo lo demás en Pro funciona hoy."),
-    "pt-br": (" e, no Mac, o modo de restauração Max.",
-              ". O Photo Max voltou. O Video Max está em pausa até que sua marca d'água seja confiável. "
-              "Todo o resto do Pro funciona hoje."),
-    "ja": ("MacではMax修復モードも使えます。",
-           "Photo Maxが復活しました。Video Maxは、透かしが確実になるまで一時停止中です。"
-           "Proのそのほかの機能は今日から使えます。"),
-}
-
 
 class LanguagePages:
     # Keep the shared readers available to the legacy de_pages callers.
@@ -263,9 +250,6 @@ class LanguagePages:
         lede = copy["lede" if download else "free"].format(**v)
         if not download:
             pro = copy["pro"]
-            if self.lang in PRO_MAX_HOLD:
-                old, hold = PRO_MAX_HOLD[self.lang]
-                pro = pro.replace(old, hold)
             lede += f'</p>\n  <p>{pro.format(**v)}</p>\n  <p>{self.bundle()}'
         # Reuse the English chrome so assets, nav and analytics cannot drift.
         source = landing.page("download" if download else "pricing", escape(copy["title"].format(**v)),
@@ -332,7 +316,8 @@ class LanguagePages:
         import site_score_fixes
         if not (llms_txt.founding_live(f) or llms_txt.change_live(f)):
             want = {path: offer.render_html(source, sale_clock.now(), self.lang) for path, source in want.items()}
-        return {path: site_score_fixes.finish(path, source) for path, source in want.items()}
+        return {path: landing.sitewide_chrome.max_offer(site_score_fixes.finish(path, source))
+                for path, source in want.items()}
 
     def write(self, check: bool = False, home_only: bool = False) -> int:
         import site_score_fixes

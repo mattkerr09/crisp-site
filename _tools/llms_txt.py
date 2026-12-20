@@ -182,8 +182,8 @@ def read_founding_mount(home: str, site: Path, engine: str | None = None) -> str
 #: Rotate, Split, GIF ...) runs its full length, still with the mark. ONE sentence, read by the product box, the pricing and download
 #: pages, the new-page template and llms.txt, so no page can claim the cap covers a tool it does not.
 CAPPED_LANES = "upscaling, restoring and colour exports"
-MAX_STATUS = "Photo Max is back. Video Max is paused until its watermark is reliable."
-MAX_PRO_STATUS = MAX_STATUS + " Everything else in Pro works today."
+MAX_STATUS = "On Mac, Pro includes Photo Max and Video Max."
+MAX_PRO_STATUS = MAX_STATUS
 
 
 def free_tier(cap: int, open_q: str = "“", close_q: str = "”") -> str:

@@ -17,6 +17,8 @@ import offer
 import sale_clock
 
 
+# RULES 101 and Astra 5f1d86a9 section 1, Dodo 20 Dec 04:36Z.
+# Amount-only bundles and code-only sister offers omitted required terms.
 SITE = Path(__file__).resolve().parents[1]
 BASE = "b213e217"
 MASTER = Path("/Users/matthewkerr/ops/kit/sale-bar/sale-bar.js")
@@ -61,7 +63,9 @@ MAX_HOLD_SENTENCES = (
     "Max(最も強力な復元)は、AIで復元したファイルに印を付ける見えないラベルを" "追加するため、一時停止中です。"
     "Proのそのほかの機能は今日から使えます。",
     "Maxは、AIラベルを" "追加するため一時停止中です。",
-    # Approved status copy, with and without the Pro sentence.
+    # bdf5b56c:backend/crisp_engine/paths.py and f838c652 restore both modes.
+    "On Mac, Pro includes Photo Max and Video Max.",
+    # Historical status copy, with and without the Pro sentence.
     "Photo Max is back. Video Max is paused until its watermark is reliable." " Everything else in Pro works today.",
     "Photo Max ist zurück. Video Max ist pausiert, bis sein Wasserzeichen zuverlässig ist." " Alles andere in Pro funktioniert heute.",
     "Photo Max ha vuelto. Video Max está en pausa hasta que su marca de agua sea fiable." " Todo lo demás en Pro funciona hoy.",
@@ -119,8 +123,8 @@ BANNED = re.compile(
 LEAD = "Or all three apps, Crisp, Check Engine SEO and Outlier, "
 END = ". Get the bundle."
 LIST = "$69 once"
-BUNDLE_HOLIDAY = "$48.50 once through December 24"
-BUNDLE_NEW_YEAR = "$64.99 once through January 31"
+BUNDLE_HOLIDAY = "50% off, $48.50 until December 24"
+BUNDLE_NEW_YEAR = "33% off, $64.99 until January 31"
 CASES = {
     "2026-12-06T08:16:43Z": LIST,
     "2026-12-06T08:16:44Z": BUNDLE_HOLIDAY,
@@ -176,7 +180,8 @@ def links(source, tag):
 
 
 def check_copy(copy, path):
-    match = BANNED.search(copy)
+    # Remove only the exact two offers checked below, once each.
+    match = BANNED.search(copy.replace(BUNDLE_HOLIDAY, "", 1).replace(BUNDLE_NEW_YEAR, "", 1))
     assert not match, f"{path}: banned bundle copy or markup: {match[0]!r}"
 
 
@@ -186,7 +191,7 @@ def main():
         raise SystemExit("Node.js is required to run the bundle sale line test")
 
     holiday_total = Decimal("9.50") + Decimal("19.50") + Decimal("19.50")
-    assert BUNDLE_HOLIDAY.split()[0] == f"${holiday_total:.2f}"
+    assert BUNDLE_HOLIDAY.split()[2] == f"${holiday_total:.2f}"
 
     for path, src in PAGES.items():
         source = (SITE / path).read_text()

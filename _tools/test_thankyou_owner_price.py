@@ -295,7 +295,7 @@ function checkTracking() {
   const events = [];
   const context = {
     window: {plausible: (goal, data) => events.push([goal, data.props.button]), addEventListener: (type, callback) => { if (type === 'click') clicks.push(callback); }},
-    document: {addEventListener() {}},
+    document: {addEventListener() {}, querySelectorAll: () => []},
     setTimeout() {}
   };
   vm.runInNewContext(track, context);

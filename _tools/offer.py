@@ -105,21 +105,25 @@ def money(value, lang='en'):
     return f'${value:.2f}'.removesuffix('.00')
 
 
+def sale_terms(s, price):
+    return f"{(s['bp'] + 50) // 100}% off, {price} until {s['endsShort']}"
+
+
 def offer_text(app, now):
     s = window(now)
     if not s or app in NOT_ON_SALE:
         return ''
-    return f"{(s['bp'] + 50) // 100}% off, ${amount(now, app):.2f} until {s['endsShort']}"
+    return sale_terms(s, f'${amount(now, app):.2f}')
 
 
-def sentence(now, lang='en'):
+def sentence(now, lang='en', *, total=None):
     w = WORDS.get(lang)
-    price = money(amount(now), lang)
+    price = money(amount(now) if total is None else total, lang)
     s = window(now)
     if not s or 'crisp' in NOT_ON_SALE:
         return (w.PRICE_ONCE if w else '{price} once.').format(price=price)
     if not w:
-        return offer_text('crisp', now) + ', paid once.'
+        return sale_terms(s, price) + ', paid once.'
     month, day = s['endsShort'].split()
     return w.BOX['offer'].format(pct=(s['bp'] + 50) // 100, price=price,
                                  month=w.MONTHS[list(calendar.month_name).index(month) - 1], day=day)
@@ -154,10 +158,13 @@ def bundle_amount(now):
 def bundle_text(now, lang='en'):
     total = bundle_amount(now)
     price = money(total, lang)
-    if lang in WORDS:
-        return WORDS[lang].BUNDLE_FULL_PRICE.format(price=price)
     s = window(now)
-    return f"${total:.2f} once through {s['endsShort']}" if s else f"{price} once"
+    if lang in WORDS:
+        w = WORDS[lang]
+        prefix = w.BUNDLE_FULL_PRICE.removesuffix(w.PRICE_ONCE)
+        assert prefix != w.BUNDLE_FULL_PRICE
+        return prefix + sentence(now, lang, total=total)
+    return sale_terms(s, price) if s else f"{price} once"
 
 
 def sale_line(now):
@@ -219,8 +226,9 @@ def variants(attrs, kind, lang):
         if kind == 'xsell-cents':
             if not s:
                 return attr(attrs, 'regular-price')
-            return (f"{s['name']}: {(s['bp'] + 50) // 100}% off with code {s['code']}, "
-                    f"applied at checkout. Ends {s['endsText']}.")
+            app = {'docket': 'checkengine', 'outlier': 'outlier'}[attr(attrs, 'product')]
+            return (f"{offer_text(app, t)}{s['endsText'][len(s['endsShort']):]}. "
+                    f"Code {s['code']} is applied at checkout.")
         if not full:
             raise ValueError('missing data-full-price: ' + attrs)
         if kind == 'bundle-price' or '/buy/bundle?' in attrs:
@@ -397,6 +405,13 @@ SCHEMA_UPDATE = """if(schemaSlot!==i){
     }"""
 
 
+def checkout_cents():
+    quotes = {slug: [cents(app, t) for t in TIMES]
+              for slug, app in (('crisp', 'crisp'), ('docket', 'checkengine'), ('outlier', 'outlier'))}
+    quotes['bundle'] = [int(bundle_amount(t) * 100) for t in TIMES]
+    return quotes
+
+
 def inline_script(source, now, lang=None):
     lang = lang or language(source)
     rows = [variants(m[2].replace(' hidden', ''), m[3], lang) for m in MARK.finditer(source)]
@@ -405,9 +420,7 @@ def inline_script(source, now, lang=None):
 
     def encode(x):
         return json.dumps(x, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-    prices = {slug: [money(amount(t, app)) for t in TIMES]
-              for slug, app in (('crisp', 'crisp'), ('docket', 'checkengine'), ('outlier', 'outlier'))}
-    prices['bundle'] = [money(bundle_amount(t)) for t in TIMES]
+    prices = {slug: [money(Decimal(c) / 100) for c in row] for slug, row in checkout_cents().items()}
     fields = list(schema_updates(source, lang))
     update = SCHEMA_UPDATE.replace('FIELDS', encode(fields)) if fields else ''
     return (INLINE.replace('WINDOWS', encode(WINDOWS))
@@ -498,8 +511,15 @@ def mask(source):
     lang = language(source)
     source = LD.sub(lambda m: schema(m, TIMES[0], lang), source)
 
+    # Old translated bundle anchors used the one-time template even on sale
+    # (93ec779429 and earlier). Mask only their exact master amounts.
+    legacy_bundle = re.search(r'src="/sale-bar\.js\?v=(?:94927211|8ff8d38e|57b729d6)"', source)
+
     def neutral(m):
         tag, attrs, kind, text = m.groups()
+        if legacy_bundle and lang in WORDS and '/buy/bundle?' in attrs:
+            if text in (WORDS[lang].BUNDLE_FULL_PRICE.format(price=money(bundle_amount(t), lang)) for t in TIMES):
+                return marker(m, lang, 0)
         if kind == 'launch-price' and text != attr(attrs, 'full-price'):
             try:
                 if text not in variants(attrs.replace(' hidden', ''), kind, lang):
@@ -528,12 +548,28 @@ def files(site):
         yield site / 'llms.txt'
 
 
+def render_tracker(source):
+    # Analytics can finish after the click, even when the bar never loads.
+    # Generate its last-moment check from the same source as the inline prices.
+    table = json.dumps(dict(windows=WINDOWS, cents=checkout_cents()), separators=(',', ':'))
+    updated, count = re.subn(r'(?m)^  var checkoutTable = .*;$', '  var checkoutTable = ' + table + ';', source)
+    if count != 1:
+        raise ValueError("track.js must have exactly one checkout table")
+    return updated
+
+
 def render_site(directory, now, *, out=None, check=False):
     root = Path(directory)
     changed = []
-    for path in files(root):
+    paths = list(files(root))
+    if (root / 'track.js').is_file():
+        paths.append(root / 'track.js')
+    for path in paths:
         source = path.read_bytes().decode('utf-8', 'surrogateescape')
-        new = render_text(source, now) if path.name == 'llms.txt' else render_html(source, now)
+        if path.name == 'track.js':
+            new = render_tracker(source)
+        else:
+            new = render_text(source, now) if path.name == 'llms.txt' else render_html(source, now)
         if source != new:
             changed.append(str(path.relative_to(root)))
         if not check and (out or source != new):

@@ -10,6 +10,8 @@ import offer
 import sale_clock
 
 
+# RULES 101 and Astra 5f1d86a9 section 1, Dodo 20 Dec 04:36Z.
+# Amount-only bundles and code-only sister offers omitted required terms.
 SITE = Path(__file__).resolve().parents[1]
 HREF = "https://crispvideo.app/buy/crisp?src=home-hero-btn"
 OLD_LINK = (
@@ -122,8 +124,8 @@ class HomeHeroBuyButton(unittest.TestCase):
                         assert.equal(await page.locator('.lede-price [data-launch-price]').innerText(), copy ? copy.slice(0,-1) + ', paid once.' : price + ' once.');
                         assert.equal(await card.innerText(), price + ' once');
                         assert.equal(await page.locator('[data-bundle-price]').innerText(), {
-                            '$9.50': '$48.50 once through December 24',
-                            '$12.73': '$64.99 once through January 31',
+                            '$9.50': '50% off, $48.50 until December 24',
+                            '$12.73': '33% off, $64.99 until January 31',
                             '$19': '$69 once'
                         }[price]);
                         assert.equal(await note.count(), copy ? 1 : 0);

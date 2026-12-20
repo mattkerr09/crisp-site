@@ -12,6 +12,8 @@ import llms_txt
 import offer
 from test_bundle_sale_line import run_script
 
+# RULES 101 and Astra 5f1d86a9 section 1, Dodo 20 Dec 04:36Z.
+# Amount-only bundles and code-only sister offers omitted required terms.
 SITE = Path(__file__).resolve().parent.parent
 PAGE = "thank-you/index.html"
 BASE = "6fc98ba96234e9fa9ac74399c00fd0b72079dae2"
@@ -25,8 +27,8 @@ BANNED = re.compile(
 )
 
 LIST = "$39 once."
-HOLIDAY = "Holiday sale: 50% off with code HOLIDAY, applied at checkout. Ends December 24 at midnight Eastern."
-NEW_YEAR = "New Year sale: 33% off with code NEWYEAR, applied at checkout. Ends January 31 at midnight Eastern."
+HOLIDAY = "50% off, $19.50 until December 24 at midnight Eastern. Code HOLIDAY is applied at checkout."
+NEW_YEAR = "33% off, $26.13 until January 31 at midnight Eastern. Code NEWYEAR is applied at checkout."
 CASES = {
     "2026-12-06T08:16:43Z": LIST,
     "2026-12-06T08:16:44Z": HOLIDAY,
@@ -79,6 +81,9 @@ def main():
     base_before, _, base_after = (TRACK.sub(b'src="/track.js"', part) if i != 1 else part
                                   for i, part in enumerate(BLOCK.split(shipped)))
     base_before = base_before.replace(b"og.png?v=20261204", b"og.png?v=20261218")
+    # f838c652, bdf5b56c: both Pro restore modes on Mac, including after purchase.
+    assert base_after.count(b"</main>") == 1
+    base_after = base_after.replace(b"</main>", b'<p class="wrap">On Mac, Pro includes Photo Max and Video Max.</p></main>')
     price = llms_txt.facts()["price"]
     base_after = (base_after.replace(b"purchase(19)", f"purchase({price})".encode())
                   .replace(b"amt <= 19 ? amt : 19);   ", f"amt <= {price} ? amt : {price});".encode()))

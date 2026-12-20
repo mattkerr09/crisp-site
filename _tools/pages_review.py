@@ -28,6 +28,7 @@ import product_box
 import related_links
 import sale_clock
 import sitemap_dates
+import site_score_fixes
 import sitewide_chrome
 from utc_date import utc_today_iso
 
@@ -255,7 +256,7 @@ def crops(clip):
         src = f'/review/img/{clip["id"]}-{key}.png'
         alt = escape(clip["source_title"] + ", " + ("source enlarged by nearest-neighbor scaling"
                      if key == "source" else label + " export") + ", center crop")
-        items.append(f'    <a href="{src}"><img src="{src}" width="{w}" height="{h}" alt="{alt}" loading="lazy">{label}</a>')
+        items.append(f'    <a href="{src}" aria-label="{label}, {src[1:]}"><img src="{src}" width="{w}" height="{h}" alt="{alt}" loading="lazy">{label}</a>')
     return f"""  <h3>{CLIPS[clip['id']][0]}</h3>
   <figure>
   <div class="crops">
@@ -419,6 +420,11 @@ def article(data):
 {related()}"""
 
 
+MAX_NOTE = ('<p class="wrap">Photo Max and Video Max come with Crisp Pro for Mac. '
+            'I used Enhance for these benchmarks. They don’t measure how quickly either generative model '
+            'restores a file or how accurately it reconstructs missing detail.</p>')
+
+
 def build(path):
     data = json.loads(path.read_text())
     landing_pages.prepare_facts()
@@ -426,7 +432,7 @@ def build(path):
     published = page_dates.PUBLISHED.search(previous)
     day = published[1] if published else utc_today_iso()
     schema = {"@context": "https://schema.org", "@type": "Article", "headline": TITLE,
-              "description": DESCRIPTION, "author": byline.AUTHOR, "datePublished": day}
+              "description": DESCRIPTION, "author": byline.AUTHOR, "datePublished": day, "dateModified": day}
     # Keep the shared document shell. The review owns its FAQ and uses current boxes
     # instead of the starter template's closing download paragraph.
     before, rest = new_pages.HEAD.split("{body}")
@@ -444,6 +450,8 @@ def build(path):
     source, info = faq_jsonld.rebuild(source)
     if len(info["new"]) != 5:
         raise ValueError("FAQ extraction missed a question")
+    source = site_score_fixes.finish(PAGE, source)
+    source = source.replace("</main>", MAX_NOTE + "</main>", 1)
     changed = utc_today_iso()
     if previous and content_hash.hash_of(previous) == content_hash.hash_of(source):
         changed = page_dates.content_changed(PAGE) or day

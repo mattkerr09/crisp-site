@@ -132,6 +132,11 @@ class Review(unittest.TestCase):
         cls.copy = re.sub(r"<aside\b.*?</aside>", "", cls.copy, flags=re.S)
         cls.text = plain(cls.copy)
 
+    def test_max_note_and_regeneration(self):
+        from pages_review import build
+        self.assertIn("Photo Max and Video Max come with Crisp Pro for Mac.", self.source)
+        self.assertEqual(build(RUN), self.source)
+
     def test_tables(self):
         self.assertEqual(table_errors(self.source, self.data), [])
         self.assertEqual(self.data["crisp_worse_than_lanczos_region"], "outside_mark_if_valid_else_full_frame")

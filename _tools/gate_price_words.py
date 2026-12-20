@@ -52,10 +52,24 @@ OFFER_LINES = (
     "33 % de descuento, 12,73 US$ hasta el 31 de enero",
     "50% de desconto, US$ 9,50 até 24 de dezembro",
     "33% de desconto, US$ 12,73 até 31 de janeiro",
+    # RULES 101, 5f1d86a9 section 1 (20 Dec 04:36Z Dodo snapshot).
+    # Bundles and both sister apps must include amount and end date too.
+    "50% off, $48.50 until December 24",
+    "33% off, $64.99 until January 31",
+    "50% off, $19.50 until December 24",
+    "33% off, $26.13 until January 31",
+    "50 % Rabatt, 48,50 $ bis 24. Dezember",
+    "33 % Rabatt, 64,99 $ bis 31. Januar",
+    "50 % de descuento, 48,50 US$ hasta el 24 de diciembre",
+    "33 % de descuento, 64,99 US$ hasta el 31 de enero",
+    "50% de desconto, US$ 48,50 até 24 de dezembro",
+    "33% de desconto, US$ 64,99 até 31 de janeiro",
 )
 OFFER_LINES_JA = (
     "50%オフ、12月24日まで$9.50",
     "33%オフ、1月31日まで$12.73",
+    "50%オフ、12月24日まで$48.50",
+    "33%オフ、1月31日まで$64.99",
 )
 OFFER_LINE = re.compile(
     r"(?<![\w.,+%-])(?:" + "|".join(re.escape(line) for line in OFFER_LINES) + r")(?![\w-])"

@@ -327,9 +327,22 @@ def excludes_sale_bar(p: Path) -> bool:
     )
 
 
+def max_offer(source: str) -> str:
+    """Keep the Mac offer visible even on pages without a Max section."""
+    import offer
+    from llms_txt import MAX_STATUS
+    if '</main>' not in source or 'Video Max' in source:
+        return source
+    lang = offer.language(source)
+    words = offer.WORDS.get(lang)
+    message = getattr(words, 'MAX_STATUS', MAX_STATUS)
+    return source.replace('</main>', f'<p class="wrap">{message}</p></main>', 1)
+
+
 def apply(p: Path) -> bool:
     s = o = p.read_text()
     if REDIRECT_STUB.search(s):
+        s = max_offer(s)
         if has_founding_markup(s) and not founding_tag():
             s = _strip_founding(s, ended=True)
         if s != o:
@@ -375,6 +388,7 @@ def apply(p: Path) -> bool:
             s = s.replace(old, new)
     if not excludes_sale_bar(p):
         s = add_sale_bar(s)
+    s = max_offer(s)
     if s != o:
         p.write_text(s)
         return True

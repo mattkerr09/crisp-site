@@ -66,6 +66,8 @@ DOWNLOAD = {
     "more": "Was Pro zusätzlich bietet, die Lizenzbedingungen und Antworten auf die üblichen Fragen finden Sie auf der <a href=\"/de/\">Startseite</a>.",
 }
 
+MAX_STATUS = "Auf dem Mac enthält Pro Photo Max und Video Max."
+
 PRICES = {
     "title": "Crisp-Preise: kostenlos ausprobieren, Pro einmal kaufen",
     "meta": ("Kostenlos: KI-Exporte bis {cap} Sekunden. "
@@ -75,8 +77,7 @@ PRICES = {
              "Sekunden; alles andere, etwa Umwandeln, Stummschalten, Komprimieren und Endlosschleife, läuft in voller Länge. Jeder kostenlose "
              "Videoexport trägt ein kleines &bdquo;crispvideo.app&ldquo;-Wasserzeichen."),
     "pro": ("{price_copy} Kein Abo. Pro entfernt das Wasserzeichen und die {cap}-Sekunden-Grenze und bietet die "
-            "Stapelverarbeitung. Photo Max ist zurück. Video Max ist pausiert, bis sein Wasserzeichen zuverlässig ist. "
-            "Alles andere in Pro funktioniert heute. "
+            "Stapelverarbeitung. " + MAX_STATUS + " "
             "Eine Lizenz gilt für bis zu drei Computer gleichzeitig, Mac oder "
             "Windows. Alle Updates der Version 1.x sind enthalten, und Sie bekommen {refund_days} Tage lang Ihr Geld zurück, ohne Angabe "
             "von Gründen."),

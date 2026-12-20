@@ -75,12 +75,14 @@ DOWNLOAD = {
     "speed_measured": "Medido en un Mac Studio con M1 Ultra en octubre de 2026: un clip de 3 segundos, con la resolución duplicada a 720p, tardó 3,4 segundos con Core ML y 5,0 segundos con el motor ncnn que usa macOS 14. Se midió el motor de macOS 14 en un macOS más reciente. Aún no se ha medido en un Mac que ejecute el propio macOS 14.",
     "more": 'Todo lo que añade Pro, las condiciones de la licencia y las respuestas a las preguntas habituales están en la <a href="/es/">página de inicio</a>.',
 }
+MAX_STATUS = "En Mac, Pro incluye Photo Max y Video Max."
+
 PRICES = {
     "title": "Precios de Crisp: úsalo gratis, compra Pro una vez",
     "meta": "Gratis: IA hasta {cap} segundos, el resto completo, con marca de agua. En un solo pago.",
     "h1": "Precios de Crisp",
     "free": "Gratis: el editor completo y la vista previa completa. Las exportaciones con IA para aumentar la resolución, restaurar y aplicar estilos de color se detienen a los {cap} segundos. Todo lo demás, como convertir, comprimir, quitar el sonido y repetir en bucle, conserva la duración completa. Cada vídeo exportado gratis lleva una pequeña marca de agua crispvideo.app. Para usar los {cap} segundos en la parte que te importa, recorta el clip a esa parte y ejecuta Enhance o expórtalo con Upscale on export.",
-    "pro": "{price_copy} Sin suscripción. Pro elimina la marca de agua y el límite de {cap} segundos y añade el procesamiento por lotes y, en Mac, el modo de restauración Max. Una licencia cubre hasta tres ordenadores a la vez, Mac o Windows. Incluye todas las actualizaciones de la versión 1.x. Reembolso en un plazo de {refund_days} días, sin dar explicaciones.",
+    "pro": "{price_copy} Sin suscripción. Pro elimina la marca de agua y el límite de {cap} segundos y añade el procesamiento por lotes. " + MAX_STATUS + " Una licencia cubre hasta tres ordenadores a la vez, Mac o Windows. Incluye todas las actualizaciones de la versión 1.x. Reembolso en un plazo de {refund_days} días, sin dar explicaciones.",
     "bundle": "Las tres apps: Crisp, Check Engine SEO y Outlier. {bundle_copy} Por separado, a partir del {future}: {apart}.",
     "more": DOWNLOAD["more"],
 }

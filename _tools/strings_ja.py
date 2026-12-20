@@ -65,12 +65,14 @@ DOWNLOAD = {
     "speed_measured": "2026年10月にM1 Ultra搭載のMac Studioで測定しました。3秒のクリップを2倍の720pに拡大したところ、Core MLでは3.4秒、macOS 14で使うncnnでは5.0秒でした。macOS 14用の処理方式を、新しいmacOS上で測った結果です。macOS 14が動くMacでの測定はまだ行っていません。",
     "more": 'Proの機能、ライセンス条件、よくある質問は<a href="/ja/">ホームページ</a>で説明しています。',
 }
+MAX_STATUS = "Mac版のProではPhoto MaxとVideo Maxが使えます。"
+
 PRICES = {
     "title": "Crispの料金。無料版と買い切りのPro",
     "meta": "Crispは無料で使えます。AI処理の書き出しは{cap}秒まで、それ以外は全編です。動画には透かしが入ります。Proは買い切りで、月額料金はありません。",
     "h1": "Crispの料金",
     "free": "無料版でも、エディターとプレビューの全機能を使えます。AIによるアップスケール、修復、カラールックの書き出しは{cap}秒までです。変換、圧縮、消音、ループなど、それ以外は全編を処理します。無料版で書き出した動画には小さなcrispvideo.appの透かしが入ります。見たい部分に{cap}秒を使うには、先にその部分をトリミングしてからEnhanceを実行するか、Upscale on exportで書き出してください。",
-    "pro": "{price_copy}月額料金はありません。Proでは透かしと{cap}秒の制限がなくなり、複数ファイルの一括処理が使えます。MacではMax修復モードも使えます。1ライセンスでMac・Windows合わせて同時に3台まで使えます。バージョン1.xの全アップデートが含まれます。{refund_days}日以内なら理由を問わず返金します。",
+    "pro": "{price_copy}月額料金はありません。Proでは透かしと{cap}秒の制限がなくなり、複数ファイルの一括処理が使えます。" + MAX_STATUS + "1ライセンスでMac・Windows合わせて同時に3台まで使えます。バージョン1.xの全アップデートが含まれます。{refund_days}日以内なら理由を問わず返金します。",
     "bundle": "Crisp、Check Engine SEO、Outlierの3本セットです。{bundle_copy}{future}以降に個別に購入した場合の合計は{apart}です。",
     "more": DOWNLOAD["more"],
 }

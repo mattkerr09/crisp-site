@@ -27,7 +27,9 @@ EASTERN = ZoneInfo("America/New_York")
 PRODUCTS = ("crisp", "checkengine", "outlier")
 EDGES = [sale_clock.parse(stamp) for stamp in (
     "2026-12-25T04:59:59Z", "2027-01-01T05:00:00Z", "2027-02-01T04:59:59Z")]
-CURRENT_BAR = "57b729d6"
+# 5f1d86a9 section 1 requires correcting both layouts. Section 5 reproduces
+# the stale resume. Retain the prior site bytes in the cache replay too.
+CURRENT_BAR = "08f22424"
 
 
 def instants(now):
@@ -132,7 +134,7 @@ for(const userAgent of ["Windows NT 10.0; Win64; x64","Macintosh; Intel Mac OS X
 }
 """
 
-EVENT_JS = r"""
+VM = r"""
 const vm=require("node:vm"), assert=require("node:assert/strict"), crypto=require("node:crypto");
 const {pages,track,edges,prices,old,rebuilt,fresh,bars,currentBar,clocks,owner}=JSON.parse(require("fs").readFileSync(0,"utf8"));
 const tracker=new vm.Script(track);
@@ -163,7 +165,8 @@ class Element {
     return null;
   }
 }
-function load(page,now,compact=false){
+function load(page,now,compact=false,hold=false,blocked=false){
+  let callback;
   let listeners=[],timeouts=new Map(), next=0,events=[],nav=[],classes=new Set();
   const on=(type,f,capture)=>listeners.push({type,f,capture:!!capture});
   const nodes=page.nodes.map(([a,t])=>new Element(a,t));
@@ -176,11 +179,11 @@ function load(page,now,compact=false){
   const win={document:doc,Date:class extends Date {static now(){return now}},URL,addEventListener:on,sessionStorage:{getItem:()=>null},
     navigator:{},matchMedia:()=>({matches:compact}), getComputedStyle:()=>({}),setInterval(){},clearInterval(){},
     setTimeout(f,d){timeouts.set(++next,{f,d});return next},clearTimeout:id=>timeouts.delete(id),
-    plausible(goal,o){events.push(goal);o.callback?.()},location:{set href(url){nav.push(url)}}};
+    plausible(goal,o){events.push(goal);if(hold)callback=o.callback;else o.callback?.()},location:{set href(url){nav.push(url)}}};
   win.window=win;
   const ctx=vm.createContext(win);
   if(page.reserve)vm.runInContext(page.reserve,ctx);
-  tracker.runInContext(ctx);
+  if(!blocked)tracker.runInContext(ctx);
   vm.runInContext(page.code,ctx);
   function fire(type,a,cancel=false,repeat=false,id=17,detail=1){
     const e=new Event(type,{cancelable:true});
@@ -192,15 +195,21 @@ function load(page,now,compact=false){
     for(const phase of [true,false])for(const l of listeners)
       if(!stop&&l.type===type&&l.capture===phase)l.f(e);
     if(type==="click"&&!e.defaultPrevented)nav.push(a.href);
-    for(const [id,v] of timeouts)if(v.d===600){v.f();timeouts.delete(id)}
+    if(!hold)for(const [id,v] of timeouts)if(v.d===600){v.f();timeouts.delete(id)}
     return e.defaultPrevented;
   }
-  return {ctx,fire,nodes,body,events,nav,classes,set:t=>now=t,tick(){
+  return {ctx,fire,nodes,body,events,nav,classes,set:t=>now=t,finish(which){
+    if(which==="callback")return callback();
+    const task=[...timeouts.values()].find(v=>v.d===600);
+    assert.ok(task);task.f();
+  },tick(){
     const due=[...timeouts.entries()].filter(([,v])=>v.d===1);
     check(due.length>0,"missing edge timer");
     for(const [id,v] of due){timeouts.delete(id);v.f()}
   }};
 }
+"""
+EVENT_JS = VM + r"""
 for(const [name,page] of Object.entries(pages)){
  for(const attrs of page.links){
   const href=attrs.href, url=new URL(href), app=url.pathname.split("/").pop(), dl=url.pathname.startsWith("/dl/");
@@ -364,6 +373,7 @@ def interactions(pages, reader, book, now):
     assert rebuilt["tag"] == inputs["index.html"]["tag"]
     bars = {"94927211": git("show", OLD + ":sale-bar.js").decode(),
             "8ff8d38e": git("show", BASE + ":sale-bar.js").decode(),
+            "57b729d6": git("show", "93ec779429:sale-bar.js").decode(),
             CURRENT_BAR: (SITE / "sale-bar.js").read_text()}
     assert "94927211" in old["tag"][0]
     clocks = []
@@ -496,8 +506,10 @@ def inspect_page(name, source, amounts, sale, counts, book, known):
             counts["bundle"] += 1
             expected = amounts["bundle"]
             assert currency(attrs["data-full-price"]) == [book.prices["bundle"] - book.bundle_code.cents_off]
-            if lang == "en" and sale:
-                assert end_day(sale) in text
+            if sale:
+                terms(text, sale, lang)
+                if lang == "en":
+                    assert text == f"{sale.bp // 100}% off, {usd(expected)} until {end_day(sale)}"
         elif kind == "xsell-cents":
             product = attrs["data-product"]
             expected = amounts[product]
@@ -507,7 +519,7 @@ def inspect_page(name, source, amounts, sale, counts, book, known):
             if sale:
                 terms(text, sale, "en")
                 assert sale.code in text and "midnight Eastern" in text
-                continue
+                assert text.startswith(f"{sale.bp // 100}% off, {usd(expected)} until {end_day(sale)}")
         elif "data-rival" in attrs:
             expected = int(Decimal(attrs["data-rival"]) * 100) - expected
         elif kind == "launch-price" and len(text) > 12:
@@ -553,6 +565,11 @@ def original_controls(pages):
                 after = without_offer_code(src)
                 if name.startswith("de/"):
                     after = after.replace('class="windows-download"', 'class="win-link"')
+                    # 1131, f838c652 and bdf5b56c: enforce the exact Mac line
+                    # and generated tracker stamp. No other privacy copy moves.
+                    import sitewide_chrome
+                    before = before.replace("</main>", '<p class="wrap">Auf dem Mac enthält Pro Photo Max und Video Max.</p></main>')
+                    before = before.replace('<script src="/track.js?v=72d93181" defer></script>', sitewide_chrome.TRACK)
                 assert after == without_offer_code(before), name
     assert proc.returncode == 0
     routes = Counter()
@@ -605,13 +622,24 @@ def snapshots(pages, reader, book, now):
     bar = (SITE / "sale-bar.js").read_bytes()
     digest = base64.b64encode(hashlib.sha256(bar).digest()).decode()
     kit = git("show", BASE + ":sale-bar.js")
-    assert kit == (OPS / "kit/sale-bar/sale-bar.js").read_bytes()
     assert kit == subprocess.check_output(["git", "-C", str(OPS), "show", "6074a177c2:kit/sale-bar/sale-bar.js"])
-    # The pinned shared script adds a second. Only the checkout correction
-    # is authorized in this site copy. Verify the entire file and run its clock.
+    # Job 1119, ops 202e0e5337 (20 Dec), landed item 22 in the kit.
+    # Verify the full prior, corrected shared and current site bytes.
     old_edge = b"function endEdge(s) { return s.ends + 1000; }"
     assert kit.count(old_edge) == 1
-    assert bar == kit.replace(old_edge, b"function endEdge(s) { return s.ends; }")
+    shared = kit.replace(old_edge, b"function endEdge(s) { return s.ends; }")
+    assert shared == git("show", "93ec779429:sale-bar.js")
+    assert shared == (OPS / "kit/sale-bar/sale-bar.js").read_bytes()
+    assert shared == subprocess.check_output(["git", "-C", str(OPS), "show", "202e0e5337:kit/sale-bar/sale-bar.js"])
+    # Astra 5f1d86a9 sections 1 and 5. Only wording and wake-up may differ.
+    expected = shared.replace(b's.name + ": " + pct + " off " + a[0] + ", "', b'pct + " off, "')
+    expected = expected.replace(b'st.pct + " off " + st.app + ", " + st.price + " until " + (st.endsShort || st.endsText)', b'offerText(st)')
+    expected = expected.replace(b'      timer = win.setInterval', b'''      if (win.addEventListener) {
+        win.addEventListener("pageshow", tick);
+        win.addEventListener("visibilitychange", tick, true);
+      }
+      timer = win.setInterval''')
+    assert bar == expected
     assert sitewide_chrome.SALE_CUTOFF == EDGES[-1]
     states = json.loads(subprocess.check_output(["node", "-e", """
         const bar = require('./sale-bar.js');

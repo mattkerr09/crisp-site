@@ -13,6 +13,8 @@ import sale_clock
 from gate_price_words import Document, Node
 
 
+# RULES 101 and Astra 5f1d86a9 section 1, Dodo 20 Dec 04:36Z.
+# Amount-only bundles and code-only sister offers omitted required terms.
 SITE = Path(__file__).resolve().parents[1]
 ANCHOR = re.compile(r"<a\b([^>]*)>(.*?)</a>", re.S)
 OFFER_SPAN = '<span data-sale-offer hidden></span>'
@@ -101,13 +103,13 @@ class PricingBuySaleOffer(unittest.TestCase):
                     }
                     await check('$9.50', ', 50% off, $9.50 until December 24',
                         '50% off, $9.50 until December 24.',
-                        '$48.50 once through December 24');
+                        '50% off, $48.50 until December 24');
                     await page.locator('.kc-sale [aria-label="Hide the sale bar"]').click();
                     await page.setViewportSize({width: 1280, height: 720});
                     await advance('2026-12-25T04:59:58.999Z');
                     await check('$9.50', ', 50% off, $9.50 until December 24',
                         '50% off, $9.50 until December 24.',
-                        '$48.50 once through December 24');
+                        '50% off, $48.50 until December 24');
                     await advance('2026-12-25T04:59:59Z');
                     await check('$19', '', '', '$69 once');
                     await advance('2026-12-25T04:59:59.999Z');
@@ -115,11 +117,11 @@ class PricingBuySaleOffer(unittest.TestCase):
                     await advance('2027-01-01T05:00:00Z');
                     await check('$12.73', ', 33% off, $12.73 until January 31',
                         '33% off, $12.73 until January 31.',
-                        '$64.99 once through January 31');
+                        '33% off, $64.99 until January 31');
                     await advance('2027-02-01T04:59:58.999Z');
                     await check('$12.73', ', 33% off, $12.73 until January 31',
                         '33% off, $12.73 until January 31.',
-                        '$64.99 once through January 31');
+                        '33% off, $64.99 until January 31');
                     await advance('2027-02-01T04:59:59Z');
                     await check('$19', '', '', '$69 once');
                     await advance('2027-02-01T04:59:59.999Z');
@@ -132,7 +134,7 @@ class PricingBuySaleOffer(unittest.TestCase):
                     await fallback.setContent(html);
                     assert.equal(await fallback.locator('.lede [data-launch-price]').innerText(), '50% off, $9.50 until December 24, paid once.');
                     assert.equal(await fallback.locator('.pbox-price').innerText(), '$9.50 once');
-                    assert.equal(await fallback.locator('[data-bundle-price]').innerText(), '$48.50 once through December 24');
+                    assert.equal(await fallback.locator('[data-bundle-price]').innerText(), '50% off, $48.50 until December 24');
                     assert.equal(await fallback.locator('[data-track="pricing-page-buy"]').innerText(), 'Buy Crisp Pro, 50% off, $9.50 until December 24');
                 } finally {
                     await browser.close();

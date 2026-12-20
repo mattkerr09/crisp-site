@@ -63,7 +63,7 @@
     return {
       name: s.name, code: s.code, app: a[0], pct: pct, price: price, ends: s.ends,
       endsText: s.endsText, endsShort: s.endsShort, soon: soon,
-      lead: s.name + ": " + pct + " off " + a[0] + ", " + price + " until " + s.endsText + ", with code",
+      lead: pct + " off, " + price + " until " + s.endsText + ", with code",
       tail: (soon ? "when it comes out " + o[1] : "applied for you when you press Buy") + ".",
       left: leftText(endEdge(s) - now)
     };
@@ -229,7 +229,7 @@
       });
 
       if (compact && compact.matches) {
-        lead.textContent = st.pct + " off " + st.app + ", " + st.price + " until " + (st.endsShort || st.endsText) + ". ";
+        lead.textContent = offerText(st) + ". ";
         tail.textContent = st.soon ? " " + st.tail : "";
         left.style.display = "none";
         css(bar, { padding: "5px 38px 5px 8px", fontSize: "13px" });
@@ -250,6 +250,10 @@
     if (!app || !APPS[app]) { return; }
     function start() {
       if (compact && compact.addEventListener) { compact.addEventListener("change", render); }
+      if (win.addEventListener) {
+        win.addEventListener("pageshow", tick);
+        win.addEventListener("visibilitychange", tick, true);
+      }
       timer = win.setInterval(tick, 30000);
       render();
     }

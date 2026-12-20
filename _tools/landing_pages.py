@@ -317,9 +317,9 @@ def pages() -> dict[Path, str]:
             "  <p>Open an old home video, a VHS transfer or an early phone clip in Crisp, run Enhance, and use Compare to see the "
             "original and the result side by side before you export. The restore runs on your computer.</p>\n"),
     }
-    if founding_bundle or llms_txt.change_live(f):
-        return {p: site_score_fixes.finish(p, s) for p, s in result.items()}
-    return {p: site_score_fixes.finish(p, offer.render_html(s, sale_clock.now())) for p, s in result.items()}
+    if not (founding_bundle or llms_txt.change_live(f)):
+        result = {p: offer.render_html(s, sale_clock.now()) for p, s in result.items()}
+    return {p: sitewide_chrome.max_offer(site_score_fixes.finish(p, s)) for p, s in result.items()}
 
 
 def windows_line(src: str) -> str:
@@ -516,7 +516,7 @@ def _run(args) -> int:
     check = args.check
     want = pages()
     p404 = SITE / "404.html"
-    want[p404] = page404(p404.read_text())
+    want[p404] = sitewide_chrome.max_offer(page404(p404.read_text()))
     if not llms_txt.founding_live(llms_txt.facts()):
         want[p404] = offer.render_html(want[p404], sale_clock.now())
     ph = SITE / "index.html"

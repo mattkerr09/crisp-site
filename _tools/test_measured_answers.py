@@ -255,7 +255,7 @@ def without_update_dates(source):
 
 
 PHOTO_MAX_OLD = "Max is paused while we add its AI label."
-PHOTO_MAX_NEW = "Photo Max is back. Video Max is paused until its watermark is reliable."
+PHOTO_MAX_NEW = "On Mac, Pro includes Photo Max and Video Max."
 
 
 def reviewed_december_edits(test, name, approved, source=None, reprice=lambda text: text):
@@ -272,12 +272,10 @@ def reviewed_december_edits(test, name, approved, source=None, reprice=lambda te
         test.assertEqual(approved.count(original), 1, f"{name}: expected one Max edit at line {i + 1}")
         approved = approved.replace(original, "".join(new[k:end]), 1)
 
-    # The Photo Max wording (a7f4b7f7, 2026-12-16) replaced one sentence on the pages that name Max. That commit did not
-    # re-pin this review and left test_head_terms_1 red on how-to/upscale-a-photo-mac. It is one exact sentence, so it is
-    # re-pinned as one exact sentence (a line diff would also have to carry the price lines it shares), and only where the
-    # page under test already says it.
-    if source is not None and PHOTO_MAX_NEW in source:
-        approved = approved.replace(PHOTO_MAX_OLD, PHOTO_MAX_NEW)
+    # f838c652 and bdf5b56c:backend/crisp_engine/paths.py (20 Dec):
+    # both Max modes offered on Mac. Apply the exact new wording only to
+    # current pages. Keep the historical sale-end replay byte comparison.
+    approved = approved.replace(PHOTO_MAX_OLD, PHOTO_MAX_NEW)
 
     # Every Windows release rewrites the installer link and the visible version in each box. The reviewed page holds 1.0.2193;
     # the current version is read from the Windows manifest, the way the generators read it. (Typed per release it went stale
@@ -342,6 +340,8 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls
     # The on-page rules (RULES 112: one <main>, named tables, links that say where they are) are written by site_score_fixes into every
     # page; the reviewed copy takes them too, so the comparison is still about the copy.
     approved = site_score_fixes.finish(site_score_fixes.SITE / name, approved)
+    if current_urls:
+        approved = sitewide_chrome.max_offer(approved)
     source = site_score_fixes.finish(site_score_fixes.SITE / name, product_box.STRIP.sub("", source))
     test.assertEqual(without_update_dates(offer.mask(approved)), without_update_dates(offer.mask(source)),
                      f"{name}: copy differs from reviewed page")
