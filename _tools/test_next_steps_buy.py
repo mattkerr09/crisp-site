@@ -68,7 +68,7 @@ function checkLine(prices, win, offers, path, expectedLabel, expectedSrc) {
   assert.equal(buy['data-crisp-checkout'], '');
 }
 
-const saleWords = ', 50% off, $14.50 until December 31';
+const saleWords = ', 50% off, $14.50 until December 24';
 const sale = [{textContent: saleWords, hidden: false}];
 const none = [{textContent: '', hidden: true}, {textContent: '', hidden: true}];
 checkLine({}, false, sale, '/', 'Buy Crisp Pro' + saleWords, 'home-after-download');
@@ -77,11 +77,11 @@ checkLine({}, false, sale, '/pricing/', 'Buy Crisp Pro' + saleWords, 'pricing-af
 checkLine({}, false, sale, '/vs/topaz-alternative-mac/', 'Buy Crisp Pro' + saleWords, 'page-after-download');
 checkLine({}, false, [{textContent: ', 33% off, $19.43 until January 31', hidden: true}].concat(sale), '/',
   'Buy Crisp Pro' + saleWords, 'home-after-download');
-const note = '50% off, $14.50 until December 31.';
+const note = '50% off, $14.50 until December 24.';
 checkLine({'.pbox-amt[data-launch-price]': '$14.50', '.pbox-change': note}, false, [], '/download/',
-  'Buy Crisp Pro, 50% off, $14.50 until December 31', 'download-after-download');
+  'Buy Crisp Pro, 50% off, $14.50 until December 24', 'download-after-download');
 checkLine({'.tier.pro .price-change': note}, false, none, '/',
-  'Buy Crisp Pro, 50% off, $14.50 until December 31', 'home-after-download');
+  'Buy Crisp Pro, 50% off, $14.50 until December 24', 'home-after-download');
 checkLine({'.pbox-amt[data-launch-price]': shownPrice}, false, none, '/download/',
   'Buy Crisp Pro, ' + shownPrice + ' once', 'download-after-download');
 checkLine({'.tier.pro .price [data-launch-price]': shownPrice}, true, [], '/pricing/',

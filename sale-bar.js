@@ -7,8 +7,8 @@
 
   var SALES = [
     { name: "Holiday sale", code: "HOLIDAY", bp: 5000,
-      starts: Date.UTC(2026, 11, 6, 8, 16, 44), ends: Date.UTC(2027, 0, 1, 4, 59, 59),
-      endsText: "December 31 at midnight Eastern", endsShort: "December 31" },
+      starts: Date.UTC(2026, 11, 6, 8, 16, 44), ends: Date.UTC(2026, 11, 25, 4, 59, 59),
+      endsText: "December 24 at midnight Eastern", endsShort: "December 24" },
     { name: "New Year sale", code: "NEWYEAR", bp: 3300,
       starts: Date.UTC(2027, 0, 1, 5, 0, 0), ends: Date.UTC(2027, 1, 1, 4, 59, 59),
       endsText: "January 31 at midnight Eastern", endsShort: "January 31" }

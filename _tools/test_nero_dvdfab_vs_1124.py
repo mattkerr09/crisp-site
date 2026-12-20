@@ -208,9 +208,9 @@ class NeroDvdfabComparisonTests(unittest.TestCase):
         # The offer line is a marked element: unmarked, it is a plain Crisp price; marked but different, it
         # no longer matches the reference.
         line = re.search(r'<p class="pbox-change" data-crisp-offer-line[^>]*>[^<]*</p>', page)[0]
-        unmarked = page.replace(line, '<p class="pbox-change">50% off, $14.50 until December 31.</p>', 1)
+        unmarked = page.replace(line, '<p class="pbox-change">50% off, $14.50 until December 24.</p>', 1)
         self.assertNotEqual(unguarded_prices(unmarked, self.reference), PAGES['nero-ai-video-upscaler-alternative']['prices'])
-        changed = page.replace(line, '<p class="pbox-change" data-crisp-offer-line>50% off, $1.23 until December 31.</p>', 1)
+        changed = page.replace(line, '<p class="pbox-change" data-crisp-offer-line>50% off, $1.23 until December 24.</p>', 1)
         with self.assertRaises(AssertionError):
             unguarded_prices(changed, self.reference)
 

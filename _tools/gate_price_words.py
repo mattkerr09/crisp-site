@@ -44,7 +44,7 @@ CODE_DISCOUNT = re.compile(
     r"(?<![\w.,+%-])(?:50% off(?: Crisp Pro)? with code HOLIDAY|33% off(?: Crisp Pro)? with code NEWYEAR)(?![\w-])"
 )
 OFFER_LINES = (
-    "50% off, $9.50 until December 31",
+    "50% off, $9.50 until December 24",
     "33% off, $12.73 until January 31",
     "50 % Rabatt, 9,50 $ bis 31. Dezember",
     "33 % Rabatt, 12,73 $ bis 31. Januar",
@@ -295,16 +295,16 @@ def selftest() -> None:
         '150% off with code HOLIDAY', '12.50% off with code HOLIDAY',
         '50% off with code\nHOLIDAY', '33% off\nwith code NEWYEAR',
         '<p>50% off</p><img alt="with code HOLIDAY">',
-        '50% off, $29 until December 31', '50% off, $14.50 until January 31',
-        '33% off, $14.50 until December 31', '33% off, $19.43 until December 31',
+        '50% off, $29 until December 24', '50% off, $14.50 until January 31',
+        '33% off, $14.50 until December 24', '33% off, $19.43 until December 24',
         '50% off, $14.50 until December 30', '50% off, $14.50 until Dec 31',
-        '20% off, $14.50 until December 31', '150% off, $14.50 until December 31',
-        '50% off, $14.50 until December 31 and save $5', '50% off, $14.50 until December 31. Was $29.',
-        'Sale: 50% off, $14.50 until December 31 half price', '50% off, $14.50 until December 310',
+        '20% off, $14.50 until December 24', '150% off, $14.50 until December 24',
+        '50% off, $14.50 until December 24 and save $5', '50% off, $14.50 until December 24. Was $29.',
+        'Sale: 50% off, $14.50 until December 24 half price', '50% off, $14.50 until December 240',
         '50 % Rabatt, 14,50 $ bis 1. Januar', '50 % Rabatt, 19,43 $ bis 31. Dezember',
         '50 % de descuento, 14,50 US$ hasta el 31 de enero', '50% de desconto, US$ 29 até 31 de dezembro',
         '50%オフ、12月31日まで$29', '50%オフ、1月31日まで$14.50', '50%オフ、12月31日まで$14.500',
-        '<p>50% off</p><p>$14.50 until December 31</p><img alt="50% off">',
+        '<p>50% off</p><p>$14.50 until December 24</p><img alt="50% off">',
     )
     with tempfile.TemporaryDirectory(prefix='crisp-price-words-') as folder:
         site = Path(folder)
