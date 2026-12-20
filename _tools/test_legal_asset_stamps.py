@@ -1,0 +1,75 @@
+"""The reviewed legal pages may take the generated script tags without copy edits."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+import offer
+import sale_clock
+import sale_space
+import sitewide_chrome as chrome
+import test_price_boundaries_1220 as boundary
+
+
+TERMS = "legal/terms/index.html"
+LEGAL = ("legal/index.html", "legal/privacy/index.html", "legal/refunds/index.html", TERMS)
+SNAPSHOT = sale_clock.parse("2026-12-20T04:36:00Z")
+
+
+class LegalAssetStamps(unittest.TestCase):
+    @sale_clock.at(SNAPSHOT)
+    def test_full_generator_changes_only_script_tags(self):
+        with TemporaryDirectory() as directory:
+            site = Path(directory)
+            arms = site / "ARMS.md"
+            arms.touch()
+            (site / "index.html").write_text(chrome.founding_mount())
+            with patch.object(chrome, "SITE", site), patch.object(chrome, "ARMS_FILE", arms):
+                for name in LEGAL:
+                    with self.subTest(page=name):
+                        path = site / name
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        reviewed = boundary.git("show", boundary.TERMS_REVIEWED + ":" + name)
+                        path.write_bytes(reviewed)
+                        self.assertTrue(chrome.apply(path))
+                        expected = chrome.add_sale_bar(chrome.TRACK_RE.sub(chrome.TRACK, reviewed.decode()))
+                        self.assertEqual(path.read_bytes(), expected.encode())
+                        self.assertFalse(chrome.apply(path))
+
+    @sale_clock.at(SNAPSHOT)
+    def test_generated_pages_keep_original_controls(self):
+        pages = boundary.inventory()
+        for name in LEGAL:
+            reviewed = boundary.git("show", boundary.TERMS_REVIEWED + ":" + name).decode()
+            generated = chrome.add_sale_bar(chrome.TRACK_RE.sub(chrome.TRACK, reviewed))
+            self.assertEqual(sale_space.TAG.sub("", chrome.TRACK_RE.sub("", reviewed)),
+                             sale_space.TAG.sub("", chrome.TRACK_RE.sub("", generated)), name)
+            # offer.py binds the shared clock only after the new bar is stamped.
+            pages[name] = offer.render_html(generated, SNAPSHOT)
+            old_script, = boundary.scripts(generated)
+            new_script, = boundary.scripts(pages[name])
+            self.assertEqual(generated.replace(old_script, new_script, 1), pages[name], name)
+            self.assertEqual(offer.render_html(pages[name], SNAPSHOT), pages[name], name)
+            self.assertIn("window.crispUpdateOffer=update;", pages[name])
+            self.assertIn('window.addEventListener("resume",update,true);', pages[name])
+        boundary.original_controls(pages)
+
+    @sale_clock.at(SNAPSHOT)
+    def test_terms_reject_stale_assets_and_wording_edits(self):
+        reviewed = boundary.git("show", boundary.TERMS_REVIEWED + ":" + TERMS).decode()
+        tracked = chrome.TRACK_RE.sub(chrome.TRACK, reviewed)
+        generated = chrome.add_sale_bar(tracked)
+        for case, source in (
+            ("stale tracker", chrome.add_sale_bar(reviewed)),
+            ("stale sale bar", tracked),
+            ("changed integrity", generated.replace('integrity="sha256-', 'integrity="sha256-A', 1)),
+            ("changed wording", generated.replace("Crisp and the EU AI Act", "Crisp and the EU AI Act!", 1)),
+        ):
+            with self.subTest(case=case):
+                self.assertNotEqual(source, generated)
+                with self.assertRaisesRegex(AssertionError, "^" + TERMS + "$"):
+                    boundary.original_controls({TERMS: source})
+
+
+if __name__ == "__main__":
+    unittest.main()

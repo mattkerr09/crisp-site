@@ -546,12 +546,17 @@ def historical_head(name):
 
 
 def original_controls(pages):
+    import sale_space
+    import sitewide_chrome
+
+    current_bar, = sale_space.TAG.findall(sitewide_chrome.SALE_BAR)
+
     # Compare every destination, tracking attribute and position to the unmodified pin.
     def anchors(html):
         return [n.attrs for n in Document(html).elements("a")]
     def without_offer_code(html):
-        return re.sub(r'<(script|style) (?:data-kc-sale-space|data-crisp-offer(?:-stale)?|'
-                      r'src="/sale-bar\.js\?v=[0-9a-f]+"[^>]*)>.*?</\1>', '', html, flags=re.S)
+        return re.sub(r'<(script|style) (?:data-kc-sale-space|data-crisp-offer(?:-stale)?)>.*?</\1>',
+                      '', html, flags=re.S)
     with subprocess.Popen(["git", "cat-file", "--batch"], cwd=SITE, stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE) as proc:
         for name, src in pages.items():
@@ -576,14 +581,17 @@ def original_controls(pages):
                     after = after.replace('class="windows-download"', 'class="win-link"')
                     # 1131, f838c652 and bdf5b56c: enforce the exact Mac line
                     # and generated tracker stamp. No other privacy copy moves.
-                    import sitewide_chrome
                     before = before.replace("</main>", '<p class="wrap">Auf dem Mac enthält Pro Photo Max und Video Max.</p></main>')
-                    before = before.replace('<script src="/track.js?v=72d93181" defer></script>', sitewide_chrome.TRACK)
                 if name == "legal/terms/index.html":
                     # Order 3 (20 December 2026, Matthew Kerr): the Terms gained the reviewed
                     # "Crisp and the EU AI Act" section (0600, wording fixed in 1144 and
                     # cleared by Astra 1163). Hold the Terms to that reviewed text, byte for byte.
                     before = git("show", TERMS_REVIEWED + ":" + name).decode()
+                # 1238: BASE and 7ead2e8d predate the script bytes in b418e698.
+                # Update only the pinned tags. Compare the shipped URLs and integrity verbatim.
+                before = before.replace('<script src="/track.js?v=72d93181" defer></script>', sitewide_chrome.TRACK)
+                old_bar, = sale_space.TAG.findall(before)
+                before = before.replace(old_bar, current_bar)
                 assert after == without_offer_code(before), name
     assert proc.returncode == 0
     routes = Counter()

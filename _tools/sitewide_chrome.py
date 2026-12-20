@@ -17,6 +17,8 @@ treatment and control does not bias the read.
 
 Run after adding or regenerating pages, or changing track.js or sale-bar.js.
 It refreshes the script URLs in place and leaves current pages alone.
+After changing the sale-bar stamp, run python3 _tools/offer.py --write
+to regenerate the inline offer script that shares the bar's clock.
 
     python3 _tools/sitewide_chrome.py          # apply
     python3 _tools/sitewide_chrome.py --check  # exit 1 for missing or stale chrome
@@ -388,7 +390,10 @@ def apply(p: Path) -> bool:
             s = s.replace(old, new)
     if not excludes_sale_bar(p):
         s = add_sale_bar(s)
-    s = max_offer(s)
+    # The reviewed legal copy is pinned (1144). As in test_max_on_every_reader_page,
+    # the Mac offer belongs on reader pages only.
+    if not p.is_relative_to(SITE / "legal"):
+        s = max_offer(s)
     if s != o:
         p.write_text(s)
         return True
