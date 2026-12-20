@@ -1,6 +1,6 @@
 """Build the first-paint reservation and cache key from the shared kit script."""
 from base64 import b64encode
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from hashlib import sha256
 import json
 import re
@@ -35,7 +35,7 @@ def windows(source):
     for row in re.findall(r'\{([^{}]+)\}', table[1]):
         code = re.search(r'\bcode:\s*"([A-Z0-9_-]+)"', row)
         start, end = instant(row, "starts"), instant(row, "ends")
-        if not code or start > end:
+        if not code or start >= end:
             raise ValueError("sale-bar.js: invalid sale window")
         result.append([code[1], start, end])
     return result
@@ -66,12 +66,12 @@ html.crisp-reserved body>.kc-sale{{position:fixed!important;left:0;right:0;box-s
   var root = document.documentElement, now = Date.now();
   var sales = {json.dumps(sales, separators=(",", ":"))};
   for (var i = 0; i < sales.length; i++) {{
-    var sale = sales[i];
-    if (i > 0 && now >= sales[i-1][2] + 1000 && now < sale[1]) {{
+    var sale = sales[i], cutoff = sale[2];
+    if (i > 0 && now >= sales[i-1][2] && now < sale[1]) {{
       root.classList.add("crisp-reserved");
       break;
     }}
-    if (now >= sale[1] && now < sale[2] + 1000) {{
+    if (now >= sale[1] && now < cutoff) {{
       try {{ if (sessionStorage.getItem("kc-sale-hidden-" + sale[0])) return; }} catch (e) {{}}
       root.classList.add("kc-sale-space");
       root.classList.add("crisp-reserved");
@@ -96,7 +96,7 @@ def generate(source):
     """Return the entire head insertion and the first millisecond after the last sale."""
     sales = windows(source.decode("ascii"))
     last = max(row[2] for row in sales)
-    cutoff = datetime.fromtimestamp(last / 1000, timezone.utc) + timedelta(milliseconds=1000)
+    cutoff = datetime.fromtimestamp(last / 1000, timezone.utc)
     # A versioned URL alone cannot stop a stale response from rewriting the hero.
     digest = b64encode(sha256(source).digest()).decode("ascii")
     tag = f'<script src="/sale-bar.js?v={stamp(source)}" data-app="crisp" integrity="sha256-{digest}" defer></script>'

@@ -25,8 +25,21 @@ BASE = "25dfcd7dee2abb43f0cfb66f31dadf36708b4d3a"
 OLD = "b213e217"
 EASTERN = ZoneInfo("America/New_York")
 PRODUCTS = ("crisp", "checkengine", "outlier")
-EDGES = [datetime.fromisoformat(day + "T05:00:00+00:00")
-         for day in ("2026-12-25", "2027-01-01", "2027-02-01")]
+EDGES = [sale_clock.parse(stamp) for stamp in (
+    "2026-12-25T04:59:59Z", "2027-01-01T05:00:00Z", "2027-02-01T04:59:59Z")]
+CURRENT_BAR = "57b729d6"
+
+
+def instants(now):
+    # Keep all 16 original probes, including the old 05:00:00 cutovers.
+    # Also test the whole second before each expiry and its first expired ms.
+    times = [now]
+    for edge in EDGES:
+        offsets = (-1001, -1000, -1, 0, 1) if edge == EDGES[1] else (-1000, -1, 0, 1, 999, 1000, 1001)
+        times.extend(edge + timedelta(milliseconds=i) for i in offsets)
+    return times
+
+
 ORIGIN = "https://crispvideo.app"
 MARKERS = ("launch-price", "bundle-price", "crisp-offer-line", "sale-offer", "sale-bar", "xsell-cents")
 
@@ -121,7 +134,7 @@ for(const userAgent of ["Windows NT 10.0; Win64; x64","Macintosh; Intel Mac OS X
 
 EVENT_JS = r"""
 const vm=require("node:vm"), assert=require("node:assert/strict"), crypto=require("node:crypto");
-const {pages,track,edges,prices,old,fresh,bars,clocks,owner}=JSON.parse(require("fs").readFileSync(0,"utf8"));
+const {pages,track,edges,prices,old,rebuilt,fresh,bars,currentBar,clocks,owner}=JSON.parse(require("fs").readFileSync(0,"utf8"));
 const tracker=new vm.Script(track);
 let errors=0, tested=0, guarded={}, missed={}, total=0;
 function check(ok,why){
@@ -231,7 +244,7 @@ console.log({total,guarded,missed,tested,errors});
 // An open full-price tab can acquire its first bar at the January edge.
 for(const [i,at] of edges.entries()){
   const s=load(fresh,at-1);
-  vm.runInContext(bars["8ff8d38e"],s.ctx);
+  vm.runInContext(bars[currentBar],s.ctx);
   s.fire("DOMContentLoaded");
   const reserved=s.classes.has("crisp-reserved");
   s.set(at);s.tick();
@@ -254,7 +267,7 @@ for(const [i,at] of edges.entries()){
   s.fire("pointerdown",a);s.fire("click",a);
   check(s.events.join()==="Buy"&&s.nav.join()===a.href,"mixed retry");
 }
-for(const page of [old,fresh])for(const [stamp,bytes] of Object.entries(bars)){
+for(const page of [old,rebuilt,fresh])for(const [stamp,bytes] of Object.entries(bars)){
  const digest=crypto.createHash("sha256").update(bytes).digest();
  assert.equal(digest.toString("hex").slice(0,8),stamp);
  const sri=page.tag[0].match(/integrity="sha256-([^"]+)"/);
@@ -272,7 +285,7 @@ for(const page of [old,fresh])for(const [stamp,bytes] of Object.entries(bars)){
       (!!bar===!!(executes&&until))&&(!until||s.classes.has("kc-sale-space")||s.classes.has("crisp-reserved"));
    if(!ok)failures++;
  }
- console.log(page===old?"immutable":"current",stamp,executes?"loaded":"integrity rejection","mismatches",failures);
+ console.log(page===old?"immutable":page===rebuilt?"regenerated":"current",stamp,executes?"loaded":"integrity rejection","mismatches",failures);
  check(!failures,"bar or static HTML mismatch");
 }
 async function owners(){
@@ -306,11 +319,9 @@ owners().then(()=>{
 }).catch(e=>{console.error(e);process.exitCode=1});
 """
 
-def quote(book, reader, t, *, kit=False):
-    # The kit treats the recorded last second as inclusive. Test both readings.
+def quote(book, reader, t):
     active = [s for s in book.discounts if set(s.products).intersection(PRODUCTS)
-              and (reader.is_active(s, t) or (kit and s.ends_at is not None and
-                   s.ends_at <= t < s.ends_at + timedelta(seconds=1)))]
+              and reader.is_active(s, t)]
     assert len(active) <= 1, "conflicting discounts"
     sale = active[0] if active else None
     lines = {p: book.prices[p] for p in PRODUCTS}
@@ -345,19 +356,26 @@ def interactions(pages, reader, book, now):
     for p, item in inputs.items():
         if item["links"]:
             assert item["code"], p
-    old = controls(git("show", OLD + ":index.html").decode())
+    import sitewide_chrome
+    original = git("show", OLD + ":index.html").decode()
+    old = controls(original)
+    # Exercise the upgrade path as well as the unchanged archived bytes.
+    rebuilt = controls(sitewide_chrome.add_sale_bar(offer.render_html(original, now)))
+    assert rebuilt["tag"] == inputs["index.html"]["tag"]
     bars = {"94927211": git("show", OLD + ":sale-bar.js").decode(),
-            "8ff8d38e": (SITE / "sale-bar.js").read_text()}
+            "8ff8d38e": git("show", BASE + ":sale-bar.js").decode(),
+            CURRENT_BAR: (SITE / "sale-bar.js").read_text()}
     assert "94927211" in old["tag"][0]
     clocks = []
-    for t in [now, *EDGES]:
+    for t in instants(now):
         amounts, sale = quote(book, reader, t)
         clocks.append([ms(t), usd(amounts["crisp"]), end_day(sale) if sale else ""])
     owner, = [s for s in re.findall(r"<script>(.*?)</script>", pages["thank-you/index.html"], re.S)
               if "[data-owner-offer]" in s]
     data = dict(pages=inputs, owner=owner, edges=list(map(ms, EDGES)), clocks=clocks, bars=bars,
+                currentBar=CURRENT_BAR,
                 prices=[{k: usd(v) for k, v in quote(book, reader, t)[0].items()} for t in EDGES],
-                old=old, fresh=inputs["index.html"], track=(SITE / "track.js").read_text())
+                old=old, rebuilt=rebuilt, fresh=inputs["index.html"], track=(SITE / "track.js").read_text())
     return subprocess.run(["node", "-e", EVENT_JS], input=json.dumps(data), text=True, cwd=SITE).returncode
 
 
@@ -367,13 +385,14 @@ def load_book():
     book = reader.load()
     assert set(PRODUCTS) <= book.prices.keys() and all(book.prices[p] > 0 for p in PRODUCTS)
     assert book.bundle_code and sum(book.prices[p] for p in PRODUCTS) > book.bundle_code.cents_off > 0
+    assert sum(book.prices[p] for p in PRODUCTS) == book.prices["bundle"] == 9700
+    assert book.prices["crisp"] == 1900 and book.bundle_code.cents_off == 2800
     for t, expected in zip([EDGES[0] - timedelta(days=5), *EDGES], ["HOLIDAY", None, "NEWYEAR", None]):
         _, sale = quote(book, reader, t)
         assert (sale.code if sale else None) == expected, "incomplete or conflicting windows"
         if sale:
             assert sale.bp == {"HOLIDAY": 5000, "NEWYEAR": 3300}[expected]
-            assert sale.ends_at in (EDGES[0 if expected == "HOLIDAY" else 2] - timedelta(seconds=1),
-                                    EDGES[0 if expected == "HOLIDAY" else 2])
+            assert sale.ends_at == EDGES[0 if expected == "HOLIDAY" else 2]
             if expected == "NEWYEAR":
                 assert sale.starts_at == EDGES[1]
     return reader, book
@@ -476,6 +495,7 @@ def inspect_page(name, source, amounts, sale, counts, book, known):
         if kind == "bundle-price" or "/buy/bundle?" in attrs.get("href", ""):
             counts["bundle"] += 1
             expected = amounts["bundle"]
+            assert currency(attrs["data-full-price"]) == [book.prices["bundle"] - book.bundle_code.cents_off]
             if lang == "en" and sale:
                 assert end_day(sale) in text
         elif kind == "xsell-cents":
@@ -519,7 +539,16 @@ def original_controls(pages):
             size = int(proc.stdout.readline().split()[2])
             before = proc.stdout.read(size).decode()
             assert proc.stdout.read(1) == b"\n"
-            assert anchors(src) == anchors(before), name
+            # Four translated bundle anchors carry the full quote on the link.
+            # Require exactly the approved substitution, retaining all other bytes.
+            expected = anchors(before)
+            for a in expected:
+                if "/buy/bundle?" in a.get("href", "") and "data-full-price" in a:
+                    old = a["data-full-price"]
+                    assert currency(old) == [7900] and old.count("79") == 1, name
+                    a["data-full-price"] = old.replace("79", "69")
+                    assert currency(a["data-full-price"]) == [6900], name
+            assert anchors(src) == expected, name
             if name.startswith("legal/") or name == "de/datenschutz/index.html":
                 after = without_offer_code(src)
                 if name.startswith("de/"):
@@ -571,12 +600,24 @@ def snapshots(pages, reader, book, now):
     import thankyou_xsell
     from gate_one_price import unmarked
     problems = 0
-    times = [now] + [edge + timedelta(milliseconds=i) for edge in EDGES for i in (-1001, -1000, -1, 0, 1)]
+    times = instants(now)
     known = {quote(book, reader, t)[0]["crisp"] for t in times}
-    kit = (SITE / "sale-bar.js").read_bytes()
-    digest = base64.b64encode(hashlib.sha256(kit).digest()).decode()
+    bar = (SITE / "sale-bar.js").read_bytes()
+    digest = base64.b64encode(hashlib.sha256(bar).digest()).decode()
+    kit = git("show", BASE + ":sale-bar.js")
     assert kit == (OPS / "kit/sale-bar/sale-bar.js").read_bytes()
     assert kit == subprocess.check_output(["git", "-C", str(OPS), "show", "6074a177c2:kit/sale-bar/sale-bar.js"])
+    # The pinned shared script adds a second. Only the checkout correction
+    # is authorized in this site copy. Verify the entire file and run its clock.
+    old_edge = b"function endEdge(s) { return s.ends + 1000; }"
+    assert kit.count(old_edge) == 1
+    assert bar == kit.replace(old_edge, b"function endEdge(s) { return s.ends; }")
+    assert sitewide_chrome.SALE_CUTOFF == EDGES[-1]
+    states = json.loads(subprocess.check_output(["node", "-e", """
+        const bar = require('./sale-bar.js');
+        console.log(JSON.stringify(JSON.parse(process.argv[1]).map(t => bar.state(t, 'crisp'))));
+    """, json.dumps(list(map(ms, times)))], cwd=SITE))
+    assert len(states) == len(times)
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
         original = root / "original"
@@ -588,12 +629,18 @@ def snapshots(pages, reader, book, now):
             path.write_text(src)
         (original / "llms.txt").write_bytes((SITE / "llms.txt").read_bytes())
         for i, t in enumerate(times):
-            actual, active = quote(book, reader, t)
-            displayed, sale = quote(book, reader, t, kit=True)
+            actual, sale = quote(book, reader, t)
             counts = Counter()
             failures = Counter()
-            if active != sale:
+            state = states[i]
+            if (state and state["code"]) != (sale and sale.code):
                 failures["exclusive end vs kit"] += 1
+            if sale:
+                assert state and state["ends"] == ms(sale.ends_at)
+                assert state["price"] == usd(actual["crisp"]) and state["endsShort"] == end_day(sale)
+                if sale.ends_at - t <= timedelta(seconds=1):
+                    assert state["left"] == "1 minute left"
+            assert offer.bundle_amount(t) * 100 == actual["bundle"]
             target = root / "render"
             with sale_clock.at(t):
                 offer.render_site(original, t, out=target)
@@ -613,7 +660,7 @@ def snapshots(pages, reader, book, now):
                         counts["bar"] += 1
                     assert not list(unmarked(name, src)), name
                     try:
-                        inspect_page(name, src, displayed, sale, counts, book, known)
+                        inspect_page(name, src, actual, sale, counts, book, known)
                     except AssertionError as exc:
                         if not failures["quote"]:
                             print(t.isoformat(), "rejected", name, str(exc)[:150])
@@ -622,11 +669,11 @@ def snapshots(pages, reader, book, now):
                 if not i:
                     assert llms == (original / "llms.txt").read_text()
                 assert llms.count("Crisp Pro sale:") == int(bool(sale))
-                assert usd(displayed["crisp"]) in llms
+                assert usd(actual["crisp"]) in llms
                 if sale:
                     assert sale.code in llms
                     terms(llms, sale, "en")
-                assert all(v == displayed["crisp"] for v in currency(llms) if v in known)
+                assert all(v == actual["crisp"] for v in currency(llms) if v in known)
             if counts["bundle discrepancy"]:
                 failures["bundle discrepancy"] = counts["bundle discrepancy"]
             for k, minimum in dict(pages=len(pages), links=5281, marks=893, schema=503, Pro=11,
@@ -636,17 +683,17 @@ def snapshots(pages, reader, book, now):
                     failures["missing " + k] += 1
             assert all(counts["lang:" + lang] for lang in (*MONTHS, "ja"))
             problems += sum(failures.values())
-            print(t.isoformat(), "book", active.code if active else "ALLTHREE", list(actual.values()),
+            print(t.isoformat(), "book", sale.code if sale else "ALLTHREE", list(actual.values()),
                   "pages", counts["pages"], "links", counts["links"], "checks", sum(counts.values()),
                   "failures", dict(failures), flush=True)
             if i == 0:
                 src = (target / "index.html").read_text()
                 mutant, edits = re.subn(r'(<span data-launch-price[^>]*>[^<]*?)' +
-                                        re.escape(usd(displayed["crisp"])), r'\g<1>$8.01', src, count=1)
+                                        re.escape(usd(actual["crisp"])), r'\g<1>$8.01', src, count=1)
                 assert edits == 1
                 assert mutant != src
                 try:
-                    inspect_page("index.html", mutant, displayed, sale, Counter(), book, known)
+                    inspect_page("index.html", mutant, actual, sale, Counter(), book, known)
                 except AssertionError:
                     print("Rejected altered quote")
                 else:

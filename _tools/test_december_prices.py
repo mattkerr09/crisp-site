@@ -104,8 +104,8 @@ class Attributes(HTMLParser):
             if len(description) > 165:
                 self.errors.append("meta description exceeds 165 characters")
         bundle = "/buy/bundle" in attrs.get("href", "") or "data-bundle-price" in attrs
-        expected = {"bundle": Decimal("79"), "outlier": Decimal("39"), "docket": Decimal("39")}.get(
-            attrs.get("data-product"), Decimal("79") if bundle else self.regular_price)
+        expected = {"bundle": Decimal("69"), "outlier": Decimal("39"), "docket": Decimal("39")}.get(
+            attrs.get("data-product"), Decimal("69") if bundle else self.regular_price)
         if "data-rival" in attrs:
             expected = Decimal(attrs["data-rival"]) - self.regular_price
         for key in ("data-then", "data-full-price", "data-was", "data-regular-price"):
@@ -165,7 +165,7 @@ def page_errors(raw, active=True, products=None, valid_from="2026-12-03", *, sta
         errors += text_errors(f"<p>{title}</p>", regular_price)
     from llms_txt import quarter
     crisp_price = products["crisp"]["now" if active else "price"] if products else Decimal("9.99")
-    bundle = products["bundle"] if products else {"now": Decimal("34.99"), "price": Decimal("79")}
+    bundle = products["bundle"] if products else {"now": Decimal("34.99"), "price": Decimal("69")}
     expected_bundle = [bundle["now"], bundle["price"]] if active else [bundle["price"]]
     for box in PBOX.findall(raw):
         price = re.search(r'<span\b[^>]*class="pbox-amt"[^>]*>(.*?)</span>', box, re.S)
@@ -236,7 +236,7 @@ def source_checks(site, active):
     regular = llms_txt.engine_amount(llms_txt.engine_source(), "PRICE_USD")
     assert facts["price"] == facts["then"] == regular
     assert facts["now"] == Decimal("9.99") and facts["ends"] == ENDS
-    assert landing_pages.BUNDLE_USD == Decimal("79")
+    assert landing_pages.BUNDLE_USD == Decimal("69")
     assert landing_pages.BUNDLE_FOUNDING_USD == Decimal("34.99")
     assert landing_pages.BUNDLE_FOUNDING_ENDS == ENDS
     assert thankyou_xsell.list_price("Crisp") == facts["price"]
@@ -246,7 +246,7 @@ def source_checks(site, active):
     assert thankyou_xsell.sale_price("Check Engine SEO") == Decimal("19.99")
     assert thankyou_xsell.block() in prices.render_html((site / "thank-you" / "index.html").read_text(), sale_clock.now())
     expected_quarter = (regular / 4).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-    assert {"9.99", f"{regular:.2f}", "2.50", f"{expected_quarter:.2f}", "34.99", "79.00", "8.75", "19.75"} <= price_sources.OURS
+    assert {"9.99", f"{regular:.2f}", "2.50", f"{expected_quarter:.2f}", "34.99", "69.00", "8.75", "17.25"} <= price_sources.OURS
     for old_price in (STALE_PRICES | {Decimal("59")}) - {regular}:
         assert not {str(old_price), f"{old_price:.2f}"} & price_sources.OURS
     assert llms_txt.quarter(facts["price"]) == expected_quarter

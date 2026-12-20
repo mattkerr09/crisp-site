@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <style data-crisp-offer-stale>html.crisp-stale :is([data-launch-price],[data-bundle-price],[data-crisp-offer-line],[data-sale-offer],[data-sale-bar],[data-xsell-cents]){visibility:hidden!important}</style>
-<script data-crisp-offer-stale>(function(t){if([[1796545004000,1798174800000],[1798779600000,1801458000000]].findIndex(function(w){return t>=w[0]&&t<w[1]})+1!==1)document.documentElement.classList.add("crisp-stale")})(Date.now())</script>
+<script data-crisp-offer-stale>(function(t){if([[1796545004000,1798174799000],[1798779600000,1801457999000]].findIndex(function(w){return t>=w[0]&&t<w[1]})+1!==1)document.documentElement.classList.add("crisp-stale")})(Date.now())</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
 <title>Normalize audio in a video on a Mac: quiet parts louder</title>
@@ -40,12 +40,12 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   var root = document.documentElement, now = Date.now();
   var sales = [["HOLIDAY",1796545004000,1798174799000],["NEWYEAR",1798779600000,1801457999000]];
   for (var i = 0; i < sales.length; i++) {
-    var sale = sales[i];
-    if (i > 0 && now >= sales[i-1][2] + 1000 && now < sale[1]) {
+    var sale = sales[i], cutoff = sale[2];
+    if (i > 0 && now >= sales[i-1][2] && now < sale[1]) {
       root.classList.add("crisp-reserved");
       break;
     }
-    if (now >= sale[1] && now < sale[2] + 1000) {
+    if (now >= sale[1] && now < cutoff) {
       try { if (sessionStorage.getItem("kc-sale-hidden-" + sale[0])) return; } catch (e) {}
       root.classList.add("kc-sale-space");
       root.classList.add("crisp-reserved");
@@ -64,7 +64,7 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   });
 })();
 </script>
-<script src="/sale-bar.js?v=8ff8d38e" data-app="crisp" integrity="sha256-j/jTjqNxbTwcndE8IXo0KJ4THWsRLjhzVNfsH4lTNpw=" defer></script></head>
+<script src="/sale-bar.js?v=57b729d6" data-app="crisp" integrity="sha256-V7cp1gh/TS9pMkHJLxtGJh/4U7sz0GC8u+7PLL4N/uM=" defer></script></head>
 <body>
 <nav><div class="wrap nav-inner">
   <a class="nav-brand" href="https://crispvideo.app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/></svg> Crisp Video</a>
@@ -185,8 +185,8 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
 <script src="/track.js?v=72d93181" defer></script>
 <script data-crisp-offer>
 (function(){
-  var windows=[[1796545004000,1798174800000],[1798779600000,1801458000000]], rows=[["$19","$9.50","$12.73"],["","50% off, $9.50 until December 24.","33% off, $12.73 until January 31."],["$19 once.","50% off, $9.50 until December 24, paid once.","33% off, $12.73 until January 31, paid once."],["$19","$9.50","$12.73"],["","50% off, $9.50 until December 24.","33% off, $12.73 until January 31."]], nodes=document.querySelectorAll("[data-launch-price],[data-bundle-price],[data-crisp-offer-line],[data-sale-offer],[data-sale-bar],[data-xsell-cents]");
-  var prices={"crisp":["$19","$9.50","$12.73"],"docket":["$39","$19.50","$26.13"],"outlier":["$39","$19.50","$26.13"],"bundle":["$79","$48.50","$64.99"]}, current, timer, note, changed={}, presses=new Map(), released;
+  var windows=[[1796545004000,1798174799000],[1798779600000,1801457999000]], rows=[["$19","$9.50","$12.73"],["","50% off, $9.50 until December 24.","33% off, $12.73 until January 31."],["$19 once.","50% off, $9.50 until December 24, paid once.","33% off, $12.73 until January 31, paid once."],["$19","$9.50","$12.73"],["","50% off, $9.50 until December 24.","33% off, $12.73 until January 31."]], nodes=document.querySelectorAll("[data-launch-price],[data-bundle-price],[data-crisp-offer-line],[data-sale-offer],[data-sale-bar],[data-xsell-cents]");
+  var prices={"crisp":["$19","$9.50","$12.73"],"docket":["$39","$19.50","$26.13"],"outlier":["$39","$19.50","$26.13"],"bundle":["$69","$48.50","$64.99"]}, current, timer, note, changed={}, presses=new Map(), released;
   function checkout(e){
     if(!e.target || !e.target.closest)return;
     var link=e.target.closest("a[href]");

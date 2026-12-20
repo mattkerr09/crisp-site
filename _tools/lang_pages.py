@@ -247,9 +247,9 @@ class LanguagePages:
             raise SystemExit(f"lang_pages {self.lang}: required regular prices file is missing: {thankyou_xsell.FACTS}")
         # The separate regular prices after the sale ends.
         apart = sum(thankyou_xsell.list_price(name) for name in ("Crisp", "Check Engine SEO", "Outlier"))
-        full = self.words.BUNDLE_FULL_PRICE.format(price=self.words.money(landing.BUNDLE_USD))
+        full = offer.bundle_text(offer.TIMES[0], self.lang)
         bundle = landing.bundle_facts()
-        text = offer.bundle_text(full, sale_clock.now(), self.lang)
+        text = offer.bundle_text(sale_clock.now(), self.lang)
         if llms_txt.founding_live(bundle):
             text = self.words.PRICES["bundle"].format(bundle_copy=self.sale_copy(bundle),
                                                      apart=self.words.money(apart), future=self.future_day(bundle["ends"]))

@@ -19,6 +19,7 @@ from gate_lang import BLOCKS, COPY_ATTRS, Document
 from lang_pages import LanguagePages
 import landing_pages
 import llms_txt
+from offer import allthree
 import page_dates
 import sale_clock
 import sale_space
@@ -149,7 +150,10 @@ class Sale:
         self.products = dict(crisp=crisp, bundle=landing_pages.bundle_facts(),
                              **{slug: thankyou_xsell.product_facts(slug, state_file)
                                 for _, slug, _ in thankyou_xsell.APPS})
-        self.products["bundle"]["ends"] = self.state["ends"]
+        # Replay the list prices in the checkout being cleaned, including
+        # older founding mounts that predate the current Crisp list price.
+        apart = sum(f["price"] for key, f in self.products.items() if key != "bundle")
+        self.products["bundle"].update(price=allthree(apart), ends=self.state["ends"])
         self.languages = {lang: LanguagePages(lang, site) for lang in LOCALES}
         self.sentences = {}
         self.crisp_sentences = {}

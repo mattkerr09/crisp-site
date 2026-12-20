@@ -38,12 +38,12 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   var root = document.documentElement, now = Date.now();
   var sales = [["HOLIDAY",1796545004000,1798174799000],["NEWYEAR",1798779600000,1801457999000]];
   for (var i = 0; i < sales.length; i++) {
-    var sale = sales[i];
-    if (i > 0 && now >= sales[i-1][2] + 1000 && now < sale[1]) {
+    var sale = sales[i], cutoff = sale[2];
+    if (i > 0 && now >= sales[i-1][2] && now < sale[1]) {
       root.classList.add("crisp-reserved");
       break;
     }
-    if (now >= sale[1] && now < sale[2] + 1000) {
+    if (now >= sale[1] && now < cutoff) {
       try { if (sessionStorage.getItem("kc-sale-hidden-" + sale[0])) return; } catch (e) {}
       root.classList.add("kc-sale-space");
       root.classList.add("crisp-reserved");
@@ -62,7 +62,7 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   });
 })();
 </script>
-<script src="/sale-bar.js?v=8ff8d38e" data-app="crisp" integrity="sha256-j/jTjqNxbTwcndE8IXo0KJ4THWsRLjhzVNfsH4lTNpw=" defer></script></head>
+<script src="/sale-bar.js?v=57b729d6" data-app="crisp" integrity="sha256-V7cp1gh/TS9pMkHJLxtGJh/4U7sz0GC8u+7PLL4N/uM=" defer></script></head>
 <body>
 <nav><div class="wrap nav-inner">
   <a class="nav-brand" href="https://crispvideo.app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/></svg> Crisp Video</a>

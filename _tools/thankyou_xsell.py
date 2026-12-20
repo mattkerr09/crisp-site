@@ -163,11 +163,10 @@ def owner_script() -> str:
         full = int(product_facts(slug, FACTS)["price"] * 100)
         assert full == offer.APPS[OFFER_APP[slug]][1], f"{slug}: the page list price differs from the sale-bar master"
         prices[slug] = [offer.cents(OFFER_APP[slug], t) for t in offer.TIMES]
-    windows = [[s["starts"], s["ends"] + 1000] for s in offer.SALES]
     names = {slug: name for name, slug, _ in APPS}
     encode = lambda value: json.dumps(value, separators=(",", ":")).replace("</", "<\\/")
     return (OWNER_SCRIPT.replace("OWNER_ENDPOINT", json.dumps(OWNER_ENDPOINT))
-            .replace("OWNER_NAMES", encode(names)).replace("OWNER_WINDOWS", encode(windows))
+            .replace("OWNER_NAMES", encode(names)).replace("OWNER_WINDOWS", encode(offer.WINDOWS))
             .replace("OWNER_PRICES", encode(prices)))
 
 

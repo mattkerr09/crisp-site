@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <style data-crisp-offer-stale>html.crisp-stale :is([data-launch-price],[data-bundle-price],[data-crisp-offer-line],[data-sale-offer],[data-sale-bar],[data-xsell-cents]){visibility:hidden!important}</style>
-<script data-crisp-offer-stale>(function(t){if([[1796545004000,1798174800000],[1798779600000,1801458000000]].findIndex(function(w){return t>=w[0]&&t<w[1]})+1!==1)document.documentElement.classList.add("crisp-stale")})(Date.now())</script>
+<script data-crisp-offer-stale>(function(t){if([[1796545004000,1798174799000],[1798779600000,1801457999000]].findIndex(function(w){return t>=w[0]&&t<w[1]})+1!==1)document.documentElement.classList.add("crisp-stale")})(Date.now())</script>
 <script>document.documentElement.classList.add('js');
 (function (n) { var u = n.userAgent || ''; if (/iPhone|iPad|iPod|Android|Mobi/i.test(u) || (/Macintosh/.test(u) && n.maxTouchPoints > 1)) document.documentElement.classList.add('handheld');
   else if (/Windows NT/.test(u)) document.documentElement.classList.add('win'); })(navigator);</script>
@@ -33,12 +33,12 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   var root = document.documentElement, now = Date.now();
   var sales = [["HOLIDAY",1796545004000,1798174799000],["NEWYEAR",1798779600000,1801457999000]];
   for (var i = 0; i < sales.length; i++) {
-    var sale = sales[i];
-    if (i > 0 && now >= sales[i-1][2] + 1000 && now < sale[1]) {
+    var sale = sales[i], cutoff = sale[2];
+    if (i > 0 && now >= sales[i-1][2] && now < sale[1]) {
       root.classList.add("crisp-reserved");
       break;
     }
-    if (now >= sale[1] && now < sale[2] + 1000) {
+    if (now >= sale[1] && now < cutoff) {
       try { if (sessionStorage.getItem("kc-sale-hidden-" + sale[0])) return; } catch (e) {}
       root.classList.add("kc-sale-space");
       root.classList.add("crisp-reserved");
@@ -57,7 +57,7 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   });
 })();
 </script>
-<script src="/sale-bar.js?v=8ff8d38e" data-app="crisp" integrity="sha256-j/jTjqNxbTwcndE8IXo0KJ4THWsRLjhzVNfsH4lTNpw=" defer></script>
+<script src="/sale-bar.js?v=57b729d6" data-app="crisp" integrity="sha256-V7cp1gh/TS9pMkHJLxtGJh/4U7sz0GC8u+7PLL4N/uM=" defer></script>
 </head>
 <body>
 <p class="app-language">La app en sí está en inglés; estas páginas la explican en español.</p>
@@ -71,7 +71,7 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   <h1>Precios de Crisp</h1>
   <p class="lede">Gratis: el editor completo y la vista previa completa. Las exportaciones con IA para aumentar la resolución, restaurar y aplicar estilos de color se detienen a los 15 segundos. Todo lo demás, como convertir, comprimir, quitar el sonido y repetir en bucle, conserva la duración completa. Cada vídeo exportado gratis lleva una pequeña marca de agua crispvideo.app. Para usar los 15 segundos en la parte que te importa, recorta el clip a esa parte y ejecuta Enhance o expórtalo con Upscale on export.</p>
   <p><span data-launch-price data-price-ends="2026-12-03T07:59:59Z" data-full-price="19 US$, en un solo pago.">50 % de descuento, 9,50 US$ hasta el 24 de diciembre, en un solo pago.</span> Sin suscripción. Pro elimina la marca de agua y el límite de 15 segundos y añade el procesamiento por lotes. Photo Max ha vuelto. Video Max está en pausa hasta que su marca de agua sea fiable. Todo lo demás en Pro funciona hoy. Una licencia cubre hasta tres ordenadores a la vez, Mac o Windows. Incluye todas las actualizaciones de la versión 1.x. Reembolso en un plazo de 30 días, sin dar explicaciones.</p>
-  <p><a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=es-precios" rel="nofollow" data-track="es-precios-bundle" data-launch-price data-price-ends="2026-12-03T07:59:59Z" data-full-price="Las tres apps: Crisp, Check Engine SEO y Outlier. 79 US$, en un solo pago.">Las tres apps: Crisp, Check Engine SEO y Outlier. 48,50 US$, en un solo pago.</a></p>
+  <p><a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=es-precios" rel="nofollow" data-track="es-precios-bundle" data-launch-price data-price-ends="2026-12-03T07:59:59Z" data-full-price="Las tres apps: Crisp, Check Engine SEO y Outlier. 69 US$, en un solo pago.">Las tres apps: Crisp, Check Engine SEO y Outlier. 48,50 US$, en un solo pago.</a></p>
   <!-- es-box:begin --><aside class="pbox" data-landing-box><p class="pbox-name"><strong>Crisp Video</strong> restaura vídeos, elimina ruido y aumenta la resolución hasta 4K en tu Mac o PC, sin conexión.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-price-ends="2026-12-03T07:59:59Z" data-full-price="19 US$">9,50 US$</span> en un solo pago</p><p class="pbox-change" data-crisp-offer-line>50 % de descuento, 9,50 US$ hasta el 24 de diciembre, en un solo pago.</p><p class="pbox-cur">Precios en dólares estadounidenses. Al pagar verás tu moneda y los impuestos locales que correspondan.</p><p class="pbox-actions"><a class="btn" data-crisp-checkout data-track="es-precios-buy" href="https://crispvideo.app/buy/crisp?src=es-precios" rel="nofollow">Comprar Crisp Pro</a> <a class="btn btn-ghost" data-track="es-precios" href="https://crispvideo.app/dl/crisp?src=es-precios&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Descargar gratis para Mac</a></p><p class="windows-download">¿Usas Windows 10 u 11, de 64 bits? <a data-track="es-precios-windows" href="https://crispvideo.app/dl/crisp?src=es-precios-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2386-x64-setup.exe" rel="nofollow">Descargar Crisp 1.0.2386 para Windows</a> <span class="win-gpu">Aumentar la resolución con IA requiere una tarjeta gráfica compatible con Vulkan (la tienen la mayoría de los PC de 2016 en adelante); en otros PC, Crisp hace un aumento de resolución estándar, sin IA.</span></p><p class="pbox-fine">Gratis: exportaciones con IA para aumentar la resolución, restaurar y aplicar estilos de color hasta 15 segundos. Todo lo demás conserva la duración completa. Los vídeos y GIF exportados llevan una pequeña marca de agua crispvideo.app · macOS 14.0 o posterior · Apple Silicon M1 o posterior · Reembolso en un plazo de 30 días, sin dar explicaciones.</p></aside><script>(function(){var n=Date.now();document.querySelectorAll('[data-until]').forEach(function(e){if(Date.parse(e.getAttribute('data-until'))<=n)e.remove();});})();</script><!-- es-box:end -->
   <p>Todo lo que añade Pro, las condiciones de la licencia y las respuestas a las preguntas habituales están en la <a href="/es/">página de inicio</a>.</p>
 </div></article></main>
@@ -84,8 +84,8 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
 <script src="/track.js?v=72d93181" defer></script>
 <script data-crisp-offer>
 (function(){
-  var windows=[[1796545004000,1798174800000],[1798779600000,1801458000000]], rows=[["19 US$, en un solo pago.","50 % de descuento, 9,50 US$ hasta el 24 de diciembre, en un solo pago.","33 % de descuento, 12,73 US$ hasta el 31 de enero, en un solo pago."],["Las tres apps: Crisp, Check Engine SEO y Outlier. 79 US$, en un solo pago.","Las tres apps: Crisp, Check Engine SEO y Outlier. 48,50 US$, en un solo pago.","Las tres apps: Crisp, Check Engine SEO y Outlier. 64,99 US$, en un solo pago."],["19 US$","9,50 US$","12,73 US$"],["","50 % de descuento, 9,50 US$ hasta el 24 de diciembre, en un solo pago.","33 % de descuento, 12,73 US$ hasta el 31 de enero, en un solo pago."]], nodes=document.querySelectorAll("[data-launch-price],[data-bundle-price],[data-crisp-offer-line],[data-sale-offer],[data-sale-bar],[data-xsell-cents]");
-  var prices={"crisp":["$19","$9.50","$12.73"],"docket":["$39","$19.50","$26.13"],"outlier":["$39","$19.50","$26.13"],"bundle":["$79","$48.50","$64.99"]}, current, timer, note, changed={}, presses=new Map(), released;
+  var windows=[[1796545004000,1798174799000],[1798779600000,1801457999000]], rows=[["19 US$, en un solo pago.","50 % de descuento, 9,50 US$ hasta el 24 de diciembre, en un solo pago.","33 % de descuento, 12,73 US$ hasta el 31 de enero, en un solo pago."],["Las tres apps: Crisp, Check Engine SEO y Outlier. 69 US$, en un solo pago.","Las tres apps: Crisp, Check Engine SEO y Outlier. 48,50 US$, en un solo pago.","Las tres apps: Crisp, Check Engine SEO y Outlier. 64,99 US$, en un solo pago."],["19 US$","9,50 US$","12,73 US$"],["","50 % de descuento, 9,50 US$ hasta el 24 de diciembre, en un solo pago.","33 % de descuento, 12,73 US$ hasta el 31 de enero, en un solo pago."]], nodes=document.querySelectorAll("[data-launch-price],[data-bundle-price],[data-crisp-offer-line],[data-sale-offer],[data-sale-bar],[data-xsell-cents]");
+  var schemaSlot, prices={"crisp":["$19","$9.50","$12.73"],"docket":["$39","$19.50","$26.13"],"outlier":["$39","$19.50","$26.13"],"bundle":["$69","$48.50","$64.99"]}, current, timer, note, changed={}, presses=new Map(), released;
   function checkout(e){
     if(!e.target || !e.target.closest)return;
     var link=e.target.closest("a[href]");
@@ -118,6 +118,23 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
     clearTimeout(timer);
     var edge=windows.find(function(w){return now<w[1]});
     if(edge)timer=setTimeout(update,Math.min(2147483647,edge[now<edge[0]?0:1]-now));
+    if(schemaSlot!==i){
+      schemaSlot=i;
+      var blocks=Array.from(document.scripts||[]).filter(function(el){return el.type==="application/ld+json"});
+      [[0,[[["offers",0,"description"],[null,"50 % de descuento, 9,50 US$ hasta el 24 de diciembre, en un solo pago.","33 % de descuento, 12,73 US$ hasta el 31 de enero, en un solo pago."]],[["offers",0,"price"],["19.00","9.50","12.73"]],[["offers",0,"priceValidUntil"],[null,"2026-12-24","2027-01-31"]],[["offers",0,"validFrom"],["2026-12-06","2026-12-06","2027-01-01"]]]]].forEach(function(entry){
+        var el=blocks[entry[0]];
+        if(!el)return;
+        var data=JSON.parse(el.textContent);
+        entry[1].forEach(function(field){
+          var path=field[0], value=field[1][i], obj=data;
+          for(var j=0;j<path.length-1;j++)obj=obj[path[j]];
+          var key=path[path.length-1];
+          if(value===null)delete obj[key];
+          else obj[key]=value;
+        });
+        el.textContent=JSON.stringify(data);
+      });
+    }
   }
   function begin(e){
     if(e.defaultPrevented)return;

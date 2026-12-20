@@ -59,7 +59,7 @@ def parse_master(source):
                     or not s['endsText'].startswith(s['endsShort'])
                     or not re.fullmatch(r'[A-Z][a-z]+ \d{1,2}', s['endsShort'])):
                 raise ValueError("invalid SALES row")
-            previous = s['ends'] + 1000
+            previous = s['ends']
         if (not sales or not {'crisp','checkengine','outlier'} <= apps.keys()
                 or any(not isinstance(name, str) or type(n) is not int or n <= 0 for name, n in apps.values())
                 or any(k not in apps or v is not True for k, v in excluded.items())):
@@ -76,13 +76,17 @@ except OSError as exc:
 TIMES = [SALES[0]['starts'] - 1] + [s['starts'] for s in SALES]
 
 
+# Checkout uses an inclusive start and an exclusive end, in UTC milliseconds.
+WINDOWS = [(s['starts'], s['ends']) for s in SALES]
+
+
 def edges():
-    return sorted({t for s in SALES for t in (s['starts'], s['ends'] + 1000)})
+    return sorted({t for pair in WINDOWS for t in pair})
 
 
 def window(now):
     ms = millis(now)
-    return next((s for s in SALES if s['starts'] <= ms < s['ends'] + 1000), None)
+    return next((s for s, (start, end) in zip(SALES, WINDOWS) if start <= ms < end), None)
 
 
 def cents(app, now):
@@ -133,14 +137,27 @@ def paragraph(now, lang='en', cls='pbox-change'):
     return f'<p class="{cls}" data-crisp-offer-line{hidden}>{text}</p>'
 
 
-def bundle_text(full, now, lang='en'):
-    s = window(now)
-    if not s:
-        return full
+# ALLTHREE is a standing discount on the three list prices. The seasonal
+# discounts instead apply to each app separately, with per-app rounding.
+ALLTHREE_CENTS_OFF = 2800
+
+
+def allthree(total):
+    return total - Decimal(ALLTHREE_CENTS_OFF) / 100
+
+
+def bundle_amount(now):
     total = sum(amount(now, app) for app in ('crisp', 'checkengine', 'outlier'))
+    return total if window(now) else allthree(total)
+
+
+def bundle_text(now, lang='en'):
+    total = bundle_amount(now)
+    price = money(total, lang)
     if lang in WORDS:
-        return WORDS[lang].BUNDLE_FULL_PRICE.format(price=money(total, lang))
-    return f"${total:.2f} once through {s['endsShort']}"
+        return WORDS[lang].BUNDLE_FULL_PRICE.format(price=price)
+    s = window(now)
+    return f"${total:.2f} once through {s['endsShort']}" if s else f"{price} once"
 
 
 def sale_line(now):
@@ -206,10 +223,10 @@ def variants(attrs, kind, lang):
                     f"applied at checkout. Ends {s['endsText']}.")
         if not full:
             raise ValueError('missing data-full-price: ' + attrs)
+        if kind == 'bundle-price' or '/buy/bundle?' in attrs:
+            return bundle_text(t, lang)
         if not s:
             return full
-        if kind == 'bundle-price' or '/buy/bundle?' in attrs:
-            return bundle_text(full, t, lang)
         if rival:
             return money(Decimal(rival) - amount(t))
         if full == sentence(TIMES[0], lang):
@@ -229,13 +246,16 @@ def index(now):
 def marker(m, lang, i):
     tag, attrs, kind, _ = m.groups()
     attrs = attrs.replace(' hidden', '')
+    if kind == 'bundle-price' or '/buy/bundle?' in attrs:
+        full = bundle_text(TIMES[0], lang)
+        attrs = re.sub(r' data-full-price="[^"]*"', lambda _: f' data-full-price="{full}"', attrs)
     text = variants(attrs, kind, lang)[i]
     hidden = bool(i) if kind == 'sale-bar' else not text
     return f'<{tag}{attrs}{" hidden" if hidden else ""}>{text}</{tag}>'
 
 
 def stale_guard(now):
-    windows = json.dumps([[s['starts'], s['ends'] + 1000] for s in SALES], separators=(',', ':'))
+    windows = json.dumps(WINDOWS, separators=(',', ':'))
     return ('<style data-crisp-offer-stale>html.crisp-stale :is(' + SELECTOR + '){visibility:hidden!important}</style>\n'
             '<script data-crisp-offer-stale>(function(t){if(' + windows +
             '.findIndex(function(w){return t>=w[0]&&t<w[1]})+1!==' + str(index(now)) +
@@ -278,6 +298,7 @@ INLINE = '''<script data-crisp-offer>
     clearTimeout(timer);
     var edge=windows.find(function(w){return now<w[1]});
     if(edge)timer=setTimeout(update,Math.min(2147483647,edge[now<edge[0]?0:1]-now));
+    SCHEMA_UPDATE
   }
   function begin(e){
     if(e.defaultPrevented)return;
@@ -334,6 +355,48 @@ INLINE = '''<script data-crisp-offer>
 '''
 
 
+# Only emit fields that change, so an open tab's JSON-LD follows the same
+# render as a fresh page without copying whole FAQs into the inline script.
+def schema_fields(values, path=()):
+    if all(v == values[0] for v in values):
+        return
+    if isinstance(values[0], dict):
+        for key in sorted(set().union(*values)):
+            yield from schema_fields([v.get(key) for v in values], path + (key,))
+    elif isinstance(values[0], list):
+        for key in range(len(values[0])):
+            yield from schema_fields([v[key] for v in values], path + (key,))
+    else:
+        yield path, values
+
+
+def schema_updates(source, lang):
+    for n, match in enumerate(LD.finditer(source)):
+        blocks = [schema(match, t, lang) for t in TIMES]
+        if len(set(blocks)) > 1:
+            values = [json.loads(block.split('>', 1)[1].rsplit('<', 1)[0]) for block in blocks]
+            yield n, list(schema_fields(values))
+
+
+SCHEMA_UPDATE = """if(schemaSlot!==i){
+      schemaSlot=i;
+      var blocks=Array.from(document.scripts||[]).filter(function(el){return el.type==="application/ld+json"});
+      FIELDS.forEach(function(entry){
+        var el=blocks[entry[0]];
+        if(!el)return;
+        var data=JSON.parse(el.textContent);
+        entry[1].forEach(function(field){
+          var path=field[0], value=field[1][i], obj=data;
+          for(var j=0;j<path.length-1;j++)obj=obj[path[j]];
+          var key=path[path.length-1];
+          if(value===null)delete obj[key];
+          else obj[key]=value;
+        });
+        el.textContent=JSON.stringify(data);
+      });
+    }"""
+
+
 def inline_script(source, now, lang=None):
     lang = lang or language(source)
     rows = [variants(m[2].replace(' hidden', ''), m[3], lang) for m in MARK.finditer(source)]
@@ -342,12 +405,14 @@ def inline_script(source, now, lang=None):
 
     def encode(x):
         return json.dumps(x, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-    from landing_pages import BUNDLE_USD
     prices = {slug: [money(amount(t, app)) for t in TIMES]
               for slug, app in (('crisp', 'crisp'), ('docket', 'checkengine'), ('outlier', 'outlier'))}
-    prices['bundle'] = [money(BUNDLE_USD)] + [
-        money(sum(amount(t, app) for app in ('crisp', 'checkengine', 'outlier'))) for t in TIMES[1:]]
-    return (INLINE.replace('WINDOWS', encode([[s['starts'], s['ends'] + 1000] for s in SALES]))
+    prices['bundle'] = [money(bundle_amount(t)) for t in TIMES]
+    fields = list(schema_updates(source, lang))
+    update = SCHEMA_UPDATE.replace('FIELDS', encode(fields)) if fields else ''
+    return (INLINE.replace('WINDOWS', encode(WINDOWS))
+            .replace('    SCHEMA_UPDATE\n', '    ' + update + '\n' if update else '')
+            .replace('var prices=PRICES', 'var schemaSlot, prices=PRICES' if fields else 'var prices=PRICES')
             .replace('SELECTOR', SELECTOR).replace('PRICES', encode(prices))
             .replace('ROWS', encode(rows)))
 
@@ -422,6 +487,10 @@ def mask(source):
             current = sentence(TIMES[1], lang)
             old = current.replace(prior[lang].replace('31', '24'), prior[lang])
             source = source.replace(old, current)
+    # Only normalize the exact superseded template in historical page hashes.
+    if re.search(r'src="/sale-bar\.js\?v=(?:94927211|8ff8d38e)"', source):
+        source = source.replace('data-bundle-price data-full-price="$79 once"',
+                                f'data-bundle-price data-full-price="{bundle_text(TIMES[0])}"')
     source = BLOCKS.sub('', source)
     source = re.sub(r"<script>\(function\(\)\{var n=Date.now\(\);document.querySelectorAll\('\[data-price-ends\]'\).*?</script>", "", source)
     if 'data-' not in source and '$' not in source and '"Offer"' not in source:

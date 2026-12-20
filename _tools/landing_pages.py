@@ -59,15 +59,16 @@ def buy_base() -> str:
     return m.group(1)
 
 
-#: THE THREE-APP BUNDLE (Matthew approved 2026-11-19): Crisp + Check Engine SEO + Outlier for $34.99 once through December 2
-#: (expires 2026-12-03T07:59:59Z), then $79 (ALLTHREE). Plain copy approved 2026-11-20.
-#: December's separate prices are $29 + $39 + $39 = $107. Names only, no
-#: sister-site URL: the link goes to the hub (RULES 52).
+# The former founding offer is retained for historical renders. Current prices
+# come from the site offer. Text-only route fixtures have no sale script.
 BUNDLE_URL = "https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle"
-BUNDLE_FOUNDING_USD, BUNDLE_USD = Decimal("34.99"), Decimal("79")
+BUNDLE_FOUNDING_USD = Decimal("34.99")
 BUNDLE_FOUNDING_ENDS = json.loads(Path(__file__).with_name("december_prices.json").read_text())["sale"]["ends"]
-BUNDLE_PRICE = (f'<span data-bundle-price data-full-price="{llms_txt.money(BUNDLE_USD)} once">'
-                f'{llms_txt.money(BUNDLE_USD)} once</span>.')
+if sitewide_chrome.SALE_FILE.is_file():
+    import offer
+    BUNDLE_USD = offer.bundle_amount(offer.TIMES[0])
+    BUNDLE_FULL = offer.bundle_text(offer.TIMES[0])
+    BUNDLE_PRICE = f'<span data-bundle-price data-full-price="{BUNDLE_FULL}">{BUNDLE_FULL}</span>.'
 BUNDLE_LEAD = "Or all three apps, Crisp, Check Engine SEO and Outlier, "
 BUNDLE_ACTION = " Get the bundle."
 
@@ -80,7 +81,7 @@ def bundle_copy() -> str:
     import offer
     if llms_txt.founding_live(bundle_facts()):
         return llms_txt.price_copy(bundle_facts())
-    return offer.bundle_text(llms_txt.money(BUNDLE_USD) + " once", sale_clock.now()) + "."
+    return offer.bundle_text(sale_clock.now()) + "."
 
 
 def prepare_facts() -> None:
@@ -421,7 +422,7 @@ def selftest() -> int:
     assert WINDOWS_HEAD in (SITE / "index.html").read_text(), "keep platform detection the same as the home page"
     engine = Mock()
     engine.read_text.return_value = (f'PRICE_USD = {new_pages.PRICE_USD}\n'
-                                   'FOUNDING_OFF_USD = Decimal("19.01")\n'
+                                   f'FOUNDING_OFF_USD = Decimal("{new_pages.PRICE_USD - Decimal("9.99")}")\n'
                                    f'LAUNCH_ENDS = "{BUNDLE_FOUNDING_ENDS}"\n'
                                    f'FREE_EXPORT_CAP_SECONDS = {new_pages.FREE_EXPORT_CAP_SECONDS}\n')
     with patch.object(llms_txt, "ENGINE", engine):

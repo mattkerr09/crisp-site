@@ -85,7 +85,7 @@ const script = require("node:fs").readFileSync(0, "utf8");
 assert.deepEqual(JSON.parse(script.match(/var sales = (.*);/)[1]),
                  kit.SALES.map(s => [s.code, s.starts, s.ends]));
 for (const {starts, ends} of kit.SALES) {
-  for (const now of [starts - 1, starts, ends, ends + 999, ends + 1000]) {
+  for (const now of [starts - 1, starts, ends - 1000, ends - 1, ends, ends + 999, ends + 1000]) {
     const sale = kit.state(now, "crisp");
     for (const mode of ["normal", "hidden", "blocked", "storage denied"]) {
       const events = {}, classes = new Set();

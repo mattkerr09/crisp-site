@@ -124,7 +124,7 @@ class HomeHeroBuyButton(unittest.TestCase):
                         assert.equal(await page.locator('[data-bundle-price]').innerText(), {
                             '$9.50': '$48.50 once through December 24',
                             '$12.73': '$64.99 once through January 31',
-                            '$19': '$79 once'
+                            '$19': '$69 once'
                         }[price]);
                         assert.equal(await note.count(), copy ? 1 : 0);
                         if (copy) assert.equal(await note.innerText(), copy);
@@ -145,15 +145,23 @@ class HomeHeroBuyButton(unittest.TestCase):
                             'https://crispvideo.app/buy/crisp?src=page-after-download' + (win ? '-win' : ''));
                     }
                     await page.locator('.kc-sale [aria-label="Hide the sale bar"]').click();
-                    await advance(holiday.ends + 999);
+                    await advance(holiday.ends - 1);
                     await check('$9.50', '50% off, $9.50 until December 24.',
                         'Buy Crisp Pro, 50% off, $9.50 until December 24');
+                    await advance(holiday.ends);
+                    await check('$19', '', 'Buy Crisp Pro, $19 once');
+                    await advance(holiday.ends + 999);
+                    await check('$19', '', 'Buy Crisp Pro, $19 once');
                     await advance(january.starts);
                     await check('$12.73', '33% off, $12.73 until January 31.',
                         'Buy Crisp Pro, 33% off, $12.73 until January 31');
-                    await advance(january.ends + 999);
+                    await advance(january.ends - 1);
                     await check('$12.73', '33% off, $12.73 until January 31.',
                         'Buy Crisp Pro, 33% off, $12.73 until January 31');
+                    await advance(january.ends);
+                    await check('$19', '', 'Buy Crisp Pro, $19 once');
+                    await advance(january.ends + 999);
+                    await check('$19', '', 'Buy Crisp Pro, $19 once');
                     await advance(january.ends + 1000);
                     await check('$19', '', 'Buy Crisp Pro, $19 once');
                 } finally {

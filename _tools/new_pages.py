@@ -29,19 +29,12 @@ if __name__ == "__main__":
     sys.dont_write_bytecode = True
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import offer
 import faq_jsonld  # noqa: E402  (the FAQ schema is built from the FAQ the page shows, by the tool the gate trusts)
 from utc_date import utc_today_iso  # noqa: E402
 
 SITE = "https://crispvideo.app"
-#: The price, declared once. This generator said $19 through TWO portfolio-wide
-#: price changes (19->39 in e2769c6, 39->99 in 6cbe217) because both sweeps
-#: corrected the PUBLISHED pages and never the thing that writes them. A bare
-#: 19->99 rewrite would just reset that clock a third time.
-#:
-#: This site repo is nested and gitignored by the app repo, so it cannot import
-#: entitlement.PRICE_USD. One declared constant per repo is the achievable
-#: single source; keep it equal to entitlement.PRICE_USD.
-PRICE_USD = 29   # Matthew approved 2026-11-19; Black Friday sale facts come from the engine.
+PRICE_USD = offer.amount(offer.TIMES[0])
 #: The free-tier export cap, declared once here for the same reason as the price (this repo cannot import the engine); keep it
 #: equal to entitlement.FREE_EXPORT_CAP_SECONDS (tests/test_the_site_states_the_free_export_cap.py holds the line).
 FREE_EXPORT_CAP_SECONDS = 15

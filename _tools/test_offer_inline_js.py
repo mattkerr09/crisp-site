@@ -19,7 +19,8 @@ for(const {name, samples, script} of pages){
       const nodes=a.nodes.map(([textContent,hidden,bar])=>({textContent,hidden,bar,
         hasAttribute:key=>key==='data-sale-bar'&&bar,
         set innerHTML(_){throw Error(name+' must use textContent')}}));
-      const document={
+      const scripts=a.schema.map(textContent=>({type:"application/ld+json",textContent}));
+      const document={scripts,
         documentElement:{classList:{add:k=>stale.add(k),remove:k=>stale.delete(k)}},
         querySelectorAll:q=>{assert.equal(q,selector);return nodes},
         querySelector:()=>null,
@@ -33,6 +34,7 @@ for(const {name, samples, script} of pages){
       code.runInContext(context);
       const verify=s=>{
         assert.deepEqual(nodes.map(n=>[n.textContent,n.hidden,n.bar]),s.nodes,name+' '+s.t);
+        assert.deepEqual(scripts.map(el=>JSON.parse(el.textContent)),s.schema.map(v=>JSON.parse(v)),name+' JSON-LD '+s.t);
         assert(!stale.size);
         const edge=edges.find(e=>e>t);
         assert.equal(delay,edge?Math.min(2147483647,edge-t):undefined,name);
@@ -86,7 +88,8 @@ def main():
             html = offer.render_html(src, t)
             guard, = re.findall('<script data-crisp-offer-stale>(.*?)</script>', html, re.S)
             nodes = [(m[4], ' hidden' in m[2], m[3]=='sale-bar') for m in offer.MARK.finditer(html)]
-            samples.append(dict(t=t, guard=guard, nodes=nodes, index=offer.index(t), price=offer.money(offer.amount(t))))
+            schema = [block.split('>', 1)[1].rsplit('<', 1)[0] for block in offer.LD.findall(html)]
+            samples.append(dict(t=t, schema=schema, guard=guard, nodes=nodes, index=offer.index(t), price=offer.money(offer.amount(t))))
         pages.append(dict(name=str(p.relative_to(offer.SITE)), samples=samples, script=script))
     assert pages
     subprocess.run(['node', '-e', PROBE], input=json.dumps(dict(pages=pages, edges=offer.edges(), selector=offer.SELECTOR)),

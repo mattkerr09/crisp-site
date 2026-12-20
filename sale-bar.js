@@ -35,7 +35,7 @@
 
   function money(cents) { return "$" + (cents / 100).toFixed(2); }
   function priceWith(cents, bp) { return cents - Math.round(cents * bp / 10000); }
-  function endEdge(s) { return s.ends + 1000; }
+  function endEdge(s) { return s.ends; }
 
   function current(now) {
     for (var i = 0; i < SALES.length; i++) {
