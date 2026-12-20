@@ -22,6 +22,7 @@ from gate_lang import Document
 SITE = Path(__file__).resolve().parents[1]
 OPS = Path("/Users/matthewkerr/ops")
 BASE = "25dfcd7dee2abb43f0cfb66f31dadf36708b4d3a"
+TERMS_REVIEWED = "7ead2e8d7d5514a0d7fc040d247d4debd4425035"  # 1144 Terms wording, cleared by Astra 1163
 OLD = "b213e217"
 EASTERN = ZoneInfo("America/New_York")
 PRODUCTS = ("crisp", "checkengine", "outlier")
@@ -553,6 +554,11 @@ def original_controls(pages):
                 after = without_offer_code(src)
                 if name.startswith("de/"):
                     after = after.replace('class="windows-download"', 'class="win-link"')
+                if name == "legal/terms/index.html":
+                    # Order 3 (20 December 2026, Matthew Kerr): the Terms gained the reviewed
+                    # "Crisp and the EU AI Act" section (0600, wording fixed in 1144 and
+                    # cleared by Astra 1163). Hold the Terms to that reviewed text, byte for byte.
+                    before = git("show", TERMS_REVIEWED + ":" + name).decode()
                 assert after == without_offer_code(before), name
     assert proc.returncode == 0
     routes = Counter()
