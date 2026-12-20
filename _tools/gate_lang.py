@@ -871,7 +871,8 @@ class LanguageGate:
         with sale_clock.at(before_end):
             assert f'{self.words.money(Decimal(60))}</span> {self.words.BOX["once"]}' in self.generator.box(self.lang + "-test", f=instalments)
             assert self.words.SPLIT.format(amount=self.words.money(Decimal(15))) in self.generator.box(self.lang + "-test", f=instalments)
-        # The offer's end is its last live second (the master is starts <= ms < ends + 1000): it stays on at `end`, off one second later.
+        # Historical FOUNDINGCRISP fixture (December 3), separate from the
+        # checkout discount windows exercised below.
         with sale_clock.at(end):
             assert 'class="pbox-found"' in self.generator.page(self.generator.download_slug, f), "offer must stay on through its last second"
         end = end + timedelta(seconds=1)
@@ -895,14 +896,19 @@ class LanguageGate:
         def xsell_at(ms):
             with sale_clock.at(datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(milliseconds=ms)):
                 return _spans.findall(self.generator.thankyou_xsell.block())
-        for ms in (offer.TIMES[0], offer.SALES[-1]["ends"] + 1000):
-            rows = xsell_at(ms)
-            assert rows and all(shown == regular for regular, shown in rows), "cross-sell must show the regular price outside every sale"
+        # CEO handoff 2026-12-20 item 22: checkout stops at ends, including
+        # the gap between HOLIDAY and NEWYEAR. Exercise both sides in ms.
+        rows = xsell_at(offer.TIMES[0])
+        assert rows and all(shown == regular for regular, shown in rows), "sale before the first window"
         for sale in offer.SALES:
-            for ms in (sale["starts"], sale["ends"]):
+            for ms in (sale["starts"], sale["ends"] - 1):
                 rows = xsell_at(ms)
                 assert rows and all(shown != regular and sale["code"] in shown for regular, shown in rows), \
-                    "cross-sell must show the sale through its last second"
+                    f'{sale["code"]} cross-sell missing at {ms}'
+            for ms in (sale["ends"], sale["ends"] + 1, sale["ends"] + 999, sale["ends"] + 1000):
+                rows = xsell_at(ms)
+                assert rows and all(shown == regular for regular, shown in rows), \
+                    f'{sale["code"]} cross-sell still discounted at {ms}'
         with tempfile.TemporaryDirectory(prefix=f"crisp-{self.lang}-generator-") as folder:
             root = Path(folder)
             facts = root / "dodo-facts.json"
@@ -1015,8 +1021,7 @@ class LanguageGate:
                     fixture_alternates = '\n'.join(
                         f'<link rel="alternate" hreflang="{language}" href="{ORIGIN + route}">'
                         for language, route in ((code, routes[english]), ("en", english), ("x-default", english)))
-                    if english not in ("/download/", "/pricing/"):
-                        source = source.replace('</head>', fixture_alternates + '\n</head>', 1)
+                    source = source.replace('</head>', fixture_alternates + '\n</head>', 1)
                     path.write_text(source, encoding="utf-8")
             (root / "sitemap.xml").write_text(rebase((self.ROOT / "sitemap.xml").read_text()), encoding="utf-8")
             # The master renders prices in the page's own language, so the temporary locale joins its table.
@@ -1028,7 +1033,7 @@ class LanguageGate:
                     assert generator.write() == 0
                     assert generator.write(check=True) == 0
                 source = (root / gate.download_file).read_text(encoding="utf-8")
-                assert f'lang="{code}"' in source and "hreflang=" not in source
+                assert f'lang="{code}"' in source and f'hreflang="{code}"' in source
                 assert f'{ORIGIN}/{code}/get-test/' in source
                 assert words.APP_LANGUAGE in source and words.CONTACT in source
                 assert words.money(master_amounts(generator)[0]) in source

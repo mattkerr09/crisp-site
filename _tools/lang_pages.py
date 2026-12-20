@@ -63,9 +63,7 @@ def load_words(lang: str):
 
 
 def alternate_routes(english: str, words) -> tuple[tuple[str, str], ...]:
-    """Available translations, plus the locale currently being generated. The noindex door pages have none (RULES 112)."""
-    if english in ("/download/", "/pricing/"):
-        return ()
+    """Available translations, plus the locale currently being generated."""
     locales = {}
     site = Path(__file__).resolve().parent.parent
     for path in sorted(Path(__file__).parent.glob("strings_*.py")):

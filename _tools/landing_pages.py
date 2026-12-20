@@ -181,9 +181,30 @@ def macos_speed_section(os_line: str) -> str:
 
 
 def alternates(slug: str) -> str:
-    """The door pages (/download/ and /pricing/) are noindex, so they carry no hreflang: an alternate may only name an indexable,
-    final, self-canonical page (RULES 112, 17 Dec 2026)."""
-    return ""
+    """Link only to doors owned by a strings module and present on disk."""
+    if slug not in ("download", "pricing"):
+        return ""
+    import importlib
+
+    english = f"/{slug}/"
+    translations = []
+    for path in sorted(Path(__file__).parent.glob("strings_*.py")):
+        lang = path.stem.removeprefix("strings_").replace("_", "-")
+        # Use the chrome's ownership rule before loading a language module.
+        if sitewide_chrome.language(SITE / lang / "index.html") != lang:
+            continue
+        # the module this loop found, loaded from where it was found (lang_pages.load_words resolves beside lang_pages.__file__,
+        # which gate_lang's selftest points at a temporary folder; that made the German selftest fail on 10 Nov)
+        words = importlib.import_module(path.stem)
+        route = dict(words.ROUTES).get(english)
+        if route and (SITE / route.lstrip("/") / "index.html").is_file():
+            translations.append((getattr(words, "HREFLANG", lang), route))
+    # Preserve the established German-only output, including its line order.
+    routes = (translations + [("en", english)] if len(translations) == 1
+              else [("en", english)] + translations)
+    routes.append(("x-default", english))
+    return "".join(f'<link rel="alternate" hreflang="{lang}" href="{llms_txt.BASE}{route}">\n'
+                   for lang, route in routes)
 
 
 def page(slug: str, title: str, desc: str, h1: str, lede: str, src: str, buy_first: bool, extra: str = "",

@@ -294,7 +294,9 @@ def reviewed_december_edits(test, name, approved, source=None, reprice=lambda te
 
 def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls=False):
     approved = git("show", f"{REVIEWED}:{name}")
-    if name in RETITLED_20261219:
+    # e526eab0 (SEO-CHANGES.tsv, 19 Dec) applies to current pages. The
+    # 97340d61 sale replay must retain its November title on both sides.
+    if current_urls and name in RETITLED_20261219:
         approved = approved.replace(*RETITLED_20261219[name])
     # Later reviewed edits, applied to the reviewed page: each must land exactly once.
     for old, new in edits:

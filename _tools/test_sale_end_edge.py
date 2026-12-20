@@ -1,8 +1,7 @@
-"""No shipped script or tool may disagree with the kit master about the last second of a sale.
+"""Checkout discounts are active for starts <= now < ends (CEO handoff 22, 20 Dec 2026).
 
-The kit master keeps a sale on while starts <= now < ends + 1000, because "ends" names the
-last whole second. A copy that compares with <= or >= against ends, or with a bare < ends,
-drops the sale 999 ms early and shows the next price (or none) at the very end.
+Keep testing the separate historical founding and scheduled price-change
+fixtures, whose timestamps name the last whole second.
 """
 from pathlib import Path
 import re
@@ -15,15 +14,23 @@ SELF = Path(__file__).name
 
 NAME = (r"(?:[\w$\]\)\"']+\s*\.\s*)?(?:ends|endsAt|endMs|ends_ms|end_ms|saleEnd|sale_end)\b"
         r"|sale\s*\[\s*2\s*\]|\w+\[\s*[\"']ends[\"']\s*\]")
-END = rf"(?:{NAME})"
+END = rf"(?:{NAME}|endEdge\(\w+\))"
 PLUS = r"(?P<plus>\s*\+\s*(?:1000|1_000|(?:\w+\.)?timedelta\s*\(\s*seconds\s*=\s*1\s*\)))?"
 OP = r"(?P<op><=|>=|(?<![=\-<>!])<(?![=<])|(?<![=\-<>])>(?![=>]))"
 WRAP = r"(?:[\w.]+\s*\(\s*)?"
 AFTER = re.compile(rf"{OP}\s*{WRAP}(?P<end>{END})\s*\)?{PLUS}")
 BEFORE = re.compile(rf"(?P<end>{END}){PLUS}\s*{OP}(?!\s*[\w$]*\s*=>)")
+# Match executable helpers, including the old one-line endEdge function.
+# A quoted copy of that function in the boundary test is fixture data.
+OFFSET_RETURN = re.compile(rf"^\s*(?:function\s+\w+\([^)]*\)\s*\{{\s*)?return\s+{END}\s*\+\s*(?:1000|1_000)\b", re.M)
 SCRIPT = re.compile(r"<script(?P<attrs>[^>]*)>(?P<body>.*?)</script>", re.S | re.I)
 SUFFIXES = {".html", ".js", ".cjs", ".mjs", ".py"}
 DORMANT = "founding.js"
+# These are calendar fixtures, independent of sale-bar.js and offer.SALES.
+LAST_SECOND = {
+    "_tools/llms_txt.py": {'f["ends"]', 'change["ends"]'},
+    "_tools/gate_founding.py": {'m["ends"]'},
+}
 
 
 def tracked():
@@ -60,17 +67,20 @@ def code_of(name, text):
 def problems(name, text):
     found = []
     code = code_of(name, text)
-    for pattern in (AFTER, BEFORE):
+    for pattern in (AFTER, BEFORE, OFFSET_RETURN):
         for match in pattern.finditer(code):
-            if match.group("plus"):
-                continue
+            if pattern is not OFFSET_RETURN:
+                valid_ops = ("<", ">=") if pattern is AFTER else (">", "<=")
+                legacy = match["end"] in LAST_SECOND.get(name, ())
+                if match["op"] in valid_ops and bool(match["plus"]) == legacy:
+                    continue
             line = code.count("\n", 0, match.start()) + 1
             found.append(f"{name}:{line}: {' '.join(match.group(0).split())}")
     return sorted(set(found))
 
 
 class SaleEndEdge(unittest.TestCase):
-    def test_every_tracked_file_keeps_the_last_second(self):
+    def test_every_tracked_file_matches_its_cutoff(self):
         files = tracked()
         self.assertGreater(len(files), 100)
         loaded = founding_is_loaded(files)
@@ -80,38 +90,56 @@ class SaleEndEdge(unittest.TestCase):
             if str(path.relative_to(SITE)) == DORMANT:
                 continue
             found += problems(str(path.relative_to(SITE)), path.read_text(encoding="utf-8", errors="replace"))
-        self.assertEqual(found, [], "a sale-end comparison without + 1000 drops the last 999 ms:\n" + "\n".join(found))
+        self.assertEqual(found, [], "sale-end comparisons disagree with checkout or the historical schedule:\n" + "\n".join(found))
 
-    def test_a_planted_gap_is_caught(self):
+    def test_a_planted_late_expiry_is_caught(self):
         bad = [
             "time >= entry.starts && time <= entry.ends",
-            "now >= entry.starts && now < entry.ends",
+            "now >= entry.starts && now < entry.ends + 1000",
+            "return time >= entry.starts && time < entry.ends + 1000",
             "if (now >= sale[1] && now <= sale[2]) {",
-            "if (now >= sale[1] && now < sale[2]) {",
-            "return ends > Date.now()",
+            "if (now >= sale[1] && now < sale[2] + 1000) {",
+            "return ends + 1000 > Date.now()",
+            "const ok = ends + 1000 > now;",
             "return entry.ends >= now",
-            "live = now < sale.ends;",
+            "live = now < sale.ends + 1_000;",
             "live = now<=sale.ends",
-            "while (ms < s.ends) tick()",
-            "if when < parse(change['ends']): pass",
+            "while (ms <= s.ends) tick()",
+            "if when < parse(change['ends']) + timedelta(seconds=1): pass",
+            "if now >= sale_clock.parse(m['ends']) + dt.timedelta(seconds=1):",
             "if end_ms >= now_ms:",
+            "function endEdge(s) { return s.ends + 1000; }",
+            "return now <= endEdge(s)",
         ]
         for line in bad:
             with self.subTest(line=line):
                 self.assertTrue(problems("x.js", line), line)
                 self.assertTrue(problems("x.html", f"<script>{line}</script>"), line)
-        near = "<script>if (now >= sale[1] && now < sale[2]) {}</script>"
+        near = "<script>if (now >= sale[1] && now < sale[2] + 1000) {}</script>"
         self.assertTrue(problems("x.html", near))
 
-    def test_the_kit_master_shape_is_accepted(self):
+    def test_historical_schedules_keep_their_last_second(self):
+        for name, fields in LAST_SECOND.items():
+            for field in fields:
+                comparison = f"now < sale_clock.parse({field})"
+                self.assertTrue(problems(name, comparison))
+                self.assertEqual(problems(name, comparison + " + timedelta(seconds=1)"), [])
+
+    def test_the_checkout_shape_is_accepted(self):
         good = [
-            "if (now >= sale[1] && now < sale[2] + 1000) {",
-            "return time >= entry.starts && time < entry.ends + 1000",
+            "if (now >= sale[1] && now < sale[2]) {",
+            "return time >= entry.starts && time < entry.ends",
+            "now >= entry.starts && now < entry.ends",
             "return ms >= s.starts && ms < endEdge(s)",
-            "const ok = ends + 1000 > now;",
+            "function endEdge(s) { return s.ends; }",
+            "const ok = ends > now;",
+            "return ends > Date.now()",
+            "live = now < sale.ends;",
+            "while (ms < s.ends) tick()",
             "await advance(january.ends + 1000);",
-            "if when < parse(change['ends']) + timedelta(seconds=1):",
-            "if now >= sale_clock.parse(m['ends']) + dt.timedelta(seconds=1):",
+            "if when < parse(change['ends']): pass",
+            "if now >= sale_clock.parse(m['ends']):",
+            "if end_ms <= now_ms:",
             "const run = items.map(entry => entry.ends)",
             "data.ends = String(ends)",
             "const gap = ends - now;",

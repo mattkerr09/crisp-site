@@ -191,6 +191,14 @@ def main():
     for path, src in PAGES.items():
         source = (SITE / path).read_text()
         base = subprocess.check_output(["git", "show", f"{BASE}:{path}"], cwd=SITE, text=True)
+        if path == "pricing/index.html":
+            # b213e217 postdates removal of the reciprocal door links. Restore
+            # exactly the six e452858b tags in the expected link sequence.
+            original = subprocess.check_output(["git", "show", f"e452858b:{path}"], cwd=SITE, text=True)
+            alternates = re.findall(r'<link rel="alternate" hreflang="[^"]+" href="[^"]+">', original)
+            canonical = '<link rel="canonical" href="https://crispvideo.app/pricing/">'
+            assert len(alternates) == 6 and base.count(canonical) == 1
+            base = base.replace(canonical, "\n".join([canonical, *alternates]))
         tag = f'/buy/bundle?src={src}"'.encode("utf-8")
         current, approved = (offer.mask(text).encode() for text in (source, base))
         for lever in HERO_LEVERS:

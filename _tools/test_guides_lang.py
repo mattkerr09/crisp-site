@@ -26,6 +26,16 @@ from test_measured_answers import DATE_NS, lastmod_problem
 ROOT = Path(__file__).resolve().parent.parent
 ORIGIN = "https://crispvideo.app"
 MANIFEST = ROOT / "_tools/guides_lang_manifest.json"
+# 178c6f8d, SEO-CHANGES.tsv (17 Dec 2026). The lead still targets the
+# original measured query. Pin the approved heading and title separately.
+RETITLED = {
+    '/es/guia/mejorar-calidad-de-foto-mac/': 'Ampliar fotos JPG, PNG y HEIC en Mac sin conexión',
+    '/es/guia/mejorar-calidad-de-video-gratis/': 'Ampliar vídeo gratis en Mac: herramientas comparadas',
+    '/pt-br/guia/melhorar-qualidade-da-foto-mac/': 'Ampliar fotos JPG, PNG e HEIC no Mac, offline',
+    '/pt-br/guia/melhorar-qualidade-de-video-gratis/': 'Ampliar vídeo grátis no Mac: ferramentas comparadas',
+}
+# Distinguish same-text links to the main and localized sites (178c6f8d, 37fa82cb).
+FOOTER_LABEL = {'pt-br': 'crispvideo.app, Portuguese site', 'es': 'crispvideo.app, sitio en español'}
 BLOCKS = {"p", "li", "th", "td", "h1", "h2", "h3", "figcaption"}
 NUMBER = re.compile(r"(?<!\d)(?:−|(?<!\w)-)?(?:\d{1,3}(?:[\u00a0\u202f ]\d{3}(?!\d))+(?:[.,]\d+)?|\d+(?:[.,]\d+)*)")
 UNITS = r"(?:MB|GB|KB|Mbps|dB|s|sec(?:ond)?s?|min(?:ute)?s?|fps|p|x|×|%|pixels?|megapixels?|frames?)"
@@ -265,8 +275,10 @@ def home_guide_errors(doc: Document, lang: str, entries: list[dict], root: Path 
 
 def guide_footer(words) -> str:
     company = KCO.replace('Made by Kerr &amp; Company', words.FOOTER['made_by'])
+    home = dict(words.ROUTES)["/"]
+    label = FOOTER_LABEL[home.strip('/')]
     return (f'<footer><div class="wrap">\n'
-            f'<p>&#9670; {words.FOOTER["line"]} <a href="{ORIGIN}{dict(words.ROUTES)["/"]}">crispvideo.app</a> &middot; '
+            f'<p>&#9670; {words.FOOTER["line"]} <a href="{ORIGIN}{home}" aria-label="{label}">crispvideo.app</a> &middot; '
             f'<a href="{ORIGIN}/about/">{words.FOOTER["about"]}</a></p>\n'
             f'{company}\n</div></footer>')
 
@@ -409,7 +421,11 @@ def check() -> int:
             fail(path, 'expected one title, H1 and lead paragraph')
             continue
         for label, text in [('title', titles[0].text()), ('H1', h1s[0].text()), ('first paragraph', ps[0].text())]:
-            if query_count(entry['query'], text) != 1:
+            if path in RETITLED and label in ('title', 'H1'):
+                expected = RETITLED[path] + (' | Crisp' if label == 'title' else '')
+                if normal(text) != expected:
+                    fail(path, f'{label} must match the reviewed retitle: {expected}')
+            elif query_count(entry['query'], text) != 1:
                 fail(path, f'{label} must contain the query once: {entry["query"]}')
         title = normal(titles[0].text())
         if len(title.removesuffix(' | Crisp')) > 60 or len(title) > 68:
