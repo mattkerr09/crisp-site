@@ -293,7 +293,7 @@ INLINE = '''<script data-crisp-offer>
   OFFER_PRICE
   function update(STAMP){
     var now=CLOCK, i=windows.findIndex(function(w){return now>=w[0]&&now<w[1]})+1;
-    if(current!==undefined&&current!==i){
+    if(current!==undefined&&OFFER_CHANGED){
       for(var p in prices){
         changed[p]=PREVIOUS_PRICE!==NEXT_PRICE?now+15000:0;
       }
@@ -312,7 +312,7 @@ INLINE = '''<script data-crisp-offer>
     document.documentElement.classList.remove("crisp-stale");
     clearTimeout(timer);
     var edge=windows.find(function(w){return now<w[1]});
-    if(edge)timer=setTimeout(update,Math.min(2147483647,edge[now<edge[0]?0:1]-now));
+    NEXT_EDGE
     SCHEMA_UPDATE
   }
   function begin(e){
@@ -344,7 +344,7 @@ INLINE = '''<script data-crisp-offer>
       e.stopImmediatePropagation();
       return;
     }
-    if(!(Date.now()<changed[buy.product])&&(!press||press.price===price)){
+    if(CURRENT_LINK!(Date.now()<changed[buy.product])&&(!press||press.price===price)){
       if(note)note.hidden=true;
       return;
     }
@@ -435,26 +435,40 @@ def inline_script(source, now, lang=None):
     # Only a matching pinned banner can participate in the shared clock.
     bar = f'src="/sale-bar.js?v={BAR_STAMP}"' in source
     def price(product, slot):
-        return f'offerPrice({product},{slot})' if owner else f'prices[{product}][{slot}]'
+        stamp = 'now' if slot == 'i' else 'renderedAt'
+        return f'offerPrice({product},{slot},{stamp})' if owner else f'prices[{product}][{slot}]'
     def optional(template, key, code):
         return template.replace(key, code) if code else re.sub(r'(?m)^ +' + key + r'\n', '', template)
 
-    script = INLINE.replace('STAMP', 'stamp' if bar else '')
-    script = script.replace('CLOCK', 'typeof stamp==="number"?stamp:Date.now()' if bar else 'Date.now()')
+    script = INLINE.replace('STAMP', 'stamp' if bar or owner else '')
+    script = script.replace('CLOCK', 'typeof stamp==="number"?stamp:Date.now()' if bar or owner else 'Date.now()')
+    # A code may expire without a public window changing. Compare the last
+    # render with the new sample and arm one timer for the earlier boundary.
+    script = script.replace('OFFER_CHANGED', '(current!==i||renderedAt<expiry&&now>=expiry)' if owner else 'current!==i')
+    script = script.replace('NEXT_EDGE', '''var nextAt=edge?edge[now<edge[0]?0:1]:Infinity;
+    if(now<expiry)nextAt=Math.min(nextAt,expiry);
+    if(nextAt<Infinity)timer=setTimeout(update,Math.min(2147483647,nextAt-now));''' if owner else
+                            'if(edge)timer=setTimeout(update,Math.min(2147483647,edge[now<edge[0]?0:1]-now));')
     script = optional(script, 'SYNC_BAR', bar and
                       'if(current!==i&&typeof stamp!=="number"&&window.crispRenderSale)window.crispRenderSale(now);')
     script = optional(script, 'BIND_REFRESH', (bar or owner) and
                       'window.crispUpdateOffer=update;\n  window.addEventListener("resume",update,true);')
     script = optional(script, 'OWNER_LINK', owner and '''if(url.host==="kerr-affiliate-hub.kerrco.workers.dev"&&url.pathname==="/owner/go"){
       var match=/^ty-crisp-owner-(docket|outlier)$/.exec(link.getAttribute("data-track"));
-      if(match)return {link:link,product:match[1],price:offerPrice(match[1],current)};
+      if(match)return {link:link,product:match[1],price:offerPrice(match[1],current,renderedAt),owner:true};
       return;
     }''')
-    script = optional(script, 'OFFER_PRICE', owner and '''function offerPrice(product,slot){
-    var item=window.crispOwnerOffer&&window.crispOwnerOffer.winner(product,slot);
+    script = optional(script, 'OFFER_PRICE', owner and '''var renderedAt, expiry;
+  function offerPrice(product,slot,stamp){
+    var item=window.crispOwnerOffer&&window.crispOwnerOffer.winner(product,slot,stamp);
     return item&&item.price||prices[product][slot];
   }''')
-    script = optional(script, 'SYNC_OWNER', owner and 'if(window.crispOwnerOffer)window.crispOwnerOffer.render(i);')
+    script = optional(script, 'SYNC_OWNER', owner and '''renderedAt=now;
+    if(window.crispOwnerOffer){
+      expiry=window.crispOwnerOffer.expiresAt;
+      window.crispOwnerOffer.render(i,now);
+    }''')
+    script = script.replace('CURRENT_LINK', '(!buy.owner||window.crispOwnerOffer.winner(buy.product,current,renderedAt))&&' if owner else '')
     return (script.replace('WINDOWS', encode(WINDOWS))
             .replace('PUBLIC_PRICE', price('product', 'current'))
             .replace('PREVIOUS_PRICE', price('p', 'current')).replace('NEXT_PRICE', price('p', 'i'))

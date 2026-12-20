@@ -17,7 +17,9 @@ SITE = Path(__file__).resolve().parents[1]
 NODE = Path("/opt/homebrew/bin/node")
 ENDPOINT = "https://kerr-affiliate-hub.kerrco.workers.dev/owner"
 OFFER_APP = {"docket": "checkengine", "outlier": "outlier"}
-NO_SALE = "2027-03-01T12:00:00Z"
+# Astra 1177 (b04320d5 section 1): February 3 cannot be valid on March 1.
+# Keep March 1 as an explicit expired response and test valid offers on February 2.
+NO_SALE = "2027-02-02T12:00:00Z"
 
 PROBE = r"""
 const assert = require('node:assert/strict');
@@ -26,7 +28,7 @@ const {owner, track, endpoint, sisterRows, quotes, noSale} = JSON.parse(require(
 
 const ret = {status: 'succeeded', payment_id: 'pay_a&b'};
 const good = {
-  code: 'OWNABCDEFGHJ', expires: '2027-02-03', offers: [
+  code: 'OWNABCDEFGHJ', expires: '2027-02-03', expires_at: '2027-02-03T04:59:00.000Z', offers: [
     {app: 'outlier', name: 'Outlier', price_usd: 29.25, buy_url: endpoint + '/go?payment_id=pay_a%26b&app=outlier'},
     {app: 'docket', name: 'Check Engine SEO', price_usd: 29.25, buy_url: endpoint + '/go?payment_id=pay_a%26b&app=docket'}
   ]
@@ -74,7 +76,7 @@ function start({returned = ret, request = async () => response(), controller, no
   let timer;
   const done = vm.runInNewContext(owner, {
     window: {__crispReturn: returned},
-    Date: FakeDate,
+    Date: FakeDate, URL,
     document: {
       querySelector(selector) {
         assert.equal(selector, '[data-owner-offer]');
@@ -122,7 +124,8 @@ async function checkOwner() {
     assert.equal(row.children.length, 1);
     const [link] = row.children;
     assert.equal(link.tag, 'a');
-    assert.equal(link.attributes.href, buy_url);
+    // Job 1193 requires the exact shown cents on the same hub URL.
+    assert.equal(link.attributes.href, buy_url + '&q=2925');
     assert.equal(link.attributes.rel, 'nofollow');
     assert.equal(link.attributes['data-track'], 'ty-crisp-owner-' + app);
   });
@@ -131,6 +134,9 @@ async function checkOwner() {
   assert.equal(closing.children[0].textContent, good.code);
   assert.doesNotMatch(run.mount.textContent, /%|\boff\b|was |save|discount|deal/i);
 
+  const expired = start({at: '2027-03-01T12:00:00Z'});
+  await expired.done;
+  unchanged(expired, 'February 3 offer in March');
   const [first, second] = good.offers;
   const mixed = start({request: async () => response({ ...good, offers: [
     {...first, price_usd: null}, {...second, price_usd: 15}

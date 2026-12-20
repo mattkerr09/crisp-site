@@ -1,4 +1,4 @@
-"""Replay 66af6c32 section 1 with the shipped scripts. No browser or provider."""
+"""Replay 66af6c32 and b04320d5 section 1 with shipped scripts. No browser or provider."""
 import json
 import re
 import subprocess
@@ -14,7 +14,7 @@ EDGES = ["2026-12-06T08:16:44Z", "2026-12-25T04:59:59Z",
 SETUP = r"""
 const apps=["docket","outlier"];
 const amounts=["$29.25","$19.50","$29.25","$26.13","$29.25"];
-async function fixture(at,reverse,blocked=false,price=29.25){
+async function fixture(at,reverse,blocked=false,price=29.25,expiry={expires_at:"2027-03-01T04:59:00.000Z"},quotedByHub=false){
   const s=load(pages.ty,at-1,false,true,blocked);
   const mount=new Element({hidden:""}), rows={};
   for(const app of apps){
@@ -28,10 +28,14 @@ async function fixture(at,reverse,blocked=false,price=29.25){
   s.ctx.__crispReturn={payment_id:"fixture",status:"succeeded"};
   const offers=apps.map(app=>({app,price_usd:typeof price==="number"?price:price[app],
     buy_url:"https://kerr-affiliate-hub.kerrco.workers.dev/owner/go?payment_id=fixture&app="+app}));
+  // Hub 03d9cdbe6e sends q on priced links. Also exercise bare URLs below.
+  if(quotedByHub){
+    for(const o of offers)if(o.price_usd!==null)o.buy_url+="&q="+Math.round(o.price_usd*100);
+  }
   if(reverse)offers.reverse();
   let calls=0;
   s.ctx.fetch=async()=>{calls++;return {status:200,json:async()=>({
-    code:"OWNABCDEFGHJ",expires:"2027-03-01",offers
+    code:"OWNABCDEFGHJ",expires:"2027-03-01",...expiry,offers
   })}};
   await vm.runInContext(owner,s.ctx);
   function visible(app){
@@ -111,7 +115,8 @@ for(const first of ["callback","timer"])for(const yes of [false,true]){
   s.set(at+599);
   if(first==="timer")drain(s);
   finish(s,first);
-  const target=s.offers.find(o=>o.app===app).buy_url;
+  // 1193 checks q against the owner's current checkout (including a public sale).
+  const target=s.offers.find(o=>o.app===app).buy_url+"&q="+[1950,2925,2613,2925][i];
   check(prompts.length===1&&prompts[0].includes(amounts[i+1])&&
         s.nav.length===Number(yes)&&(!yes||s.nav[0]===target),
         "pending "+i+" "+app+" "+first+" "+yes+" "+prompts+" nav="+s.nav);
@@ -138,7 +143,7 @@ for(const [i,at] of edges.entries())for(const reverse of [false,true]){
   check(s.visible("docket").link===a&&a.parentNode.parentNode===s.mount,"lost unchanged link "+i);
   const shown=s.mount.children.slice(1,-1).filter(row=>!row.hidden);
   const order=s.offers.filter(o=>o.app==="docket"||amounts[i+1]==="$29.25");
-  assert.deepEqual(shown.map(row=>row.children[0].getAttribute("href")),order.map(o=>o.buy_url));
+  assert.deepEqual(shown.map(row=>row.children[0].getAttribute("href")),order.map(o=>o.buy_url+"&q="+Math.round(o.price_usd*100)));
   assert.equal(s.visible("outlier").price,amounts[i+1]);
   s.fire("click",a,false,false,-1,0);finish(s,"timer");
   assert.deepEqual(s.nav,[a.href]);
@@ -152,6 +157,181 @@ for(const [i,at] of edges.entries())for(const app of apps)for(const first of ["c
   s.fire("pointerdown",a);s.set(at);drain(s);s.verify("$12","unchanged");
   s.fire("pointerup",a);s.fire("click",a);finish(s,first);
   assert.deepEqual(s.nav,[a.href]);
+}
+"""
+
+# b04320d5:CHECK-VERDICT.md section 1. The 60-day timer crosses both
+# NEWYEAR edges. The hub stores milliseconds, independent of the UTC date.
+EXPIRY = r"""
+const end=Date.parse("2027-03-02T04:59:00.000Z");
+const exact={expires:"2027-03-02",expires_at:new Date(end).toISOString()};
+const issued=end-60*86400000;
+function ownerTab(reverse,blocked=false,at=end-1,expiry=exact){
+  return fixture(at+1,reverse,blocked,29.25,expiry,true);
+}
+function quoted(href,app,cents){
+  const u=new URL(href);
+  assert.equal(u.origin,"https://kerr-affiliate-hub.kerrco.workers.dev");
+  assert.deepEqual(u.searchParams.getAll("q"),[String(cents)]);
+  if(cents===2925){
+    assert.equal(u.pathname,"/owner/go");
+    assert.equal(u.searchParams.get("payment_id"),"fixture");
+    assert.equal(u.searchParams.get("app"),app);
+  }else{
+    assert.equal(u.pathname,"/buy/"+app);
+    assert.equal(u.searchParams.has("payment_id"),false);
+    assert.equal(u.searchParams.get("src"),"ty-owner-miss");
+  }
+}
+"""
+
+EXPIRY_ROWS = r"""
+for(const reverse of [true,false]){
+  const s=await ownerTab(reverse,false,issued);
+  s.verify("$29.25","issued");
+  for(const i of [2,3]){
+    s.set(edges[i]);s.fire("pageshow");s.verify(amounts[i+1],"same tab "+i);
+  }
+  s.set(end-1);s.fire("visibilitychange");s.verify("$29.25","last ms");
+  s.set(end);s.tick();s.verify("$39","expiry timer");
+  // Also let the full 60 days run without a wake, including timer clamping.
+  const open=await ownerTab(reverse,false,issued);
+  let now=issued;
+  for(const edge of [edges[2],edges[3],end]){
+    while(now<edge){
+      assert.equal(open.timeouts.size,1);
+      const [[id,{d,f}]]=open.timeouts;
+      assert.equal(d,Math.min(2147483647,edge-now));
+      open.timeouts.delete(id);
+      now+=d;open.set(now);f();
+    }
+    open.verify(edge===end?"$39":edge===edges[2]?"$26.13":"$29.25","timer only");
+  }
+  assert.equal(open.timeouts.size,0);
+  for(const event of ["resume","visibilitychange","pageshow"]){
+    const tab=await ownerTab(reverse,false,issued);
+    tab.set(end+86400000);tab.fire(event);
+    tab.verify("$39",event);
+    for(const app of apps){
+      const link=tab.visible(app).link;
+      const clicks=tab.events.length;
+      tab.fire("click",link);
+      assert.equal(tab.events.length,clicks);
+      assert.ok(tab.mount.note?.textContent.includes("$39"));
+      tab.fire("click",link);
+      assert.equal(tab.events.length,clicks+1);
+      finish(tab,"callback");
+      assert.equal(tab.nav.at(-1),link.href);
+    }
+    assert.equal(tab.nav.length,2);
+  }
+}
+"""
+
+EXPIRY_QUOTES = r"""
+for(const reverse of [true,false]){
+  for(const at of [end-1,end,end+599]){
+    const s=await ownerTab(reverse,false,at);
+    s.verify(at<end?"$29.25":"$39","initial "+at);
+    if(at<end)for(const app of apps)quoted(s.visible(app).link.href,app,2925);
+  }
+}
+"""
+
+EXPIRY_UNKNOWN = r"""
+for(const expiry of [{expires:"2027-03-02"},{expires:"2027-03-02",expires_at:"2027-03-02"},
+    {...exact,expires_at:"2027-03-02T04:59:00"},{...exact,expires_at:"2027-02-30T04:59:00.000Z"}]){
+  const s=await ownerTab(false,false,issued,expiry);
+  s.verify("$39","unknown expiry "+JSON.stringify(expiry));
+}
+"""
+
+EXPIRY_HUB = r"""
+for(const app of apps){
+  const ms=end+123;
+  const s=await ownerTab(false,false,ms-1,{...exact,expires_at:new Date(ms).toISOString()});
+  quoted(s.visible(app).link.href,app,2925);
+  s.set(ms);s.tick();s.verify("$39","millisecond expiry");
+
+  const legacy=await ownerTab(false);
+  const oldLink=legacy.visible(app).link;
+  legacy.fire("click",oldLink);
+  // A prior inline script could return a cached winner without proof of expiry.
+  legacy.ctx.crispOwnerOffer={render(){},winner:()=>({link:oldLink,cents:2925})};
+  let prompt;
+  legacy.ctx.confirm=m=>{prompt=m;return false};
+  legacy.set(end);finish(legacy,"callback");
+  check(!legacy.nav.length&&prompt?.includes("$39"),"trusted legacy owner");
+
+  const unpriced=await fixture(end,false,false,{docket:null,outlier:null},exact,true);
+  const link=unpriced.visible(app).link;
+  unpriced.fire("click",link);finish(unpriced,"timer");
+  check(unpriced.nav.length===1&&unpriced.nav[0]===link.href&&!link.href.includes("&q="),
+        "invented quote on an unpriced link");
+}
+"""
+
+EXPIRY_ACTIVATE = r"""
+for(const reverse of [true,false])for(const app of apps)for(const blocked of [true,false]){
+  for(const wake of [false,true]){
+    const s=await ownerTab(reverse,blocked), old=s.visible(app).link;
+    s.set(end);
+    if(wake){s.fire("resume");s.set(end+86400000)}
+    s.fire("click",old);
+    check(!s.events.length&&!s.nav.length&&s.mount.note?.textContent.includes("$39"),
+          "stale activation "+[app,blocked,wake]);
+    s.verify("$39","activation");
+  }
+}
+"""
+
+EXPIRY_PRESS = r"""
+for(const app of apps)for(const reverse of [true,false])for(const key of [false,true])
+for(const blocked of [true,false])for(const offset of [-1,0,599]){
+  const s=await ownerTab(reverse,blocked), a=s.visible(app).link;
+  const down=key?"keydown":"pointerdown";
+  const click=link=>s.fire("click",link,false,false,key?-1:17,key?0:1);
+  s.fire(down,a);s.set(end+offset);
+  if(key)s.fire("pageshow");else s.fire("pointerup",a);
+  click(a);
+  if(offset>=0){
+    check(!s.nav.length&&!s.events.length&&s.mount.note?.textContent.includes("$39"),
+          "crossed owner expiry "+[app,reverse,key,blocked,offset]);
+    s.verify("$39","release");
+    const retry=s.visible(app).link;
+    s.fire(down,retry);click(retry);
+  }
+  if(!blocked)finish(s,"callback");
+  assert.deepEqual(s.nav,[s.visible(app).link.href]);
+}
+"""
+
+EXPIRY_PENDING = r"""
+for(const app of apps)for(const reverse of [true,false])for(const first of ["timer","callback"])
+for(const yes of [false,true])for(const offset of [-1,0,599]){
+  const s=await ownerTab(reverse), a=s.visible(app).link, prompts=[];
+  s.ctx.confirm=m=>{prompts.push(m);return yes};
+  s.fire("pointerdown",a);s.fire("pointerup",a);s.fire("click",a);
+  assert.deepEqual(s.nav,[]);
+  s.set(end+offset);
+  if(first==="timer"&&offset>=0)s.tick();
+  finish(s,first);
+  const changed=offset>=0;
+  check(prompts.length===Number(changed)&&(!changed||prompts[0].includes("$39"))&&
+        s.nav.length===Number(!changed||yes),"owner pending "+[app,first,yes,offset,prompts,s.nav]);
+  s.verify(changed?"$39":"$29.25","after "+first);
+  if(changed&&yes&&s.nav.length)quoted(s.nav[0],app,3900);
+  if(!changed)assert.deepEqual(s.nav,[a.href]);
+}
+// The first confirmation can stay open through the code expiry.
+for(const app of apps){
+  const s=await ownerTab(false,false,issued), prompts=[];
+  s.ctx.confirm=m=>{prompts.push(m);s.set(end);return prompts.length===1};
+  s.fire("click",s.visible(app).link);
+  s.set(edges[2]);finish(s,"callback");
+  assert.equal(prompts.length,2);
+  assert.ok(prompts[0].includes("$26.13")&&prompts[1].includes("$39"));
+  assert.deepEqual(s.nav,[]);
 }
 """
 
@@ -210,6 +390,27 @@ class Astra1143(unittest.TestCase):
 
     def test_mixed_owner(self):
         self.replay(MIXED)
+
+    def test_expiry_rows_and_wake(self):
+        self.replay(EXPIRY + EXPIRY_ROWS)
+
+    def test_expiry_quotes(self):
+        self.replay(EXPIRY + EXPIRY_QUOTES)
+
+    def test_expiry_unknown(self):
+        self.replay(EXPIRY + EXPIRY_UNKNOWN)
+
+    def test_expiry_hub(self):
+        self.replay(EXPIRY + EXPIRY_HUB)
+
+    def test_expiry_activation(self):
+        self.replay(EXPIRY + EXPIRY_ACTIVATE)
+
+    def test_expiry_press(self):
+        self.replay(EXPIRY + EXPIRY_PRESS)
+
+    def test_expiry_pending(self):
+        self.replay(EXPIRY + EXPIRY_PENDING)
 
     def test_banner_after_each_task(self):
         self.replay(BANNER)

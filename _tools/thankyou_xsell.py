@@ -67,7 +67,6 @@ OWNER_SCRIPT = r"""  <script>
       const data = await response.json();
       if (late || performance.now() >= deadline || !data || typeof data.code !== 'string' ||
           !/^OWN[A-Z2-9]{9}$/.test(data.code) || comparison.test(data.code) ||
-          typeof data.expires !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.expires) ||
           !Array.isArray(data.offers) || data.offers.length < 1 || data.offers.length > 2) return;
       if (!data.offers.every(function (offer) {
         return offer && typeof offer.app === 'string' && Object.prototype.hasOwnProperty.call(names, offer.app) &&
@@ -76,8 +75,12 @@ OWNER_SCRIPT = r"""  <script>
       })) return;
       if (data.offers.length === 2 && data.offers[0].app === data.offers[1].app) return;
 
-      const expires = new Date(data.expires + 'T00:00:00Z');
-      if (expires.toISOString().slice(0, 10) !== data.expires) return;
+      const instant = data.expires_at === undefined ? data.expires : data.expires_at;
+      if (typeof instant !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(instant)) return;
+      const expires = new Date(instant);
+      const expiresAt = expires.getTime();
+      if (!(expiresAt > Date.now()) || expires.toISOString() !== instant.replace(/(\d\d:\d\d:\d\d)Z$/, '$1.000Z')) return;
+      if (data.expires !== instant && data.expires !== instant.slice(0, 10)) return;
       const date = expires.toLocaleDateString('en-US', {
         timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric'
       });
@@ -92,7 +95,9 @@ OWNER_SCRIPT = r"""  <script>
         if (price) row.textContent = name + ': ' + price + ' once. ';
         const link = document.createElement('a');
         link.textContent = 'Get ' + name;
-        link.setAttribute('href', offer.buy_url);
+        const url = new URL(offer.buy_url);
+        if (cents !== null) url.searchParams.set('q', String(cents));
+        link.setAttribute('href', url.href);
         link.setAttribute('rel', 'nofollow');
         link.setAttribute('data-track', 'ty-crisp-owner-' + offer.app);
         if (cents !== null) link.setAttribute('data-owner-cents', String(cents));
@@ -105,14 +110,15 @@ OWNER_SCRIPT = r"""  <script>
       code.textContent = data.code;
       closing.append(code, '.');
 
-      function winner(app, slot) {
+      function winner(app, slot, now = Date.now()) {
+        if (now >= expiresAt) return;
         const item = rows.find(item => item.app === app);
         if (!item) return;
         const quoted = quotes[app][slot];
         if (item.cents === null ? quoted === quotes[app][0] : item.cents < quoted) return item;
       }
-      function render(slot) {
-        const shown = rows.filter(item => winner(item.app, slot));
+      function render(slot, now) {
+        const shown = rows.filter(item => winner(item.app, slot, now));
         if (!mount.children.length) {
           if (!shown.length) return;
           mount.append.apply(mount, [lead].concat(shown.map(item => item.row), [closing]));
@@ -126,15 +132,15 @@ OWNER_SCRIPT = r"""  <script>
           }
         }
         for (const sister of sisters) {
-          sister.hidden = !!winner(sister.getAttribute('data-xsell-app'), slot);
+          sister.hidden = !!winner(sister.getAttribute('data-xsell-app'), slot, now);
         }
         mount.hidden = !shown.length;
       }
-      window.crispOwnerOffer = {winner, render, mount};
+      window.crispOwnerOffer = {winner, render, mount, expiresAt};
       if (window.crispUpdateOffer) window.crispUpdateOffer();
       else {
         const stamp = Date.now();
-        render(windows.findIndex(w => stamp >= w[0] && stamp < w[1]) + 1);
+        render(windows.findIndex(w => stamp >= w[0] && stamp < w[1]) + 1, stamp);
       }
     } catch (e) {
     } finally {

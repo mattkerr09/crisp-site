@@ -314,7 +314,7 @@ async function owners(){
     s.ctx.__crispReturn={payment_id:"fixture",status:"succeeded"};
     s.ctx.fetch=async (url,opts)=>{
       assert.equal(opts.credentials,"omit");
-      return {status:200,json:async()=>({code:"OWNABCDEFGHJ",expires:"2027-03-01",
+      return {status:200,json:async()=>({code:"OWNABCDEFGHJ",expires:"2027-03-01",expires_at:"2027-03-01T04:59:00.000Z",
         offers:apps.map(app=>({app,price_usd:12,buy_url:url.split("?")[0]+"/go?app="+app}))})};
     };
     await vm.runInContext(owner,s.ctx);

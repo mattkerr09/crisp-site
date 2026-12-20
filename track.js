@@ -1,13 +1,22 @@
 window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
 (function () {
   var checkoutTable = {"windows":[[1796545004000,1798174799000],[1798779600000,1801457999000]],"cents":{"crisp":[1900,950,1273],"docket":[3900,1950,2613],"outlier":[3900,1950,2613],"bundle":[6900,4850,6499]}};
-  function checkoutQuote(product, url, ownerCents) {
+  function checkoutQuote(product, url, ownerBuy) {
     var now = Date.now();
     var slot = checkoutTable.windows.findIndex(function (w) { return now >= w[0] && now < w[1]; }) + 1;
     var cents = checkoutTable.cents[product][slot];
-    if (ownerCents) return { cents: Math.min(ownerCents, cents), url: url };
-    var owner = window.crispOwnerOffer && window.crispOwnerOffer.winner(product, slot);
-    if (owner && owner.cents) return { cents: owner.cents, url: owner.link.getAttribute("href") };
+    var offers = window.crispOwnerOffer;
+    if (offers && window.crispUpdateOffer) window.crispUpdateOffer(now);
+    var valid = offers && now < offers.expiresAt;
+    var owner = valid && offers.winner(product, slot, now);
+    if (owner && (owner.cents || ownerBuy)) {
+      return { cents: owner.cents || cents, url: owner.link.getAttribute("href") };
+    }
+    if (ownerBuy) {
+      var target = valid ? new URL(url) : new URL("/buy/" + product + "?src=ty-owner-miss", url);
+      target.searchParams.set("q", String(cents));
+      url = target.href;
+    }
     return { cents: cents, url: url };
   }
 
@@ -61,12 +70,12 @@ window.plausible = window.plausible || function () { (window.plausible.q = windo
         if (done) return;
         done = true;
         if (product) {
-          var quote = checkoutQuote(product, url, ownerCents);
+          var quote = checkoutQuote(product, url, ownerBuy);
           while (quote.cents !== accepted) {
             var amount = "$" + (quote.cents / 100).toFixed(2).replace(/\.00$/, "");
             if (!window.confirm("The price just changed to " + amount + ". Continue to checkout?")) return;
             accepted = quote.cents;
-            quote = checkoutQuote(product, url, ownerCents);
+            quote = checkoutQuote(product, url, ownerBuy);
           }
           url = quote.url;
         }

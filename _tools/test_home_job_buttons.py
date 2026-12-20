@@ -29,7 +29,8 @@ for (const c of cases) {
     addEventListener: (type, fn) => { handlers[type] = fn; },
     plausible: (...args) => calls.push(args),
   };
-  vm.runInNewContext(head, {window, setTimeout: () => 0, crispNextSteps: () => {}});
+  const document = {querySelectorAll: () => []};
+  vm.runInNewContext(head, {window, document, setTimeout: () => 0, crispNextSteps: () => {}});
   const anchor = {
     target: '', href: c.href, textContent: c.text || '',
     getAttribute: name => (name === 'href' ? c.href : name === 'data-job' ? c.job || null : name === 'data-track' ? c.track || null : null),

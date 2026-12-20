@@ -121,7 +121,6 @@
       const data = await response.json();
       if (late || performance.now() >= deadline || !data || typeof data.code !== 'string' ||
           !/^OWN[A-Z2-9]{9}$/.test(data.code) || comparison.test(data.code) ||
-          typeof data.expires !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.expires) ||
           !Array.isArray(data.offers) || data.offers.length < 1 || data.offers.length > 2) return;
       if (!data.offers.every(function (offer) {
         return offer && typeof offer.app === 'string' && Object.prototype.hasOwnProperty.call(names, offer.app) &&
@@ -130,8 +129,12 @@
       })) return;
       if (data.offers.length === 2 && data.offers[0].app === data.offers[1].app) return;
 
-      const expires = new Date(data.expires + 'T00:00:00Z');
-      if (expires.toISOString().slice(0, 10) !== data.expires) return;
+      const instant = data.expires_at === undefined ? data.expires : data.expires_at;
+      if (typeof instant !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(instant)) return;
+      const expires = new Date(instant);
+      const expiresAt = expires.getTime();
+      if (!(expiresAt > Date.now()) || expires.toISOString() !== instant.replace(/(\d\d:\d\d:\d\d)Z$/, '$1.000Z')) return;
+      if (data.expires !== instant && data.expires !== instant.slice(0, 10)) return;
       const date = expires.toLocaleDateString('en-US', {
         timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric'
       });
@@ -146,7 +149,9 @@
         if (price) row.textContent = name + ': ' + price + ' once. ';
         const link = document.createElement('a');
         link.textContent = 'Get ' + name;
-        link.setAttribute('href', offer.buy_url);
+        const url = new URL(offer.buy_url);
+        if (cents !== null) url.searchParams.set('q', String(cents));
+        link.setAttribute('href', url.href);
         link.setAttribute('rel', 'nofollow');
         link.setAttribute('data-track', 'ty-crisp-owner-' + offer.app);
         if (cents !== null) link.setAttribute('data-owner-cents', String(cents));
@@ -159,14 +164,15 @@
       code.textContent = data.code;
       closing.append(code, '.');
 
-      function winner(app, slot) {
+      function winner(app, slot, now = Date.now()) {
+        if (now >= expiresAt) return;
         const item = rows.find(item => item.app === app);
         if (!item) return;
         const quoted = quotes[app][slot];
         if (item.cents === null ? quoted === quotes[app][0] : item.cents < quoted) return item;
       }
-      function render(slot) {
-        const shown = rows.filter(item => winner(item.app, slot));
+      function render(slot, now) {
+        const shown = rows.filter(item => winner(item.app, slot, now));
         if (!mount.children.length) {
           if (!shown.length) return;
           mount.append.apply(mount, [lead].concat(shown.map(item => item.row), [closing]));
@@ -180,15 +186,15 @@
           }
         }
         for (const sister of sisters) {
-          sister.hidden = !!winner(sister.getAttribute('data-xsell-app'), slot);
+          sister.hidden = !!winner(sister.getAttribute('data-xsell-app'), slot, now);
         }
         mount.hidden = !shown.length;
       }
-      window.crispOwnerOffer = {winner, render, mount};
+      window.crispOwnerOffer = {winner, render, mount, expiresAt};
       if (window.crispUpdateOffer) window.crispUpdateOffer();
       else {
         const stamp = Date.now();
-        render(windows.findIndex(w => stamp >= w[0] && stamp < w[1]) + 1);
+        render(windows.findIndex(w => stamp >= w[0] && stamp < w[1]) + 1, stamp);
       }
     } catch (e) {
     } finally {
@@ -262,7 +268,7 @@
   }
 })();
 </script>
-<script src="/track.js?v=95e5e731" defer></script>
+<script src="/track.js?v=6af789d8" defer></script>
 <script data-crisp-offer>
 (function(){
   var windows=[[1796545004000,1798174799000],[1798779600000,1801457999000]], rows=[["$39 once.","50% off, $19.50 until December 24 at midnight Eastern. Code HOLIDAY is applied at checkout.","33% off, $26.13 until January 31 at midnight Eastern. Code NEWYEAR is applied at checkout."],["$39 once.","50% off, $19.50 until December 24 at midnight Eastern. Code HOLIDAY is applied at checkout.","33% off, $26.13 until January 31 at midnight Eastern. Code NEWYEAR is applied at checkout."]], nodes=document.querySelectorAll("[data-launch-price],[data-bundle-price],[data-crisp-offer-line],[data-sale-offer],[data-sale-bar],[data-xsell-cents]");
@@ -275,24 +281,25 @@
     var product=url.pathname.split("/")[2];
     if(url.host==="kerr-affiliate-hub.kerrco.workers.dev"&&url.pathname==="/owner/go"){
       var match=/^ty-crisp-owner-(docket|outlier)$/.exec(link.getAttribute("data-track"));
-      if(match)return {link:link,product:match[1],price:offerPrice(match[1],current)};
+      if(match)return {link:link,product:match[1],price:offerPrice(match[1],current,renderedAt),owner:true};
       return;
     }
     if(url.pathname!=="/buy/"+product)return;
     if(product==="crisp"?url.host==="crispvideo.app":
        url.host==="kerr-affiliate-hub.kerrco.workers.dev"&&/^(bundle|docket|outlier)$/.test(product)){
-      return {link:link,product:product,price:offerPrice(product,current)};
+      return {link:link,product:product,price:offerPrice(product,current,renderedAt)};
     }
   }
-  function offerPrice(product,slot){
-    var item=window.crispOwnerOffer&&window.crispOwnerOffer.winner(product,slot);
+  var renderedAt, expiry;
+  function offerPrice(product,slot,stamp){
+    var item=window.crispOwnerOffer&&window.crispOwnerOffer.winner(product,slot,stamp);
     return item&&item.price||prices[product][slot];
   }
-  function update(){
-    var now=Date.now(), i=windows.findIndex(function(w){return now>=w[0]&&now<w[1]})+1;
-    if(current!==undefined&&current!==i){
+  function update(stamp){
+    var now=typeof stamp==="number"?stamp:Date.now(), i=windows.findIndex(function(w){return now>=w[0]&&now<w[1]})+1;
+    if(current!==undefined&&(current!==i||renderedAt<expiry&&now>=expiry)){
       for(var p in prices){
-        changed[p]=offerPrice(p,current)!==offerPrice(p,i)?now+15000:0;
+        changed[p]=offerPrice(p,current,renderedAt)!==offerPrice(p,i,now)?now+15000:0;
       }
       if(note)note.hidden=true;
     }
@@ -302,13 +309,19 @@
       if(el.textContent!==text)el.textContent=text;
       el.hidden=el.hasAttribute("data-sale-bar")?!!i:!text;
     });
-    if(window.crispOwnerOffer)window.crispOwnerOffer.render(i);
+    renderedAt=now;
+    if(window.crispOwnerOffer){
+      expiry=window.crispOwnerOffer.expiresAt;
+      window.crispOwnerOffer.render(i,now);
+    }
     var next=document.querySelector(".crisp-next-buy");
     if(next&&typeof crispNextBuyLabel==="function")next.textContent=crispNextBuyLabel();
     document.documentElement.classList.remove("crisp-stale");
     clearTimeout(timer);
     var edge=windows.find(function(w){return now<w[1]});
-    if(edge)timer=setTimeout(update,Math.min(2147483647,edge[now<edge[0]?0:1]-now));
+    var nextAt=edge?edge[now<edge[0]?0:1]:Infinity;
+    if(now<expiry)nextAt=Math.min(nextAt,expiry);
+    if(nextAt<Infinity)timer=setTimeout(update,Math.min(2147483647,nextAt-now));
   }
   function begin(e){
     if(e.defaultPrevented)return;
@@ -333,13 +346,13 @@
     presses.delete(id);
     released=undefined;
     update();
-    var price=offerPrice(buy.product,current);
+    var price=offerPrice(buy.product,current,renderedAt);
     if(press&&press.link!==buy.link){
       e.preventDefault();
       e.stopImmediatePropagation();
       return;
     }
-    if(!(Date.now()<changed[buy.product])&&(!press||press.price===price)){
+    if((!buy.owner||window.crispOwnerOffer.winner(buy.product,current,renderedAt))&&!(Date.now()<changed[buy.product])&&(!press||press.price===price)){
       if(note)note.hidden=true;
       return;
     }
