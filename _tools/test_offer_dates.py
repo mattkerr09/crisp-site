@@ -49,7 +49,10 @@ def main():
             rel = str(path.relative_to(offer.SITE))
             git.stdin.write(f'{BASE}:{rel}\n'.encode())
             git.stdin.flush()
-            size = int(git.stdout.readline().split()[2])
+            header = git.stdout.readline().split()
+            if header[-1] == b'missing':
+                continue  # added after BASE (the 2026-12-21 format guides): nothing to compare with
+            size = int(header[2])
             original = git.stdout.read(size).decode()
             assert git.stdout.read(1) == b'\n'
             for old, (tail, new) in MAX_COPY.items():

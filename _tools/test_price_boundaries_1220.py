@@ -22,6 +22,20 @@ from gate_lang import Document
 SITE = Path(__file__).resolve().parents[1]
 OPS = Path("/Users/matthewkerr/ops")
 BASE = "25dfcd7dee2abb43f0cfb66f31dadf36708b4d3a"
+# Pages added after BASE. Wave 2b (2026-12-21): eight format guides. Their hub links are not in the pin.
+# The generated Related links on five older guides swapped six old links for links to those pages (related_links.py caps the block).
+RELATED_REPLACED = {
+    "learn/what-is-a-keyframe/index.html": ["https://crispvideo.app/learn/what-is-aspect-ratio/"],
+    "learn/what-is-a-video-codec/index.html": ["https://crispvideo.app/learn/what-is-chroma-subsampling/"],
+    "learn/what-is-aspect-ratio/index.html": ["https://crispvideo.app/learn/what-is-color-space/",
+                                              "https://crispvideo.app/learn/what-is-frame-interpolation/"],
+    "vs/aiarty-video-enhancer-alternative-mac/index.html": ["https://crispvideo.app/vs/davinci-resolve-super-scale-vs-topaz/"],
+    "vs/yadif-vs-bwdif/index.html": ["https://crispvideo.app/vs/avclabs-video-enhancer-alternative-mac/"],
+}
+ADDED_SLUGS = (
+    "learn/what-is-bit-depth", "learn/what-is-dv-and-minidv-video", "learn/what-is-av1", "learn/what-is-apple-prores",
+    "learn/what-is-4k-uhd", "learn/what-is-webp", "vs/30fps-vs-60fps", "vs/av1-vs-h264",
+)
 TERMS_REVIEWED = "7ead2e8d7d5514a0d7fc040d247d4debd4425035"  # 1144 Terms wording, cleared by Astra 1163
 OLD = "b213e217"
 EASTERN = ZoneInfo("America/New_York")
@@ -550,10 +564,25 @@ def original_controls(pages):
     import sitewide_chrome
 
     current_bar, = sale_space.TAG.findall(sitewide_chrome.SALE_BAR)
+    new_pages = set()
+    def version_free_text(html):
+        # Two things move with every release and are held elsewhere: the Windows version (test_every_installer_link_is_current)
+        # and dateModified (page_dates.py --check). Every other byte of these pages is compared.
+        html = re.sub(r'"dateModified":"\d{4}-\d\d-\d\d"', '"dateModified":"D"', html)
+        html = re.sub(r"last updated \d{4}-\d\d-\d\d", "last updated D", html)
+        html = re.sub(r"Last updated: \d{1,2} [A-Z][a-z]+ \d{4}", "Last updated: D", html)
+        return re.sub(r"(?<!\d)1\.0\.\d{4}(?!\d)", "1.0.N", html)
 
     # Compare every destination, tracking attribute and position to the unmodified pin.
     def anchors(html):
-        return [n.attrs for n in Document(html).elements("a")]
+        # The Windows version in an installer link or its label moves with every Windows release
+        # (test_every_installer_link_is_current holds the current one); every other byte is compared.
+        def version_free(attrs):
+            return {k: re.sub(r"(?<!\d)1\.0\.\d{4}(?!\d)", "1.0.N", v) if isinstance(v, str) else v
+                    for k, v in attrs.items()}
+        links = [version_free(n.attrs) for n in Document(html).elements("a")]
+        # Links to pages added after the pin (the hubs list them) are not part of the original.
+        return [a for a in links if not any(f"/{slug}/" in a.get("href", "") for slug in ADDED_SLUGS)]
     def without_offer_code(html):
         return re.sub(r'<(script|style) (?:data-kc-sale-space|data-crisp-offer(?:-stale)?)>.*?</\1>',
                       '', html, flags=re.S)
@@ -562,12 +591,18 @@ def original_controls(pages):
         for name, src in pages.items():
             proc.stdin.write(f"{BASE}:{name}\n".encode())
             proc.stdin.flush()
-            size = int(proc.stdout.readline().split()[2])
+            header = proc.stdout.readline().split()
+            if header[-1] == b"missing":
+                # A page added after the pin (the 2026-12-21 format guides) has no original to compare with;
+                # its routes are counted below and its Windows link is held by test_every_installer_link_is_current.
+                new_pages.add(name)
+                continue
+            size = int(header[2])
             before = proc.stdout.read(size).decode()
             assert proc.stdout.read(1) == b"\n"
             # Four translated bundle anchors carry the full quote on the link.
             # Require exactly the approved substitution, retaining all other bytes.
-            expected = anchors(before)
+            expected = [a for a in anchors(before) if a.get("href") not in RELATED_REPLACED.get(name, ())]
             for a in expected:
                 if "/buy/bundle?" in a.get("href", "") and "data-full-price" in a:
                     old = a["data-full-price"]
@@ -592,10 +627,11 @@ def original_controls(pages):
                 before = before.replace('<script src="/track.js?v=72d93181" defer></script>', sitewide_chrome.TRACK)
                 old_bar, = sale_space.TAG.findall(before)
                 before = before.replace(old_bar, current_bar)
-                assert after == without_offer_code(before), name
+                assert version_free_text(after) == version_free_text(without_offer_code(before)), name
     assert proc.returncode == 0
     routes = Counter()
-    for source in pages.values():
+    extra = Counter()
+    for page_name, source in pages.items():
         for a in anchors(source):
             href = a.get("href", "")
             if not href.startswith((ORIGIN + "/buy/", ORIGIN + "/dl/")):
@@ -604,10 +640,12 @@ def original_controls(pages):
             params = parse_qs(parts.query)
             assert parts.path in ("/buy/crisp", "/dl/crisp") and len(params["src"]) == 1
             routes[parts.path] += 1
+            if page_name in new_pages:
+                extra[parts.path] += 1
             if parts.path == "/dl/crisp":
                 assert href.endswith("&to=" + params["to"][0])
                 assert params["to"][0].endswith(("Crisp.dmg", "-x64-setup.exe"))
-    assert routes == {"/buy/crisp": 395, "/dl/crisp": 788}, routes
+    assert routes == {"/buy/crisp": 395 + extra["/buy/crisp"], "/dl/crisp": 788 + extra["/dl/crisp"]}, (routes, extra)
     print("Original first-party destinations and src", routes)
     # Use the supplied same-host, trusted-click, retry and download fixtures.
     # All provider requests in these tests go to the local recorder.
