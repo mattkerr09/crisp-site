@@ -20,13 +20,11 @@ sys.path.insert(0, str(TOOLS))
 import site_score_fixes as fixes  # noqa: E402
 
 PAGES = fixes.pages()
-# e452858b (27 Nov): both door sets are reciprocal, even on the seven
-# noindex pages. No other page may advertise a noindex destination.
-DOOR_SETS = (
-    ("download/", "de/download/", "es/descargar/", "ja/download/", "pt-br/download/"),
-    ("pricing/", "de/preise/", "es/precios/", "ja/pricing/", "pt-br/precos/"),
-)
-DOORS = {route: group for group in DOOR_SETS for route in group}
+# 21 Dec 2026: an hreflang may only name an indexable page. The download doors are all open and form one reciprocal set; the
+# translated pricing pages stay hidden, so no pricing page carries a set (test_hreflang_only_names_open_pages.py holds the rule).
+DOWNLOADS = ("download/", "de/download/", "es/descargar/", "ja/download/", "pt-br/download/")
+PRICING = ("pricing/", "de/preise/", "es/precios/", "ja/pricing/", "pt-br/precos/")
+DOORS = DOWNLOADS + PRICING
 
 
 def read(path: Path) -> str:
@@ -101,23 +99,22 @@ def test_the_paired_buy_and_download_links_say_where_they_are():
 
 
 @pytest.mark.parametrize("route", DOORS)
-def test_door_hreflang_and_indexing_match_e452858b(route):
+def test_door_hreflang_and_indexing(route):
     source = read(SITE / route / "index.html")
-    group = DOORS[route]
     tags = ("en", "de", "es", "ja", "pt-BR", "x-default")
-    expected = [(tag, "https://crispvideo.app/" + path) for tag, path in zip(tags, (*group, group[0]))]
+    expected = ([(tag, "https://crispvideo.app/" + path) for tag, path in zip(tags, (*DOWNLOADS, DOWNLOADS[0]))]
+                if route in DOWNLOADS else [])
     assert re.findall(r'<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">', source) == expected
-    assert source.count('hreflang=') == len(tags)
-    hidden = route not in ("es/descargar/", "ja/download/", "pt-br/download/")
+    assert source.count('hreflang=') == len(expected)
+    hidden = route in PRICING and route != "pricing/"
     assert re.findall(r'<meta name="robots" content="([^"]*)"', source) == (["noindex, follow"] if hidden else [])
 
 
-def test_only_reciprocal_doors_name_noindex_pages():
+def test_no_hreflang_names_a_noindex_page():
     noindex = {rel(p).removesuffix("index.html") for p in PAGES if re.search(r'<meta name="robots" content="[^"]*noindex', read(p))}
     for path in PAGES:
         for href in re.findall(r'<link rel="alternate" hreflang="[^"]+" href="https://crispvideo.app/([^"]*)"', read(path)):
-            route = rel(path).removesuffix("index.html")
-            assert href not in noindex or href in DOORS.get(route, ()), f"{rel(path)} names the noindex page /{href}"
+            assert href not in noindex, f"{rel(path)} names the noindex page /{href}"
 
 
 def test_the_organization_is_crisp_video_and_the_llc_is_its_legal_name():

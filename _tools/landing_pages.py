@@ -53,6 +53,14 @@ WINDOWS_HEAD = """<script>document.documentElement.classList.add('js');
 
 
 NOINDEX = '<meta name="robots" content="noindex, follow">\n'
+#: the English doors a search engine may index (CEO, 2026-12-21); /w/, /restored/ and every other door stay hidden
+OPEN_DOORS = ("download", "pricing")
+
+
+def door_is_open(english: str, words) -> bool:
+    """Whether a language's copy of a door is indexable. Translated pricing pages stay hidden; a translated download page is
+    open when its strings module says so."""
+    return english == "/download/" and bool(getattr(words, "DOWNLOAD_INDEXABLE", False))
 
 
 def buy_base() -> str:
@@ -184,11 +192,11 @@ def macos_speed_section(os_line: str) -> str:
 
 
 def alternates(slug: str) -> str:
-    """Link only to doors owned by a strings module and present on disk.
+    """Link only to doors owned by a strings module, present on disk and open to search.
 
-    Only the download doors, which are indexable, carry hreflang. The pricing doors are noindex: hreflang on a page a search
-    engine may not index is meaningless to it, and an audit counts each tag as a link to a noindex page (CEO ask 2026-12-21)."""
-    if slug != "download":
+    An hreflang may only name an indexable page that returns it (RULES 112; 93ec7794 lost this on 20 December). The translated
+    price pages are hidden, so /pricing/ has no set at all."""
+    if slug not in OPEN_DOORS:
         return ""
     import importlib
 
@@ -203,8 +211,11 @@ def alternates(slug: str) -> str:
         # which gate_lang's selftest points at a temporary folder; that made the German selftest fail on 10 Nov)
         words = importlib.import_module(path.stem)
         route = dict(words.ROUTES).get(english)
-        if route and (SITE / route.lstrip("/") / "index.html").is_file():
+        if route and door_is_open(english, words) and (SITE / route.lstrip("/") / "index.html").is_file():
             translations.append((getattr(words, "HREFLANG", lang), route))
+    # a price page alone is not a language set; the download page keeps naming itself when no translation is on disk
+    if not translations and slug == "pricing":
+        return ""
     # Preserve the established German-only output, including its line order.
     routes = (translations + [("en", english)] if len(translations) == 1
               else [("en", english)] + translations)
@@ -234,7 +245,7 @@ def page(slug: str, title: str, desc: str, h1: str, lede: str, src: str, buy_fir
 <meta name="twitter:title" content="{title}">
 <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="description" content="{desc}">
-{"" if slug == "download" else NOINDEX}<meta name="theme-color" content="#060810">
+{"" if slug in OPEN_DOORS else NOINDEX}<meta name="theme-color" content="#060810">
 <link rel="canonical" href="{url}">
 {alternates(slug)}<link rel="stylesheet" href="/style.css">
 {_analytics_line()}

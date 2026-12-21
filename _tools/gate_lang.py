@@ -1028,11 +1028,15 @@ class LanguageGate:
                                     lambda m: m[1] + swap_money.sub(lambda hit: swap[hit[0]], m[2]) + m[3], source)
                     source = source.replace(self.words.APP_LANGUAGE, words.APP_LANGUAGE)
                     source = re.sub(r'<link rel="alternate" hreflang="[^"]+" href="[^"]+">\n?', '', source)
-                    # only the download doors carry hreflang; the noindex pricing doors carry none
+                    # no set for the noindex pricing doors, nor for a page whose English twin canonicalises elsewhere
+                    def advertised(page):
+                        canonical = re.search(r'<link rel="canonical" href="([^"]+)"',
+                                              (self.ROOT / page.lstrip("/") / "index.html").read_text(encoding="utf-8"))
+                        return page != "/pricing/" and (not canonical or canonical.group(1) == ORIGIN + page)
                     fixture_alternates = '\n'.join(
                         f'<link rel="alternate" hreflang="{language}" href="{ORIGIN + route}">'
                         for language, route in ((code, routes[english]), ("en", english), ("x-default", english))
-                        ) if english != "/pricing/" else ""
+                        ) if advertised(english) else ""
                     if fixture_alternates:
                         source = source.replace('</head>', fixture_alternates + '\n</head>', 1)
                     path.write_text(source, encoding="utf-8")

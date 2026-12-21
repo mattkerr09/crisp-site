@@ -179,8 +179,8 @@ class Astra(unittest.TestCase):
             return [node.text for node in ET.fromstring(xml).iterfind(".//{*}loc")]
         pinned_urls = urls(boundary.git("show", "93ec779429:sitemap.xml"))
         self.assertEqual(urls(sitemap)[:len(pinned_urls)], pinned_urls)
-        # The two download doors left noindex on 2026-12-21 (CEO, RULES 115) and joined the sitemap, last, after the added routes.
-        doors = ["https://crispvideo.app/" + slug + "/" for slug in ("download", "de/download")]
+        # /pricing/ and the two download doors left noindex on 2026-12-21 (CEO, RULES 115) and joined the sitemap, last, after the added routes.
+        doors = ["https://crispvideo.app/" + slug + "/" for slug in ("pricing", "download", "de/download")]
         self.assertEqual(urls(sitemap)[len(pinned_urls):],
                          ["https://crispvideo.app/" + slug + "/" for slug in ADDED_ROUTES] + doors)
         self.assertEqual(len(set(urls(sitemap))), 187 + len(ADDED_ROUTES) + len(doors))
@@ -189,8 +189,8 @@ class Astra(unittest.TestCase):
         prior = sorted(re.findall(r'<meta name="robots"[^>]+>', pinned.decode()))
         current = sorted(tag for src in self.pages.values()
                          for tag in re.findall(r'<meta name="robots"[^>]+>', src))
-        # every robots tag is the pinned one, except that exactly the two doors dropped their noindex line
-        for name in ("download/index.html", "de/download/index.html"):
+        # every robots tag is the pinned one, except that exactly these three doors dropped their noindex line
+        for name in ("pricing/index.html", "download/index.html", "de/download/index.html"):
             self.assertNotIn('name="robots"', self.pages[name], name)
             prior.remove('<meta name="robots" content="noindex, follow">')
         self.assertEqual(current, prior)
