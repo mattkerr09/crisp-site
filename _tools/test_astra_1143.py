@@ -264,10 +264,12 @@ for(const app of apps){
   check(!legacy.nav.length&&prompt?.includes("$39"),"trusted legacy owner");
 
   const unpriced=await fixture(end,false,false,{docket:null,outlier:null},exact,true);
+  // CEO handoff 2026-12-20 11:34Z: a null quote cannot replace the public offer.
+  unpriced.verify("$39","unquoted owner offer");
   const link=unpriced.visible(app).link;
   unpriced.fire("click",link);finish(unpriced,"timer");
-  check(unpriced.nav.length===1&&unpriced.nav[0]===link.href&&!link.href.includes("&q="),
-        "invented quote on an unpriced link");
+  check(unpriced.nav.length===1&&unpriced.nav[0]===link.href&&link.href.includes("/buy/"+app),
+        "unpriced owner link opened instead of the public checkout");
 }
 """
 

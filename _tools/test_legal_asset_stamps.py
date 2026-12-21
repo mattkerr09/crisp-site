@@ -17,6 +17,19 @@ SNAPSHOT = sale_clock.parse("2026-12-20T04:36:00Z")
 
 
 class LegalAssetStamps(unittest.TestCase):
+    def test_checked_in_legal_pages_use_the_removable_sale_bar(self):
+        root = Path(__file__).resolve().parents[1]
+        bar, _ = sale_space.generate((root / "sale-bar.js").read_bytes())
+        # The cutover removes the complete block from the homepage and all legal pages.
+        expected = (root / "index.html").read_text().count(bar)
+        self.assertIn(expected, (0, 1))
+        for name in LEGAL:
+            with self.subTest(page=name):
+                source = (root / name).read_text()
+                self.assertEqual(source.count(bar), expected)
+                self.assertEqual(source.count('data-app="crisp" integrity="sha256-'), expected)
+                self.assertEqual(chrome.TRACK_RE.findall(source), [chrome.TRACK])
+
     @sale_clock.at(SNAPSHOT)
     def test_full_generator_changes_only_script_tags(self):
         with TemporaryDirectory() as directory:

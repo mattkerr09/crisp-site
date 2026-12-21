@@ -169,7 +169,7 @@
         const item = rows.find(item => item.app === app);
         if (!item) return;
         const quoted = quotes[app][slot];
-        if (item.cents === null ? quoted === quotes[app][0] : item.cents < quoted) return item;
+        if (item.cents !== null && item.cents < quoted) return item;
       }
       function render(slot, now) {
         const shown = rows.filter(item => winner(item.app, slot, now));
