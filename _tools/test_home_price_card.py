@@ -99,6 +99,7 @@ def check_card(source, base, cap):
         assert name.text() == title, f"expected column named {title}"
         buttons = [node for node in column.walk() if node.tag == "a" and has_class(node, "btn")]
         if title == "Free":
+            items = ("Free on Mac and Windows, offline, with no account.", *items[1:])
             assert [node.text() for node in buttons] == ["Download free for Mac", "Download free for Windows"], \
                 "expected the Free card to offer one labeled button for each system"
             button = buttons[0]
@@ -106,6 +107,8 @@ def check_card(source, base, cap):
         else:
             button = one(buttons, f"{title} button")
             base_label = button.text()
+            assert button is [node for node in column.children if node.tag != "#text"][-1], \
+                "Buy Crisp Pro must be the last element in the Pro card"
         base_button = one((node for node in base_card.walk() if node.tag == "a" and has_class(node, "btn")
                            and node.text() == base_label), f"base {title} button")
         assert all(button.attrs.get(attr, "") == base_button.attrs.get(attr, "") for attr in LINK_ATTRS), \
@@ -117,16 +120,19 @@ def check_card(source, base, cap):
             one((node for node in doc.elements("li") if node.text() == item), f"list point {item!r}")
     figure = one((node for node in columns[0].children if has_class(node, "price")), "Free price")
     assert figure.text() == "Free"
-    refund = one((node for node in columns[1].walk() if has_class(node, "tier-refund")), "Pro refund")
-    assert refund.tag == "p" and refund.text() == "30-day refund.", "Pro refund must say 30-day refund."
+    assert not any(has_class(node, "tier-refund") for node in card.walk()), "refund returned to a card"
 
     wrap = one((node for node in card.children if has_class(node, "wrap")), "pricing wrapper")
     content = [node for node in wrap.children if node.tag != "#text"]
     fine = one((node for node in content if has_class(node, "pricing-fine")), "pricing fine print")
     assert fine.tag == "p" and content[-2:] == [grid, fine], "fine print must sit directly under the columns"
+    assert one((node for node in card.walk() if has_class(node, "pricing-fine")), "shared fine print") is fine
     req = one((node for node in base_hero.walk() if has_class(node, "hero-req")), "base hero requirements")
-    assert source[fine.open_end:fine.close_start] == base[req.open_end:req.close_start], \
-        "pricing fine print must copy all three sets of requirements"
+    needs = base[req.open_end:req.close_start]
+    assert needs.endswith("64-bit.</span>"), "the hero requirements end with the phone line"
+    graphics = " AI upscaling on Windows needs graphics that support Vulkan; other PCs get a standard upscale, not AI."
+    assert source[fine.open_end:fine.close_start] == "30-day refund on Pro. " + needs[:-len("</span>")] + graphics + "</span>", \
+        "pricing fine print must open with the Pro refund, copy all three sets of requirements and give phones the graphics note"
     return base_card
 
 

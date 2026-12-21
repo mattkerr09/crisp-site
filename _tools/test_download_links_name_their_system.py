@@ -23,15 +23,13 @@ def visible(attrs):
             not re.search(r"(?:display\s*:\s*none|visibility\s*:\s*hidden)", attrs.get("style") or "", re.I))
 
 
-def static_nodes(node, *, both_systems=False):
+def static_nodes(node):
     if not visible(node.attrs) or node.tag in NON_CONTENT:
-        return
-    if both_systems and PLATFORM_CLASSES.intersection((node.attrs.get("class") or "").split()):
         return
     yield node
     for child in node.children:
         if not isinstance(child, str):
-            yield from static_nodes(child, both_systems=both_systems)
+            yield from static_nodes(child)
 
 
 def visible_text(node):
@@ -83,11 +81,23 @@ def check_card(document):
     }
     if len(links) != 2 or actual != expected:
         errors.append("index.html: Free card must have exactly the two labeled, tracked installer buttons")
-    requirements = {label(node) for node in static_nodes(card, both_systems=True) if node.tag == "p"}
-    for line in ("Needs a Mac with Apple silicon (M1 or later) and macOS 14 or later.",
-                 f"Needs {llms_txt.WIN_REQ}. {llms_txt.WIN_AI}."):
-        if line not in requirements:
-            errors.append(f"index.html: Free card lacks a static requirements line: {line}")
+    fine_print = [
+        node for section in static_nodes(document.root) if section.attrs.get("id") == "pricing"
+        for node in static_nodes(section) if node.tag == "p" and node.attrs.get("class") == "pricing-fine"
+    ]
+    expected_requirements = [
+        ("mac-only req-desk", "Needs a Mac with Apple silicon (M1 or later) and macOS 14 or later."),
+        ("win-only", "Needs Windows 10 or 11, 64-bit. AI upscaling needs graphics that support Vulkan; "
+                     "other PCs get a standard upscale, not AI."),
+        ("req-phone", "Runs on a Mac with Apple silicon and macOS 14 or later, or on Windows 10 or 11, 64-bit. "
+                      "AI upscaling on Windows needs graphics that support Vulkan; other PCs get a standard upscale, not AI."),
+    ]
+    actual_requirements = [
+        (node.attrs.get("class"), label(node))
+        for fine in fine_print for node in static_nodes(fine) if node.tag == "span"
+    ]
+    if len(fine_print) != 1 or actual_requirements != expected_requirements:
+        errors.append("index.html: shared pricing fine print must show the Mac, Windows and phone requirements")
     return errors
 
 
@@ -103,6 +113,9 @@ def planted_faults():
         "windows button points at the Mac installer":
             re.sub(r'(data-track="pricing-free-windows" href=")[^"]+', lambda m: m[1] + llms_txt.dl_url("home-pricing-free"),
                    html, count=1),
+        "windows requirement missing from the shared fine print":
+            re.sub(r'(<p class="pricing-fine">.*?)<span class="win-only">[^<]+</span>',
+                   r'\1', html, count=1),
     }
     for name, broken in faults.items():
         if broken == html:

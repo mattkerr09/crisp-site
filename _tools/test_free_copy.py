@@ -47,6 +47,8 @@ def main() -> None:
         assert len(columns) == 2, "home pricing needs two columns"
         for column, (title, items) in zip(columns, llms_txt.free_pro_lists(cap)):
             name = landing_pages.HOME_TIER_LISTS[title]
+            if name == "free-list":
+                items = (landing_pages.HOME_FREE_LEDE, *items[1:])
             block = re.search(rf'<!-- {name}:begin -->\n(.*?)<!-- {name}:end -->', column, re.S)
             expected = llms_txt.free_pro_items_html(items)
             assert block and dedent(block[1]).strip() == expected, f"home {title} list is missing or stale"
@@ -101,7 +103,7 @@ def main() -> None:
         _, note = llms_txt.page_meta("/vs/aiarty-video-enhancer-alternative-mac/")
         assert note.endswith(llms_txt.price_short(facts))
 
-    print("free copy: three pages and llms.txt share the lists, FAQ matches JSON-LD, descriptions fit, price expiry passes")
+    print("free copy: home has its November lede, shared lists and FAQ match, descriptions fit, price expiry passes")
 
 
 if __name__ == "__main__":
