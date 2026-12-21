@@ -329,6 +329,8 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls
                                     '"https://crispvideo.app/og.png?v=20261218"')
         for route in (BUY, DOWNLOAD):
             approved = approved.replace(f'href="{HUB}{route}?', f'href="{ORIGIN}{route}?')
+    # The nav Download link goes to the clean download door (2026-12-21); the reviewed copy takes that one change, nothing else.
+    approved = sitewide_chrome.NAV_QUERY.sub(r"\1\2", approved)
     # Allow the shared sale bar only in the exact form the generator writes.
     if "sale-bar.js" in source:
         approved = sitewide_chrome.add_sale_bar(approved)

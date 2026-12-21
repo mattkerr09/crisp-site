@@ -46,7 +46,7 @@ KEPT_HREFS = {
 }
 
 DOWNLOAD_PREFIXES = (
-    'https://crispvideo.app/download/?src=nav-download',
+    'https://crispvideo.app/download/',
     'https://crispvideo.app/dl/crisp?src=learn-is-topaz-video-ai-free-pbox-end&to=https://github.com/mattkerr09/crisp-site/releases/download/',
     'https://crispvideo.app/dl/crisp?src=learn-is-topaz-video-ai-free-pbox-end-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/',
     'https://crispvideo.app/dl/crisp?src=learn-is-topaz-video-ai-free-pbox-top&to=https://github.com/mattkerr09/crisp-site/releases/download/',
@@ -119,7 +119,9 @@ class TopazFreeUpgradeTests(unittest.TestCase):
         hrefs = Links(self.source).hrefs
         self.assertTrue(KEPT_HREFS <= hrefs, KEPT_HREFS - hrefs)
         for prefix in DOWNLOAD_PREFIXES:
-            self.assertTrue(any(h.startswith(prefix) for h in hrefs), prefix)
+            # the nav link is the clean download page (2026-12-21): matched whole, so a ?src= tail on it still fails
+            self.assertTrue(any(h == prefix if prefix == 'https://crispvideo.app/download/' else h.startswith(prefix)
+                                for h in hrefs), prefix)
         self.assertIn(ADOBE, hrefs)
 
     def test_plan_table(self):

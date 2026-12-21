@@ -46,7 +46,7 @@ KEPT_HREFS = {
     # Trustpilot link removed 1 Dec 2026: the page could not be re-read (bot check), so the claim came down.
 }
 DOWNLOAD_PREFIXES = (
-    'https://crispvideo.app/download/?src=nav-download',
+    'https://crispvideo.app/download/',
     'https://crispvideo.app/dl/crisp?src=learn-why-topaz-ended-perpetual-licences-pbox-end&to=https://github.com/mattkerr09/crisp-site/releases/download/',
     'https://crispvideo.app/dl/crisp?src=learn-why-topaz-ended-perpetual-licences-pbox-end-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/',
     'https://crispvideo.app/dl/crisp?src=learn-why-topaz-ended-perpetual-licences-pbox-top&to=https://github.com/mattkerr09/crisp-site/releases/download/',
@@ -97,7 +97,9 @@ class TopazOwnerFactsTests(unittest.TestCase):
         hrefs = Links(self.source).hrefs
         self.assertTrue(KEPT_HREFS <= hrefs, KEPT_HREFS - hrefs)
         for prefix in DOWNLOAD_PREFIXES:
-            self.assertTrue(any(h.startswith(prefix) for h in hrefs), prefix)
+            # the nav link is the clean download page (2026-12-21): matched whole, so a ?src= tail on it still fails
+            self.assertTrue(any(h == prefix if prefix == 'https://crispvideo.app/download/' else h.startswith(prefix)
+                                for h in hrefs), prefix)
         self.assertIn(DOCS, Links(self.section).hrefs)
 
     def test_owner_table(self):

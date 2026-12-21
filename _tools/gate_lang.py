@@ -27,7 +27,7 @@ from unittest.mock import patch
 from urllib.parse import urljoin, urlsplit, urlunsplit
 import xml.etree.ElementTree as ET
 
-from lang_pages import LanguagePages, alternate_routes, alternates, strings_module
+from lang_pages import LanguagePages, alternates, hreflang_routes, strings_module
 from gate_price_words import OFFER_LINE, without_sale_quotes
 
 ORIGIN = "https://crispvideo.app"
@@ -302,7 +302,7 @@ class LanguageGate:
                 canonicals = [n.attrs.get("href") for n in links if n.attrs.get("rel") == "canonical"]
                 if doc is target and canonicals != [ORIGIN + canonical]:
                     fail(path, f"canonical must be {ORIGIN + canonical}")
-                expected = Counter((lang, ORIGIN + url) for lang, url in alternate_routes(english, self.words))
+                expected = Counter((lang, ORIGIN + url) for lang, url in hreflang_routes(english, self.words))
                 actual = Counter((n.attrs.get("hreflang"), n.attrs.get("href")) for n in links
                                  if n.attrs.get("rel") == "alternate" and "hreflang" in n.attrs)
                 if actual != expected:
@@ -796,6 +796,9 @@ class LanguageGate:
             (free, '</body>', f'<p>{self.todo}: copy</p></body>', f"{self.todo} markers"),
             (self.download_file, words.money(price) + "</span>", "WRONGPRICE</span>", "page is stale"),
             (pricing, '<meta name="robots" content="noindex, follow">', '', "noindex"),
+            # the pricing doors are noindex and carry no hreflang; the download doors are indexable and carry the full set
+            (pricing, '<meta name="theme-color"', f'<link rel="alternate" hreflang="en" href="{ORIGIN}/pricing/">\n<meta name="theme-color"', "hreflang"),
+            (self.download_file, '<meta name="theme-color"', '<meta name="robots" content="noindex, follow">\n<meta name="theme-color"', "noindex"),
         ]
         if language == "ja":
             assert words.money(Decimal("14.50")) == "$14.50"
@@ -1025,10 +1028,13 @@ class LanguageGate:
                                     lambda m: m[1] + swap_money.sub(lambda hit: swap[hit[0]], m[2]) + m[3], source)
                     source = source.replace(self.words.APP_LANGUAGE, words.APP_LANGUAGE)
                     source = re.sub(r'<link rel="alternate" hreflang="[^"]+" href="[^"]+">\n?', '', source)
+                    # only the download doors carry hreflang; the noindex pricing doors carry none
                     fixture_alternates = '\n'.join(
                         f'<link rel="alternate" hreflang="{language}" href="{ORIGIN + route}">'
-                        for language, route in ((code, routes[english]), ("en", english), ("x-default", english)))
-                    source = source.replace('</head>', fixture_alternates + '\n</head>', 1)
+                        for language, route in ((code, routes[english]), ("en", english), ("x-default", english))
+                        ) if english != "/pricing/" else ""
+                    if fixture_alternates:
+                        source = source.replace('</head>', fixture_alternates + '\n</head>', 1)
                     path.write_text(source, encoding="utf-8")
             (root / "sitemap.xml").write_text(rebase((self.ROOT / "sitemap.xml").read_text()), encoding="utf-8")
             # The master renders prices in the page's own language, so the temporary locale joins its table.

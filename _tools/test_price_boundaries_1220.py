@@ -609,6 +609,10 @@ def original_controls(pages):
             size = int(header[2])
             before = proc.stdout.read(size).decode()
             assert proc.stdout.read(1) == b"\n"
+            # The nav Download link goes to the clean download page since 2026-12-21; the pinned copy loses only that query.
+            # The legal pages are reviewed text and are not rewritten, so their pinned copy keeps the link as it was.
+            if not name.startswith("legal/"):
+                before = sitewide_chrome.NAV_QUERY.sub(r"\1\2", before)
             # Four translated bundle anchors carry the full quote on the link.
             # Require exactly the approved substitution, retaining all other bytes.
             expected = anchors(before)

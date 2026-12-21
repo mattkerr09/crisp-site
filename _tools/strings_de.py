@@ -26,6 +26,8 @@ SPLIT = "oder 4 × {amount}"   # pay in four, when a price is high enough for it
 
 APP_LANGUAGE = "Die App selbst ist auf Englisch; diese Seiten erklären sie auf Deutsch."
 NAV_DOWNLOAD = "Download"
+# the download door is a page worth finding (CEO 2026-12-21, RULES 115): no noindex, like es, ja and pt-br
+DOWNLOAD_INDEXABLE = True
 CURRENCY = "Preise in US-Dollar. An der Kasse sehen Sie Ihre Währung und gegebenenfalls die Steuer Ihres Landes."
 KONTAKT_H = "Kontakt"
 
@@ -186,7 +188,7 @@ def gate_cases(generator, origin, lastmod, win_version, en_desc, crisp, bundle):
         ("wrong app notice", "de/download/index.html", words.APP_LANGUAGE, 'TODO-DE: different notice', "required sentence", True),
         ("app notice below the bar's tag and other content", "de/datenschutz/index.html", '<p class="app-language">',
          '<p>Seite</p>\n<p class="app-language">', "top of body", True),
-        ("unmapped nav link", "de/download/index.html", ORIGIN + '/de/download/?src=nav-download', ORIGIN + '/download/?src=nav-download', "generated German page is stale", True),
+        ("unmapped nav link", "de/download/index.html", ORIGIN + '/de/download/">', ORIGIN + '/download/">', "generated German page is stale", True),
         ("unmapped home link", "de/download/index.html", 'href="/de/"', 'href="/"', "generated German page is stale", True),
         ("altered download", "de/download/index.html", 'Crisp.dmg', 'Other.dmg', "generated German page is stale", True),
         ("changed price", "de/preise/index.html", *changed_price, "generated German page is stale", True),

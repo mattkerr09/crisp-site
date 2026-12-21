@@ -9,7 +9,7 @@ What it does to every .html page under the site folder (a page that already has 
   forms    the two home page forms that ask for an email use POST, never GET
   about    the Organization on /about/ is "Crisp Video" with the LLC as its legalName, and its SoftwareApplication has a category
   titles   six titles that were too short, with the same words in og:title and twitter:title
-  social   the three translated download pages get og:url, og:image and og:description like every other indexable page
+  social   every indexable download page (en, de, es, ja, pt-br) gets og:url, og:image and og:description like every other indexable page
 
 Usage:  python3 _tools/site_score_fixes.py [--check]      (--check changes nothing and exits 1 if any page would change)
 """
@@ -49,7 +49,9 @@ DESCRIPTIONS = {
     ),
 }
 
-SOCIAL_PAGES = ("pt-br/download/index.html", "es/descargar/index.html", "ja/download/index.html")
+#: every download door a search engine may index: they carry the full social tag set (a door with a noindex line is not listed)
+SOCIAL_PAGES = ("download/index.html", "de/download/index.html",
+                "pt-br/download/index.html", "es/descargar/index.html", "ja/download/index.html")
 SOCIAL_REFERENCE = "how-to/compress-video-on-mac/index.html"
 
 MASK = re.compile(r"<script\b.*?</script>|<style\b.*?</style>|<!--.*?-->", re.S | re.I)

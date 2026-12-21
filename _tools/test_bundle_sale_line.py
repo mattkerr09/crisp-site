@@ -15,6 +15,7 @@ sys.dont_write_bytecode = True
 from gate_price_words import Document  # noqa: E402
 import offer
 import sale_clock
+import sitewide_chrome
 
 
 # RULES 101 and Astra 5f1d86a9 section 1, Dodo 20 Dec 04:36Z.
@@ -213,14 +214,10 @@ def main():
     for path, src in PAGES.items():
         source = (SITE / path).read_text()
         base = subprocess.check_output(["git", "show", f"{BASE}:{path}"], cwd=SITE, text=True)
-        if path == "pricing/index.html":
-            # b213e217 postdates removal of the reciprocal door links. Restore
-            # exactly the six e452858b tags in the expected link sequence.
-            original = subprocess.check_output(["git", "show", f"e452858b:{path}"], cwd=SITE, text=True)
-            alternates = re.findall(r'<link rel="alternate" hreflang="[^"]+" href="[^"]+">', original)
-            canonical = '<link rel="canonical" href="https://crispvideo.app/pricing/">'
-            assert len(alternates) == 6 and base.count(canonical) == 1
-            base = base.replace(canonical, "\n".join([canonical, *alternates]))
+        # b213e217 holds the nav link as it was then; the download link in the bar now goes to the clean door (2026-12-21),
+        # so only that one query is taken off the reviewed copy. The pricing page carries no hreflang tags again (it is noindex),
+        # which is what b213e217 held, so its link list is compared as it is.
+        base = sitewide_chrome.NAV_QUERY.sub(r"\1\2", base)
         tag = f'/buy/bundle?src={src}"'.encode("utf-8")
         current, approved = (offer.mask(text).encode() for text in (source, base))
         for lever in HERO_LEVERS:

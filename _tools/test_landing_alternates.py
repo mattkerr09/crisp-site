@@ -28,6 +28,10 @@ def check_copy(de_only: bool) -> None:
         expected = {tag: llms_txt.BASE + routes["en" if tag == "x-default" else tag] for tag in tags}
         sources = [landing.alternates(slug)]
         sources += [lang_pages.alternates(f"/{slug}/", lang_pages.load_words(lang)) for lang in languages]
+        if slug == "pricing":
+            # the pricing doors are noindex: no hreflang on any of them, whatever pages exist (2026-12-21)
+            assert all(source == "" for source in sources), sources
+            continue
         for source in sources:
             links = LINK.findall(source)
             assert [tag for tag, href in links] == list(tags), links
@@ -44,12 +48,15 @@ def check_copy(de_only: bool) -> None:
     missing = landing.SITE / "de/download/index.html"
     missing.unlink()
     assert "de" not in dict(LINK.findall(landing.alternates("download")))
-    assert "de" in dict(LINK.findall(landing.alternates("pricing")))
+    assert landing.alternates("pricing") == ""
     for routes in ROUTES.values():
         for tag, route in routes.items():
             if tag != "en":
                 (landing.SITE / route.lstrip("/") / "index.html").unlink(missing_ok=True)
     for slug, routes in ROUTES.items():
+        if slug == "pricing":
+            assert landing.alternates(slug) == ""
+            continue
         assert dict(LINK.findall(landing.alternates(slug))) == {
             "en": llms_txt.BASE + routes["en"], "x-default": llms_txt.BASE + routes["en"]}
     assert landing.alternates("w") == ""

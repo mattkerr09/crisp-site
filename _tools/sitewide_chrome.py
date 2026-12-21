@@ -86,7 +86,11 @@ ARMS_FILE = Path.home() / "ops" / "search" / "ARMS.md"
 # (the editor ran in the real Windows window in the Store screenshots); the photo upscaler and the auto-editor stay "for Mac" until a
 # Windows run proves them. NAVIGATION IS NOT CONTENT: both sit outside <article>, so content_hash ignores them and no page is re-dated.
 NAV_OLD = '<a class="btn" href="https://crispvideo.app/#download">Download for Mac</a>'
-NAV_NEW = '<a class="btn" data-track="nav-download" href="https://crispvideo.app/download/?src=nav-download">Download</a>'
+NAV_NEW = '<a class="btn" data-track="nav-download" href="https://crispvideo.app/download/">Download</a>'
+#: The nav link goes to the clean download page of its language. It used to carry ?src=nav-download, which made a second URL for a
+#: page the site audit then crawled as a duplicate (CEO ask 2026-12-21, Crawlability). track.js counts the link by its
+#: data-track="nav-download" attribute and by /download/ in the href, not by the query, so the click count does not need it.
+NAV_QUERY = re.compile(r'(<a\b[^>]*\bdata-track="nav-download"[^>]*\bhref="[^"?]*)\?src=nav-download(")')
 FOOTER_OLD_NEW = {
     "offline AI video &amp; photo upscaler and auto-editor for Mac.":
         "offline AI video &amp; photo upscaler and auto-editor for Mac, and a video upscaler and editor for Windows.",
@@ -385,6 +389,7 @@ def apply(p: Path) -> bool:
         if NAV_OLD in s:
             assert s.count(NAV_OLD) == 1, f"{p}: expected one nav download button"
             s = s.replace(NAV_OLD, NAV_NEW)
+        s = NAV_QUERY.sub(r"\1\2", s)
         for old, new in FOOTER_OLD_NEW.items():
             s = s.replace(old, new)
     if not excludes_sale_bar(p):
@@ -447,6 +452,8 @@ def missing(p: Path) -> list[str]:
     if not is_arm(p):
         if NAV_OLD in s:
             out.append("nav says Download for Mac")
+        if NAV_QUERY.search(s):
+            out.append("nav Download link carries ?src=nav-download")
         if any(old in s for old in FOOTER_OLD_NEW):
             out.append("footer says Mac only")
     return out
