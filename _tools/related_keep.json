@@ -60,7 +60,15 @@
     "learn/what-is-heic/index.html",
     "learn/what-is-hdr10-plus/index.html",
     "learn/lossy-vs-lossless-compression/index.html",
-    "learn/what-is-hevc-h265/index.html"
+    "learn/what-is-hevc-h265/index.html",
+    "learn/what-is-bit-depth/index.html",
+    "learn/what-is-dv-and-minidv-video/index.html",
+    "learn/what-is-av1/index.html",
+    "learn/what-is-apple-prores/index.html",
+    "learn/what-is-4k-uhd/index.html",
+    "learn/what-is-webp/index.html",
+    "vs/30fps-vs-60fps/index.html",
+    "vs/av1-vs-h264/index.html"
   ],
   "keep_links": {
     "how-to/loop-video-mac/index.html": [
@@ -179,6 +187,14 @@
     "learn/what-is-heic/index.html": "Source-pack article with topic-specific related links.",
     "learn/what-is-hdr10-plus/index.html": "Source-pack article with topic-specific related links.",
     "learn/lossy-vs-lossless-compression/index.html": "Source-pack article with topic-specific related links.",
-    "learn/what-is-hevc-h265/index.html": "Source-pack article with topic-specific related links."
+    "learn/what-is-hevc-h265/index.html": "Source-pack article with topic-specific related links.",
+    "learn/what-is-bit-depth/index.html": "Source-pack article with topic-specific related links.",
+    "learn/what-is-dv-and-minidv-video/index.html": "Source-pack article with topic-specific related links.",
+    "learn/what-is-av1/index.html": "Source-pack article with topic-specific related links.",
+    "learn/what-is-apple-prores/index.html": "Source-pack article with topic-specific related links.",
+    "learn/what-is-4k-uhd/index.html": "Source-pack article with topic-specific related links.",
+    "learn/what-is-webp/index.html": "Source-pack article with topic-specific related links.",
+    "vs/30fps-vs-60fps/index.html": "Source-pack article with topic-specific related links.",
+    "vs/av1-vs-h264/index.html": "Source-pack article with topic-specific related links."
   }
 }

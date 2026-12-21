@@ -86,7 +86,9 @@ COMPARISONS = ["/vs/topaz-alternative-mac/", "/vs/switch-from-topaz-video-ai-to-
                "/vs/ddcolor-vs-debvc-keyframe-propagation/",
                "/vs/deblock-filter-vs-denoise-model-on-blocks/",
                "/vs/png-vs-jpeg/",
-               "/vs/1080p-vs-4k/"]
+               "/vs/1080p-vs-4k/",
+               "/vs/30fps-vs-60fps/",
+               "/vs/av1-vs-h264/"]
 LEARN = ["/learn/is-topaz-video-ai-free/", "/learn/what-is-ai-video-upscaling/", "/learn/why-topaz-ended-perpetual-licences/",
          "/learn/why-vhs-tapes-degrade/", "/learn/is-it-safe-to-upload-family-videos-to-an-ai-upscaler/",
          "/learn/realesr-general-x4v3/", "/learn/rife-v4-6/",
@@ -101,7 +103,13 @@ LEARN = ["/learn/is-topaz-video-ai-free/", "/learn/what-is-ai-video-upscaling/",
          "/learn/what-is-frame-rate/",
          "/learn/what-is-hdr10-plus/",
          "/learn/what-is-hevc-h265/",
-         "/learn/lossy-vs-lossless-compression/"]
+         "/learn/lossy-vs-lossless-compression/",
+         "/learn/what-is-bit-depth/",
+         "/learn/what-is-dv-and-minidv-video/",
+         "/learn/what-is-av1/",
+         "/learn/what-is-apple-prores/",
+         "/learn/what-is-4k-uhd/",
+         "/learn/what-is-webp/"]
 LEARN_EXHIBITS = (
     "/learn/archive-upscale-blind-sample-selection/",
     "/learn/ddcolor-static-color-flicker-on-phone/",

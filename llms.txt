@@ -48,6 +48,8 @@ Crisp Pro sale: 50% off, $9.50 until December 24 at midnight Eastern, with code 
 - [Should I deblock or denoise a video with square patches?](https://crispvideo.app/vs/deblock-filter-vs-denoise-model-on-blocks/): See what a deblock filter and Enhance did to square compression seams, edge detail and error on two aerial shots.
 - [PNG vs JPEG: what is the difference?](https://crispvideo.app/vs/png-vs-jpeg/): PNG compression is lossless and a PNG can carry transparency.
 - [1080p vs 4K vs 720p: what is the difference?](https://crispvideo.app/vs/1080p-vs-4k/): 1080p is 1920 x 1080 and 4K is 3840 x 2160, which is four times the pixels.
+- [30 fps vs 60 fps: what is the difference?](https://crispvideo.app/vs/30fps-vs-60fps/): 30 fps and 60 fps count frames per second.
+- [AV1 vs H.264: what is the difference?](https://crispvideo.app/vs/av1-vs-h264/): AV1 and H.264 are video codecs from different standards bodies.
 - [AI video enhancers for Mac compared](https://crispvideo.app/best/ai-video-enhancer-mac/): Compare Mac AI video enhancement tools, free limits, billing terms, model restrictions and uploads, with sources read on 20 November 2026.
 - [Image upscalers for Mac compared](https://crispvideo.app/best/image-upscaler-mac/): Mac image enlargement tools compared by cost, free limits, system support and uploads, with dated sources and our separate photo timing results.
 - [Photo enhancers for Mac compared](https://crispvideo.app/best/photo-enhancer-mac/): Photo enhancers for Mac compared by grain cleanup, enlargement, free limits, prices and uploads.
@@ -73,6 +75,12 @@ Crisp Pro sale: 50% off, $9.50 until December 24 at midnight Eastern, with code 
 - [What is HDR10+? Dynamic HDR metadata explained](https://crispvideo.app/learn/what-is-hdr10-plus/): HDR10+ is HDR10 with dynamic metadata for brightness, contrast and color, according to the HDR10+ organization.
 - [What is HEVC (H.265) video?](https://crispvideo.app/learn/what-is-hevc-h265/): HEVC (High Efficiency Video Coding) and H.265 are two names for one standard.
 - [What is lossy vs lossless compression?](https://crispvideo.app/learn/lossy-vs-lossless-compression/): Lossless compression can be undone exactly.
+- [What is bit depth in an image or video?](https://crispvideo.app/learn/what-is-bit-depth/): Bit depth tells you how many values a sample can represent.
+- [What is DV and what is MiniDV?](https://crispvideo.app/learn/what-is-dv-and-minidv-video/): DV is a digital video format and MiniDV is a cassette type.
+- [What is AV1 video?](https://crispvideo.app/learn/what-is-av1/): AV1 is an open video codec from the Alliance for Open Media.
+- [What is Apple ProRes video?](https://crispvideo.app/learn/what-is-apple-prores/): ProRes is Apple's family of editing codecs.
+- [What is 4K UHD resolution?](https://crispvideo.app/learn/what-is-4k-uhd/): See the pixel dimensions YouTube lists for 4K, what UHD means in TV standards and how cinema 4K differs.
+- [What is a WebP image?](https://crispvideo.app/learn/what-is-webp/): WebP is an image format with lossy and lossless modes, transparency and animation.
 - [How can I spot smearing after an AI upscale?](https://crispvideo.app/learn/archive-upscale-blind-sample-selection/): Two blind-reviewed archival cuts show why we checked for smearing before choosing an upscaling sample.
 - [Does smoothing fix color flicker in video?](https://crispvideo.app/learn/ddcolor-static-color-flicker-on-phone/): A phone-style test clip shows how smoothing changed color flicker and how the result compared with the color reference.
 - [Can AI upscaling bring back detail in a night shot?](https://crispvideo.app/learn/iss-night-city-16x-still-pair/): See a city-at-night still before and after a 16x test, with the input, intermediate result and display sizes spelled out.
