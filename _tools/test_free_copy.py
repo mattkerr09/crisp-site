@@ -14,6 +14,11 @@ import sale_clock
 from test_end_sale import site_at
 
 
+# CEO, 2026-12-21: the home description opens with what Crisp does and where it runs, then names the free limit.
+HOME_DESCRIPTION = ("Crisp restores and upscales old video offline on Mac and Windows. Free, no account; "
+                    "enhanced clips stop at {cap} seconds. Pro is one payment, no subscription.")
+
+
 def main() -> None:
     args = parse_args(__doc__).parse_args()
     with site_at(args.site.resolve(), args.today):
@@ -30,7 +35,10 @@ def main() -> None:
                 r'<meta (?:name="description"|property="og:description"|name="twitter:description") content="([^"]*)">',
                 source)
             assert descriptions and all(len(html.unescape(value)) <= 165 for value in descriptions)
-            assert all(f"stop at {cap} seconds and carry a small mark" in html.unescape(value) for value in descriptions)
+            if source is home:
+                assert set(descriptions) == {HOME_DESCRIPTION.format(cap=cap)}, "the home description is not the agreed line"
+            else:
+                assert all(f"stop at {cap} seconds and carry a small mark" in html.unescape(value) for value in descriptions)
         assert landing_pages.home(home) == home, "home block differs from its generator"
         assert landing_pages.pages()[llms_txt.SITE / "pricing/index.html"] == pricing
         card = re.search(r'<section id="pricing"[^>]*>.*?</section>', home, re.S)
