@@ -22,16 +22,8 @@ from gate_lang import Document
 SITE = Path(__file__).resolve().parents[1]
 OPS = Path("/Users/matthewkerr/ops")
 BASE = "25dfcd7dee2abb43f0cfb66f31dadf36708b4d3a"
-# Pages added after BASE. Wave 2b (2026-12-21): eight format guides. Their hub links are not in the pin.
-# The generated Related links on five older guides swapped six old links for links to those pages (related_links.py caps the block).
-RELATED_REPLACED = {
-    "learn/what-is-a-keyframe/index.html": ["https://crispvideo.app/learn/what-is-aspect-ratio/"],
-    "learn/what-is-a-video-codec/index.html": ["https://crispvideo.app/learn/what-is-chroma-subsampling/"],
-    "learn/what-is-aspect-ratio/index.html": ["https://crispvideo.app/learn/what-is-color-space/",
-                                              "https://crispvideo.app/learn/what-is-frame-interpolation/"],
-    "vs/aiarty-video-enhancer-alternative-mac/index.html": ["https://crispvideo.app/vs/davinci-resolve-super-scale-vs-topaz/"],
-    "vs/yadif-vs-bwdif/index.html": ["https://crispvideo.app/vs/avclabs-video-enhancer-alternative-mac/"],
-}
+# Pages added after BASE, in sitemap order: the format-guide waves of 2026-12-21 onward. Append each wave's slugs here;
+# test_astra_1124.py reads this list too. Their hub links and the generated Related links are not in the pin.
 ADDED_SLUGS = (
     "learn/what-is-bit-depth", "learn/what-is-dv-and-minidv-video", "learn/what-is-av1", "learn/what-is-apple-prores",
     "learn/what-is-4k-uhd", "learn/what-is-webp", "vs/30fps-vs-60fps", "vs/av1-vs-h264",
@@ -582,7 +574,24 @@ def original_controls(pages):
                     for k, v in attrs.items()}
         links = [version_free(n.attrs) for n in Document(html).elements("a")]
         # Links to pages added after the pin (the hubs list them) are not part of the original.
-        return [a for a in links if not any(f"/{slug}/" in a.get("href", "") for slug in ADDED_SLUGS)]
+        return [a for a in links if not to_added(a)]
+    def to_added(a):
+        return any(f"/{slug}/" in a.get("href", "") for slug in ADDED_SLUGS)
+    def swapped_out(expected, now, added):
+        # related_links.py caps each Related block, so a link to a new page can push one old guide link out.
+        # Allowed only as that swap: the current links are the original ones minus some first-party /learn/ or /vs/
+        # links, and no more links are gone than links to added pages came in. Anything else fails.
+        gone, j = [], 0
+        for a in expected:
+            if j < len(now) and now[j] == a:
+                j += 1
+            else:
+                gone.append(a)
+        assert j == len(now), "a link was added, moved or changed"
+        assert len(gone) <= added, "more links lost than links to new pages gained"
+        assert all(g.get("href", "").startswith(ORIGIN + "/") and any(k in g["href"] for k in ("/learn/", "/vs/"))
+                   for g in gone), "a link lost that is not a related guide link"
+        return len(gone)
     def without_offer_code(html):
         return re.sub(r'<(script|style) (?:data-kc-sale-space|data-crisp-offer(?:-stale)?)>.*?</\1>',
                       '', html, flags=re.S)
@@ -602,14 +611,18 @@ def original_controls(pages):
             assert proc.stdout.read(1) == b"\n"
             # Four translated bundle anchors carry the full quote on the link.
             # Require exactly the approved substitution, retaining all other bytes.
-            expected = [a for a in anchors(before) if a.get("href") not in RELATED_REPLACED.get(name, ())]
+            expected = anchors(before)
             for a in expected:
                 if "/buy/bundle?" in a.get("href", "") and "data-full-price" in a:
                     old = a["data-full-price"]
                     assert currency(old) == [7900] and old.count("79") == 1, name
                     a["data-full-price"] = old.replace("79", "69")
                     assert currency(a["data-full-price"]) == [6900], name
-            assert anchors(src) == expected, name
+            now = anchors(src)
+            if now != expected:
+                added = sum(1 for n in Document(src).elements("a") if to_added(n.attrs))
+                swapped_out(expected, now, added)
+                expected = now
             if name.startswith("legal/") or name == "de/datenschutz/index.html":
                 after = without_offer_code(src)
                 if name.startswith("de/"):

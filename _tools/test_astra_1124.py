@@ -17,12 +17,8 @@ PRICES = [
     dict(crisp="$19", bundle="$69", docket="$39", outlier="$39"),
 ]
 
-# Routes added after the pinned 93ec779429 sitemap, in sitemap order. Wave 2b (2026-12-21): eight format guides.
-ADDED_ROUTES = [
-    "learn/what-is-bit-depth", "learn/what-is-dv-and-minidv-video", "learn/what-is-av1",
-    "learn/what-is-apple-prores", "learn/what-is-4k-uhd", "learn/what-is-webp",
-    "vs/30fps-vs-60fps", "vs/av1-vs-h264",
-]
+# Routes added after the pinned 93ec779429 sitemap, in sitemap order: the single list lives in the boundary test.
+ADDED_ROUTES = list(boundary.ADDED_SLUGS)
 
 DELAY = r"""
 let crossed=0, escaped=0, accepted=0, native=0;
@@ -63,7 +59,7 @@ for(const [name,page] of Object.entries(pages))for(const attrs of page.links){
   }
 }
 console.log({crossed,escaped,accepted,native,errors});
-assert.equal(crossed,419*3*2);
+assert.equal(crossed,(403+2*ADDED)*3*2);
 for(const [i,at] of edges.entries())for(const first of ["callback","timer"]){
   const a=new Element(fresh.links.find(a=>a["data-track"]==="hero-buy-btn"));
   for(const move of [false,true]){
@@ -125,6 +121,8 @@ class Astra(unittest.TestCase):
                        track=(offer.SITE / "track.js").read_text(),
                        edges=list(map(boundary.ms, boundary.EDGES)),
                        bars={"current": (offer.SITE / "sale-bar.js").read_text()}, currentBar="current")
+        # Each added guide page carries two Buy links, on top of the 403 in the pinned inventory.
+        script = script.replace("ADDED", str(len(ADDED_ROUTES)))
         result = subprocess.run(["node", "-e", boundary.VM + script], text=True,
                                 input=json.dumps(payload))
         self.assertEqual(result.returncode, 0)
@@ -171,15 +169,15 @@ class Astra(unittest.TestCase):
             self.assertEqual(counts, dict(en=2, de=1, es=1, ja=1, **{"pt-br": 1}, sister=2))
 
     def test_page_inventory(self):
-        self.assertEqual(len(self.pages), 246)
+        self.assertEqual(len(self.pages), 238 + len(ADDED_ROUTES))
         sitemap = (offer.SITE / "sitemap.xml").read_text()
         def urls(xml):
             return [node.text for node in ET.fromstring(xml).iterfind(".//{*}loc")]
         pinned_urls = urls(boundary.git("show", "93ec779429:sitemap.xml"))
         self.assertEqual(urls(sitemap)[:len(pinned_urls)], pinned_urls)
         self.assertEqual(urls(sitemap)[len(pinned_urls):], ["https://crispvideo.app/" + slug + "/" for slug in ADDED_ROUTES])
-        self.assertEqual(len(set(urls(sitemap))), 195)
-        self.assertEqual(len(urls(sitemap)), 195)
+        self.assertEqual(len(set(urls(sitemap))), 187 + len(ADDED_ROUTES))
+        self.assertEqual(len(urls(sitemap)), 187 + len(ADDED_ROUTES))
         pinned = boundary.git("grep", "-h", 'name="robots"', "93ec779429", "--", "*.html")
         prior = sorted(re.findall(r'<meta name="robots"[^>]+>', pinned.decode()))
         current = sorted(tag for src in self.pages.values()
