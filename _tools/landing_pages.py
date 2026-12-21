@@ -342,7 +342,7 @@ WIN_STEP = re.compile(r"<!-- windows-step:begin -->.*?<!-- windows-step:end -->"
 FREE_DOWNLOADS = re.compile(r"(?m)^( *)<!-- free-downloads:begin -->.*?^\1<!-- free-downloads:end -->", re.S)
 HOME_TIER_LISTS = {"Free": "free-list", "Pro adds": "pro-list"}
 # Not "and no time limit": enhanced videos stop at 15 seconds on Free (CEO order 2026-12-18 removed that phrase everywhere).
-HOME_FREE_LEDE = "Free on Mac and Windows, offline, with no account."
+HOME_FREE_LEDE = "Free forever on your computer: edit, preview and export, offline on Mac and Windows, with no account."
 
 
 def home_bundle_sale(source: str) -> str:

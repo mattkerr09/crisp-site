@@ -99,7 +99,7 @@ def check_card(source, base, cap):
         assert name.text() == title, f"expected column named {title}"
         buttons = [node for node in column.walk() if node.tag == "a" and has_class(node, "btn")]
         if title == "Free":
-            items = ("Free on Mac and Windows, offline, with no account.", *items[1:])
+            items = ("Free forever on your computer: edit, preview and export, offline on Mac and Windows, with no account.", *items[1:])
             assert [node.text() for node in buttons] == ["Download free for Mac", "Download free for Windows"], \
                 "expected the Free card to offer one labeled button for each system"
             button = buttons[0]
