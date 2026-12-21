@@ -57,7 +57,7 @@ REREAD_20261201 = {
 FREE_LINE_20261218 = {
     'best/free-video-upscaler-mac/index.html': (
         ("Crisp's free version works offline, with no account or time limit, and includes the full editor and preview.",
-         "Free forever on your computer: edit, preview and export. Enhanced videos stop at 15 seconds and carry a small mark. "
+         "Crisp restores and upscales old video offline on Mac and Windows, free and with no account. Enhanced videos stop at 15 seconds and carry a small mark. "
          "Pro, paid once, removes both. No upload, no subscription. "
          "Crisp's free version works offline, with no account, and includes the full editor and preview."),
     ),

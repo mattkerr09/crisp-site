@@ -275,9 +275,9 @@ def pages() -> dict[Path, str]:
     result = {
         SITE / "pricing" / "index.html": page(
             "pricing", "Crisp pricing: free to use, Pro with one payment",
-            f"Free forever on your computer: edit, preview and export. Enhanced videos stop at {f['cap']} seconds and carry a small mark. Pro, paid once, removes both. No subscription.",
+            f"Crisp restores and upscales video offline on Mac and Windows. Free, enhanced videos stop at {f['cap']} seconds and carry a small mark. Pro, paid once, removes both.",
             "Crisp pricing",
-            f"Free forever on your computer: edit, preview and export, offline on Mac and Windows, with no account. "
+            f"Crisp restores and upscales old video offline on Mac and Windows, free and with no account. "
             f"Enhanced videos stop at {f['cap']} seconds and carry a small mark. To spend the free "
             f"{f['cap']} seconds on the part you care about, trim the clip to it, then run Enhance on it or export with Upscale on "
             f"export. Pro is one payment. "
