@@ -29,6 +29,7 @@ import re
 import sys
 from pathlib import Path
 
+from gate_price_words import Document
 from llms_txt import MOUNT_OPEN, founding_mount_from_facts
 
 SITE = Path(__file__).resolve().parents[1]
@@ -148,8 +149,6 @@ def is_founding_script(src: str | None, text: str) -> bool:
 def has_founding_markup(s: str) -> bool:
     if has_bar(s):
         return True
-    from gate_price_words import Document
-
     return any(n.tag == "div" and "data-founding" in n.attrs
                or n.tag == "script" and is_founding_script(n.attrs.get("src"), n.text())
                for n in Document(s).root.walk())

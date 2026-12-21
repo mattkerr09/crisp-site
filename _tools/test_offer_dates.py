@@ -54,6 +54,21 @@ def main():
             assert git.stdout.read(1) == b'\n'
             for old, (tail, new) in MAX_COPY.items():
                 original = original.replace(old + tail, new).replace(old, new)
+            # 1284, 21 Dec: the CEO's exact pricing note and the missing
+            # article metadata for the byline already visible on the rules.
+            # Keep the original page list and compare all other content.
+            if rel == 'pricing/index.html':
+                anchor = 'On Mac, Pro includes Photo Max and Video Max.</li>\n</ul></div>'
+                assert original.count(anchor) == 1
+                original = original.replace(anchor, anchor +
+                    "\n  <p>“Sorry — we switched Video Max off by mistake on 9 December. "
+                    "It's back on now. Thanks for sticking with Crisp.”</p>")
+            if rel == 'refund-for-views/index.html':
+                original = original.replace('</title>', '</title>\n<script type="application/ld+json">'
+                    '{"@context":"https://schema.org","@type":"Article",'
+                    '"headline":"Get your Crisp Pro money back with one post",'
+                    '"author":{"@type":"Person","name":"Matthew Kerr","url":"https://crispvideo.app/about/"}}'
+                    '</script>', 1)
             raw = path.read_text()
             hashes = {content_hash.hash_of(offer.render_html(raw, t)) for t in (I2,I4,I5)}
             assert len(hashes) == 1, rel

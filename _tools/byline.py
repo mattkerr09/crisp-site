@@ -18,6 +18,7 @@ author's "url".
 """
 from __future__ import annotations
 
+import html
 import json
 import re
 import sys
@@ -33,7 +34,7 @@ OLD_MONTH = '<div class="updated">Updated '
 NEW_MONTH = NEW + 'Updated '
 AUTHOR = {"@type": "Person", "name": NAME, "url": "https://crispvideo.app/about/"}
 AUTHOR_JSON = json.dumps(AUTHOR, ensure_ascii=False, separators=(",", ":"))
-TYPES = {"Article", "HowTo", "CollectionPage", "TechArticle", "BlogPosting"}
+TYPES = {"Article", "HowTo", "CollectionPage", "TechArticle", "BlogPosting", "WebApplication"}
 LD = re.compile(r'(<script[^>]+type=["\']application/ld\+json["\'][^>]*>)(.*?)(</script>)', re.S | re.I)
 AUTHOR_FIELD = re.compile(r'"author"\s*:\s*\{[^{}]*\}')
 CONTEXT_FIELD = re.compile(r'("@context"\s*:\s*"https://schema\.org"\s*,)')
@@ -67,6 +68,16 @@ def convert(page: Path) -> bool:
         print(f"  SKIP {page.parent.relative_to(SITE)}: no standard byline under the H1")
         return False
     out = text.replace(OLD, NEW, 1) if OLD in text else text.replace(OLD_MONTH, NEW_MONTH, 1)
+    # The refund rules are a signed article without any structured data.
+    # Use its own headline. The date on the rules is not a publication date.
+    if not LD.search(out) and "<article>" in out:
+        headline = re.search(r"<h1>([^<]+)</h1>", out)
+        if not headline or "</title>" not in out:
+            raise SystemExit(f"byline.py: missing headline or title in {page}")
+        article = {"@context": "https://schema.org", "@type": "Article",
+                   "headline": html.unescape(headline[1]), "author": AUTHOR}
+        data = json.dumps(article, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
+        out = out.replace("</title>", f'</title>\n<script type="application/ld+json">{data}</script>', 1)
     out = LD.sub(lambda m: m.group(1) + _fix_block(m.group(2)) + m.group(3), out)
     if out != text:
         page.write_text(out, encoding="utf-8")
@@ -89,7 +100,7 @@ def problems(text: str) -> list[str]:
                 out.append(f"the byline says {NAME} but the {'/'.join(sorted(_types(data) & TYPES))} JSON-LD author is "
                            f"{data.get('author')!r}")
     if not named:
-        out.append(f"the byline says {NAME} but no Article/HowTo/CollectionPage JSON-LD names an author")
+        out.append(f"the byline says {NAME} but no page or application JSON-LD names an author")
     return out
 
 
