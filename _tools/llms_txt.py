@@ -203,7 +203,7 @@ def free_pro_lists(cap: int) -> tuple[tuple[str, tuple[str, ...]], ...]:
     """The same terms on the home, pricing and Free vs Pro pages, and in llms.txt."""
     return (
         ("Free", (
-            "Free on Mac and Windows, offline, with no account.",
+            "Free forever on your computer: edit, preview and export, offline on Mac and Windows, with no account.",
             "The full editor and preview.",
             f"Every export at full length, except enhanced videos (upscaled, restored or coloured), which stop at {cap} seconds.",
             'Free video exports carry a small "crispvideo.app" mark.',
