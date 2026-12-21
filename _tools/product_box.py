@@ -75,8 +75,7 @@ LEAD = "Crisp Video is an offline AI video enhancer for Mac and Windows: free to
 LEADS = {
     "best/free-video-upscaler-mac": "Crisp is a free AI video upscaler for Mac: it runs offline, free exports stop at 15 seconds, no subscription.",
     "how-to/upscale-video-on-mac": "Crisp is a free, offline way to upscale video on a Mac, up to 4K: your videos never leave your computer.",
-    "for/family-archivists": "Crisp is for old family videos: it enhances VHS and camcorder footage on your own Mac or PC, "
-                             "and your videos never leave your computer.",
+    "for/family-archivists": "Crisp restores old family videos, from VHS or camcorder, offline on Mac and Windows;",
 }
 TOPAZ_READS = {
     "vs/topaz-alternative-mac": r"Topaz Video is \$(\d+) a year, read (\d{1,2} \w+ \d{4})",
@@ -90,7 +89,7 @@ def lead_for(page: str, html: str) -> str:
     if page in TOPAZ_READS:
         found = re.search(TOPAZ_READS[page], STRIP.sub("", html))
         assert found, f"{page}: the page no longer states Topaz's yearly price and read date; the strip cannot quote it"
-        return f"Topaz Video is ${found[1]} a year, read {found[2]}; Crisp is paid once and runs offline, with no subscription."
+        return f"Topaz Video is ${found[1]} a year, read {found[2]}; Crisp runs offline on Mac and Windows and is paid once, with no subscription."
     return LEADS.get(page, LEAD)
 
 

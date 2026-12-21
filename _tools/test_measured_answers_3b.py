@@ -87,7 +87,25 @@ REREAD_20261201 = {
          '(<a href="https://www.topazlabs.com/pricing" rel="nofollow">topazlabs.com/pricing</a>,\n'
          '  read 17 December 2026). If you want to own the app, keep every frame on your machine and edit as well as upscale, '
          'Crisp is built for that, and Topaz still has the deeper model catalog and a control for every artifact. On my M1 Ultra,'),
-        round_two.TOPAZ_PERSONAL_RECEIPT_EDIT],
+        round_two.TOPAZ_PERSONAL_RECEIPT_EDIT,
+        # 21 December 2026 (ai-pages): assistants told a buyer Crisp was Mac-only, so the Quick answer and first paragraph
+        # name Mac, Windows, offline and one payment, and a dated Crisp and Topaz price table sits near the top.
+        ('<div class="quick"><strong>Quick answer</strong>',
+         '<div class="quick"><strong>Quick answer</strong><p class="lede">Crisp Video upscales old video offline on Mac and '
+         'Windows, and Crisp Pro is one payment with no subscription: <span data-launch-price data-full-price="$19 once.">'
+         '$19 once.</span></p>'),
+        ('<strong>Crisp is the cheaper Topaz alternative on a Mac.</strong>',
+         '<strong>Crisp is the cheaper Topaz alternative: it works offline on Mac and Windows, and Pro is one payment.</strong>'),
+        ('      <p>Topaz stopped selling perpetual licences on',
+         '  <div class="cmp-wrap"><table class="cmp" aria-label="Crisp and Topaz prices">\n'
+         '    <thead><tr><th scope="col">Tool</th><th scope="col">How you pay</th><th scope="col">Price</th></tr></thead>\n'
+         '    <tbody>\n'
+         '      <tr><th scope="row">Crisp Pro</th><td>One payment</td><td><span data-launch-price data-full-price="$19 once.">'
+         '$19 once.</span></td></tr>\n'
+         '      <tr><th scope="row">Topaz Video</th><td>Every year</td><td>$299 a year, read 17 Dec 2026</td></tr>\n'
+         '    </tbody>\n'
+         '  </table></div>\n'
+         '      <p>Topaz stopped selling perpetual licences on')],
 }
 
 
