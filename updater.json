@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2386",
-  "notes": "The unlock window, and the Buy button on the sheet that appears when a free export reaches its 15-second limit, now show the same holiday offer as checkout and crispvideo.app, so the amount you see in the app is the amount you pay.",
-  "pub_date": "2026-12-18T23:15:52Z",
+  "version": "1.0.2396",
+  "notes": "Sorry \u2014 we switched Video Max off by mistake on 9 December. It's back on now for Crisp Pro, at full Max quality. Thanks for sticking with Crisp.",
+  "pub_date": "2026-12-21T10:28:33Z",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUxYU2x3VGNvNnlWUXVBRThIbDA4U0pwQWJURDJtMmZRL2diZHdFd2FseFF1cVVDVmhJS1pjS3NWYUh2UHFGNWxnREFwOGZEb0c1aVhlSjNlR0ozS3dvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NjM1NjcwCWZpbGU6Q3Jpc3AuYXBwLnRhci5negpJbEVWSzUvdXhKMkhQWUk0cE9nWWRiSTdBRzhwdWN1Y0taYXM1NGZ6Nkk1V2J5Q0lCYlpjc1FCaTlOZjhCL2txb1YyOVBCeVE1OG9oU2RzNHQ3MHdDdz09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2386.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUJKZDA4RitxTXVTQ29DcXR4VytGb2tuRjVNM3NwSm5tbHVyY2ZSbVNTSENYekQ3UEtEQkhwdjF6cU5BUTR5dVhzVW0yL1ErV2J1TVFQK0FLU0ZTckFnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODQ4ODI2CWZpbGU6Q3Jpc3AuYXBwLnRhci5nego4dlhLT1cvNUhvSFFQVUNneUFHSVZpMVJUanZxM2g0VEFtSUo0UFE4cExzOGtnYmNMbHMvcWY5Y01EOWw1Tlk4UkU1Q0tMRzFQaWJiUHhuUGZ3eEJBdz09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2396.app.tar.gz"
     }
   }
 }
