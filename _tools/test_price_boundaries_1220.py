@@ -717,7 +717,18 @@ def snapshots(pages, reader, book, now):
     assert shared.count(old_start) == 1
     shared = shared.replace(old_start, b"starts: Date.UTC(2026, 11, 25, 5, 0, 0),")
     assert shared == subprocess.check_output(["git", "-C", str(OPS), "show", "2d50ac92ff:kit/sale-bar/sale-bar.js"])
-    assert shared == (OPS / "kit/sale-bar/sale-bar.js").read_bytes()
+    # The working copy may be mid-edit for another app: other apps' name-and-price rows and the not-on-sale list may differ.
+    # Every other byte, and the rows of the three apps this site sells, must match.
+    def ours(js):
+        off, = re.findall(rb"var NOT_ON_SALE = \{[^}]*\};", js)
+        assert not re.search(rb"\b(crisp|outlier|checkengine)\b", off), "an app this site sells is off sale in the kit"
+        js = re.sub(rb'^    (?!(?:crisp|outlier|checkengine):)\w+: *\["[^"]+", \d+\],?\n', b"", js.replace(off, b""), flags=re.M)
+        assert all(js.count(b"    " + a + b":") == 1 for a in (b"crisp", b"outlier", b"checkengine"))
+        return js
+    live = (OPS / "kit/sale-bar/sale-bar.js").read_bytes()
+    assert ours(shared) == ours(live)
+    for old, new in ((b'["Crisp Pro", 1900]', b'["Crisp Pro", 1800]'), (b"s.ends;", b"s.ends + 1;"), (b"bp: 3300", b"bp: 3000")):
+        assert live.count(old) == 1 and ours(live.replace(old, new)) != ours(shared), "the kit comparison lost its teeth"
     # Astra 5f1d86a9 sections 1 and 5. Only wording and wake-up may differ.
     expected = shared.replace(b's.name + ": " + pct + " off " + a[0] + ", "', b'pct + " off, "')
     expected = expected.replace(b'st.pct + " off " + st.app + ", " + st.price + " until " + (st.endsShort || st.endsText)', b'offerText(st)')
