@@ -319,11 +319,11 @@ def article(data):
     links = [f'<a href="/vs/{RIVALS[r][0]}/">{RIVALS[r][1]}</a>' for r in rivals]
     return f"""  <p class="run">Tested {date} on {machine['hw_model']}, {chip}, {ram} RAM, macOS {machine['macos']}, Crisp build {version}, {tier} tier, {preset} preset at {scale}. Crisp is updated often, so this page describes the build named above.</p>
   <div class="quick"><strong>The short version</strong><p class="lede">I make Crisp, and I ran this test. {' '.join(summaries)} The full scores are below, and there is a before and after below to judge for yourself.</p></div>
+  {product_box.box('top', '/review/')}
 
   <h2>What I tested</h2>
   <p>Both tools received identical video-only streams. I warmed the cache first and discarded that export. The scores come from the second export of each clip.</p>
 {setup}
-  {product_box.box('top', '/review/')}
   <h2>The two clips</h2>
   <p>Compare the first {number(STRUCTURAL['hash_prefix'])} characters of each file’s SHA-{number(STRUCTURAL['algorithm'])} hash. Durations refer to the tested sections. Other pages on this site quote figures from other clips, settings and runs. This page uses only the run above, so its numbers can differ from those.</p>
 {chr(10).join(clip_notes(c, home) for c in clips.values())}
