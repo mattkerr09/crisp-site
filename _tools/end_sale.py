@@ -58,6 +58,8 @@ NOT_OUR_SALE = {
         "InShot Pro is $4.99 a month, $19.99 a year or $49.99 lifetime",
     ),
 }
+# Capture's and iMemories' per-tape prices on the tape shop page, read 22 December 2026.
+NOT_OUR_SALE["for/tape-digitizing-shops/index.html"] = ("$19.99 (SD)", "Add $9.99, or $4.99 with code SAVE50")
 # These rival sale sentences left the live site on 2026-12-03 in job 0931.
 # Mask them for test_reviewed_pages_survive_sale_end.py, which replays commit 97340d61.
 # Skip stale checks for this list. Add live copy to NOT_OUR_SALE.
@@ -498,7 +500,9 @@ def expired_bar(site, when, *, applying=False):
 def plan(site, sale, bar=None):
     changes, counts, files, unknown = {}, Counter(), defaultdict(set), []
     dated = set()
-    unseen = {(file, phrase) for file, phrases in NOT_OUR_SALE.items() for phrase in phrases}
+    # The replay of commit 97340d61 predates the tape shop page, so its entries cannot be seen there.
+    unseen = {(file, phrase) for file, phrases in NOT_OUR_SALE.items() for phrase in phrases
+              if file != "for/tape-digitizing-shops/index.html" or (site / file).exists()}
     for path in public_paths(site):
         relative = path.relative_to(site)
         with path.open(encoding="utf-8", newline="") as stream:

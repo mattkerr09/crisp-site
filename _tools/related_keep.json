@@ -82,6 +82,7 @@
     ]
   },
   "keep_pages": {
+    "for/musicians/index.html": "Creator neighbors. The tape shop page is for businesses.",
     "how-to/check-hdr10-mastering-tags-on-mac/index.html": "Measured article with topic-specific related links.",
     "how-to/check-small-text-after-ai-upscaling/index.html": "Measured article with topic-specific related links.",
     "how-to/inspect-film-frame-rate-after-smoothing/index.html": "Measured article with topic-specific related links.",
@@ -106,6 +107,7 @@
     "best/video-compressor-for-mac/index.html": "no safe place",
     "best/video-converter-for-mac/index.html": "no safe place",
     "for/family-archivists/index.html": "hand-written related section",
+    "for/tape-digitizing-shops/index.html": "hand-written related section",
     "for/genealogists/index.html": "hand-written related section",
     "for/youtubers/index.html": "hand-written related section",
     "how-to/add-a-border-to-video-mac/index.html": "hand-written related section",
