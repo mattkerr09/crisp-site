@@ -263,8 +263,8 @@ def targets() -> list[Path]:
             continue
         # a noindex page is a door, not an article: /pricing/ and /download/ carry their own box
         # (_tools/landing_pages.py) and must not get two more (2026-10-01)
-        # /pricing/ and /download/ are indexable since 2026-12-21 and still carry their own box, so they are named here
-        if rel in ("/pricing/", "/download/") or re.search(r'<meta name="robots" content="noindex', s):
+        # /pricing/, /download/ and /facts/ are indexable and carry their own box, so they are named here
+        if rel in ("/pricing/", "/download/", "/facts/") or re.search(r'<meta name="robots" content="noindex', s):
             continue
         out.append(p)
     return out

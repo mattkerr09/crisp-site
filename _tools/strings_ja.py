@@ -82,6 +82,7 @@ FOOTER = {
     "made_by": "Kerr &amp; Companyが制作",
     "pricing": "価格",
     "download": "ダウンロード",
+    "facts": "製品情報",
     "support": "サポート",
 }
 CONTACT_CLASS = "kontakt"

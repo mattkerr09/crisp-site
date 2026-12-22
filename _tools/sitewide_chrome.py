@@ -47,10 +47,11 @@ SIBLINGS = [("Made by Kerr &amp; Company", "https://kerrandcompanyholdings.com/"
 KCO = ('<div class="kco" data-kco><ul class="kco-list">'
        + "".join(f'<li><a href="{u}">{n}</a></li>' for n, u in SIBLINGS)
        # our own pages, not sister sites, so the one-off-site-link rule above still holds: support (2026-12-21), and pricing and
-       # download (CEO, 2026-12-22: Google did not know /pricing/, which 2 of 199 pages linked to). Plain links with no data-track,
+       # download (CEO, 2026-12-22: Google did not know /pricing/, which 2 of 199 pages linked to), and the facts page. Plain links with no data-track,
        # so track.js counts them as nothing and the Buy and Download numbers stay comparable.
        + (OWN_LINKS := '<li><a href="https://crispvideo.app/pricing/">Pricing</a></li>'
                        '<li><a href="https://crispvideo.app/download/">Download</a></li>'
+                       '<li><a href="https://crispvideo.app/facts/">Facts</a></li>'
                        '<li><a href="https://crispvideo.app/support/">Support</a></li>')
        + "</ul></div>")
 
@@ -244,10 +245,12 @@ def language(p: Path) -> str | None:
 
 
 def kco_words(words) -> str:
-    """The footer block in a translation's own words. Pricing and Download open that language's own pages; support is English."""
+    """The footer block in a translation's own words. Pricing and Download open that language's own pages; Facts and Support are
+    English."""
     out = (KCO.replace("Made by Kerr &amp; Company", words.FOOTER["made_by"])
            .replace(">Pricing</a>", f'>{words.FOOTER["pricing"]}</a>').replace(">Download</a>", f'>{words.FOOTER["download"]}</a>')
-           .replace(">Support</a>", f'>{words.FOOTER["support"]}</a>'))
+           .replace(">Support</a>", f'>{words.FOOTER["support"]}</a>')
+           .replace(">Facts</a>", f'>{words.FOOTER["facts"]}</a>'))
     routes = dict(words.ROUTES)
     for path in ("/pricing/", "/download/"):
         out = out.replace(f'href="https://crispvideo.app{path}"', f'href="https://crispvideo.app{routes.get(path, path)}"')

@@ -25,6 +25,7 @@ Pro adds
 - [Pricing](https://crispvideo.app/#pricing): Free: the full editor, the full preview and the standard enhancement lanes; upscaling, restoring and colour exports stop at 15 seconds, everything else runs at full length, and every video export carries a small “crispvideo.app” mark. Pro: 50% off, only $9.50 until December 24, paid once. Every 1.x update included; removes the mark and the limit and adds batch processing. On Mac, Pro includes Photo Max and Video Max.
 Crisp Pro sale: 50% off, only $9.50 until December 24, 2026. Then 33% off, only $12.73 until January 31, 2027. Code HOLIDAY is applied when you press Buy.
 - [System requirements](https://crispvideo.app/#download): Mac: macOS 14.0 or later, Apple Silicon (M1 or later); Windows: Windows 10 or 11, 64-bit; AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI
+- [Crisp Video facts: price, requirements and formats](https://crispvideo.app/facts/): price, Mac and Windows requirements, file types, free version, licence, refunds and what goes online
 - [Licence terms](https://crispvideo.app/legal/terms/): one Pro licence runs on up to 3 computers at a time, Mac or Windows
 - [Refunds](https://crispvideo.app/legal/refunds/): email within 30 days of purchase for a refund, no reason needed
 - [Download for Mac](https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg): the current release, 1.0.2458

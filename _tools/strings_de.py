@@ -95,6 +95,7 @@ FOOTER = {
     "made_by": "Von Kerr &amp; Company",
     "pricing": "Preise",
     "download": "Download",
+    "facts": "Fakten",
     "support": "Support",
 }
 
