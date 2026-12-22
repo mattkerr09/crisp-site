@@ -11,6 +11,7 @@ from gate_price_words import Document, without_code_discounts
 import llms_txt
 import offer
 import sitewide_chrome
+from test_price_boundaries_1220 import with_support_link
 from test_bundle_sale_line import run_script
 
 # RULES 101 and Astra 5f1d86a9 section 1, Dodo 20 Dec 04:36Z.
@@ -75,13 +76,13 @@ def main():
     source = (SITE / PAGE).read_bytes()
     base = subprocess.check_output(["git", "show", f"{BASE}:{PAGE}"], cwd=SITE)
     # The nav Download link goes to the clean download page since 2026-12-21; the pinned copy loses only that query.
-    base = sitewide_chrome.NAV_QUERY.sub(r"\1\2", base.decode()).encode()
+    base = with_support_link(sitewide_chrome.NAV_QUERY.sub(r"\1\2", base.decode())).encode()
     assert LINK.findall(source) == LINK.findall(base), "thank-you links changed"
     before, block, after = BLOCK.split(source)
     before, after = (TRACK.sub(b'src="/track.js"', part) for part in (before, after))
     base_before, base_block, _ = BLOCK.split(base)
     shipped = subprocess.check_output(["git", "show", f"{PAGE_BASE}:{PAGE}"], cwd=SITE)
-    shipped = sitewide_chrome.NAV_QUERY.sub(r"\1\2", shipped.decode()).encode()
+    shipped = with_support_link(sitewide_chrome.NAV_QUERY.sub(r"\1\2", shipped.decode())).encode()
     base_before, _, base_after = (TRACK.sub(b'src="/track.js"', part) if i != 1 else part
                                   for i, part in enumerate(BLOCK.split(shipped)))
     base_before = re.sub(rb"og\.png\?v=\d{8}(?!\d)", b"og.png?v=20261222", base_before)

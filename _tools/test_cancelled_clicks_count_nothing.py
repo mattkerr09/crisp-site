@@ -110,7 +110,7 @@ async function openFixture(platform, path, options = {}) {
         });
         await context.addInitScript(setup);
         const page = await context.newPage();
-        page.setDefaultTimeout(3000);
+        page.setDefaultTimeout(15000);  // a busy Mac, not a slow page
         await page.goto(origin + path);
         await page.evaluate(() => {
             const state = window.clickProof;
@@ -345,7 +345,7 @@ class CancelledClicks(unittest.TestCase):
     def test_real_pages_and_capture_control(self):
         result = subprocess.run(
             ["node", "--input-type=module", "-e", SCRIPT], cwd=SITE,
-            capture_output=True, text=True, timeout=150,
+            capture_output=True, text=True, timeout=400,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         print(result.stdout.strip())

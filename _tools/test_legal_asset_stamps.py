@@ -22,7 +22,7 @@ def reviewed_page(name):
     the share picture's version (22 December). Nothing else may differ."""
     reviewed = boundary.git("show", boundary.TERMS_REVIEWED + ":" + name).decode()
     reviewed = chrome.NAV_QUERY.sub(r"\1\2", reviewed)
-    return re.sub(r"og\.png\?v=\d{8}(?!\d)", boundary.OG_PICTURE, reviewed)
+    return boundary.with_support_link(re.sub(r"og\.png\?v=\d{8}(?!\d)", boundary.OG_PICTURE, reviewed))
 
 
 class LegalAssetStamps(unittest.TestCase):
@@ -54,7 +54,7 @@ class LegalAssetStamps(unittest.TestCase):
                         reviewed = boundary.git("show", boundary.TERMS_REVIEWED + ":" + name)
                         path.write_bytes(reviewed)
                         self.assertTrue(chrome.apply(path))
-                        expected = chrome.add_sale_bar(chrome.TRACK_RE.sub(chrome.TRACK, chrome.NAV_QUERY.sub(r"\1\2", reviewed.decode())))
+                        expected = chrome.add_sale_bar(chrome.TRACK_RE.sub(chrome.TRACK, boundary.with_support_link(chrome.NAV_QUERY.sub(r"\1\2", reviewed.decode()))))
                         self.assertEqual(path.read_bytes(), expected.encode())
                         self.assertFalse(chrome.apply(path))
 
