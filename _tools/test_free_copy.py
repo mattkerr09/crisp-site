@@ -14,6 +14,11 @@ import sale_clock
 from test_end_sale import site_at
 
 
+# CEO, 2026-12-21: the home description opens with what Crisp does and where it runs, then names the free limit.
+HOME_DESCRIPTION = ("Crisp restores and upscales old video offline on Mac and Windows. Free, no account; "
+                    "enhanced clips stop at {cap} seconds. Pro is one payment, no subscription.")
+
+
 def main() -> None:
     args = parse_args(__doc__).parse_args()
     with site_at(args.site.resolve(), args.today):
@@ -30,7 +35,10 @@ def main() -> None:
                 r'<meta (?:name="description"|property="og:description"|name="twitter:description") content="([^"]*)">',
                 source)
             assert descriptions and all(len(html.unescape(value)) <= 165 for value in descriptions)
-            assert all(f"stop at {cap} seconds and carry a small mark" in html.unescape(value) for value in descriptions)
+            if source is home:
+                assert set(descriptions) == {HOME_DESCRIPTION.format(cap=cap)}, "the home description is not the agreed line"
+            else:
+                assert all(f"stop at {cap} seconds and carry a small mark" in html.unescape(value) for value in descriptions)
         assert landing_pages.home(home) == home, "home block differs from its generator"
         assert landing_pages.pages()[llms_txt.SITE / "pricing/index.html"] == pricing
         card = re.search(r'<section id="pricing"[^>]*>.*?</section>', home, re.S)
@@ -39,6 +47,8 @@ def main() -> None:
         assert len(columns) == 2, "home pricing needs two columns"
         for column, (title, items) in zip(columns, llms_txt.free_pro_lists(cap)):
             name = landing_pages.HOME_TIER_LISTS[title]
+            if name == "free-list":
+                items = (landing_pages.HOME_FREE_LEDE, *items[1:])
             block = re.search(rf'<!-- {name}:begin -->\n(.*?)<!-- {name}:end -->', column, re.S)
             expected = llms_txt.free_pro_items_html(items)
             assert block and dedent(block[1]).strip() == expected, f"home {title} list is missing or stale"
@@ -93,7 +103,7 @@ def main() -> None:
         _, note = llms_txt.page_meta("/vs/aiarty-video-enhancer-alternative-mac/")
         assert note.endswith(llms_txt.price_short(facts))
 
-    print("free copy: three pages and llms.txt share the lists, FAQ matches JSON-LD, descriptions fit, price expiry passes")
+    print("free copy: home has its November lede, shared lists and FAQ match, descriptions fit, price expiry passes")
 
 
 if __name__ == "__main__":

@@ -48,7 +48,7 @@
     '  <div class="kcw-log"></div>',
     '  <form class="kcw-form"><input type="text" placeholder="Type your question" aria-label="Your question" maxlength="1500" required>',
     '  <button type="submit">Send</button></form>',
-    '  <p class="kcw-note">Answers come from this page’s published prices and terms. It is an assistant, not a person.</p>',
+    '  <p class="kcw-note">A cloud AI model answers this box (Llama 3.3 70B, run on Cloudflare), from this page’s published prices and terms. Your question goes to Cloudflare to be answered; this site does not keep it. It is an assistant, not a person.</p>',
     '</div>'
   ].join("");
 
@@ -64,10 +64,56 @@
     d.textContent = text;
     log.appendChild(d);
     log.scrollTop = log.scrollHeight;
+    return d;
+  }
+
+  var refreshing;
+  function watchQuote(bubble, turn, data, detail) {
+    if (!data.quote || !data.validUntil) return;
+    var remaining = data.validUntil - Date.now();
+    if (remaining > 0) {
+      setTimeout(function () { watchQuote(bubble, turn, data, detail); }, Math.min(remaining, 2147483647));
+      return;
+    }
+    function show(text) { bubble.textContent = turn.content = text + detail; }
+    show("Checking the current price.");
+    if (!refreshing) {
+      refreshing = fetch(API + "/facts", { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .finally(function () { refreshing = null; });
+    }
+    refreshing.then(function (facts) {
+      if (!facts.quote || (facts.validUntil && facts.validUntil <= Date.now())) {
+        throw new Error("No current offer");
+      }
+      show(facts.quote);
+      watchQuote(bubble, turn, facts, detail);
+    }).catch(function () {
+      show("The price has changed. Check the current total before buying.");
+    });
+  }
+
+  var CTA = 'a[href*="/buy/"],a[href*="/dl/"],a[href*="checkout.dodopayments"],a[href$=".dmg"],a[href*="#download"],' +
+            'a[href*="#pricing"],a[href$="/download/"],[data-kc-cta]';
+  function coversCta() {
+    var b = btn.getBoundingClientRect();
+    if (!b.width) return false;
+    var links = document.querySelectorAll(CTA);
+    for (var i = 0; i < links.length; i++) {
+      var r = links[i].getBoundingClientRect();
+      if (r.width > 0 && r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top) return true;
+    }
+    return false;
   }
   function updateLauncher() {
-    var hide = narrow && narrow.matches && heroInView && panel.hidden;
+    var hide = panel.hidden && ((narrow && narrow.matches && heroInView) || coversCta());
     host.style.visibility = hide ? "hidden" : "";
+  }
+  var queued = false;
+  function queueLauncher() {
+    if (queued) return;
+    queued = true;
+    setTimeout(function () { queued = false; updateLauncher(); }, 60);
   }
   function open(v) {
     panel.hidden = !v; btn.hidden = v;
@@ -108,14 +154,20 @@
       body: JSON.stringify({ messages: turns.slice(-24) })
     }).then(function (r) { return r.json(); }).then(function (d) {
       thinking.remove();
-      var a = d.reply || d.error || "I could not answer that just now.";
-      say("assistant", a);
-      turns.push({ role: "assistant", content: a });
+      var detail = d.checkedDetail ? "\n" + d.checkedDetail : "";
+      var a = d.quote ? d.quote + detail : d.reply || d.error || "I could not answer that just now.";
+      var turn = { role: "assistant", content: a };
+      turns.push(turn);
+      watchQuote(say("assistant", a), turn, d, detail);
     }).catch(function () {
       thinking.remove();
       say("assistant", "I could not reach the server. The contact details on this page still work.");
     });
   });
 
+  window.addEventListener("scroll", queueLauncher, { passive: true });
+  window.addEventListener("resize", queueLauncher);
   (document.body || document.documentElement).appendChild(host);
+  queueLauncher();
+  setTimeout(queueLauncher, 1200);
 })();

@@ -231,9 +231,9 @@ def free_pro_html(cap: int) -> str:
 
 
 def free_faq(cap: int) -> str:
-    return ("Free forever on your computer: edit, preview and export. "
+    return ("Crisp restores and upscales old video offline on Mac and Windows, free and with no account. "
             f"Enhanced videos stop at {cap} seconds and carry a small mark. Pro, paid once, removes both. No upload, no subscription. "
-            "The free version runs on Mac and Windows, offline, with no account, and includes the full editor and preview. "
+            "The free version includes the full editor and preview. "
             "Enhanced videos are upscale, restore and colour exports. Every other video and GIF export runs at full length, still with the small "
             '"crispvideo.app" mark, and photo upscales on a Mac are unmarked, one photo at a time. '
             "Pro adds full-length enhanced exports, no mark and batch processing for one payment. "

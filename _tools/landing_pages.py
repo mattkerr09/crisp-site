@@ -275,9 +275,9 @@ def pages() -> dict[Path, str]:
     result = {
         SITE / "pricing" / "index.html": page(
             "pricing", "Crisp pricing: free to use, Pro with one payment",
-            f"Free forever on your computer: edit, preview and export. Enhanced videos stop at {f['cap']} seconds and carry a small mark. Pro, paid once, removes both. No subscription.",
+            f"Crisp restores and upscales video offline on Mac and Windows. Free, no account; enhanced videos stop at {f['cap']} seconds and carry a small mark. Pro removes both.",
             "Crisp pricing",
-            f"Free forever on your computer: edit, preview and export, offline on Mac and Windows, with no account. "
+            f"Crisp restores and upscales old video offline on Mac and Windows, free and with no account. "
             f"Enhanced videos stop at {f['cap']} seconds and carry a small mark. To spend the free "
             f"{f['cap']} seconds on the part you care about, trim the clip to it, then run Enhance on it or export with Upscale on "
             f"export. Pro is one payment. "
@@ -341,6 +341,8 @@ WIN_FINE = re.compile(r"<!-- windows-fine:begin -->.*?<!-- windows-fine:end -->"
 WIN_STEP = re.compile(r"<!-- windows-step:begin -->.*?<!-- windows-step:end -->", re.S)
 FREE_DOWNLOADS = re.compile(r"(?m)^( *)<!-- free-downloads:begin -->.*?^\1<!-- free-downloads:end -->", re.S)
 HOME_TIER_LISTS = {"Free": "free-list", "Pro adds": "pro-list"}
+# Not "and no time limit": enhanced videos stop at 15 seconds on Free (CEO order 2026-12-18 removed that phrase everywhere).
+HOME_FREE_LEDE = "Free forever on your computer: edit, preview and export, offline on Mac and Windows, with no account."
 
 
 def home_bundle_sale(source: str) -> str:
@@ -387,18 +389,12 @@ def home(s: str) -> str:
     windows_url = llms_txt.dl_win_url(f"{src}-windows")
     if not windows_url:
         raise SystemExit("landing_pages: the home Free card needs a valid updater-windows.json")
-    mac_req = llms_txt.one(
-        r'<p class="hero-req"><span class="mac-only req-desk">([^<]+)</span>',
-        s, "the home hero Mac requirement",
-    )
     downloads = (
         '<!-- free-downloads:begin -->\n'
         '<div class="tier-dl">\n'
         f'<a class="btn btn-ghost" data-track="pricing-free" href="{llms_txt.dl_url(src)}" rel="nofollow">Download free for Mac</a>\n'
         f'<a class="btn btn-ghost" data-track="pricing-free-windows" href="{windows_url}" rel="nofollow">Download free for Windows</a>\n'
         '</div>\n'
-        f'<p class="pricing-fine">{mac_req}</p>\n'
-        f'<p class="pricing-fine">Needs {llms_txt.WIN_REQ}. {llms_txt.WIN_AI}.</p>\n'
         '<!-- free-downloads:end -->'
     )
     s, count = FREE_DOWNLOADS.subn(lambda m: indent(downloads, m[1]), s)
@@ -412,6 +408,8 @@ def home(s: str) -> str:
     s = llms_txt.home_offer_schema(s, f)
     for title, items in llms_txt.free_pro_lists(cap):
         name = HOME_TIER_LISTS[title]
+        if name == "free-list":
+            items = (HOME_FREE_LEDE, *items[1:])
         pattern = rf"^( *)<!-- {name}:begin -->\n.*?^\1<!-- {name}:end -->"
         block = f"<!-- {name}:begin -->\n{llms_txt.free_pro_items_html(items)}\n<!-- {name}:end -->"
         s, count = re.subn(pattern, lambda m: indent(block, m[1]), s, flags=re.M | re.S)

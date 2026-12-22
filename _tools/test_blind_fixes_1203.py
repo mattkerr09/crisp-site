@@ -31,20 +31,27 @@ class BlindFixes(unittest.TestCase):
         self.assertRegex(self.home, r'\.btn-primary:hover\s*,\s*\.btn-primary:focus-visible\s*\{'
                          r'[^}]*outline:\s*2px solid var\(--cyan\)\s*;')
 
-    def test_pricing_intro_is_short(self):
+    def test_pricing_intro_explains_the_licence(self):
         intro = re.search(r'<div class="head">.*?<p class="src">(.*?)</p>', self.pricing, re.S)
         self.assertIsNotNone(intro, "Missing pricing intro")
         prose = unescape(re.sub(r'<[^>]*>', '', intro[1]))
         prose = ' '.join(prose.split())
-        self.assertLessEqual(len(prose), 200, prose)
-        self.assertIn('up to 3 computers at a time, Mac or Windows', prose)
-        self.assertIn('personal and commercial use', prose)
-        self.assertIn('href="/legal/terms/"', intro[1])
+        self.assertEqual(prose,
+                         "One licence covers up to 3 computers at a time, Mac or Windows. "
+                         "Deactivate one to move it to another. Personal and commercial work are both "
+                         "covered, as the licence terms say. And nothing is metered: no credits, no "
+                         "render minutes, no monthly cap, no per-export fee. The only difference the "
+                         "licence makes is that Pro removes the export mark and the 15-second limit "
+                         "on enhanced exports, adds batch processing and, on Mac, includes Photo Max "
+                         "and Video Max.")
+        self.assertIn('<a href="/legal/terms/">the licence terms</a>', intro[1])
 
-    def test_refund_is_directly_below_pro_buy_button(self):
+    def test_refund_opens_the_shared_pricing_fine_print(self):
         pro = self.pricing.split('<div class="tier pro ', 1)[1].split('</ul>', 1)[1]
         self.assertRegex(pro, r'^\s*<a class="btn btn-primary" [^>]*data-track="pricing"[^>]*>'
-                         r'[^<]*</a>\s*<p class="tier-refund">30-day refund\.</p>')
+                         r'Buy Crisp Pro</a>\s*</div>\s*</div>\s*'
+                         r'<p class="pricing-fine">30-day refund on Pro\. '
+                         r'<span class="mac-only req-desk">')
         self.assertEqual(self.pricing.count('30-day refund'), 1)
 
     def test_llms_lists_both_model_guides(self):
