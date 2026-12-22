@@ -286,7 +286,9 @@ for(const [i,at] of edges.entries()){
   s.set(at+20000);
   s.fire("pointerup",a);
   s.fire("click",a,false,false,null);
-  check(!s.events.length&&!s.nav.length&&a.note?.textContent.includes(prices[i].crisp),"long mixed press");
+  // The first two edges are one second apart, so 20 seconds later the price is the last edge's by then.
+  const by=edges.filter(e=>e<=at+20000).length-1;
+  check(!s.events.length&&!s.nav.length&&a.note?.textContent.includes(prices[by].crisp),"long mixed press");
   s.fire("pointercancel",a,false,false,23);
   s.fire("pointerdown",a);s.fire("click",a);
   check(s.events.join()==="Buy"&&s.nav.join()===a.href,"mixed retry");
@@ -374,7 +376,9 @@ def ms(t):
 
 def interactions(pages, reader, book, now):
     inputs = {p: controls(src) for p, src in pages.items()}
-    counts = Counter(urlsplit(a["href"]).path for item in inputs.values() for a in item["links"])
+    # Pages added after the pin bring their own Buy links; original_controls holds each of those by rule.
+    added = {f"{slug}/index.html" for slug in ADDED_SLUGS}
+    counts = Counter(urlsplit(a["href"]).path for name, item in inputs.items() if name not in added for a in item["links"])
     assert counts == {"/buy/crisp": 395, "/buy/bundle": 6, "/buy/outlier": 1,
                       "/buy/docket": 1, "/dl/crisp": 788}, counts
     for p, item in inputs.items():
