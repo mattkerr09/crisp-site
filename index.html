@@ -97,7 +97,7 @@ p em, li em{color:#c3cad6;}
 .nav-links{display:flex;gap:1.9rem;margin-left:auto;}
 .nav-links a{color:var(--grey);font-size:.94rem;font-weight:500;transition:color .2s;}
 .nav-links a:hover{color:var(--white);}
-@media(max-width:820px){.nav-links{display:none;}}
+@media(max-width:820px){.nav-links{display:none;}.nav-in a[data-track="nav-download"]{margin-left:auto;}}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;
   padding:.8rem 1.45rem;border-radius:999px;font-weight:600;font-size:1rem;
@@ -486,7 +486,8 @@ h2.sub-label{margin:0;}
 .win-link{margin:.75rem 0 0;font-size:.9rem;color:var(--grey);}.win-gpu{display:block;margin-top:.15rem;font-size:.82rem;}.win-link a{color:var(--white);text-decoration:underline;text-underline-offset:3px;}
 .phone-link button{font:inherit;color:var(--white);background:none;border:0;padding:0;
   text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
-@media (max-width:760px),(hover:none) and (pointer:coarse){.phone-link{display:block;}}
+.oldmac-faq{display:none;}
+@media (max-width:760px),(hover:none) and (pointer:coarse){.phone-link,.oldmac-faq{display:block;}.hero .oldmac{display:none;}}
 @media (max-width:860px){
   .hero .oldmac-row{justify-content:center;}
 }
@@ -1297,6 +1298,16 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
       <details><summary>Who is Crisp for?</summary><p>Anyone with video that looks small and soft on a modern screen and who wants it sharper: family films and tapes that are already files on your computer, old phone clips, and footage from older cameras. It runs on a Mac or a Windows PC, on your own computer, so your videos never leave it. You do not need editing skills: drop the file in, pick what to fix, and export.</p></details>
       <details><summary>What does it cost?</summary><p>No subscription, ever. The Crisp editor and 4K upscaler are <strong>free</strong> (upscaling, restoring and colour exports stop at 15 seconds, everything else runs at full length, and every video export carries a small “crispvideo.app” mark). <strong><span data-launch-price data-price-ends="2026-12-03T07:59:59Z" data-full-price="$19 once.">50% off, only $9.50 until December 24, paid once.</span></strong> It removes the watermark and the 15-second limit and adds batch. On Mac, Pro includes Photo Max and Video Max. No monthly bill, no credits, no cloud.</p></details>
     </div>
+    <form method="post" class="oldmac oldmac-faq" data-oldmac="faq" novalidate>
+      <label class="oldmac-ask" for="oldmac-faq-email">On an older Mac? Leave your email and we&rsquo;ll tell you the day Crisp runs on it.</label>
+      <div class="oldmac-row">
+        <input id="oldmac-faq-email" name="email" type="email" inputmode="email" autocomplete="email"
+          placeholder="you@example.com" required>
+        <button type="submit" class="btn btn-ghost btn-sm">Tell me</button>
+      </div>
+      <div class="oldmac-hp" aria-hidden="true"><input name="website" type="text" tabindex="-1" autocomplete="off"></div>
+      <p class="oldmac-msg" role="status" aria-live="polite"></p>
+    </form>
   </div>
 </section>
 
