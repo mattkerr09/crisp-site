@@ -43,7 +43,8 @@ SALE_HINT = re.compile(r"\$|friday|ブラック|founding|price|dezemb|diciemb|de
 NOT_OUR_SALE = {
     "best/ai-video-enhancer-mac/index.html": ("Free tier; Pro $19.99 a month",),
     "best/free-video-upscaler-mac/index.html": ("Free tier; Pro $19.99 a month",),
-    "best/image-upscaler-mac/index.html": ("Photography plan $19.99 a month, annual plan billed monthly",),
+    # 22 December 2026: the Lightroom plan ($11.99) now leads the Adobe cell; the Photography plan follows it.
+    "best/image-upscaler-mac/index.html": ("Photography plan $19.99 a month",),
     "best/photo-enhancer-mac/index.html": ("Photography plan $19.99 a month, annual plan billed monthly",),
     "how-to/add-captions-to-video-mac/index.html": ("add a caption that says Sale ends Friday",),
     "how-to/add-watermark-to-video-mac/index.html": ("Free; Pro $19.99/mo",),

@@ -97,7 +97,7 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   <p>The WDN model is the one Crisp lists as General clean (RealESRGAN_General_WDN_x4_v3). The Fast 2× model is
   2x-ParimgCompact, and the General detail model is RealESRGAN_General_x4_v3.</p>
   <ul>
-    <li><strong>Very dark video:</strong> the Auto preset brightens it and runs the noise filter as part of that step, even with Denoise on Off.</li>
+    <li><strong>Dark video:</strong> the Auto preset brightens it, and on very dark video it also runs the noise filter as part of that step, even with Denoise on Off.</li>
     <li><strong>If you set Scale to 2× yourself:</strong> Auto runs the filter on very dark video only. Pick Medium if you want it.</li>
     <li><strong>1080p on Medium or Strong:</strong> the job uses a larger model than Auto does and takes about 1.7 times as long.</li>
   </ul>
@@ -109,7 +109,7 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   for more on the two General models.</p>
 
   <h2>What we measured</h2>
-  <p>On 15 September 2026, with Crisp 1.0.1223, we scored two of the 2× models on three clips whose full-resolution originals we
+  <p>On 15 September 2026, with Crisp 1.0.1223, we scored two of Crisp's models at 2× on three clips whose full-resolution originals we
   still had: a boxing clip, a color demo clip and an Apollo archival clip. Each was halved, upscaled 2× and compared with the
   original over 60 frames, clean and with light and heavy noise added. The Apollo clip was run at 534×386.</p>
   <p>Each cell is PSNR in decibels, then SSIM, then VMAF. Higher is closer to the original.</p>

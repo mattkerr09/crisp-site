@@ -106,7 +106,9 @@ YEAR = {'Aiarty Video Enhancer': Decimal('79'), 'AVCLabs Video Enhancer AI': Dec
         'Topaz Photo': Decimal('39') * 12}
 # Image upscaler page only (read 22 December 2026). The photo enhancer page still shows its own dated prices.
 IMAGE_YEAR = {**YEAR, 'ON1 Resize AI 2026': Decimal('69.99'), 'Luminar on Desktop': Decimal('109.49'),
-              'Topaz Gigapixel': Decimal('149')}
+              'Topaz Gigapixel': Decimal('149'),
+              # The Lightroom plan includes Lightroom Classic: $11.99 a month billed monthly or $119.88 a year (read 22 Dec).
+              'Adobe Lightroom Classic and Camera Raw': Decimal('119.88')}
 
 
 def git(*args):
