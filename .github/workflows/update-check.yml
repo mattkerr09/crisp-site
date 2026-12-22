@@ -1,0 +1,44 @@
+name: update-check
+
+# The released Crisp for Mac finds an update, installs it from its own button and opens again. Public files only, no secrets.
+# The runner serves the update feed to itself; nothing is built or published here.
+on:
+  push:
+    branches: [update-check-mac]
+permissions:
+  contents: read
+env:
+  CRISP_NO_COUNTS: "1"
+  OLD: "1.0.2438"
+  NEW: "1.0.2458"
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: The released app, and the update on this Mac's own feed
+        run: |
+          set -euo pipefail
+          T="$RUNNER_TEMP"; B=https://github.com/mattkerr09/crisp-site/releases/download/v1
+          echo "OUT=$T/out" >> "$GITHUB_ENV"; mkdir -p "$T/out" "$T/new"
+          curl -fsSL -o "$T/old.tar.gz" "$B/Crisp-$OLD.app.tar.gz"
+          echo "79b8f50b42495b9b9cbef84e22574e1dbcba0abc7850dde6478644d2a5233990  $T/old.tar.gz" | shasum -a 256 -c -
+          tar -xzf "$T/old.tar.gz" -C /Applications; codesign --verify --deep --strict /Applications/Crisp.app
+          curl -fsSL -o "$T/new/Crisp-$NEW.app.tar.gz" "$B/Crisp-$NEW.app.tar.gz"
+          curl -fsSL -o "$T/new/Crisp-$NEW.app.tar.gz.sig" "$B/Crisp-$NEW.app.tar.gz.sig"
+          echo "54510b1ed99523e0f1ea9674116d2afa9e844dc668a228c9e3527976617ad3e5  $T/new/Crisp-$NEW.app.tar.gz" | shasum -a 256 -c -
+          sh update-check/update_cert.sh "$T/cert" 2> /dev/null
+          sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain "$T/cert/ca.pem"
+          # The app sees this Mac's own feed, and no shop: nothing here can open a checkout.
+          printf '\n127.0.0.1 crispvideo.app\n0.0.0.0 kerr-affiliate-hub.kerrco.workers.dev\n' | sudo tee -a /etc/hosts > /dev/null
+          sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder || true
+          sudo -E nohup python3 update-check/update_feed.py "$T/cert" updater.json darwin-aarch64 "$NEW" "$T/new/Crisp-$NEW.app.tar.gz" "$T/new/Crisp-$NEW.app.tar.gz.sig" > "$T/out/feed.log" 2>&1 &
+          sleep 5; curl -sS https://crispvideo.app/updater.json | head -c 60; echo
+          swiftc -O update-check/mac_ax.swift -o "$T/ax"
+      - name: Install from the app's own button
+        run: python3 update-check/mac_update_check.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: update-mac, retention-days: 7, path: "${{ runner.temp }}/out/"}
