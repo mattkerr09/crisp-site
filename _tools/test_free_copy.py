@@ -17,6 +17,8 @@ from test_end_sale import site_at
 # CEO, 2026-12-21: the home description opens with what Crisp does and where it runs, then names the free limit.
 HOME_DESCRIPTION = ("Crisp restores and upscales old video offline on Mac and Windows. Free, no account; "
                     "enhanced clips stop at {cap} seconds. Pro is one payment, no subscription.")
+PRICING_DESCRIPTION = ("Upscale, restore and denoise video offline on Mac and Windows. Crisp Pro is a one-time purchase: "
+                       "no subscription, 30-day refund. Download it free.")
 
 
 def main() -> None:
@@ -35,7 +37,11 @@ def main() -> None:
                 r'<meta (?:name="description"|property="og:description"|name="twitter:description") content="([^"]*)">',
                 source)
             assert descriptions and all(len(html.unescape(value)) <= 165 for value in descriptions)
-            if source is home:
+            if source is pricing:
+                # CEO, 2026-12-22: the price page's description answers the buyer's question; the free limits are on the page itself.
+                assert set(descriptions) == {PRICING_DESCRIPTION}, "the pricing description is not the agreed line"
+                assert f"{cap} seconds" in source and "carry a small" in source, "the price page must state the free limits"
+            elif source is home:
                 assert set(descriptions) == {HOME_DESCRIPTION.format(cap=cap)}, "the home description is not the agreed line"
             else:
                 assert all(f"stop at {cap} seconds and carry a small mark" in html.unescape(value) for value in descriptions)

@@ -46,8 +46,12 @@ MSVALIDATE = '<meta name="msvalidate.01" content="34D102FD9C044A2BDA597B17684272
 SIBLINGS = [("Made by Kerr &amp; Company", "https://kerrandcompanyholdings.com/")]
 KCO = ('<div class="kco" data-kco><ul class="kco-list">'
        + "".join(f'<li><a href="{u}">{n}</a></li>' for n, u in SIBLINGS)
-       # our own support page (2026-12-21): not a sister site, so the one-off-site-link rule above still holds
-       + '<li><a href="https://crispvideo.app/support/">Support</a></li>'
+       # our own pages, not sister sites, so the one-off-site-link rule above still holds: support (2026-12-21), and pricing and
+       # download (CEO, 2026-12-22: Google did not know /pricing/, which 2 of 199 pages linked to). Plain links with no data-track,
+       # so track.js counts them as nothing and the Buy and Download numbers stay comparable.
+       + (OWN_LINKS := '<li><a href="https://crispvideo.app/pricing/">Pricing</a></li>'
+                       '<li><a href="https://crispvideo.app/download/">Download</a></li>'
+                       '<li><a href="https://crispvideo.app/support/">Support</a></li>')
        + "</ul></div>")
 
 #: THE TRANSLATED HOME PAGES, one row in the footer of every English page but the home page and the legal pages (Search desk,
@@ -240,8 +244,9 @@ def language(p: Path) -> str | None:
 
 
 def kco_words(words) -> str:
-    """The footer block in a translation's own words. The support page itself is English."""
+    """The footer block in a translation's own words. The pages it links to are English."""
     return (KCO.replace("Made by Kerr &amp; Company", words.FOOTER["made_by"])
+            .replace(">Pricing</a>", f'>{words.FOOTER["pricing"]}</a>').replace(">Download</a>", f'>{words.FOOTER["download"]}</a>')
             .replace(">Support</a>", f'>{words.FOOTER["support"]}</a>'))
 
 

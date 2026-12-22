@@ -182,7 +182,12 @@ def destination(href: str, lang: str = "en") -> str:
 
 def label_links(masked: str, lang: str) -> str:
     anchors = []
+    # The footer's company list is one fixed block that sitewide_chrome writes and compares whole: its plain Pricing, Download and
+    # Support links keep their own words and rename nothing else on the page.
+    footer = re.search(r'<ul class="kco-list">.*?</ul>', masked, re.S)
     for match in ANCHOR.finditer(masked):
+        if footer and footer.start() <= match.start() < footer.end():
+            continue
         href = re.search(r'\bhref="([^"]*)"', match.group(1))
         if not href:
             continue

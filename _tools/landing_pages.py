@@ -171,6 +171,40 @@ PRICING_FACTS = (
     "During a sale you pay whichever price is lower.</p>\n")
 
 
+#: WHAT THE ALTERNATIVES CHARGE (CEO, 2026-12-22): asked for a one-time-purchase Topaz alternative, ChatGPT quotes the rivals' own buy
+#: pages. Prices only, no claims about quality. Each was read on the maker's own page; the saved pages, their checksums and what was
+#: left out are in ~/ops/research/articles/data-2026-12-22/pricing-page-rivals/. Read them again before changing the date.
+RIVAL_PRICES = (
+    '  <h2>What other video upscalers charge</h2>\n'
+    '  <div class="cmp-wrap"><table aria-label="What other video upscalers charge">\n'
+    '    <thead><tr><th scope="col">App</th><th scope="col">Pay once</th><th scope="col">Pay every year</th></tr></thead>\n'
+    '    <tbody>\n'
+    '      <tr><th scope="row">Topaz Video</th><td>Not listed</td><td>$299</td></tr>\n'
+    '      <tr><th scope="row">AVCLabs Video Enhancer AI</th><td>$149.90 on sale, regular $299.90, 1 computer</td><td>$95.96 on sale, regular $119.95</td></tr>\n'
+    '      <tr><th scope="row">Aiarty Video Enhancer</th><td>$149 on sale, regular $235</td><td>$79 on sale, regular $99</td></tr>\n'
+    '      <tr><th scope="row">VideoProc Converter AI</th><td>$54.95 on sale, regular $89.95, 1 computer</td><td>$34.95 on sale, regular $59.95</td></tr>\n'
+    '    </tbody>\n'
+    '  </table></div>\n'
+    '  <p class="price-receipts">US dollars, read on each maker&rsquo;s own page on 22 December 2026: '
+    '<a href="https://www.topazlabs.com/pricing" rel="nofollow">Topaz Video</a>, '
+    '<a href="https://www.avclabs.com/purchase-video-enhancer-ai.html" rel="nofollow">AVCLabs Video Enhancer AI</a>, '
+    '<a href="https://www.aiarty.com/ai-video-enhancer/buy.htm" rel="nofollow">Aiarty Video Enhancer</a>, '
+    '<a href="https://www.videoproc.com/video-converting-software/buy.htm" rel="nofollow">VideoProc Converter AI</a>.</p>\n')
+
+
+def pricing_questions(f: dict) -> str:
+    updates = f["updates"].replace(" included", " is included")
+    asked = (
+        ("Is Crisp a subscription?", "No. Crisp Pro is a one-time purchase. There is no monthly or yearly plan."),
+        ("How many computers can I use it on?", "Up to 3 at a time, Mac or Windows, on one license key."),
+        ("Do I pay for updates?", f"No. {updates[0].upper() + updates[1:]}."),
+        ("Does it work offline?", "Yes. After you activate a computer once, Crisp works offline on it, and your videos never leave it."),
+        ("What if it doesn&rsquo;t work for me?",
+         "Ask within 30 days and you get your money back, no reason needed. Email support@crispvideo.app from the address you paid with."),
+    )
+    return "  <h2>Crisp pricing questions</h2>\n" + "".join(f"  <h3>{q}</h3>\n  <p>{a}</p>\n" for q, a in asked)
+
+
 # The Free versus Pro lists keep Max to one plain line (CEO, 2026-11-20, from Quality Desk's stranger walk: "48 GB of memory"
 # on the main path made ordinary Mac owners think Pro would not fit). What Max needs lives here, with the other requirements.
 MAX_NEEDS = (
@@ -305,17 +339,19 @@ def pages() -> dict[Path, str]:
     import site_score_fixes
     result = {
         SITE / "pricing" / "index.html": page(
-            "pricing", "Crisp pricing: free to use, Pro with one payment",
-            f"Crisp restores and upscales video offline on Mac and Windows. Free, no account; enhanced videos stop at {f['cap']} seconds and carry a small mark. Pro removes both.",
-            "Crisp pricing",
-            f"Crisp restores and upscales old video offline on Mac and Windows, free and with no account. "
-            f"Enhanced videos stop at {f['cap']} seconds and carry a small mark. To spend the free "
-            f"{f['cap']} seconds on the part you care about, trim the clip to it, then run Enhance on it or export with Upscale on "
-            f"export. Pro is one payment. "
+            "pricing", "Crisp Video price: AI video upscaler, one-time purchase",
+            "Upscale, restore and denoise video offline on Mac and Windows. Crisp Pro is a one-time purchase: no subscription, "
+            "30-day refund. Download it free.",
+            "Crisp Video: the AI video upscaler you pay for once",
+            f"Crisp Video is an AI video upscaler for Mac and Windows. Crisp Pro is a one-time purchase for up to 3 computers, with no "
+            f"subscription and a 30-day refund, no reason needed. "
             f"{llms_txt.price_markup(f)} {f['updates'].replace(' included', ' is included').capitalize()}. "
             f'<a href="{BUNDLE_URL}?src=crisp-pricing" rel="nofollow" data-track="pricing-page-bundle">'
             f'{BUNDLE_LEAD}{bundle_price}{BUNDLE_ACTION}</a>',
-            "pricing-page", True, llms_txt.free_pro_html(f["cap"]) + "\n" + PRICING_FACTS, show_maker=True),
+            "pricing-page", True,
+            RIVAL_PRICES + pricing_questions(f) + llms_txt.free_pro_html(f["cap"]) + "\n" + PRICING_FACTS
+            + f"  <p>To spend the free {f['cap']} seconds on the part you care about, trim the clip to it, then run Enhance on it or "
+              "export with Upscale on export.</p>\n", show_maker=True),
         SITE / "download" / "index.html": page(
             "download", "Download Crisp for Mac and Windows",
             f"Download Crisp Video for Mac and Windows. Free to use: enhanced exports up to {f['cap']} seconds, everything else at full length.",
@@ -348,9 +384,17 @@ def pages() -> dict[Path, str]:
             "  <p>Open an old home video, a VHS transfer or an early phone clip in Crisp, run Enhance, and use Compare to see the "
             "original and the result side by side before you export. The restore runs on your computer.</p>\n"),
     }
+    # The questions' FAQ data is built from the questions the page shows, so the two can never differ.
+    import faq_jsonld
+    door = SITE / "pricing" / "index.html"
+    empty = '<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": []}</script>\n'
+    offer_data = llms_txt.offer_schema(llms_txt.facts()) + "\n"
+    assert result[door].count(offer_data) == 1, "the offer data on /pricing/ moved"
+    result[door], built = faq_jsonld.rebuild(result[door].replace(offer_data, offer_data + empty))
+    assert built["action"] == "rebuilt" and len(built["new"]) == 5, built
     if not (founding_bundle or llms_txt.change_live(f)):
         result = {p: offer.render_html(s, sale_clock.now()) for p, s in result.items()}
-    return {p: sitewide_chrome.max_offer(site_score_fixes.finish(p, s)) for p, s in result.items()}
+    return {p: sitewide_chrome.language_row(p, sitewide_chrome.max_offer(site_score_fixes.finish(p, s))) for p, s in result.items()}
 
 
 def windows_line(src: str, *, gpu_note: bool = True) -> str:

@@ -93,6 +93,8 @@ FOOTER = {
              "auf dem Mac, Videos unter Windows."),
     "about": "Über uns",
     "made_by": "Von Kerr &amp; Company",
+    "pricing": "Preise",
+    "download": "Download",
     "support": "Support",
 }
 

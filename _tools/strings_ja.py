@@ -80,6 +80,8 @@ FOOTER = {
     "line": '<strong style="color:var(--text-mid)">Crisp</strong>はオフラインで動くAIアプリです。Macでは動画と写真のアップスケールと自動編集、Windowsでは動画のアップスケールと編集ができます。',
     "about": "運営会社について",
     "made_by": "Kerr &amp; Companyが制作",
+    "pricing": "価格",
+    "download": "ダウンロード",
     "support": "サポート",
 }
 CONTACT_CLASS = "kontakt"

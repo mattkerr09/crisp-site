@@ -625,9 +625,11 @@ def historical_head(name):
             | REREAD_HEAD.get(name, set()))
 
 
-def with_support_link(html):
-    """A pinned page with the one Support link the footer gained on 22 December 2026: that item, once, at the end of the company list."""
-    item = f'<li><a href="{ORIGIN}/support/">Support</a></li>'
+def with_support_link(html, pricing="Pricing"):
+    """A pinned page with our own links the footer gained on 22 December 2026 (Pricing, Download and Support): those three items,
+    once, at the end of the company list."""
+    item = "".join(f'<li><a href="{ORIGIN}/{slug}/">{name}</a></li>'
+                   for slug, name in (("pricing", pricing), ("download", "Download"), ("support", "Support")))
     assert item not in html
     html, count = re.subn(r'(<ul class="kco-list">(?:<li>.*?</li>)+)</ul>', lambda m: m[1] + item + "</ul>", html)
     assert count == 1, "the company list is not there exactly once"
@@ -643,7 +645,18 @@ SOURCES_REREAD = {
         "https://support.microsoft.com/clipchamp/what-are-the-clipchamp-paid-plans-and-how-do-they-work": 1,
         "https://github.com/k4yt3x/video2x": 1},
     "vs/switch-from-topaz-video-ai-to-crisp/index.html": {"https://unifab.ai/unifab.htm": 1},
+    # What the alternatives charge, a dated table added to the price page (CEO, 22 December 2026).
+    "pricing/index.html": {
+        "https://www.topazlabs.com/pricing": 1,
+        "https://www.avclabs.com/purchase-video-enhancer-ai.html": 1,
+        "https://www.aiarty.com/ai-video-enhancer/buy.htm": 1,
+        "https://www.videoproc.com/video-converting-software/buy.htm": 1},
 }
+
+
+#: The two footer links of 22 December 2026 as sitewide_chrome writes them; the words are translated, the addresses are not.
+FOOTER_PAIR = re.compile(rf'<li><a href="{re.escape(ORIGIN)}/pricing/">[^<]+</a></li><li><a href="{re.escape(ORIGIN)}/download/">[^<]+</a></li>'
+                         rf'(?=<li><a href="{re.escape(ORIGIN)}/support/">[^<]+</a></li></ul>)')
 
 
 def original_controls(pages):
@@ -669,6 +682,8 @@ def original_controls(pages):
                     for k, v in attrs.items()}
         # the footer's row of translated home pages (2026-12-22): that exact row, once
         html = html.replace("\n  " + sitewide_chrome.LANG_ROW, "", 1)
+        # the footer's own Pricing and Download links (2026-12-22): plain, side by side, once, at the end of the company list
+        html = FOOTER_PAIR.sub("", html, count=1)
         links = [version_free(n.attrs) for n in Document(html).elements("a")]
         # Links to pages added after the pin (the hubs list them) are not part of the original.
         return [a for a in links if not to_added(a)]
@@ -779,7 +794,7 @@ def original_controls(pages):
                 before = re.sub(r"og\.png\?v=\d{8}(?!\d)", OG_PICTURE, before)
                 # The sale line says "only $9.50" since 22 December 2026; the pin's own line gets that one word.
                 before = re.sub(r"\b((?:50|33)% off), (\$[\d.]+ until )", r"\1, only \2", before)
-                before = with_support_link(before)  # every other word of the legal pages still has to match
+                before = with_support_link(before, "Preise" if name.startswith("de/") else "Pricing")  # every other word of the legal pages still has to match
                 assert version_free_text(after) == version_free_text(without_offer_code(before)), name
     assert proc.returncode == 0
     routes = Counter()

@@ -105,7 +105,7 @@ HEAD = """<!DOCTYPE html>
 
 <footer><div class="wrap">
   <p>&#9670; <strong style="color:var(--text-mid)">Crisp</strong>: offline AI video &amp; photo upscaler and auto-editor for Mac, and a video upscaler and editor for Windows. <a href="{site}/">crispvideo.app</a> &middot; <a href="{site}/about/">About</a></p>
-  <div class="kco" data-kco><ul class="kco-list"><li><a href="https://kerrandcompanyholdings.com/">Made by Kerr &amp; Company</a></li><li><a href="https://crispvideo.app/support/">Support</a></li></ul></div>
+  <div class="kco" data-kco><ul class="kco-list"><li><a href="https://kerrandcompanyholdings.com/">Made by Kerr &amp; Company</a></li><li><a href="https://crispvideo.app/pricing/">Pricing</a></li><li><a href="https://crispvideo.app/download/">Download</a></li><li><a href="https://crispvideo.app/support/">Support</a></li></ul></div>
 </div></footer>
 </body>
 </html>

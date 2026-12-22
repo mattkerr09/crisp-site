@@ -346,10 +346,10 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls
     # The page under test may be an older one (test_reviewed_pages_survive_sale_end): it keeps the link it was reviewed with.
     if not sitewide_chrome.NAV_QUERY.search(source):
         approved = sitewide_chrome.NAV_QUERY.sub(r"\1\2", approved)
-    # The shared company block gained one line, the link to /support/ (2026-12-21). Only that exact block is exchanged, and
+    # The shared company block gained the links to /support/ (2026-12-21), /pricing/ and /download/ (2026-12-22). Only that exact block is exchanged, and
     # only when the page under test carries it (the sale-end replay builds its source from the reviewed copy, without it).
     if sitewide_chrome.KCO in source:
-        before = sitewide_chrome.KCO.replace('<li><a href="https://crispvideo.app/support/">Support</a></li>', "")
+        before = sitewide_chrome.KCO.replace(sitewide_chrome.OWN_LINKS, "")
         approved = approved.replace(before, sitewide_chrome.KCO)
     # The row of translated home pages under the company block (Search desk, 2026-12-22): that exact row, in that one place.
     row = "\n  " + sitewide_chrome.LANG_ROW

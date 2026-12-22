@@ -13,6 +13,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
 from gate_price_words import Document  # noqa: E402
+import landing_pages
 import offer
 import sale_clock
 import sitewide_chrome
@@ -239,10 +240,20 @@ def main():
         base = re.sub(r"(\d% off, )(?=\$\d+\.\d\d until [A-Z])", r"\1only ", base)
         tag = f'/buy/bundle?src={src}"'.encode("utf-8")
         current, approved = (offer.mask(text).encode() for text in (source, base))
-        # the two links to /support/ (2026-12-21): the footer line and, on Pricing, the help sentence; nothing else comes off
-        for added in (b'<li><a href="https://crispvideo.app/support/">Support</a></li>',
+        # our own footer links (/pricing/, /download/, /support/), the row of languages (2026-12-22) and, on Pricing, the help
+        # sentence; nothing else comes off
+        for added in (sitewide_chrome.OWN_LINKS.encode(), ("\n  " + sitewide_chrome.LANG_ROW).encode(),
                       b' For help with keys, refunds or a problem, see <a href="https://crispvideo.app/support/">Crisp support</a>.'):
             current = current.replace(added, b"", 1)
+        if path == "pricing/index.html":
+            # 2026-12-22 (CEO): the dated table of what the alternatives charge, exactly as its generator writes it, and the
+            # questions' FAQ data (faq_jsonld.py --check holds that to the questions the page shows). Each comes off once.
+            rivals = landing_pages.RIVAL_PRICES.encode()
+            assert current.count(rivals) == 1, "the alternatives table is not the generated one"
+            current = current.replace(rivals, b"")
+            faq = [m for m in SCHEMA.finditer(current) if b'"@type": "FAQPage"' in m[0]]
+            assert len(faq) == 1, "pricing needs one FAQPage"
+            current = current[:faq[0].start()] + current[faq[0].end():]
         for lever in HERO_LEVERS:
             current, approved = lever.sub(b"", current), lever.sub(b"", approved)
         expected = links(approved, tag)[0]
