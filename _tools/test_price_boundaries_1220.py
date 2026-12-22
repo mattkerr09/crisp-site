@@ -370,7 +370,7 @@ def interactions(pages, reader, book, now):
     # Pages added after the pin bring their own Buy links; original_controls holds each of those by rule.
     added = {f"{slug}/index.html" for slug in ADDED_SLUGS}
     counts = Counter(urlsplit(a["href"]).path for name, item in inputs.items() if name not in added for a in item["links"])
-    assert counts == {"/buy/crisp": 395, "/buy/bundle": 6, "/buy/outlier": 1,
+    assert counts == {"/buy/crisp": 393, "/buy/bundle": 6, "/buy/outlier": 1,
                       "/buy/docket": 1, "/dl/crisp": 788}, counts
     for p, item in inputs.items():
         if item["links"]:
@@ -548,7 +548,19 @@ def inspect_page(name, source, amounts, sale, counts, book, known):
 #: Head text with a rival's price re-read after BASE, pinned word for word (UniFab's Mac page, read 22 December 2026).
 REREAD_HEAD = {"vs/unifab-alternative-mac/index.html": {
     "Crisp is a one-time purchase for Mac and Windows. UniFab All-In-One for Mac: US$229.99 for life "
-    "(US$319.99 standard), 23 tools, 5 computers."}}
+    "(US$319.99 standard), 23 tools, 5 computers."},
+    # Aiarty's order page, read 22 December 2026.
+    "vs/aiarty-video-enhancer-alternative-mac/index.html": {
+    "Aiarty Video Enhancer is $149 lifetime for 3 machines. Both offline on Mac. What the difference buys. Crisp is one payment, no subscription."},
+    # Topaz's pricing page, read 22 December 2026.
+    "learn/is-topaz-video-ai-free/index.html": {
+    "No. Topaz Video is $299.00 a year or $59.00 a month, read 22 December 2026. Free ways to upscale video, compared."}}
+
+#: The home page's first screen (CEO, 22 December 2026) has three short lines where the fine print stood. The fine print's
+#: links went with it: the macOS 14 speed note, a second Buy for Mac and for Windows beside the big Buy button, and the
+#: Microsoft Store (still on /download/).
+HOME_LINKS_GONE = ("/download/#macos-speed", f"{ORIGIN}/buy/crisp?src=home-hero", f"{ORIGIN}/buy/crisp?src=home-hero-win",
+                   "https://apps.microsoft.com/detail/xpdngln859ct8m")
 
 
 @lru_cache(None)
@@ -565,6 +577,18 @@ def with_support_link(html):
     html, count = re.subn(r'(<ul class="kco-list">(?:<li>.*?</li>)+)</ul>', lambda m: m[1] + item + "</ul>", html)
     assert count == 1, "the company list is not there exactly once"
     return html
+
+
+#: Links to the makers' own pages that prove a price or a fact, added or moved when these two pages were re-read on
+#: 22 December 2026: (address, how many times it stands on the page). Everything else on the page keeps its pinned links.
+SOURCES_REREAD = {
+    "learn/is-topaz-video-ai-free/index.html": {
+        "https://www.topazlabs.com/pricing": 3,
+        "https://support.microsoft.com/clipchamp/how-to-upscale-videos-with-video-super-resolution": 1,
+        "https://support.microsoft.com/clipchamp/what-are-the-clipchamp-paid-plans-and-how-do-they-work": 1,
+        "https://github.com/k4yt3x/video2x": 1},
+    "vs/switch-from-topaz-video-ai-to-crisp/index.html": {"https://unifab.ai/unifab.htm": 1},
+}
 
 
 def original_controls(pages):
@@ -645,7 +669,15 @@ def original_controls(pages):
                 bundle, = [a for a in expected if "/buy/bundle?" in a.get("href", "")]
                 expected.remove(bundle)
                 expected.insert([a.get("href") for a in expected].index(following), bundle)
+            if name == "index.html":
+                for href in HOME_LINKS_GONE:
+                    # the first one is the hero's; the same speed note further down the page stays
+                    expected.remove(next(a for a in expected if a.get("href") == href))
             now = anchors(src)
+            if name in SOURCES_REREAD:
+                sources = SOURCES_REREAD[name]
+                assert Counter(a.get("href") for a in now if a.get("href") in sources) == sources, name
+                now, expected = ([a for a in links if a.get("href") not in sources] for links in (now, expected))
             if now != expected:
                 added = sum(1 for n in Document(src).elements("a") if to_added(n.attrs))
                 swapped_out(expected, now, added)
@@ -688,7 +720,7 @@ def original_controls(pages):
             if parts.path == "/dl/crisp":
                 assert href.endswith("&to=" + params["to"][0])
                 assert params["to"][0].endswith(("Crisp.dmg", "-x64-setup.exe"))
-    assert routes == {"/buy/crisp": 395 + extra["/buy/crisp"], "/dl/crisp": 788 + extra["/dl/crisp"]}, (routes, extra)
+    assert routes == {"/buy/crisp": 393 + extra["/buy/crisp"], "/dl/crisp": 788 + extra["/dl/crisp"]}, (routes, extra)
     print("Original first-party destinations and src", routes)
     # Use the supplied same-host, trusted-click, retry and download fixtures.
     # All provider requests in these tests go to the local recorder.
