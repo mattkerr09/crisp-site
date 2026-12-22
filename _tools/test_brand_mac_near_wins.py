@@ -18,8 +18,11 @@ class BrandMacNearWins(unittest.TestCase):
         self.assertRegex(heading, r"\b(?:video|sharp)\b")
         self.assertLess(len(heading), 70)
         title = page.elements("title")[0].text()
-        for term in ("Crisp", "video enhancer", "Mac", "free"):
+        # 21 December 2026: the CEO set this title word for word, without "Mac". The description under it in Google names both systems.
+        for term in ("Crisp", "video enhancer", "free", "offline"):
             self.assertIn(term, title)
+        description, = (m for m in page.elements("meta") if m.attrs.get("name") == "description")
+        self.assertIn("Mac and Windows", description.attrs["content"])
 
     def test_comparison_names_crisp_in_its_first_paragraph(self):
         page = Document((SITE / COMPARISON).read_text(encoding="utf-8"))
