@@ -14,8 +14,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="preload" href="/fonts/dmsans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bricolage-500.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/bricolage-700.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/dial-1927-before-after.jpg" as="image" media="(min-width:641px)" fetchpriority="high">
-<link rel="preload" href="/dial-1927-before-after-phone.jpg" as="image" media="(max-width:640px)" fetchpriority="high">
+<link rel="preload" href="/river-before-after.jpg" as="image" media="(min-width:641px)" fetchpriority="high">
+<link rel="preload" href="/river-before-after-phone.jpg" as="image" media="(max-width:640px)" fetchpriority="high">
 <meta name="description" content="Crisp restores and upscales old video offline on Mac and Windows. Free, no account; enhanced clips stop at 15 seconds. Pro is one payment, no subscription.">
 <link rel="canonical" href="https://crispvideo.app/">
 <link rel="alternate" hreflang="en" href="https://crispvideo.app/">
@@ -232,6 +232,8 @@ p em, li em{color:#c3cad6;}
   box-shadow:0 50px 100px -40px rgba(0,0,0,.9);--x:42%;}
 .ba img,.ba video{display:block;width:100%;height:auto;background:#000;}
 #ba4{max-width:704px;}
+.hero #ba4{width:auto;max-width:704px;height:auto;aspect-ratio:auto;margin-inline:auto;border:1px solid var(--hair-lit);border-radius:var(--r);}
+.hero #ba4 video{height:auto;object-fit:fill;}
 .ba-note + .ba,
 .ba + .ba{margin-top:2.8rem;}
 
@@ -704,10 +706,10 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
     <h1 class="h-xl"><span class="setup">Crisp makes old, <span class="nowrap">low-res</span> video sharp</span><br><span class="grad">on Mac and Windows.</span></h1>
     <figure class="demo ab" id="demo">
       <div class="demo-frame">
-        <picture><source media="(max-width:640px)" srcset="/dial-1927-before-after-phone.jpg"><img src="/dial-1927-before-after.jpg" width="1280" height="720" fetchpriority="high" alt="One frame of a 1927 film, a rotary phone dial, shown twice. On the right, after Crisp, the numbers and the rim of the dial are sharper and darker."></picture>
+        <picture><source media="(max-width:640px)" srcset="/river-before-after-phone.jpg"><img src="/river-before-after.jpg" width="1280" height="720" fetchpriority="high" alt="One frame of a river between houses, shown twice. On the left the old phone-quality clip is all blocks. On the right, after Crisp Max, the windows, the wall and the water are clear."></picture>
         <span class="ba-tag ba-l">Before</span><span class="ba-tag ba-r">After</span>
       </div>
-      <figcaption class="demo-cap">A real 1927 film, before and after Crisp 1.0.2371 on a Mac.</figcaption>
+      <figcaption class="demo-cap">A clip cut down to old phone quality, then restored with Crisp Max, part of Pro on Mac.</figcaption>
     </figure>
     <p class="hero-future">The past, carried into the future: your family’s old videos, restored at your desk. Your videos never leave your computer.</p>
     <p class="hero-maker">I&rsquo;m Matthew Kerr, and I make Crisp in Grand Rapids. On my M1 Ultra it takes a 40-second
@@ -724,7 +726,7 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
     <p class="lede">Crisp Video restores, denoises and upscales footage up to 4K <strong>offline</strong>, then lets you edit it on a real timeline.</p>
     <p class="lede-price"><strong>Free to use.</strong> Crisp Pro: <span data-launch-price style="display:block;font-size:min(1em,3.7vw);white-space:nowrap" data-full-price="$19 once.">50% off, $9.50 until December 24, paid once.</span> <span data-sale-countdown data-founding-copy hidden></span></p>
     <div class="cta">
-      <!-- windows-hero:begin --><a class="btn btn-primary win-btn" data-track="hero-windows" href="https://crispvideo.app/dl/crisp?src=home-hero-win&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2396-x64-setup.exe" rel="nofollow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" style="width:17px;height:17px"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>Download for Windows</a><!-- windows-hero:end -->
+      <!-- windows-hero:begin --><a class="btn btn-primary win-btn" data-track="hero-windows" href="https://crispvideo.app/dl/crisp?src=home-hero-win&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2406-x64-setup.exe" rel="nofollow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" style="width:17px;height:17px"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>Download for Windows</a><!-- windows-hero:end -->
       <a class="btn btn-primary" data-track="hero" href="https://crispvideo.app/dl/crisp?src=home-hero&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow" aria-label="Download for Mac, main section">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" style="width:17px;height:17px"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>
         Download for Mac
@@ -734,7 +736,7 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
     <p class="buy-note buy-promise">No ads. No subscription. Paid once.</p>
     <p class="buy-note">Pro removes the 15-second limit and the small mark. 30-day refund.</p>
     <p class="hero-req"><span class="mac-only req-desk">Needs a Mac with an M1 chip or later, macOS 14 or later and about 12 GB free disk space (more for long videos).</span><span class="win-only">Needs Windows 10 or 11, 64-bit, and about 12 GB free disk space (more for long videos). AI upscaling needs graphics that support Vulkan; other PCs get a standard upscale, not AI.</span><span class="req-phone">Runs on a Mac with Apple silicon and macOS 14 or later, or on Windows 10 or 11, 64-bit, with about 12 GB free disk space (more for long videos).</span></p>
-    <!-- windows-download:begin --><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="home-hero-windows" href="https://crispvideo.app/dl/crisp?src=home-hero-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2396-x64-setup.exe" rel="nofollow" aria-label="Download Crisp 1.0.2396 for Windows, main section">Download Crisp 1.0.2396 for Windows</a></p><!-- windows-download:end -->
+    <!-- windows-download:begin --><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="home-hero-windows" href="https://crispvideo.app/dl/crisp?src=home-hero-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2406-x64-setup.exe" rel="nofollow" aria-label="Download Crisp 1.0.2406 for Windows, main section">Download Crisp 1.0.2406 for Windows</a></p><!-- windows-download:end -->
     <p class="phone-link">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p>
       </div>
     </div>
@@ -759,25 +761,28 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M20 6 9 17l-5-5"/></svg> No account</span>
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M20 6 9 17l-5-5"/></svg> Pay once, no subscription</span>
     </div>
-    <div class="ba" id="ba">
-      <video class="ba-after" id="baAfter" width="960" height="720" data-poster="/birthday-poster.jpg"
-        data-src-1x="/birthday-after.mp4" data-src-2x="/birthday-after@2x.mp4"
+    <div class="ba" id="ba4">
+      <video class="ba-after" width="704" height="576" data-poster="/phone-poster.jpg"
+        data-src-1x="/phone-after.mp4" data-src-2x="/phone-after.mp4"
         muted loop playsinline preload="none"
-        aria-label="After Crisp Max: the same 1950s newsreel, grain cleaned and the checked shirt, the iced cake and both faces resolved into distinct edges."></video>
-      <video class="ba-before" id="baBefore" width="960" height="720"
-        data-src-1x="/birthday-before.mp4" data-src-2x="/birthday-before@2x.mp4"
+        aria-label="After Crisp Max: the same phone clip with individual leaves, clean window frames and readable water texture."></video>
+      <video class="ba-before" width="704" height="576"
+        data-src-1x="/phone-before.mp4" data-src-2x="/phone-before.mp4"
         muted loop playsinline preload="none"
-        aria-label="The 640x480 archival scan of the same birthday table at the same size: soft and grainy, with the faces and the cake smeared."></video>
+        aria-label="A 176x144 camera-phone clip at the same size: blocky, with foliage and brickwork smeared into flat patches."></video>
       <div class="ba-line"><span class="ba-grip"></span></div>
-      <span class="ba-tag ba-l">Source</span><span class="ba-tag ba-r">Crisp Max</span>
+      <span class="ba-tag ba-l">Phone clip</span><span class="ba-tag ba-r">Crisp Max</span>
       <input class="ba-range" type="range" min="0" max="100" value="42" step="0.1"
-        aria-label="Reveal more of the source or the restored frame">
+        aria-label="Reveal more of the phone clip or the restored one">
     </div>
-    <p class="ba-note">Real 1950s newsreel of Amos Alonzo Stagg&rsquo;s 95th birthday,
-      run through <strong>Max</strong>, the generative restore, on-device. On Mac, Pro includes Photo Max and Video Max. Drag the handle. Max is
-      the slow lane by design: this restore ran at about 26 seconds a frame. Against a plain resize
-      to the same size it holds 1.23&times; the fine detail; further down, the
-      1936 archival clip manages 1.50&times;. <a href="#restore">Both, measured &rarr;</a></p>
+
+    <p class="ba-note"><strong>The case most people have: an old phone clip.</strong> We made it on purpose: a sharp CC0 clip
+      (<em>Die Ewige Welle und Surfers in Augsburg</em>, Wikimedia Commons, public-domain
+      dedication) was deliberately reduced to what a mid-2000s camera phone recorded
+      (cropped to 4:3, 176&times;144, 15fps, H.263 at 64&nbsp;kbps) and then restored, all 38 frames of it. Against a plain
+      upscale to the same size it holds <strong>1.93&times;</strong> the fine detail. A badly compressed
+      source has more to give back than a decent scan does. If your old phone videos and photos
+      look like the left half, this clip shows what Max did with that footage. Drag the handle to compare. On Mac, Pro includes Photo Max and Video Max.</p>
   </div>
 </div>
 
@@ -814,7 +819,7 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
         <!-- free-downloads:begin -->
         <div class="tier-dl">
         <a class="btn btn-ghost" data-track="pricing-free" href="https://crispvideo.app/dl/crisp?src=home-pricing-free&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Download free for Mac</a>
-        <a class="btn btn-ghost" data-track="pricing-free-windows" href="https://crispvideo.app/dl/crisp?src=home-pricing-free-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2396-x64-setup.exe" rel="nofollow">Download free for Windows</a>
+        <a class="btn btn-ghost" data-track="pricing-free-windows" href="https://crispvideo.app/dl/crisp?src=home-pricing-free-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2406-x64-setup.exe" rel="nofollow">Download free for Windows</a>
         </div>
         <!-- free-downloads:end -->
       </div>
@@ -990,29 +995,6 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
     </div>
 
     <p class="ba-note"><strong>A city at night, 16&times; bigger.</strong> A city at night from the International Space Station, NASA, public domain. Unlike the clip above, this one <em>was</em> degraded on purpose: a sharp original reduced to 426&times;224 to stand in for low-resolution footage, then upscaled 16&times; to 6816&times;3584 and shown here at 1704&times;896. Against a plain resize to the same size it scores 3.42&times; the fine detail.</p>
-
-    <div class="ba" id="ba4">
-      <video class="ba-after" width="704" height="576" data-poster="/phone-poster.jpg"
-        data-src-1x="/phone-after.mp4" data-src-2x="/phone-after.mp4"
-        muted loop playsinline preload="none"
-        aria-label="After Crisp Max: the same phone clip with individual leaves, clean window frames and readable water texture."></video>
-      <video class="ba-before" width="704" height="576"
-        data-src-1x="/phone-before.mp4" data-src-2x="/phone-before.mp4"
-        muted loop playsinline preload="none"
-        aria-label="A 176x144 camera-phone clip at the same size: blocky, with foliage and brickwork smeared into flat patches."></video>
-      <div class="ba-line"><span class="ba-grip"></span></div>
-      <span class="ba-tag ba-l">Phone clip</span><span class="ba-tag ba-r">Crisp Max</span>
-      <input class="ba-range" type="range" min="0" max="100" value="42" step="0.1"
-        aria-label="Reveal more of the phone clip or the restored one">
-    </div>
-
-    <p class="ba-note"><strong>The case most people have: an old phone clip.</strong> We made it on purpose: a sharp CC0 clip
-      (<em>Die Ewige Welle und Surfers in Augsburg</em>, Wikimedia Commons, public-domain
-      dedication) was deliberately reduced to what a mid-2000s camera phone recorded
-      (cropped to 4:3, 176&times;144, 15fps, H.263 at 64&nbsp;kbps) and then restored, all 38 frames of it. Against a plain
-      upscale to the same size it holds <strong>1.93&times;</strong> the fine detail. A badly compressed
-      source has more to give back than a decent scan does. If your old phone videos and photos
-      look like the left half, this clip shows what Max did with that footage.</p>
 
 <p class="ba-note"><strong>Past 4&times;, and who it is for.</strong> The upscaling networks are
       trained at 2&times;, 3&times; and 4&times;, so anything larger has to be a chain of real
@@ -1297,7 +1279,7 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
       <div class="step rv d1"><div class="n">1</div><h3>Download and use it free</h3>
         <p>The full editor, 4K upscale and montage, one file at a time. Upscaled and colour-graded video stops at 15 seconds, everything else runs at full length, and every video export carries a small “crispvideo.app” mark.</p>
         <p class="step-dl"><a class="btn btn-ghost btn-sm" data-track="download-section" href="https://crispvideo.app/dl/crisp?src=home-download-section&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow" aria-label="Download for Mac, download section">Download for Mac</a></p>
-        <!-- windows-step:begin --><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="home-download-section-windows" href="https://crispvideo.app/dl/crisp?src=home-download-section-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2396-x64-setup.exe" rel="nofollow" aria-label="Download Crisp 1.0.2396 for Windows, download section">Download Crisp 1.0.2396 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><!-- windows-step:end -->
+        <!-- windows-step:begin --><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="home-download-section-windows" href="https://crispvideo.app/dl/crisp?src=home-download-section-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2406-x64-setup.exe" rel="nofollow" aria-label="Download Crisp 1.0.2406 for Windows, download section">Download Crisp 1.0.2406 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><!-- windows-step:end -->
         <p class="phone-link">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p>
         <p class="step-req">107&nbsp;MB · macOS 14 Sonoma or later (<a href="/download/#macos-speed">upscaling takes about 1.5&times; as long on 14</a>) · Apple Silicon · notarized by Apple</p>
         <form method="post" class="oldmac" data-oldmac="download" novalidate>

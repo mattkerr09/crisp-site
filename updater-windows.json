@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2396",
-  "notes": "The holiday offer shown in the unlock window and on the free-export limit sheet now ends December 24, the same as checkout and crispvideo.app.",
-  "pub_date": "2026-12-21T21:16:30Z",
+  "version": "1.0.2406",
+  "notes": "When you reach a limit of Free, Crisp now shows you Pro and its Buy button straight away, with a before and after of your own video one click behind it. And once you have Pro, the whole video takes the place of the 15-second one in your edit. On Pro, a shared before and after no longer says \"Restored with Crisp\" unless you turn it on.",
+  "pub_date": "2026-12-22T04:53:49Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUx4V0E4Kzg0VGdueU1wbHJKeDZnRW5LdTdFbk9kdnlIZXZRSlJlTTlJTEZ6OG95Q0k0UjF1TjJhSjNhRTc2SWlic1kxRW9Hd09MTVJRMzdQdldWVVFrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODg3NzkwCWZpbGU6Q3Jpc3AtMS4wLjIzOTYteDY0LXNldHVwLmV4ZQpwOTNUa0lKQkdIc0JjU1R2YS9kTExTOU9wVG9SdmE0L0ZxUldkM2pPaTJOaFA1elVQak1HT2NjMnkzWUNyZzFVSlIzR2t2UXNSVWREeC9PSkFrZkZCZz09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2396-x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUJhemxvMFJDeEhVM3lTVjB2UDRNMUM0Mit1WmpZYkxJaS9LSlNmSFROMlNVWGdIc2dHckkwUk5Xd2lXdHBrd2RUY08wVjUzb2Q5YndLMlVLY0oxZ2drPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTE1MjI5CWZpbGU6Q3Jpc3AtMS4wLjI0MDYteDY0LXNldHVwLmV4ZQpmdFJMNHpUYTBKOEhWS3Q5WUp0QUdzd3o5YVVmd2duS0EvSzhTV2diSFV2VlIwV2M3NWNlQnJiY3NRNGUySDVPbm9RcytKTGEwSytsZlRDYnp1YzJBdz09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2406-x64-setup.exe"
     }
   }
 }

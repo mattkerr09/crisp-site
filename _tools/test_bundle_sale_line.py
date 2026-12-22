@@ -28,11 +28,12 @@ LINK = re.compile(rb"<a\b[^>]*>.*?</a>|<link\b[^>]*>", re.I | re.S)
 HERO_LEVERS = (  # the 2026-12-16 home levers: the two job buttons are new and the phone-clip link left the first button row; no other link may change
     re.compile(rb'<a class="btn btn-ghost" data-job="(?:family|phone)" href="[^"]*">[^<]*</a>\s*'),
     re.compile(rb'<a class="btn btn-ghost" href="#ba4">See a phone clip restored</a>\s*'),
+    re.compile(rb'<a href="#restore">Both, measured &rarr;</a>'),  # left with the 1950s newsreel, 2026-12-22 (owner: every example must show a plain difference)
     # 2026-12-21: the two small-print blocks left the first screen, with their Buy, store and timing links
     re.compile(rb'<a [^>]*data-track="(?:hero-buy|hero-buy-windows|hero-ms-store)"[^>]*>.*?</a>', re.S),
     re.compile(rb'<a href="/download/#macos-speed">.*?</a>', re.S),
     # the first screen's picture loads first (it was the recording's poster)
-    re.compile(rb'<link rel="preload" href="/(?:demo-run-poster|dial-1927-before-after(?:-phone)?)\.jpg"[^>]*>\s*'),
+    re.compile(rb'<link rel="preload" href="/(?:demo-run-poster|river-before-after(?:-phone)?)\.jpg"[^>]*>\s*'),
 )
 FAQ_REWORDED = (  # 2026-12-21: three home FAQ answers were reworded (the key email, the speed line, the Max timing)
     ('"text": "Click Unlock Pro', '"text": "Your license key arrives by email right after you pay. Click Unlock Pro'),
