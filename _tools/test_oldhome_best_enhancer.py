@@ -99,38 +99,27 @@ class OldHomeAndEnhancer(unittest.TestCase):
         self.assertIn(quote, quoted)
         self.assertIn(note.splitlines()[0], items[1])
         self.assertIn('id="faces"', self.family)
-        self.assertIn('/ww2-face-crop.jpg', self.family)
-        self.assertIn('In the right-hand crop, the eye is sharper and most of the stubble is gone.', text_of(self.family))
+        # 22 December 2026 (owner): every example must show a plain difference on a phone, so one close crop with Max replaced three.
+        self.assertIn('/ww2-crisp-max.jpg', self.family)
+        self.assertIn('On a face you know, compare it with Enhance before you keep it.', text_of(self.family))
         # Both merge stubs must still canonicalise to this page.
         for rel in ('best/way-to-restore-old-home-videos/index.html',
                     'how-to/restore-old-home-videos-mac/index.html'):
             canonical = next(n.attrs['href'] for n in nodes(read(rel), 'link') if n.attrs.get('rel') == 'canonical')
             self.assertEqual(canonical, 'https://crispvideo.app/for/family-archivists/')
 
-    def test_recording_and_proof_match_home(self):
-        demo = next(n for n in nodes(self.home, 'video') if 'data-demo' in n.attrs)
-        # the first demo-cap is the first screen's still; the recording's is the second
-        cap = [n for n in nodes(self.home, 'figcaption') if n.attrs.get('class') == 'demo-cap'][-1]
-        mp4 = Path(demo.attrs['src'])
-        self.assertEqual(mp4.suffix, '.mp4')
-        # The hero loads the MP4 directly. The two articles also offer the WebM.
-        assets = [(str(mp4.with_suffix('.webm')), 'video/webm'), (str(mp4), 'video/mp4')]
+    def test_example_and_proof_match_home(self):
+        # The app recording left all three pages on 22 December 2026 (owner: every example must show a plain difference).
+        self.assertNotIn('demo-run', self.home)
         for source in (self.family, self.best):
-            videos = nodes(source, 'video')
-            self.assertEqual(len(videos), 1)
-            video = videos[0]
-            for attr in ('muted', 'playsinline', 'controls'):
-                self.assertIn(attr, video.attrs)
-            self.assertNotIn('autoplay', video.attrs)
-            self.assertEqual(video.attrs['poster'], demo.attrs['data-poster'])
-            self.assertEqual([(n.attrs['src'], n.attrs['type']) for n in video.walk() if n.tag == 'source'], assets)
-            for path, _ in assets:
-                self.assertTrue((SITE / path.lstrip('/')).is_file())
-            self.assertTrue((SITE / video.attrs['poster'].lstrip('/')).is_file())
-            self.assertIn(normal(cap.text()), [normal(n.text()) for n in nodes(source, 'figcaption')])
+            self.assertEqual(nodes(source, 'video'), [])
+            for name in ('/river-crisp-max.jpg', '/river-crisp-max-tall.jpg'):
+                self.assertIn(name, source)
+                self.assertTrue((SITE / name.lstrip('/')).is_file())
+            self.assertIn('before and after Crisp Max, the generative restore in Pro on Mac', text_of(source))
             # The 1936 newsreel's score left the home page on 22 December 2026, so neither page may quote it from there.
             self.assertNotIn('1.50', text_of(source))
-            self.assertIn('The home page plays more Crisp clips, before and after.', text_of(source))
+            self.assertIn('The home page plays an old phone clip beside its Crisp Max version.', text_of(source))
             self.assertGreaterEqual(sum(n.attrs.get('class') == 'ba' for n in nodes(self.home, 'div')), 1)
             self.assertIn('Max results on selected clips', text_of(source))
 

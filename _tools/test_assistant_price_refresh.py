@@ -14,7 +14,7 @@ const source = fs.readFileSync(process.argv[1], 'utf8');
 const SALE = 'Crisp: 50% off, only $9.50 until December 24.', FULL = 'Crisp: $19 once.', DETAIL = '3 computers per licence.';
 const END = 1798174799000;
 
-function page({reply, facts, links = [], phone = false}) {
+function page({reply, facts, links = [], phone = false, price = '$12.73'}) {
   let now = END - 60000, timers = [], calls = [], heroCallback = null, hero = {top: 0, bottom: 800};
   const node = tag => ({tag, style: {}, hidden: false, listeners: {}, children: [], textContent: '', value: '',
     setAttribute() {}, focus() {}, addEventListener(n, f) { (this.listeners[n] ||= []).push(f); },
@@ -28,7 +28,7 @@ function page({reply, facts, links = [], phone = false}) {
   const shadow = {innerHTML: '', querySelector: s => parts[s]}, windowListeners = {};
   const document = {addEventListener() {}, body: node('body'), head: node('head'), documentElement: node('html'),
     createElement(tag) { const n = node(tag); n.attachShadow = () => { document.host = n; return shadow; }; return n; },
-    querySelector: s => s === '.hero' ? {getBoundingClientRect: () => hero} : null,
+    querySelector: s => s === '.hero' ? {getBoundingClientRect: () => hero} : s === '[data-launch-price]' && price ? {textContent: price} : null,
     querySelectorAll: () => links.map(box => ({getBoundingClientRect: () => box}))};
   class Clock extends Date { static now() { return now; } }
   const window = {innerHeight: 812, addEventListener(n, f) { (windowListeners[n] ||= []).push(f); },
@@ -69,7 +69,11 @@ function page({reply, facts, links = [], phone = false}) {
 
   for (const facts of [new Error('offline'), {}, {quote: SALE, validUntil: END}]) {
     p = page({reply, facts}); await p.ask('Price?'); await p.advance(END + 1);
-    assert.equal(p.last(), 'The price has changed. Check the current total before buying.\n' + DETAIL, 'no ended price when the refresh fails');
+    assert.equal(p.last(), 'Crisp Pro is $12.73, paid once.\n' + DETAIL, 'the price on the page when the refresh fails, never the ended one');
+    for (const price of [null, 'soon']) {
+      p = page({reply, facts, price}); await p.ask('Price?'); await p.advance(END + 1);
+      assert.equal(p.last(), 'The Buy button shows today’s price.\n' + DETAIL, 'no price is made up when the page has none');
+    }
   }
   p = page({reply: {reply: 'Yes, on both.'}, facts: {}});
   await p.ask('Mac and Windows?'); await p.advance(END + 1);

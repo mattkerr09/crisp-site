@@ -226,7 +226,7 @@ def main():
         raise SystemExit("Node.js is required to run the bundle sale line test")
 
     holiday_total = Decimal("9.50") + Decimal("19.50") + Decimal("19.50")
-    assert BUNDLE_HOLIDAY.split()[2] == f"${holiday_total:.2f}"
+    assert BUNDLE_HOLIDAY.split()[3] == f"${holiday_total:.2f}"
 
     for path, src in PAGES.items():
         source = (SITE / path).read_text()
@@ -235,6 +235,8 @@ def main():
         # so only that one query is taken off the reviewed copy. The pricing page carries no hreflang tags (its translations
         # are hidden from search), which is what b213e217 held, so its link list is compared as it is.
         base = sitewide_chrome.NAV_QUERY.sub(r"\1\2", base)
+        # 2026-12-22 (owner): the sale line says "only $9.50". The reviewed copy gets that one word and nothing else.
+        base = re.sub(r"(\d% off, )(?=\$\d+\.\d\d until [A-Z])", r"\1only ", base)
         tag = f'/buy/bundle?src={src}"'.encode("utf-8")
         current, approved = (offer.mask(text).encode() for text in (source, base))
         # the two links to /support/ (2026-12-21): the footer line and, on Pricing, the help sentence; nothing else comes off

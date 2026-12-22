@@ -104,24 +104,14 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   </ul>
 
   <h2>A real example: 35mm combat film from 1945</h2>
-  <p>Rather than a staged sample, here is a public-domain archival transfer with all the usual faults: a soft 556&times;412 scan, heavy grain, and the compression of a copy that has been passed around for decades. On the left is that file scaled up the way any video player would scale it. On the right is the same two seconds through Crisp.</p>
-  <video src="/ww2-before-after.mp4" width="1440" height="532" controls loop muted playsinline
-    preload="none" poster="/ww2-before-after-poster.jpg"
-    style="width:100%;height:auto;border-radius:12px"
-    aria-label="Two soldiers in profile against a bright sky, from 1945 film. Left: the original scan enlarged, grain and compression visible across the sky and faces. Right: the same frames after Crisp, with the grain cleared and the features defined."></video>
-  <p class="muted">Source: <em>San Pietro</em> (1945), U.S. Army Signal Corps, public domain. Restored with <strong>Enhance</strong> at 2&times; with both old-film repairs on: 50 frames in <strong>3.8&nbsp;seconds</strong> on an M1&nbsp;Ultra. That is the fast lane, not the slow generative one: <strong>Max</strong> rebuilds more detail and takes about 25&nbsp;seconds per frame instead. On Mac, Pro includes Photo Max and Video Max.</p>
-  <p>Two things in that clip are worth pointing out, because they are the honest boundary of what happened. The grain and the single-frame dirt are gone, and the edges of the helmet and collar are cleaner. What you are <em>not</em> seeing is invented detail: the fast lane removes what should not be there rather than imagining what should. Faces stay the faces that were photographed.</p>
-  <p>The clip is also black and white, which is its own trap. General-purpose upscalers are trained on colour photographs, and handed a neutral grey frame they tend to hand back a faintly warm one. We measured ours doing exactly that (about six levels of blue pulled out of every frame) and now detect a monochrome source and hold the output to it. Your black-and-white footage comes back black and white, not quietly sepia.</p>
-
-  <h2>The same two seconds through Max</h2>
-  <p>Here is how the same shot looked in a <strong>Max</strong> test.</p>
-  <video src="/ww2-max-before-after.mp4" width="1440" height="532" controls loop muted playsinline
-    preload="none" poster="/ww2-max-before-after-poster.jpg"
-    style="width:100%;height:auto;border-radius:12px"
-    aria-label="The same two soldiers from 1945 film. Left: the original scan enlarged. Right: the same frames through Crisp's generative Max tier, with the helmet edge, eyes and collar rebuilt as sharp detail."></video>
-  <p class="muted">Same source, same two seconds, same 2&times; output size. <strong>Max</strong> took about 25&nbsp;seconds per frame: roughly <strong>20&nbsp;minutes</strong> for these 50 frames, against <strong>3.8&nbsp;seconds</strong> for the Enhance version above.</p>
-  <p>The difference is real: the helmet rim, the eyes and the collar come back as defined edges rather than cleaned-up mush. So does the cost, which is why both lanes exist rather than one.</p>
-  <p><strong>And for archival work there is a caveat worth stating plainly.</strong> Where Enhance removes what should not be there, Max reconstructs what a plausible sharper frame would look like, and "plausible" is not the same as "photographed". On a family video that is often what you want for the clothes, the room and the cake. On a face you know, look closely first: in this clip Max drew a sharper eye on the man in profile and took most of the stubble off his jaw (<a href="https://crispvideo.app/for/family-archivists/#faces">the face, cropped three ways</a>). On historical footage, on evidence, or on anything a viewer will read as a record of what was actually in front of the lens, that distinction matters, and the honest choice is often the fast lane. We would rather tell you that than sell you the more impressive-looking button.</p>
+  <p>Here is a public-domain archival transfer with all the usual faults: a soft 556&times;412 scan, heavy grain, and the compression of a copy that has been passed around for decades.</p>
+  <figure>
+<picture><source media="(max-width: 600px)" srcset="/ww2-crisp-max-tall.jpg" width="720" height="1102"><img src="/ww2-crisp-max.jpg" width="1280" height="718" loading="lazy" decoding="async" alt="The same close crop of a man in profile on 1945 film, twice. Before: a blurred, blocky face. Crisp Max: a clear eye, ear and jaw line."></picture>
+<figcaption>One frame of <em>San Pietro</em> (1945), U.S. Army Signal Corps, public domain. Before: the 556&times;412 scan, enlarged. After: Crisp Max at 2&times;, part of Pro on Mac. Same crop, nothing retouched.</figcaption>
+</figure>
+  <p>On Mac, Pro includes Photo Max and Video Max. Max took about 25&nbsp;seconds a frame for this shot on an M1&nbsp;Ultra, so save it for the few seconds that matter. <strong>Enhance</strong> is the fast lane for whole reels: the same 50 frames took <strong>3.8&nbsp;seconds</strong> at 2&times; with both old-film repairs on.</p>
+  <p>Max redraws fine detail, so look closely at a face you know before you keep the result. For a historical record, use Enhance: it takes out grain and dirt and leaves the faces as they were filmed.</p>
+  <p>Black-and-white film stays black and white. Crisp spots a monochrome source and holds the output to it, so your footage doesn't come back faintly sepia.</p>
 
   <h2>Clean it up in Crisp</h2>
   <ol class="steps">

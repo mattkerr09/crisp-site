@@ -140,12 +140,12 @@ class Astra(unittest.TestCase):
                     if kind == "xsell-cents":
                         counts["sister"] += 1
                         with self.subTest(page=name, offer=text):
-                            self.assertIn(f"{percent}% off, ${sister} until {date}", text)
+                            self.assertIn(f"{percent}% off, only ${sister} until {date}", text)
                     elif kind == "bundle-price" or "/buy/bundle?" in attrs:
                         counts[lang] += 1
                         with self.subTest(page=name, offer=text):
                             if lang == "en":
-                                self.assertEqual(text, f"{percent}% off, ${price} until {date}")
+                                self.assertEqual(text, f"{percent}% off, only ${price} until {date}")
                             else:
                                 expected = offer.sentence(offer.TIMES[i], lang).replace(
                                     offer.money(offer.amount(offer.TIMES[i]), lang),

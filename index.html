@@ -262,7 +262,6 @@ p em, li em{color:#c3cad6;}
 .demo-video{display:block;width:100%;height:100%;object-fit:cover;background:#000;}
 .ab .demo-frame{position:relative;}.ab img{display:block;width:100%;height:100%;object-fit:cover;}
 .ab .demo-frame::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:rgba(255,255,255,.9);}
-.how-demo{margin:2.4rem auto 0;}
 .hero .oldmac{max-width:26rem;margin:2.4rem auto 0;text-align:center;}.hero .oldmac-row{justify-content:center;margin:0 auto;}
 .demo-cap{max-width:760px;margin:1rem auto 0;font-size:.88rem;line-height:1.65;color:var(--grey);text-align:center;}
 @media (min-width:861px){
@@ -944,80 +943,26 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
     <div class="head">
       <p class="kicker">Real output</p>
       <h2 class="h-lg rv">Measured, <span class="grad">not claimed.</span></h2>
-      <p class="lede">Where these clips came from and what they scored.</p>
+      <p class="lede">What the phone clip scored, and how far Crisp can enlarge.</p>
     </div>
 
+    <p class="ba-note"><strong>The phone clip, measured.</strong> Against a plain resize to the same size, the
+      Crisp Max version of the phone clip at the top of this page holds <strong>1.93&times;</strong> the fine detail.
+      Max is the generative restore for Mac, part of Pro. It rebuilds fine texture, so check small details at full
+      size before you keep the result.</p>
 
-    <div class="ba" id="ba3">
-      <video class="ba-after" width="1280" height="720" data-poster="/market-poster.jpg"
-        data-src-1x="/market-after.mp4" data-src-2x="/market-after.mp4"
-        muted loop playsinline preload="none"
-        aria-label="After Crisp Max: Market Street, San Francisco, in 1906, with the Ferry Building clock tower, the building fronts and the overhead wires drawn as distinct edges."></video>
-      <video class="ba-before" width="1280" height="720"
-        data-src-1x="/market-before.mp4" data-src-2x="/market-before.mp4"
-        muted loop playsinline preload="none"
-        aria-label="The 640x480 archival transfer of the same street at the same size: soft, with the tower and the building fronts smeared."></video>
-      <div class="ba-line"><span class="ba-grip"></span></div>
-      <span class="ba-tag ba-l">Source</span><span class="ba-tag ba-r">Crisp Max</span>
-      <input class="ba-range" type="range" min="0" max="100" value="42" step="0.1"
-        aria-label="Reveal more of the source or the restored frame">
-    </div>
+    <p class="ba-note"><strong>Restoring old film?</strong> Film transfers often repeat each frame two or three times.
+      Give Max one copy of each film frame and the result stays steady.
+      <a href="/learn/what-is-telecine/">Why old film carries repeated frames &rarr;</a></p>
 
-    <p class="ba-note"><strong>The hard case.</strong> Source: <em>A Trip Down Market Street</em>
-      (Miles Brothers, San Francisco, 1906), the Prelinger Archives copy at the Internet Archive, public
-      domain. This is a real archival transfer at 640&times;480, not a clean file we degraded on purpose:
-      it is soft because a 1906 print, copied and digitised a century later, is soft. The clip above is
-      that film run through <strong>Max</strong>, the generative restore for Mac. Both sides
-      are shown at the same size: on the left the transfer enlarged with a plain resize, on the right
-      Max&rsquo;s 1280&times;960 output, both cropped the same way to fit this frame.
-      One thing had to happen first, and it is worth knowing if you have old film of your own: the
-      transfer repeats each film frame two or three times to fill 30 frames a second. Max restores every
-      frame it is given, so the copies come back slightly different and flicker. Crisp gave it one copy of
-      each film frame instead, 58 of them for these 4.8 seconds.
-      <a href="/learn/what-is-telecine/">Why old film carries repeated frames &rarr;</a>
-      Max is slow on purpose: those 58 frames took 30 minutes 22 seconds on an M1 Ultra Mac Studio,
-      31.4 seconds a frame.
-      Look at the Ferry Building at the end of the street: in the transfer the clock tower is a grey shape,
-      and Max gives it its clock face, its windows and the line of its roof. The building fronts and the
-      overhead wires come out the same way.
-      Max rebuilds fine texture, so check small details at full size before you keep the result. Both clips play the same two and a half seconds unedited, compressed for the
-      web with identical settings.</p>
-
-    <div class="ba" id="ba2">
-      <img class="ba-after" src="/demo-still-after.jpg" width="1704" height="896" loading="lazy" decoding="async"
-        alt="After Crisp: individual streetlights and roads resolve as distinct points and lines.">
-      <img class="ba-before" src="/demo-still-before.jpg" width="1704" height="896" loading="lazy" decoding="async"
-        alt="The 426x224 source at the same size: a muddy smear of light.">
-      <div class="ba-line"><span class="ba-grip"></span></div>
-      <span class="ba-tag ba-l">Source</span><span class="ba-tag ba-r">Crisp 16&times;</span>
-      <input class="ba-range" type="range" min="0" max="100" value="42" step="0.1"
-        aria-label="Reveal more of the source or the restored frame">
-    </div>
-
-    <p class="ba-note"><strong>A city at night, 16&times; bigger.</strong> A city at night from the International Space Station, NASA, public domain. Unlike the clip above, this one <em>was</em> degraded on purpose: a sharp original reduced to 426&times;224 to stand in for low-resolution footage, then upscaled 16&times; to 6816&times;3584 and shown here at 1704&times;896. Against a plain resize to the same size it scores 3.42&times; the fine detail.</p>
-
-<p class="ba-note"><strong>Past 4&times;, and who it is for.</strong> The upscaling networks are
-      trained at 2&times;, 3&times; and 4&times;, so anything larger has to be a chain of real
-      passes rather than one bigger number: 8&times; is a 4&times; pass followed by a 2&times;
-      pass, and 16&times; is 4&times; twice. Each pass gets the network built for it, which is why
-      8&times; is not simply 16&times; stopped early. On the same 160&times;120 crop, 4&times; takes
+    <p class="ba-note"><strong>From 2&times; up to 16&times;.</strong> The upscaling networks are trained at 2&times;,
+      3&times; and 4&times;. Crisp reaches 8&times; with a 4&times; pass and then a 2&times; pass, and 16&times; with
+      two 4&times; passes, so each pass gets the network built for it. On the same 160&times;120 crop, 4&times; takes
       0.6 seconds, 8&times; takes 1.0, and 16&times; takes 1.5.</p>
 
-    <p class="ba-note">Side by side, 4&times;, 8&times; and 16&times; of the same crop look nearly
-      identical, so there is no panel of them here. The extra passes buy pixel dimensions, not
-      visibly more detail. 16&times; is for when you need the size, and past 8&times; the
-      picture stops changing much.</p>
-
-    <p class="ba-note"><strong>These are for small sources, and Crisp will tell you so.</strong>
-      The big multipliers exist for the footage that needs them: tape captures, old camcorder
-      files, 480p archive scans. A 640&times;480 clip at 16&times; is a 10240&times;7680 file and
-      encodes fine. A 1080p clip at 8&times; would be 15360&times;8640, which is past what the Mac
-      video encoder will write at all, so Crisp greys those out against the clip you
-      actually loaded and shows the finished size next to the picker, rather than letting you find
-      out after the render.</p>
-
-
-
+    <p class="ba-note"><strong>The big sizes are for small clips.</strong> Tape captures, old camcorder files and 480p
+      archive scans have the most to gain. A 640&times;480 clip at 16&times; comes out at 10240&times;7680. Crisp shows
+      the finished size next to the picker before you start, and offers only the sizes your clip can use.</p>
   </div>
 </section>
 
@@ -1137,15 +1082,6 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
       <div class="step rv d3"><div class="n">3</div><h3>Export</h3>
         <p>The finished file lands beside your original, with your audio intact.</p></div>
     </div>
-    <figure class="demo how-demo">
-      <div class="demo-frame">
-        <video class="demo-video" width="1280" height="720" data-poster="/demo-run-poster.jpg" muted loop playsinline
-          src="/demo-run.mp4" preload="none" data-demo aria-label="Crisp 1.0.2210 restoring its built-in sample clip on a Mac, then showing the before and after"></video>
-      </div>
-      <figcaption class="demo-cap">The real app, recorded running: Crisp 1.0.2210 opens empty, restores the sample clip it ships
-        with, a short piece of a 1936 newsreel reduced to 320&times;240, then shows the before and after. Real time, nothing
-        sped up; the pointer is drawn in. The one-time welcome tour was closed before recording. Free copies carry the small mark you see on the result.</figcaption>
-    </figure>
   </div>
 </section>
 
@@ -1728,27 +1664,6 @@ var CRISP_BUY_VIA = "https://crispvideo.app/buy/crisp";
       });
     });
   });
-})();
-</script>
-<script>
-(function () {
-  var v = document.querySelector('video[data-demo]');
-  if (!v) return;
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    v.controls = true;
-    return;
-  }
-  function play() {
-    var p = v.play();
-    if (p && p.catch) p.catch(function () { v.controls = true; });
-  }
-  if (!('IntersectionObserver' in window)) { play(); return; }
-  new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (entry.isIntersecting) play();
-      else if (!v.paused) v.pause();
-    });
-  }).observe(v);
 })();
 </script>
 <script>(function () {

@@ -40,7 +40,8 @@ DESCRIPTION = ("I make Crisp and tested Enhance against a plain resize on archiv
                "and a degraded phone demo. See the crops, timings and where Crisp fell behind.")
 LABELS = {"sharpness": "sharpness", "added_flicker": "added flicker",
           "flat_steps_pct": "banding", "color_drift": "color drift", "noise": "noise"}
-CLIPS = {"market-street": ("Market Street", "ba3"), "phone": ("Phone demo", "ba4")}
+# Market Street left the home page on 22 December 2026, so its credit stands here without a link.
+CLIPS = {"market-street": ("Market Street", None), "phone": ("Phone demo", "ba4")}
 VIEWS = {"source": "Source", "lanczos": "Plain resize", "crisp": "Crisp"}
 RIVALS = {"Topaz Video AI": ("topaz-alternative-mac", "the Topaz page"),
           "DaVinci Resolve Studio Super Scale": ("davinci-resolve-super-scale-vs-topaz", "the Resolve page")}
@@ -159,7 +160,7 @@ def summary(name, rows):
 def clip_notes(clip, home):
     name, anchor = CLIPS[clip["id"]]
     quote = clip["quoted_from_site"]
-    if quote not in home or f'id="{anchor}"' not in home:
+    if anchor and (quote not in home or f'id="{anchor}"' not in home):
         raise ValueError("Home page footage credit moved")
     record = clip["provenance"]
     if clip["degraded_on_purpose"] is True:
@@ -178,8 +179,10 @@ def clip_notes(clip, home):
     filename = escape(clip["path"])
     cut = (f'Stream copy requested at {number(clip["cut_start_seconds"])} seconds.'
            if not clip["web_demo_cut"] else 'Entire home page file.')
+    credit = (f' <a href="/#{anchor}">Home page credit</a>' if anchor else
+              " Busy sidewalks, wagon wheels and shop lettering fill nearly every frame, so softened edges are easy to spot.")
     return f"""  <h3>{name}</h3>
-  <p>{quote} <a href="/#{anchor}">Home page credit</a></p>
+  <p>{quote}{credit}</p>
   <p>{history}</p>
   <p><code>{filename}</code>. {cut} {number(clip['width'])} × {number(clip['height'])} pixels, {number(fps)} fps, {number(clip['seconds'])} seconds, {number(clip['frames'])} frames. Source file hash starts with <code>{prefix}</code>.</p>"""
 

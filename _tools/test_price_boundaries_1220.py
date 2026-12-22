@@ -564,6 +564,13 @@ HOME_LINKS_GONE = ("/download/#macos-speed", f"{ORIGIN}/buy/crisp?src=home-hero"
                    "https://apps.microsoft.com/detail/xpdngln859ct8m",
                    "#restore")  # the 1950s newsreel's own link left with it (owner, 22 Dec: every example shows a plain difference)
 
+# Links that belonged to example pictures taken off on 22 December 2026 (owner: every example shows a plain difference).
+PICTURE_LINKS_GONE = {
+    "how-to/restore-old-film-footage-mac/index.html": (f"{ORIGIN}/for/family-archivists/#faces",),
+    "learn/iss-night-city-16x-still-pair/index.html": ("/demo-still-before.jpg", "/demo-still-after.jpg"),
+    "learn/archive-upscale-blind-sample-selection/index.html": ("market-street-pair.png", "chevrolet-pair.png"),
+}
+
 
 @lru_cache(None)
 def historical_head(name):
@@ -675,6 +682,14 @@ def original_controls(pages):
                 for href in HOME_LINKS_GONE:
                     # the first one is the hero's; the same speed note further down the page stays
                     expected.remove(next(a for a in expected if a.get("href") == href))
+            if name == "review/index.html":
+                # Market Street left the home page on 22 December 2026, and its credit link with it.
+                expected.remove(next(a for a in expected if a.get("href") == "/#ba3"))
+                # One "Home page credit" link is left, so it no longer needs a longer spoken name.
+                phone, = (a for a in expected if a.get("href") == "/#ba4")
+                assert phone.pop("aria-label") == "Home page credit, main site"
+            for href in PICTURE_LINKS_GONE.get(name, ()):
+                expected.remove(next(a for a in expected if a.get("href") == href))
             now = anchors(src)
             if name in SOURCES_REREAD:
                 sources = SOURCES_REREAD[name]
