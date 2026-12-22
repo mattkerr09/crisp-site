@@ -80,7 +80,7 @@ def main():
     shipped = subprocess.check_output(["git", "show", f"{PAGE_BASE}:{PAGE}"], cwd=SITE)
     base_before, _, base_after = (TRACK.sub(b'src="/track.js"', part) if i != 1 else part
                                   for i, part in enumerate(BLOCK.split(shipped)))
-    base_before = base_before.replace(b"og.png?v=20261204", b"og.png?v=20261218")
+    base_before = base_before.replace(b"og.png?v=20261204", b"og.png?v=20261222")
     # f838c652, bdf5b56c: both Pro restore modes on Mac, including after purchase.
     assert base_after.count(b"</main>") == 1
     base_after = base_after.replace(b"</main>", b'<p class="wrap">On Mac, Pro includes Photo Max and Video Max.</p></main>')

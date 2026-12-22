@@ -326,7 +326,7 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls
             return text
         approved = reviewed_december_edits(test, name, approved, source, reprice)
         approved = approved.replace('"https://crispvideo.app/og.png?v=20261102"',
-                                    '"https://crispvideo.app/og.png?v=20261218"')
+                                    '"https://crispvideo.app/og.png?v=20261222"')
         for route in (BUY, DOWNLOAD):
             approved = approved.replace(f'href="{HUB}{route}?', f'href="{ORIGIN}{route}?')
     # The nav Download link goes to the clean download door (2026-12-21); the reviewed copy takes that one change, nothing else.
