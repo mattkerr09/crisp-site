@@ -79,10 +79,14 @@
     "learn/is-topaz-video-ai-free/index.html": [
       "https://crispvideo.app/learn/why-topaz-ended-perpetual-licences/",
       "https://crispvideo.app/vs/topaz-alternative-mac/"
+    ],
+    "for/musicians/index.html": [
+      "https://crispvideo.app/for/youtubers/",
+      "https://crispvideo.app/for/family-archivists/",
+      "https://crispvideo.app/for/genealogists/"
     ]
   },
   "keep_pages": {
-    "for/musicians/index.html": "Creator neighbors. The tape shop page is for businesses.",
     "how-to/check-hdr10-mastering-tags-on-mac/index.html": "Measured article with topic-specific related links.",
     "how-to/check-small-text-after-ai-upscaling/index.html": "Measured article with topic-specific related links.",
     "how-to/inspect-film-frame-rate-after-smoothing/index.html": "Measured article with topic-specific related links.",
