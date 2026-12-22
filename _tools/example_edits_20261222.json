@@ -115,10 +115,6 @@
  ],
  "how-to/fix-a-grainy-photo-mac/index.html": [
   [
-   "  <h2>The short version</h2>\n",
-   "  <figure>\n<picture><source media=\"(max-width: 600px)\" srcset=\"/fix-the-grain-crisp-tall.jpg\" width=\"720\" height=\"1102\"><img src=\"/fix-the-grain-crisp.jpg\" width=\"1280\" height=\"718\" decoding=\"async\" alt=\"The same crop of an old group photo, twice. Before: heavy grain over every face. Crisp: the grain is gone from the faces, collar and striped dress.\"></picture>\n<figcaption>Before and after typing &ldquo;fix the grain&rdquo; in Crisp. We added heavy grain to a frame of a 1936 film for this test.</figcaption>\n</figure>\n  <h2>The short version</h2>\n"
-  ],
-  [
    "  <p>There is one thing I have to own. Before version 1.0.1460 Auto ignored the 0.6, so the sentence did nothing and the picture came out as if you had asked for nothing. I found it while measuring this page and fixed it. If you are on 1.0.1458 or older, update first.</p>\n",
    ""
   ],
