@@ -40,7 +40,7 @@ jobs:
           printf '\n127.0.0.1 crispvideo.app\n0.0.0.0 kerr-affiliate-hub.kerrco.workers.dev\n' | sudo tee -a /etc/hosts > /dev/null
           sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder || true
           sudo -E nohup python3 update-check/update_feed.py "$T/cert" updater.json darwin-aarch64 "$NEW" "$T/new/Crisp-$NEW.app.tar.gz" "$T/new/Crisp-$NEW.app.tar.gz.sig" > "$T/out/feed.log" 2>&1 &
-          sleep 5; curl -sS https://crispvideo.app/updater.json | head -c 60; echo
+          sleep 5; curl -sS --cacert "$T/cert/ca.pem" https://crispvideo.app/updater.json | head -c 60; echo   # curl on macOS 15 does not read the keychain; the app does
           swiftc -O update-check/mac_ax.swift -o "$T/ax"
       - name: Install from the app's own button
         run: python3 update-check/mac_update_check.py
