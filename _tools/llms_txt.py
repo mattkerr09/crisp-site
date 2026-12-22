@@ -655,10 +655,11 @@ def build() -> str:
     f = facts()
     p, now = f["price"], f["now"]
     sale = offer.sale_line(sale_clock.now())
+    # offer.py finds the next line by its first words, "> Crisp Video ", to change the price when a sale starts or ends.
     out = [
         "# Crisp Video",
         "",
-        f"> Crisp is an offline AI video upscaler and enhancer for Mac and Windows. It restores, denoises and upscales old, low-res video up to 4K, then lets you "
+        f"> Crisp Video is an offline AI video upscaler and enhancer for Mac and Windows. It restores, denoises and upscales old, low-res video up to 4K, then lets you "
         f"edit it on a real timeline. Free to use: {free_tier(f['cap'])}. {price_copy(f)} "
         f"No subscription. Mac: {f['os']}, {f['chip']}. Windows: {WIN_REQ}. {WIN_AI}.",
         "",

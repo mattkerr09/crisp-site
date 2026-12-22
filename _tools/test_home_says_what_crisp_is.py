@@ -25,7 +25,7 @@ def test_the_home_page_says_what_crisp_is():
     page = (SITE / "index.html").read_text(encoding="utf-8")
     assert not problems(page), "\n".join(problems(page))
     first = next(l for l in (SITE / "llms.txt").read_text(encoding="utf-8").splitlines() if l.startswith("> "))
-    assert first.startswith("> Crisp is an offline AI video upscaler and enhancer for Mac and Windows."), first
+    assert first.startswith("> Crisp Video is an offline AI video upscaler and enhancer for Mac and Windows."), first
 
 
 def test_the_line_that_was_live_from_18_december_fails():
