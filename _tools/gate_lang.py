@@ -796,7 +796,7 @@ class LanguageGate:
             (free, '</body>', f'<p>{self.todo}: copy</p></body>', f"{self.todo} markers"),
             (self.download_file, words.money(price) + "</span>", "WRONGPRICE</span>", "page is stale"),
             (pricing, '<meta name="robots" content="noindex, follow">', '', "noindex"),
-            # the pricing doors are noindex and carry no hreflang; the download doors are indexable and carry the full set
+            # the translated pricing doors are noindex, so no pricing page carries hreflang; the download doors are indexable and carry the full set
             (pricing, '<meta name="theme-color"', f'<link rel="alternate" hreflang="en" href="{ORIGIN}/pricing/">\n<meta name="theme-color"', "hreflang"),
             (self.download_file, '<meta name="theme-color"', '<meta name="robots" content="noindex, follow">\n<meta name="theme-color"', "noindex"),
         ]

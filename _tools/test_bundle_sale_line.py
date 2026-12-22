@@ -215,8 +215,8 @@ def main():
         source = (SITE / path).read_text()
         base = subprocess.check_output(["git", "show", f"{BASE}:{path}"], cwd=SITE, text=True)
         # b213e217 holds the nav link as it was then; the download link in the bar now goes to the clean door (2026-12-21),
-        # so only that one query is taken off the reviewed copy. The pricing page carries no hreflang tags again (it is noindex),
-        # which is what b213e217 held, so its link list is compared as it is.
+        # so only that one query is taken off the reviewed copy. The pricing page carries no hreflang tags (its translations
+        # are hidden from search), which is what b213e217 held, so its link list is compared as it is.
         base = sitewide_chrome.NAV_QUERY.sub(r"\1\2", base)
         tag = f'/buy/bundle?src={src}"'.encode("utf-8")
         current, approved = (offer.mask(text).encode() for text in (source, base))
