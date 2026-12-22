@@ -26,7 +26,7 @@
 <link rel="preload" href="/fonts/dmsans-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/bricolage-700.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How to compress a video for Discord","description":"Get a video under Discord's 20 MB free limit with Crisp on a Mac or PC, offline. My test: 38.6 MB to 18.5 MB at 960×720 in 46 seconds.","datePublished":"2026-11-10","dateModified":"2026-12-22","author":{"@type":"Person","name":"Matthew Kerr","url":"https://crispvideo.app/about/"},"publisher":{"@type":"Organization","name":"Crisp","url":"https://crispvideo.app/"},"mainEntityOfPage":"https://crispvideo.app/how-to/compress-video-for-discord/","image":"https://crispvideo.app/og.png?v=20261222"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Crisp","item":"https://crispvideo.app/"},{"@type":"ListItem","position":2,"name":"How-to","item":"https://crispvideo.app/how-to/"},{"@type":"ListItem","position":3,"name":"Compress for Discord","item":"https://crispvideo.app/how-to/compress-video-for-discord/"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is Discord's file size limit in 2026?","acceptedAnswer":{"@type":"Answer","text":"20 MB a file on a free account, since August 2026. Nitro Basic allows 50 MB and Nitro up to 1 GB. Discord says it is experimenting with limits, so some accounts may see more."}},{"@type":"Question","name":"Does Discord check the size before or after it compresses?","acceptedAnswer":{"@type":"Answer","text":"Before. Discord checks the file you pick on both desktop and mobile, so get it under the limit first."}},{"@type":"Question","name":"How long a video can I send on Discord for free?","acceptedAnswer":{"@type":"Answer","text":"It depends on the picture size. In my test a two-minute clip fitted in 20 MB at 960×720. Longer clips get a smaller picture. For videos past about fifteen minutes, split them into parts or send a link."}},{"@type":"Question","name":"What video format works best on Discord?","acceptedAnswer":{"@type":"Answer","text":"An MP4 encoded with H.264. Discord lists H.264, HEVC and AV1, and H.264 is the one almost every phone and browser plays."}},{"@type":"Question","name":"Can I compress a video for Discord without uploading it?","acceptedAnswer":{"@type":"Answer","text":"Yes. Crisp does it on your own computer, so the video stays with you."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is Discord's file size limit in 2026?","acceptedAnswer":{"@type":"Answer","text":"20 MB a file on a free account, since August 2026. Nitro Basic allows 50 MB and Nitro up to 1 GB. Discord says it is experimenting with limits, so some accounts may see more."}},{"@type":"Question","name":"Does Discord check the size before or after it compresses?","acceptedAnswer":{"@type":"Answer","text":"Before. Discord checks the file you pick on both desktop and mobile, so get it under the limit first."}},{"@type":"Question","name":"How long a video can I send on Discord for free?","acceptedAnswer":{"@type":"Answer","text":"It depends on the picture size. In my test a two-minute clip fit in 20 MB at 960×720. Longer clips get a smaller picture. For videos past about fifteen minutes, split them into parts or send a link."}},{"@type":"Question","name":"What video format works best on Discord?","acceptedAnswer":{"@type":"Answer","text":"An MP4 encoded with H.264. Discord lists H.264, HEVC and AV1, and H.264 is the one almost every phone and browser plays."}},{"@type":"Question","name":"Can I compress a video for Discord without uploading it?","acceptedAnswer":{"@type":"Answer","text":"Yes. Crisp does it on your own computer, so the video stays with you."}}]}</script>
 
 <script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
 <!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end --><style data-kc-sale-space>
@@ -140,16 +140,16 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
 
   <h2>How much video fits in 20 MB</h2>
 
-  <p>Crisp aims at 19 MB, which is 152 megabits, and gives the sound 64 kbps. Here’s what’s left for the picture:</p>
+  <p>Crisp aims at 19 MB, which is 152 megabits. The sound gets 96 kbps, or 64 kbps when space runs short. Here’s what’s left for the picture of a 1080p clip with one audio track:</p>
 
   <div class="cmp-wrap"><table aria-label="How much video fits in 20 MB">
     <thead><tr><th>Length</th><th>Bitrate left for the picture</th></tr></thead>
     <tbody>
-      <tr><th scope="row">30 seconds</th><td>about 5,000 kbps</td></tr>
-      <tr><th scope="row">1 minute</th><td>about 2,470 kbps</td></tr>
-      <tr><th scope="row">2 minutes</th><td>about 1,200 kbps</td></tr>
-      <tr><th scope="row">3 minutes</th><td>about 780 kbps</td></tr>
-      <tr><th scope="row">5 minutes</th><td>about 440 kbps</td></tr>
+      <tr><th scope="row">30 seconds</th><td>about 4,970 kbps</td></tr>
+      <tr><th scope="row">1 minute</th><td>about 2,440 kbps</td></tr>
+      <tr><th scope="row">2 minutes</th><td>about 1,170 kbps</td></tr>
+      <tr><th scope="row">3 minutes</th><td>about 750 kbps</td></tr>
+      <tr><th scope="row">5 minutes</th><td>about 410 kbps</td></tr>
       <tr><th scope="row">10 minutes</th><td>about 190 kbps</td></tr>
     </tbody>
   </table></div>
@@ -183,7 +183,7 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   <h3>Does Discord check the size before or after it compresses?</h3>
   <p>Before. Discord checks the file you pick on both desktop and mobile, so get it under the limit first.</p>
   <h3>How long a video can I send on Discord for free?</h3>
-  <p>It depends on the picture size. In my test a two-minute clip fitted in 20 MB at 960×720. Longer clips get a smaller picture. For videos past about fifteen minutes, split them into parts or send a link.</p>
+  <p>It depends on the picture size. In my test a two-minute clip fit in 20 MB at 960×720. Longer clips get a smaller picture. For videos past about fifteen minutes, split them into parts or send a link.</p>
   <h3>What video format works best on Discord?</h3>
   <p>An MP4 encoded with H.264. Discord lists H.264, HEVC and AV1, and H.264 is the one almost every phone and browser plays.</p>
   <h3>Can I compress a video for Discord without uploading it?</h3>
