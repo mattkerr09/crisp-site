@@ -128,8 +128,10 @@ class OldHomeAndEnhancer(unittest.TestCase):
                 self.assertTrue((SITE / path.lstrip('/')).is_file())
             self.assertTrue((SITE / video.attrs['poster'].lstrip('/')).is_file())
             self.assertIn(normal(cap.text()), [normal(n.text()) for n in nodes(source, 'figcaption')])
-            proof = next(n.text() for n in nodes(source, 'q') if '1.50' in n.text())
-            self.assertIn(normal(proof), text_of(self.home))
+            # The 1936 newsreel's score left the home page on 22 December 2026, so neither page may quote it from there.
+            self.assertNotIn('1.50', text_of(source))
+            self.assertIn('The home page plays more Crisp clips, before and after.', text_of(source))
+            self.assertGreaterEqual(sum(n.attrs.get('class') == 'ba' for n in nodes(self.home, 'div')), 1)
             self.assertIn('Max results on selected clips', text_of(source))
 
     def test_prices_dates_and_negative_controls(self):

@@ -5,8 +5,8 @@ import content_hash
 import offer
 from test_offer import I2, I4, I5
 
-# The live page set of 22 December 2026 (reviewed, 25 December sale dates). A page whose reader text changes after it is named here.
-BASE = 'f088d159'
+# The live page set of 22 December 2026 (Crisp 1.0.2406, 25 December sale dates). A page whose reader text changes after it is named here.
+BASE = 'aeb5c724'
 CHANGED_PAGES = [
     # 22 December 2026 (RULES 121): the pages without a note lost lines that ran Crisp down.
     'about/index.html',
@@ -21,6 +21,7 @@ CHANGED_PAGES = [
     'download/index.html',
     'es/descargar/index.html',
     'es/precios/index.html',
+    'for/family-archivists/index.html',
     # 22 December 2026: outside prices and facts on the VHS guide read again.
     'how-to/convert-vhs-to-digital-mac/index.html',
     'index/index.html',
