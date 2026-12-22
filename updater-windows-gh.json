@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2415",
-  "notes": "Buy opens the checkout on the first press, every time. And while the holiday sale is on, Crisp tells you the price and the last day when it opens.",
-  "pub_date": "2026-12-22T08:24:09Z",
+  "version": "1.0.2438",
+  "notes": "Very large photos no longer stop with an error when you enhance them. Buy opens one checkout page in your browser.",
+  "pub_date": "2026-12-22T11:55:34Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUt3Q080WHF0K0VYbWhMQXJaVXdET2lWSWNmZ2JxdjJMNXB4bzlxRGJiNTlyWmp4bGt2czFEL0dvVlVIRFRXZy92dmwySGFTN0w4TjYxblBqNkFITHc0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTI3ODQ4CWZpbGU6Q3Jpc3AtMS4wLjI0MTUteDY0LXNldHVwLmV4ZQpBRG54UFZRdmxMSERUL0FOK1phSWV4NWw0a1lRRWNtQnJCU1JydUdIcUEzaUs5YVN4N0k3Yjd6ZzViL2xmTktBK1QrMlR6MWV5SFFrQTRkR3hHMERBQT09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2415-x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYU0rZVBIWjdxME9ualh5QUU5QTNQd01mcUZjTjRWRE5lNE4zM21FVFk4MHp1OHZzRktEaWhiM2NSNm93K3RJR1VmOVhFR3JsUWh4Tk5LKzJ4MThWd2dJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTQwNTM0CWZpbGU6Q3Jpc3AtMS4wLjI0MzgteDY0LXNldHVwLmV4ZQpTQzFRWkorQzBXWlRxclFqd1NIT0FiRUx5TDVKV1pnNnNGMm5vdXYzbzZNS3U2SzdtMkdUeGgyeEFXTVRhV1U0RkNXeUp6WjRvOTNVVWhpSlVQSGtBdz09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2438-x64-setup.exe"
     }
   }
 }
