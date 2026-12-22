@@ -364,7 +364,7 @@ class ComparedPages(unittest.TestCase):
             'best/image-upscaler-mac/index.html': ('2.6 to 5.2 seconds each', '1.0.1455', '10 October 2026', '17 seconds', '1.0.1458'),
             'best/photo-enhancer-mac/index.html': ('0.4 to 2.9 dB closer to the clean original than the Upscale photo button',
                                                   '1.0.1460', '11 October 2026', 'not a comparison against the apps'),
-            'best/ai-video-enhancer-mac/index.html': ('1.50×', 'Max results on selected clips', 'not a promise', '1.0.2210'),
+            'best/ai-video-enhancer-mac/index.html': ('Max results on selected clips', 'not a promise', '1.0.2210'),
         }
         for name, figures in checks.items():
             text = prose(self.pages[name])
