@@ -655,8 +655,9 @@ SOURCES_REREAD = {
 }
 
 
-#: The two footer links of 22 December 2026 as sitewide_chrome writes them; the words are translated, the addresses are not.
-FOOTER_PAIR = re.compile(rf'<li><a href="{re.escape(ORIGIN)}/pricing/">[^<]+</a></li><li><a href="{re.escape(ORIGIN)}/download/">[^<]+</a></li>'
+#: The two footer links of 22 December 2026 as sitewide_chrome writes them: a translated page opens its own language's pages.
+FOOTER_PAIR = re.compile(rf'<li><a href="{re.escape(ORIGIN)}(?:/pricing/|/de/preise/|/es/precios/|/ja/pricing/|/pt-br/precos/)">[^<]+</a></li>'
+                         rf'<li><a href="{re.escape(ORIGIN)}(?:/download/|/de/download/|/es/descargar/|/ja/download/|/pt-br/download/)">[^<]+</a></li>'
                          rf'(?=<li><a href="{re.escape(ORIGIN)}/support/">[^<]+</a></li></ul>)')
 
 
