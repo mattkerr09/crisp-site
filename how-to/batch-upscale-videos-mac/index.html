@@ -8,12 +8,12 @@
 <meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
 <title>How to batch upscale videos on a Mac (2026) | Crisp</title>
 <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="description" content="Batch upscale videos on a Mac: test on one clip first, avoid filename collisions, and know why a big queue takes as long as it does. Batch is part of Pro.">
+<meta name="description" content="Batch upscale videos on a Mac with Crisp: import your clips, press Queue everything, and each one saves as its own file. It runs offline. Batch is part of Pro.">
 <meta name="theme-color" content="#060810">
 <link rel="canonical" href="https://crispvideo.app/how-to/batch-upscale-videos-mac/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="How to batch upscale videos on a Mac">
-<meta property="og:description" content="Batch upscale videos on a Mac: test on one clip first, avoid filename collisions, and know why a big queue takes as long as it does. Batch is part of Pro.">
+<meta property="og:description" content="Batch upscale videos on a Mac with Crisp: import your clips, press Queue everything, and each one saves as its own file. It runs offline. Batch is part of Pro.">
 <meta property="og:url" content="https://crispvideo.app/how-to/batch-upscale-videos-mac/">
 <meta property="og:site_name" content="Crisp">
 <meta property="og:image" content="https://crispvideo.app/og.png?v=20261222">
@@ -21,11 +21,11 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="How to batch upscale videos on a Mac">
-<meta name="twitter:description" content="Batch upscale videos on a Mac: test on one clip first, avoid filename collisions, and know why a big queue takes as long as it does. Batch is part of Pro.">
+<meta name="twitter:description" content="Batch upscale videos on a Mac with Crisp: import your clips, press Queue everything, and each one saves as its own file. It runs offline. Batch is part of Pro.">
 <meta name="twitter:image" content="https://crispvideo.app/og.png?v=20261222">
 <link rel="preload" href="/fonts/dmsans-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/bricolage-700.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"How to batch upscale videos on a Mac","description":"Batch upscale videos on a Mac: test on one clip first, avoid filename collisions, and know why a big queue takes as long as it does. Batch is part of Pro.","datePublished":"2026-07-23","dateModified":"2026-12-22","author":{"@type":"Person","name":"Matthew Kerr"},"publisher":{"@type":"Organization","name":"Crisp Video","url":"https://crispvideo.app/"},"mainEntityOfPage":"https://crispvideo.app/how-to/batch-upscale-videos-mac/"}
+{"@context":"https://schema.org","@type":"Article","headline":"How to batch upscale videos on a Mac","description":"Batch upscale videos on a Mac with Crisp: import your clips, press Queue everything, and each one saves as its own file. It runs offline. Batch is part of Pro.","datePublished":"2026-07-23","dateModified":"2026-12-22","author":{"@type":"Person","name":"Matthew Kerr","url":"https://crispvideo.app/about/"},"publisher":{"@type":"Organization","name":"Crisp Video","url":"https://crispvideo.app/"},"mainEntityOfPage":"https://crispvideo.app/how-to/batch-upscale-videos-mac/"}
 </script>
 <script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script><!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end --><style data-kc-sale-space>
 html.kc-sale-space body{--sale-bar-space:44px}html.crisp-reserved body{--sale-bar-space:44px}@media(max-width:1340px){html.kc-sale-space body{--sale-bar-space:66px}}@media(max-width:1340px){html.crisp-reserved body{--sale-bar-space:66px}}@media(max-width:760px){html.kc-sale-space body{--sale-bar-space:34px}}@media(max-width:760px){html.crisp-reserved body{--sale-bar-space:34px}}@media(max-width:520px){html.kc-sale-space body{--sale-bar-space:54px}}@media(max-width:520px){html.crisp-reserved body{--sale-bar-space:54px}}
@@ -74,65 +74,47 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   <div class="crumb"><a href="https://crispvideo.app/">Crisp</a> &rsaquo; <a href="https://crispvideo.app/how-to/">How-to</a> &rsaquo; Batch upscale</div>
   <h1>How to batch upscale videos on a Mac</h1>
 
-  <p class="lede"><strong>To batch upscale videos on a Mac, test on one clip, check it properly, then queue the rest.</strong> The technical part of batching is easy; every tool here does it. The part that actually costs people an evening is running 200 files with the wrong setting and finding out at the end.</p>
-  <p><strong>Batch is part of the Crisp Pro unlock.</strong> Processing one file at a time is free; queueing several at once is Pro.</p>
+  <p class="lede"><strong>To batch upscale videos on a Mac, import them into Crisp, pick a preset under Batch and press Queue everything.</strong> Crisp works through them one after another on your Mac, offline; batch is part of Pro, and the free version does one file at a time.</p>
+  <p><strong>Same filename, two files.</strong> Cameras reuse names, so two cards can both hold DJI_0001.MP4. Send both to one folder and Crisp saves DJI_0001_crisp.mp4 and DJI_0001_crisp-1.mp4, checking the files on disk and the jobs still waiting.</p>
+  <figure>
+<img src="/howto-upscale-video-mac.jpg" width="1200" height="838" decoding="async"
+     alt="Crisp's Before/After window: a soft 1950s film shot of a pagoda roof on the left, the same frame after upscaling on the right.">
+<figcaption>One clip before and after in Crisp 1.0.1442: the 4.4-second demo clip from this site at 3840×2160 with Auto. Timed on Crisp 1.0.1469, it took 29 seconds on an M1 Ultra (132 frames). The free copy adds the small “crispvideo.app” mark.</figcaption>
+</figure>
 
 <aside class="pbox" data-pbox="top"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$19">$9.50</span> once</p><p class="pbox-change" data-crisp-offer-line>50% off, only $9.50 until December 24.</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-top" href="https://crispvideo.app/dl/crisp?src=how-to-batch-upscale-videos-mac-pbox-top&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow" aria-label="Download free for Mac, top of the page">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-top-buy" href="https://crispvideo.app/buy/crisp?src=how-to-batch-upscale-videos-mac-pbox-top" rel="nofollow" aria-label="Buy Pro, top of the page">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="how-to-batch-upscale-videos-mac-pbox-top-windows" href="https://crispvideo.app/dl/crisp?src=how-to-batch-upscale-videos-mac-pbox-top-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2406-x64-setup.exe" rel="nofollow" aria-label="Download Crisp 1.0.2406 for Windows, top of the page">Download Crisp 1.0.2406 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed" aria-label="slower upscaling on macOS 14, top of the page">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
-  <h2>The filename collision nobody expects</h2>
-  <p>Cameras reuse filenames aggressively. Every DJI card has a DJI_0001.MP4, every GoPro restarts
-  its numbering, and iPhones exported through different apps produce identical names. Point a batch
-  at files from two folders with one output destination and you have two jobs headed for the same
-  output path.</p>
-  <p>A careful tool detects that and suffixes the second one. A careless one lets the second render
-  overwrite the first, and because both jobs report success, you find out only when a file you
-  needed contains something else. It is worth a ten-second test with two same-named files before you
-  trust any tool with an irreplaceable batch.</p>
-
-  <h2>Why it takes as long as it does</h2>
-  <p>Upscaling is GPU-bound and runs one file at a time, because two concurrent jobs compete for the
-  same video memory and finish no faster, often slower, and on a machine with less headroom they
-  can exhaust memory outright. So a batch takes roughly the sum of its parts. There is no batch
-  discount, and a tool claiming one is either queuing (same thing, different word) or cutting
-  quality.</p>
-  <p>Practical consequence: budget minutes per minute of footage. Forty clips of two minutes each is
-  an overnight job, not a coffee break, and that is normal rather than a sign something is wrong.</p>
-
-  <h2>Test one file first, properly</h2>
-  <p>Pick the <em>worst</em> clip in the set, not a representative one. The batch's settings have to
-  survive the hardest input, and a setting tuned on clean footage will do something ugly to the noisy
-  clip at position 143.</p>
-  <p>Then check it the way it will be watched: full size, playing, not paused. Upscalers process
-  frames independently, so their guesses vary slightly between consecutive frames, and in flat areas
-  that reads as a fine crawling shimmer. It is invisible in a still and obvious in motion, and if
-  it is there, it is in all 200 files.</p>
-
-  <h2>A batch that survives the night</h2>
-  <ol>
-    <li><strong>Output to a different folder than the sources.</strong> Not only for tidiness. It
-    makes it impossible for a bug or a mistyped setting to write over an original.</li>
-    <li><strong>Check free disk space first.</strong> Upscaled output is much larger than the input,
-    and a batch that fills the disk at file 180 can leave a truncated file that looks complete.</li>
-    <li><strong>Plug the laptop in and stop it sleeping.</strong> A machine that sleeps mid-batch
-    wastes the whole night.</li>
-    <li><strong>Don't run other GPU work.</strong> Games, other video tools, and anything doing local
-    AI all want the same memory.</li>
-    <li><strong>Spot-check three files at the end</strong>. The first, one from the middle, and the
-    last. Failures cluster at the end, where disk and thermal problems show up.</li>
+  <div class="updated">By Matthew Kerr, who makes Crisp in Grand Rapids · published 2026-07-23 · last updated 2026-12-22</div>
+  <h2>Batch upscale in five steps</h2>
+  <ol class="steps">
+    <li>
+      <h3>Import your clips</h3>
+      <p>Press <strong>Import</strong> and select all the files at once. Photos can go in the same batch.</p>
+    </li>
+    <li>
+      <h3>Try one clip first</h3>
+      <p>Put your toughest clip on the timeline, run <strong>Enhance</strong> under Tools, and watch the result playing at full size.</p>
+    </li>
+    <li>
+      <h3>Pick the preset under Batch</h3>
+      <p>With no clip selected, find <strong>Batch</strong> in the right panel. Under <strong>Upscale everything in Media</strong> choose Auto, Old home video (VHS, film), Enhance, Max, Low-light or Anime. Max needs a Mac with at least 48&nbsp;GB of memory for video.</p>
+    </li>
+    <li>
+      <h3>Press Queue everything</h3>
+      <p>The batch runs unattended and you can watch progress in <strong>Jobs</strong>. Results save beside each original, or in the folder you choose under <strong>Save to</strong>.</p>
+    </li>
+    <li>
+      <h3>Spot-check the results</h3>
+      <p>Open the first file, one from the middle and the last.</p>
+    </li>
   </ol>
 
-  <h2>When not to batch at all</h2>
-  <p>If the clips differ meaningfully (some noisy, some clean, some interlaced off tape, some
-  modern) one setting will be wrong for most of them. Group them by problem and run several small
-  batches instead. It is more clicking and a much better result.</p>
-  <p>And if the footage is already sharp and only needs to be a different size, skip the AI entirely.
-  A plain Lanczos resize is seconds per file rather than minutes, does not invent anything, and for
-  clean sources is genuinely the correct answer.</p>
-
-  <h2>In Crisp</h2>
-  <p>Drop a folder's worth of files in, set the preset once, and they queue. Output names are
-  uniquified against both what is on disk and what is already queued, so the same-basename case
-  cannot silently overwrite. It runs on your Mac, so a large overnight batch costs nothing but
-  electricity, no per-minute cloud billing and no upload.</p>
+  <h2>Before an overnight batch</h2>
+  <ul>
+    <li>Check free disk space. Upscaled files are much larger than the originals.</li>
+    <li>Plug in your laptop and keep it from sleeping.</li>
+    <li>Close games and other apps that use the graphics chip.</li>
+    <li>For mixed footage, choose Auto, or group clips by problem and queue each group with its own preset.</li>
+  </ul>
 
   <h2>Related</h2>
   <ul>

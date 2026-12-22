@@ -10,7 +10,7 @@ import unittest
 from urllib.parse import urlsplit
 
 import test_measured_answers as round_one
-from test_measured_answers import ANSWER, NUMBER, QUICK, check_reviewed_page, git, visible
+from test_measured_answers import ANSWER, NUMBER, QUICK, check_page_dates, check_reviewed_page, git, visible
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -30,6 +30,9 @@ PAGES = {
         ("40-second", "1080p", "4K", "3 min 26 s", "M1 Ultra"),
     ),
 }
+
+
+REWRITTEN_1222 = ("how-to/fix-pixelated-video-mac/index.html",)
 
 
 # Vendor re-reads of 30 November, 1 December and 3 December 2026.
@@ -147,6 +150,12 @@ class MeasuredAnswers(unittest.TestCase):
             with self.subTest(page=name):
                 # The owner FAQ and row headers were updated in 9d07d090 and
                 # bc759cff. b8a86319 added a link on the offline editing page.
+                if name in REWRITTEN_1222:
+                    # Rewritten on 22 December 2026 (article-studio/no-views-1), so it no longer matches the 15c8ef19 copy.
+                    # Its measured answer is still held in full by test_answers_and_controls; here only its dates are.
+                    source = (ROOT / name).read_text(encoding="utf-8")
+                    check_page_dates(self, ROOT, name, source, UPDATED)
+                    continue
                 check_reviewed_page(self, name, UPDATED, REREAD_20261201.get(name, ()))
 
     def test_earlier_answers(self):

@@ -339,9 +339,12 @@ class ComparedPages(unittest.TestCase):
         self.assertIn('Starlight Sharp, HQ and Fast cannot run locally on Mac', prose(enhancer))
         free = self.pages[PAGES[1]]
         self.assertIn('macOS only through containers, not a native Mac app', prose(free))
-        for name in ('best/image-upscaler-mac/index.html', 'best/photo-enhancer-mac/index.html'):
+        # 22 Dec 2026 rewrite: the photo enhancer page no longer lists photo repairs. Both pages keep "Mac only".
+        limits = {'best/image-upscaler-mac/index.html': ('For scratches, tears or colouring, use a photo editor.', 'Mac only'),
+                  'best/photo-enhancer-mac/index.html': ('Mac only',)}
+        for name, wanted in limits.items():
             text = prose(self.pages[name])
-            for limit in ('For scratches, tears or colouring, use a photo editor.', 'Mac only'):
+            for limit in wanted:
                 self.assertIn(limit, text)
 
     def test_faqs_unique_and_generated(self):

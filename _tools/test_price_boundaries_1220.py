@@ -29,6 +29,10 @@ ADDED_SLUGS = (
     "learn/what-is-4k-uhd", "learn/what-is-webp", "vs/30fps-vs-60fps", "vs/av1-vs-h264",
 )
 OG_PICTURE = "og.png?v=20261222"
+# Pages rewritten on 22 December 2026 whose body links were cut or reordered on purpose; original_controls
+# still holds their Buy and Download links to the pin.
+REWRITTEN_1222 = ("best/photo-enhancer-mac/index.html", "how-to/convert-vhs-to-digital-mac/index.html",
+                  "how-to/restore-old-photos-mac/index.html")
 TERMS_REVIEWED = "7ead2e8d7d5514a0d7fc040d247d4debd4425035"  # 1144 Terms wording, cleared by Astra 1163
 OLD = "b213e217"
 EASTERN = ZoneInfo("America/New_York")
@@ -741,6 +745,15 @@ def original_controls(pages):
                 sources = SOURCES_REREAD[name]
                 assert Counter(a.get("href") for a in now if a.get("href") in sources) == sources, name
                 now, expected = ([a for a in links if a.get("href") not in sources] for links in (now, expected))
+            if now != expected and name in REWRITTEN_1222:
+                # 22 December 2026 rewrite (article-studio/no-views-1): body links were cut or moved on purpose.
+                # Every Buy and Download link must still be the pinned one, in the pinned order, and no body link
+                # may be new: each one left must already be on the pinned page.
+                def commerce(links):
+                    return [a for a in links if a.get("href", "").startswith((ORIGIN + "/buy/", ORIGIN + "/dl/"))]
+                assert commerce(now) == commerce(expected), name + ": a Buy or Download link changed"
+                assert all(a in expected for a in now), name + ": a link was added or changed"
+                expected = now
             if now != expected:
                 added = sum(1 for n in Document(src).elements("a") if to_added(n.attrs))
                 swapped_out(expected, now, added)

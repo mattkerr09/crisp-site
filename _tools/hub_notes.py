@@ -26,8 +26,8 @@ EXHIBITS_END = "  <!-- learn-exhibits:end -->"
 NOTES = {
     # Rescue a bad recording
     "deinterlace-video-mac": "Comb-shaped stripes on moving edges, and why they have to go first.",
-    "fix-blurry-video-mac": "Four different causes, and only some of them are fixable.",
-    "remove-background-noise-video-mac": "Hiss and hum out of the audio. The picture is untouched.",
+    "fix-blurry-video-mac": "Tell blocks, low resolution and noise apart, and fix each one.",
+    "remove-background-noise-video-mac": "Hiss and hum out of the audio. With Pro, the picture is untouched.",
     "remove-noise-from-video-mac": "Grain and low-light speckle in the picture, denoised on-device.",
     "remove-wind-noise-from-video-mac": "A firm high-pass clears the rumble and keeps the voices.",
     "restore-old-film-footage-mac": "Single-frame dust, brightness flicker, and what cannot be recovered.",
@@ -35,7 +35,7 @@ NOTES = {
     "stabilize-shaky-video-mac": "Tracks the motion and counter-shifts each frame. Audio kept.",
     "upscale-480p-to-1080p-mac": "A realistic 2.25x jump. 480p straight to 4K mostly is not.",
     # Change the format
-    "batch-upscale-videos-mac": "Mostly about not discovering a mistake 200 files in.",
+    "batch-upscale-videos-mac": "Queue a folder of clips once, and each saves as its own file.",
     "compress-video-on-mac": "Smaller for email or upload, at the same dimensions.",
     "convert-heic-to-jpg-mac": "Apple's photo format, and the quality question nobody mentions.",
     "convert-mkv-to-mp4-mac": "Usually a container swap that takes seconds and loses nothing.",

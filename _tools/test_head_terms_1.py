@@ -53,9 +53,15 @@ SOURCE_LINKS = {
     "how-to/upscale-a-photo-mac/index.html":
         '  <p>Choosing a tool first? Compare the <a href="/best/image-upscaler-mac/">image upscaler picks for Mac</a> by task and price.</p>\n\n',
     "how-to/fix-a-grainy-photo-mac/index.html":
-        '  <p>For a folder of scans, follow the <a href="/how-to/restore-old-photos-mac/">old photo restoration steps for Mac</a> and check which damage needs another tool.</p>\n\n',
+        '  <p>For a folder of scans, follow the <a href="/how-to/restore-old-photos-mac/">old photo restoration steps for Mac</a>.</p>\n\n',
 }
 PANEL_WORDS = "Faces are cleaned like everything else, never redrawn."
+REWRITE_1222_EDITS = {
+    "how-to/fix-a-grainy-photo-mac/index.html": [
+        ('old photo restoration steps for Mac</a> and check which damage needs another tool.</p>',
+         'old photo restoration steps for Mac</a>.</p>'),
+    ],
+}
 PRICES = {
     "Pixelmator Pro": {"49.99"}, "Topaz Gigapixel": {"29", "29.00"},
     "Topaz Photo": {"39"}, "Picsart": {"15", "10.50"},
@@ -330,15 +336,15 @@ class HeadTerms(unittest.TestCase):
         text = prose(raw)
         for fact in ('Old photos', 'Clean', 'Enlarge 2x', 'Enlarge 4x', 'Sepia',
                      'one look for the whole batch', 'before-and-after image of each photo',
-                     'Crisp restored', 'Originals never change.', PANEL_WORDS,
-                     'Those need another tool.', 'Dust removal is a video option only.'):
+                     'Crisp restored', 'Originals never change.', PANEL_WORDS):
             self.assertIn(fact, text)
         steps = re.search(r'<ol class="steps">(.*?)</ol>', raw, re.S)
         self.assertIsNotNone(steps)
         self.assertEqual(len(re.findall(r'<li>', steps[1])), 5)
-        self.assertIn('this measured grain cleanup, not the Old photos panel or damaged prints', text)
-        self.assertIn('It does not measure the Old photos panel', text)
-        for name in ('best/photo-enhancer-mac/index.html', 'best/image-upscaler-mac/index.html'):
+        # 22 Dec 2026 rewrite: the limit list went (owner's rule: no weakness lists); the answer still says
+        # the grain test measured the single-photo request, not the Old photos panel.
+        self.assertIn('grain test of the single-photo fix the grain request', text)
+        for name in ('best/image-upscaler-mac/index.html',):
             text = prose((ROOT / name).read_text())
             self.assertIn('For scratches, tears or colouring, use a photo editor.', text)
 
@@ -388,7 +394,9 @@ class HeadTerms(unittest.TestCase):
         for name, addition in SOURCE_LINKS.items():
             self.assertIn(addition.strip(), (ROOT / name).read_text())
             # 15c8ef19 includes the approved shared updates since these links were added.
-            check_reviewed_page(self, name, DAY)
+            # 22 December 2026: the grainy photo guide's pointer to the old photo steps dropped its damage clause
+            # (the restore page no longer lists damage it leaves alone). That one sentence end is the only change.
+            check_reviewed_page(self, name, DAY, REWRITE_1222_EDITS.get(name, ()))
         stale = sitemap_dates.rewrite((ROOT / 'sitemap.xml').read_text())[1]
         self.assertFalse(stale, f'{len(stale)} stale sitemap entries: ' + ', '.join(stale))
         landing_pages.prepare_facts()
