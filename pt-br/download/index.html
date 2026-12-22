@@ -78,8 +78,8 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
 
 <main><article><div class="wrap">
   <h1>Baixar Crisp para Mac e Windows</h1>
-  <p class="lede">A versão atual, verificada pela Apple por notarização: macOS 14.0 ou posterior, Apple Silicon M1 ou posterior. Grátis: exportações com IA para aumentar a resolução, restaurar e aplicar estilos de cor até 15 segundos. Todo o resto em duração completa. Vídeos e GIFs exportados têm uma pequena marca d'água crispvideo.app. O Pro remove a marca e o limite.</p>
   <!-- pt-br-box:begin --><aside class="pbox" data-landing-box><p class="pbox-name"><strong>Crisp Video</strong> restaura vídeos, remove ruído e aumenta a resolução até 4K no seu Mac ou PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-price-ends="2026-12-03T07:59:59Z" data-full-price="US$ 19">US$ 9,50</span> em pagamento único</p><p class="pbox-change" data-crisp-offer-line>50% de desconto, US$ 9,50 até 24 de dezembro, em pagamento único.</p><p class="pbox-cur">Preços em dólares americanos. Na hora de pagar, você vê sua moeda e os impostos locais aplicáveis.</p><p class="pbox-actions"><a class="btn" data-track="pt-br-download" href="https://crispvideo.app/dl/crisp?src=pt-br-download&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow">Baixar grátis para Mac</a> <a class="btn btn-ghost" data-crisp-checkout data-track="pt-br-download-buy" href="https://crispvideo.app/buy/crisp?src=pt-br-download" rel="nofollow">Comprar Crisp Pro</a></p><p class="windows-download">Usa Windows 10 ou 11, de 64 bits? <a data-track="pt-br-download-windows" href="https://crispvideo.app/dl/crisp?src=pt-br-download-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2396-x64-setup.exe" rel="nofollow">Baixar Crisp 1.0.2396 para Windows</a> <span class="win-gpu">Aumentar a resolução com IA exige uma placa de vídeo com suporte a Vulkan (a maioria dos PCs de 2016 em diante tem uma); nos outros PCs, o Crisp faz um aumento de resolução padrão, sem IA.</span></p><p class="pbox-fine">Grátis: exportações com IA para aumentar a resolução, restaurar e aplicar estilos de cor até 15 segundos. Todo o resto em duração completa. Vídeos e GIFs exportados têm uma pequena marca d'água crispvideo.app · macOS 14.0 ou posterior · Apple Silicon M1 ou posterior · Reembolso em até 30 dias, sem precisar dar um motivo.</p></aside><script>(function(){var n=Date.now();document.querySelectorAll('[data-until]').forEach(function(e){if(Date.parse(e.getAttribute('data-until'))<=n)e.remove();});})();</script><!-- pt-br-box:end -->
+  <p class="lede">A versão atual, verificada pela Apple por notarização: macOS 14.0 ou posterior, Apple Silicon M1 ou posterior. Grátis: exportações com IA para aumentar a resolução, restaurar e aplicar estilos de cor até 15 segundos. Todo o resto em duração completa. Vídeos e GIFs exportados têm uma pequena marca d'água crispvideo.app. O Pro remove a marca e o limite.</p>
   <h2 id="macos-speed">A velocidade do Crisp na sua versão do macOS</h2>
   <p>O Crisp foi feito para macOS 14 e testado no macOS 14 e 26. O recurso usado para aumentar a resolução depende do seu macOS:</p>
   <ul>
@@ -96,31 +96,17 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   <p>&#9670; <strong style="color:var(--text-mid)">Crisp</strong>: IA offline para aumentar a resolução de vídeos e fotos e editar automaticamente no Mac, e para aumentar a resolução e editar vídeos no Windows. <a href="https://crispvideo.app/pt-br/" aria-label="crispvideo.app, Portuguese site">crispvideo.app</a> &middot; <a href="https://crispvideo.app/about/">Sobre nós</a></p>
   <div class="kco" data-kco><ul class="kco-list"><li><a href="https://kerrandcompanyholdings.com/">Feito por Kerr &amp; Company</a></li><li><a href="https://crispvideo.app/support/">Suporte</a></li></ul></div>
 </div></footer>
-<script src="/track.js?v=4db2ef53" defer></script>
+<script src="/track.js?v=76c220ed" defer></script>
 <script data-crisp-offer>
 (function(){
   var windows=[[1796545004000,1798174799000],[1798174800000,1801457999000]], rows=[["US$ 19","US$ 9,50","US$ 12,73"],["","50% de desconto, US$ 9,50 até 24 de dezembro, em pagamento único.","33% de desconto, US$ 12,73 até 31 de janeiro, em pagamento único."]], nodes=document.querySelectorAll("[data-launch-price],[data-bundle-price],[data-crisp-offer-line],[data-sale-offer],[data-sale-bar],[data-xsell-cents]");
-  var prices={"crisp":["$19","$9.50","$12.73"],"docket":["$39","$19.50","$26.13"],"outlier":["$39","$19.50","$26.13"],"bundle":["$69","$48.50","$64.99"]}, current, timer, note, changed={}, presses=new Map(), released;
+  var current, timer;
   function checkout(e){
-    if(!e.target || !e.target.closest)return;
-    var link=e.target.closest("a[href]");
-    if(!link||!link.href||!link.href.startsWith("https:"))return;
-    var url=new URL(link.href);
-    var product=url.pathname.split("/")[2];
-    if(url.pathname!=="/buy/"+product)return;
-    if(product==="crisp"?url.host==="crispvideo.app":
-       url.host==="kerr-affiliate-hub.kerrco.workers.dev"&&/^(bundle|docket|outlier)$/.test(product)){
-      return {link:link,product:product,price:prices[product][current]};
-    }
+    var link=e.target&&e.target.closest&&e.target.closest("a[href]");
+    return link&&/^https:\/\/(crispvideo\.app\/buy\/crisp|kerr-affiliate-hub\.kerrco\.workers\.dev\/(buy\/(bundle|docket|outlier)|owner\/go))([?#]|$)/.test(link.href);
   }
   function update(stamp){
     var now=typeof stamp==="number"?stamp:Date.now(), i=windows.findIndex(function(w){return now>=w[0]&&now<w[1]})+1;
-    if(current!==undefined&&current!==i){
-      for(var p in prices){
-        changed[p]=prices[p][current]!==prices[p][i]?now+15000:0;
-      }
-      if(note)note.hidden=true;
-    }
     if(current!==i&&typeof stamp!=="number"&&window.crispRenderSale)window.crispRenderSale(now);
     current=i;
     nodes.forEach(function(el,n){
@@ -135,53 +121,12 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
     var edge=windows.find(function(w){return now<w[1]});
     if(edge)timer=setTimeout(update,Math.min(2147483647,edge[now<edge[0]?0:1]-now));
   }
-  function begin(e){
-    if(e.defaultPrevented)return;
-    var buy=checkout(e);
-    if(buy)presses.set(e.type==="keydown"?"key":e.pointerId,buy);
-  }
-  window.addEventListener("pointerdown",begin,true);
-  window.addEventListener("pointerup",function(e){released=e.pointerId},true);
-  window.addEventListener("pointercancel",function(e){presses.delete(e.pointerId)},true);
   window.addEventListener("keydown",function(e){
-    if(e.key!=="Enter"||!checkout(e))return;
-    if(e.repeat)e.preventDefault();
-    else begin(e);
+    if(e.key==="Enter"&&e.repeat&&checkout(e))e.preventDefault();
   },true);
-  window.addEventListener("keyup",function(e){if(e.key==="Enter")presses.delete("key")},true);
-  function activate(e){
-    if(e.defaultPrevented||e.type==="auxclick"&&e.button!==1)return;
-    var buy=checkout(e);
-    if(!buy)return;
-    var id=e.detail===0?"key":(e.pointerId===undefined?released:e.pointerId);
-    var press=presses.get(id);
-    presses.delete(id);
-    released=undefined;
-    update();
-    var price=prices[buy.product][current];
-    if(press&&press.link!==buy.link){
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      return;
-    }
-    if(!(Date.now()<changed[buy.product])&&(!press||press.price===price)){
-      if(note)note.hidden=true;
-      return;
-    }
-    changed[buy.product]=0;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    if(!note){
-      note=document.createElement("p");
-      note.setAttribute("aria-live","polite");
-      note.setAttribute("style","position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;box-sizing:border-box;background:#111827;color:white;padding:.75rem;z-index:100;pointer-events:none");
-    }
-    buy.link.insertAdjacentElement("afterend",note);
-    note.hidden=false;
-    note.textContent="The price just changed to "+price+". Press Buy again to confirm.";
-  }
-  window.addEventListener("click",activate,true);
-  window.addEventListener("auxclick",activate,true);
+  window.addEventListener("click",function(e){
+    if(!e.defaultPrevented&&checkout(e))update();
+  },true);
   window.addEventListener("pageshow",update);
   window.addEventListener("visibilitychange",update,true);
   window.crispUpdateOffer=update;

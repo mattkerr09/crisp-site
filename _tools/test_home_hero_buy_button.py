@@ -105,7 +105,7 @@ class HomeHeroBuyButton(unittest.TestCase):
                         return tag.replace(/src="[^"]*"/,
                             'src="data:text/javascript;base64,' + readFileSync(src[1]).toString('base64') + '"');
                     });
-                const browser = await chromium.launch();
+                const browser = await chromium.launch({args: ['--host-resolver-rules=MAP * ~NOTFOUND']});  // nothing leaves this Mac
                 try {
                     const page = await browser.newPage({offline: true});
                     await page.route('**/*', route => route.abort());

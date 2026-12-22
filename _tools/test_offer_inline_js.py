@@ -14,7 +14,7 @@ for(const {name, samples, script} of pages){
   for(const a of samples){
     const guard=new vm.Script(a.guard);
     for(const b of samples){
-      let t=b.t, timer, delay, note;
+      let t=b.t, timer, delay;
       const listeners={}, stale=new Set();
       const nodes=a.nodes.map(([textContent,hidden,bar])=>({textContent,hidden,bar,
         hasAttribute:key=>key==='data-sale-bar'&&bar,
@@ -39,25 +39,17 @@ for(const {name, samples, script} of pages){
         const edge=edges.find(e=>e>t);
         assert.equal(delay,edge?Math.min(2147483647,edge-t):undefined,name);
       };
-      function click(stop){
-        const buy={href:"https://crispvideo.app/buy/crisp?src=home-hero",insertAdjacentElement(pos,n){note=n}};
-        let prevented=0, halted=0;
-        listeners.click({target:{closest:q=>q==='a[href]'?buy:null},
-          preventDefault(){prevented++},stopImmediatePropagation(){halted++}});
-        assert.equal(prevented,+stop,name);
-        assert.equal(halted,+stop,name);
-        if(stop){
-          assert.equal(note['aria-live'],'polite');
-          assert.equal(note.textContent,'The price just changed to '+a.price+'. Press Buy again to confirm.');
-        }
+      // Matthew, 2026-12-21: the page never stops a Buy click to talk about a price change.
+      function click(){
+        const buy={href:"https://crispvideo.app/buy/crisp?src=home-hero",insertAdjacentElement(){throw Error(name+' drew a note')}};
+        const stop=()=>{throw Error(name+' stopped a Buy click')};
+        listeners.click({target:{closest:q=>q==='a[href]'?buy:null},preventDefault:stop,stopImmediatePropagation:stop});
       }
-      verify(b);click(false);
+      verify(b);click();
       t=a.t;listeners.pageshow();verify(a);
       const start=a.index?edges.filter(e=>samples.some(s=>s.t===e&&s.index===a.index))[0]:edges.at(-1);
       t=b.t;listeners.pageshow();t=start;listeners.pageshow();
-      t+=14999;click(a.index!==b.index);
-      click(false);
-      t=b.t;listeners.pageshow();t=start;listeners.pageshow();t+=15000;click(false);
+      t+=14999;click();click();
       t=b.t;listeners.pageshow();
       const next=edges.find(e=>e>t);
       if(next){
@@ -89,7 +81,7 @@ def main():
             guard, = re.findall('<script data-crisp-offer-stale>(.*?)</script>', html, re.S)
             nodes = [(m[4], ' hidden' in m[2], m[3]=='sale-bar') for m in offer.MARK.finditer(html)]
             schema = [block.split('>', 1)[1].rsplit('<', 1)[0] for block in offer.LD.findall(html)]
-            samples.append(dict(t=t, schema=schema, guard=guard, nodes=nodes, index=offer.index(t), price=offer.money(offer.amount(t))))
+            samples.append(dict(t=t, schema=schema, guard=guard, nodes=nodes, index=offer.index(t)))
         pages.append(dict(name=str(p.relative_to(offer.SITE)), samples=samples, script=script))
     assert pages
     subprocess.run(['node', '-e', PROBE], input=json.dumps(dict(pages=pages, edges=offer.edges(), selector=offer.SELECTOR)),

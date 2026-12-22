@@ -42,7 +42,13 @@ def main():
         at = s.index('<div class="first-buy"')
         quick = s.find('<div class="quick">')
         first_h2 = s.find("<h2", s.find("<article"))
-        assert at > s.index("<h1") and at > s.index('<div class="updated">'), f"{page}: strip is not under the heading and byline"
+        if page in product_box.UNDER_HEADING_PAGES:
+            # 2026-12-22: a long heading pushed Buy off an iPhone's first screen, so the strip follows the heading directly
+            assert s[:at].rstrip().endswith("</h1>"), f"{page}: strip is not directly under the heading"
+        else:
+            assert at > s.index("<h1") and at > s.index('<div class="updated">'), f"{page}: strip is not under the heading and byline"
+        # a Windows visitor sees the Windows download on the first screen: the page carries the shared platform switch, once
+        assert s.count(landing_pages.WINDOWS_HEAD) == (0 if page in product_box.WINDOWS_FIRST_PAGES else 1), f"{page}: platform switch"
         assert at < (quick if quick > 0 else first_h2), f"{page}: strip is below the Quick answer"
         # the box that follows the answer is still there, once, as before
         assert s.count('data-pbox="top"') == 1 and s.count('data-pbox="end"') == 1, f"{page}: boxes changed"

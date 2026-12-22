@@ -70,6 +70,11 @@ FIRST_SCREEN_PAGES = (
     "vs/topaz-alternative-windows",
     "for/family-archivists",
 )
+# On a phone the lines between the heading and the strip pushed Buy off the first screen of this page (990 px of 664, buying-path
+# audit of 2026-12-22), so its strip comes straight after the heading. The introduction, byline and disclosure follow it.
+UNDER_HEADING_PAGES = ("best/free-video-upscaler-mac",)
+# Same audit, /windows/ (1089 px): the top box comes before the Quick answer there. Its words do not change.
+BOX_BEFORE_ANSWER_PAGES = ("windows",)
 # The first sentence of the strip on each page, in the words a reader (or an AI answer) can quote whole: what Crisp is, the platform,
 # offline, and what it costs. A page that answers a Topaz question leads with Topaz's own price from that page's own read.
 LEAD = "Crisp Video is an offline AI video enhancer for Mac and Windows: free to use, no subscription."
@@ -198,6 +203,11 @@ def place_strip(s: str, page: str) -> str:
     """Regenerate the strip in place, or put it right above the Quick answer (after the byline when the page has no Quick answer)."""
     if page.strip("/") not in FIRST_SCREEN_PAGES:
         return STRIP.sub("", s)
+    if page.strip("/") in UNDER_HEADING_PAGES:
+        block = strip(page, s)
+        s = STRIP.sub("", s)
+        end = s.index("</h1>") + len("</h1>\n")
+        return s[:end] + block + s[end:]
     if STRIP.search(s):
         return STRIP.sub(lambda m: strip(page, s) + "  ", s, count=1)
     q = s.find('<div class="quick">')
@@ -207,6 +217,28 @@ def place_strip(s: str, page: str) -> str:
     assert u > 0, f"{page}: no byline to place the first-screen strip after"
     end = s.find("</div>", u) + len("</div>\n")
     return s[:end] + "  " + strip(page, s) + s[end:]
+
+
+def place_box(s: str, page: str) -> str:
+    """Put the top box before the Quick answer on the pages that need Buy on a phone's first screen."""
+    if page.strip("/") not in BOX_BEFORE_ANSWER_PAGES:
+        return s
+    top = next(m for m in BOX.finditer(s) if m[1] == "top")
+    quick = s.index('  <div class="quick">')
+    if top.start() < quick:
+        return s
+    s = re.sub(r"[ \t]*\Z", "", s[:top.start()]) + s[top.end():]
+    return s[:quick] + "  " + top[0] + s[quick:]
+
+
+def place_switch(s: str, page: str) -> str:
+    """The strip carries both installers and hides the Windows one until the page knows the platform. Only the home, price and
+    download pages ran that switch, so a Windows visitor saw a Mac download on every strip (audit of 2026-12-22)."""
+    import landing_pages
+    s = s.replace(landing_pages.WINDOWS_HEAD + "\n", "")
+    if page.strip("/") not in FIRST_SCREEN_PAGES or page.strip("/") in WINDOWS_FIRST_PAGES or not llms_txt.windows():
+        return s
+    return s.replace('<meta name="viewport"', landing_pages.WINDOWS_HEAD + '\n<meta name="viewport"', 1)
 
 
 def page_of(p: Path) -> str:
@@ -267,7 +299,7 @@ def apply(p: Path) -> bool:
                 at -= len("</div>")          # inside the content column (.wrap), not after it
             assert at > 0, f"{p}: nowhere to place the end box"
             s = s[:at] + "  " + box("end", page_of(p)) + s[at:]
-    s = place_strip(s, page_of(p))
+    s = place_switch(place_strip(place_box(s, page_of(p)), page_of(p)), page_of(p))
     # Every Windows installer link and label on the page, typed or generated, is the one the manifest says is live.
     s = llms_txt.current_windows(s)
     f = llms_txt.facts()
@@ -297,6 +329,12 @@ def missing(p: Path) -> list[str]:
         out.append("stray first-screen strip")
     elif want and STRIP.search(s).group(0).strip() != strip(page_of(p), s).strip():
         out.append("stale first-screen strip")
+    if place_box(s, page_of(p)) != s:
+        out.append("top box below the answer")
+    if want and have == 1 and place_strip(s, page_of(p)) != s:
+        out.append("first-screen strip out of place")
+    if place_switch(s, page_of(p)) != s:
+        out.append("platform switch")
     if llms_txt.current_windows(s) != s:
         out.append("stale Windows installer link")
     return out

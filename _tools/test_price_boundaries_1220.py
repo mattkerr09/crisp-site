@@ -21,6 +21,7 @@ from gate_lang import Document
 
 SITE = Path(__file__).resolve().parents[1]
 OPS = Path("/Users/matthewkerr/ops")
+SUPPORT_LINE = '<li><a href="https://crispvideo.app/support/">Support</a></li>'
 BASE = "25dfcd7dee2abb43f0cfb66f31dadf36708b4d3a"
 # Pages added after BASE, in sitemap order: the format-guide waves of 2026-12-21 onward. Append each wave's slugs here;
 # test_astra_1124.py reads this list too. Their hub links and the generated Related links are not in the pin.
@@ -148,7 +149,7 @@ VM = r"""
 const vm=require("node:vm"), assert=require("node:assert/strict"), crypto=require("node:crypto");
 const {pages,track,edges,prices,old,rebuilt,fresh,bars,currentBar,clocks,owner}=JSON.parse(require("fs").readFileSync(0,"utf8"));
 const tracker=new vm.Script(track);
-let errors=0, tested=0, guarded={}, missed={}, total=0;
+let errors=0, tested=0, total=0, crossings={};
 function check(ok,why){
   tested++;
   if(!ok && ++errors<=5)console.error(why);
@@ -248,23 +249,19 @@ for(const [name,page] of Object.entries(pages)){
     check(!s.nav.length&&!s.events.length,name+" cancelled boundary");
     if(!key)s.fire("pointerup",a);
     click(false);
-    const stopped=!s.nav.length&&!s.events.length;
-    if(!i&&!key){const bucket=stopped?guarded:missed;bucket[app]=(bucket[app]||0)+1}
-    check(stopped,name+" crossed "+app);
-    check(a.note?.textContent.includes(prices[i][app]),name+" wrong confirmation "+app);
+    // Matthew, 2026-12-21: no price question on any surface. The first click across a price edge opens checkout.
+    if(!i&&!key)crossings[app]=(crossings[app]||0)+1;
+    check(s.events.join()==="Buy"&&s.nav.length===1&&s.nav[0]===href&&a.href===href&&!a.note,name+" first click "+app);
     if(key){
       const prevented=s.fire("keydown",a,false,true);
       if(!prevented)s.fire("click",a);
-      check(!s.nav.length&&!s.events.length,name+" held Enter");
-      s.fire("keyup",a);
+      check(s.nav.length===1&&s.events.length===1,name+" held Enter");
     }
-    s.fire(down,a);click(false);
-    check(s.events.join()==="Buy"&&s.nav.length===1&&s.nav[0]===href&&a.href===href,name+" retry "+app);
    }
   }
  }
 }
-console.log({total,guarded,missed,tested,errors});
+console.log({total,crossings,tested,errors});
 // An open full-price tab can acquire its first bar at the January edge.
 for(const [i,at] of edges.entries()){
   const s=load(fresh,at-1);
@@ -286,12 +283,7 @@ for(const [i,at] of edges.entries()){
   s.set(at+20000);
   s.fire("pointerup",a);
   s.fire("click",a,false,false,null);
-  // The first two edges are one second apart, so 20 seconds later the price is the last edge's by then.
-  const by=edges.filter(e=>e<=at+20000).length-1;
-  check(!s.events.length&&!s.nav.length&&a.note?.textContent.includes(prices[by].crisp),"long mixed press");
-  s.fire("pointercancel",a,false,false,23);
-  s.fire("pointerdown",a);s.fire("click",a);
-  check(s.events.join()==="Buy"&&s.nav.join()===a.href,"mixed retry");
+  check(s.events.join()==="Buy"&&s.nav.join()===a.href&&!a.note,"long mixed press");
 }
 for(const page of [old,rebuilt,fresh])for(const [stamp,bytes] of Object.entries(bars)){
  const digest=crypto.createHash("sha256").update(bytes).digest();
@@ -646,6 +638,14 @@ def original_controls(pages):
                     assert currency(old) == [7900] and old.count("79") == 1, name
                     a["data-full-price"] = old.replace("79", "69")
                     assert currency(a["data-full-price"]) == [6900], name
+            following = {"pricing/index.html": ORIGIN + "/#buy", "de/preise/index.html": "/de/",
+                         "es/precios/index.html": "/es/", "ja/pricing/index.html": "/ja/", "pt-br/precos/index.html": "/pt-br/"}.get(name)
+            if following:
+                # 2026-12-22: Crisp's own Buy box comes before the bundle link on these pages. Only that one link
+                # moves, to just before the link named here; its address and attributes stay the pinned ones.
+                bundle, = [a for a in expected if "/buy/bundle?" in a.get("href", "")]
+                expected.remove(bundle)
+                expected.insert([a.get("href") for a in expected].index(following), bundle)
             now = anchors(src)
             if now != expected:
                 added = sum(1 for n in Document(src).elements("a") if to_added(n.attrs))
@@ -653,6 +653,10 @@ def original_controls(pages):
                 expected = now
             if name.startswith("legal/") or name == "de/datenschutz/index.html":
                 after = without_offer_code(src)
+                # The shared company block gained one line, the link to /support/ (22 December 2026). Only that line comes off;
+                # reviewed copies from before it do not carry it.
+                assert after.count(SUPPORT_LINE) <= 1, name
+                after = after.replace(SUPPORT_LINE, "")
                 if name.startswith("de/"):
                     after = after.replace('class="windows-download"', 'class="win-link"')
                     # 1131, f838c652 and bdf5b56c: enforce the exact Mac line

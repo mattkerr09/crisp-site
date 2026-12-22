@@ -117,31 +117,17 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
 <p>&#9670; <strong style="color:var(--text-mid)">Crisp</strong>: IA sin conexión para aumentar la resolución de vídeos y fotos y editar automáticamente en Mac, y para aumentar la resolución y editar vídeos en Windows. <a href="https://crispvideo.app/es/" aria-label="crispvideo.app, sitio en español">crispvideo.app</a> &middot; <a href="https://crispvideo.app/about/">Acerca de nosotros</a></p>
 <div class="kco" data-kco><ul class="kco-list"><li><a href="https://kerrandcompanyholdings.com/">Hecho por Kerr &amp; Company</a></li><li><a href="https://crispvideo.app/support/">Soporte</a></li></ul></div>
 </div></footer>
-<script src="/track.js?v=4db2ef53" defer></script>
+<script src="/track.js?v=76c220ed" defer></script>
 <script data-crisp-offer>
 (function(){
   var windows=[[1796545004000,1798174799000],[1798174800000,1801457999000]], rows=[["19 US$","9,50 US$","12,73 US$"],["","50 % de descuento, 9,50 US$ hasta el 24 de diciembre, en un solo pago.","33 % de descuento, 12,73 US$ hasta el 31 de enero, en un solo pago."],["19 US$","9,50 US$","12,73 US$"],["","50 % de descuento, 9,50 US$ hasta el 24 de diciembre, en un solo pago.","33 % de descuento, 12,73 US$ hasta el 31 de enero, en un solo pago."]], nodes=document.querySelectorAll("[data-launch-price],[data-bundle-price],[data-crisp-offer-line],[data-sale-offer],[data-sale-bar],[data-xsell-cents]");
-  var prices={"crisp":["$19","$9.50","$12.73"],"docket":["$39","$19.50","$26.13"],"outlier":["$39","$19.50","$26.13"],"bundle":["$69","$48.50","$64.99"]}, current, timer, note, changed={}, presses=new Map(), released;
+  var current, timer;
   function checkout(e){
-    if(!e.target || !e.target.closest)return;
-    var link=e.target.closest("a[href]");
-    if(!link||!link.href||!link.href.startsWith("https:"))return;
-    var url=new URL(link.href);
-    var product=url.pathname.split("/")[2];
-    if(url.pathname!=="/buy/"+product)return;
-    if(product==="crisp"?url.host==="crispvideo.app":
-       url.host==="kerr-affiliate-hub.kerrco.workers.dev"&&/^(bundle|docket|outlier)$/.test(product)){
-      return {link:link,product:product,price:prices[product][current]};
-    }
+    var link=e.target&&e.target.closest&&e.target.closest("a[href]");
+    return link&&/^https:\/\/(crispvideo\.app\/buy\/crisp|kerr-affiliate-hub\.kerrco\.workers\.dev\/(buy\/(bundle|docket|outlier)|owner\/go))([?#]|$)/.test(link.href);
   }
   function update(stamp){
     var now=typeof stamp==="number"?stamp:Date.now(), i=windows.findIndex(function(w){return now>=w[0]&&now<w[1]})+1;
-    if(current!==undefined&&current!==i){
-      for(var p in prices){
-        changed[p]=prices[p][current]!==prices[p][i]?now+15000:0;
-      }
-      if(note)note.hidden=true;
-    }
     if(current!==i&&typeof stamp!=="number"&&window.crispRenderSale)window.crispRenderSale(now);
     current=i;
     nodes.forEach(function(el,n){
@@ -156,53 +142,12 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
     var edge=windows.find(function(w){return now<w[1]});
     if(edge)timer=setTimeout(update,Math.min(2147483647,edge[now<edge[0]?0:1]-now));
   }
-  function begin(e){
-    if(e.defaultPrevented)return;
-    var buy=checkout(e);
-    if(buy)presses.set(e.type==="keydown"?"key":e.pointerId,buy);
-  }
-  window.addEventListener("pointerdown",begin,true);
-  window.addEventListener("pointerup",function(e){released=e.pointerId},true);
-  window.addEventListener("pointercancel",function(e){presses.delete(e.pointerId)},true);
   window.addEventListener("keydown",function(e){
-    if(e.key!=="Enter"||!checkout(e))return;
-    if(e.repeat)e.preventDefault();
-    else begin(e);
+    if(e.key==="Enter"&&e.repeat&&checkout(e))e.preventDefault();
   },true);
-  window.addEventListener("keyup",function(e){if(e.key==="Enter")presses.delete("key")},true);
-  function activate(e){
-    if(e.defaultPrevented||e.type==="auxclick"&&e.button!==1)return;
-    var buy=checkout(e);
-    if(!buy)return;
-    var id=e.detail===0?"key":(e.pointerId===undefined?released:e.pointerId);
-    var press=presses.get(id);
-    presses.delete(id);
-    released=undefined;
-    update();
-    var price=prices[buy.product][current];
-    if(press&&press.link!==buy.link){
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      return;
-    }
-    if(!(Date.now()<changed[buy.product])&&(!press||press.price===price)){
-      if(note)note.hidden=true;
-      return;
-    }
-    changed[buy.product]=0;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    if(!note){
-      note=document.createElement("p");
-      note.setAttribute("aria-live","polite");
-      note.setAttribute("style","position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;box-sizing:border-box;background:#111827;color:white;padding:.75rem;z-index:100;pointer-events:none");
-    }
-    buy.link.insertAdjacentElement("afterend",note);
-    note.hidden=false;
-    note.textContent="The price just changed to "+price+". Press Buy again to confirm.";
-  }
-  window.addEventListener("click",activate,true);
-  window.addEventListener("auxclick",activate,true);
+  window.addEventListener("click",function(e){
+    if(!e.defaultPrevented&&checkout(e))update();
+  },true);
   window.addEventListener("pageshow",update);
   window.addEventListener("visibilitychange",update,true);
   window.crispUpdateOffer=update;

@@ -284,7 +284,8 @@ class ComparedPages(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, 'unsourced .* price'):
             check_all_prices(self.pages[PAGES[1]].replace('</article>', '<p>Aiarty Video Enhancer costs $987654.32.</p></article>'))
         # Crisp's own price in the reviewed paragraph must be the marked element showing the master's price now.
-        page = self.pages[PAGES[1]]
+        # The strip (its own Crisp price, checked by test_first_screen_buy_1218) sits above that paragraph since 2026-12-22.
+        page = product_box.STRIP.sub('', self.pages[PAGES[1]])
         span = re.search(r'<span data-launch-price data-full-price="[^"]*">[^<]*</span>', page)
         self.assertIsNotNone(span)
         listed = offer.money(offer.amount(offer.TIMES[0]))

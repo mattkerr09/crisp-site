@@ -8,9 +8,19 @@ from test_offer import I2, I4, I5
 # The live page set of 22 December 2026 (reviewed, 25 December sale dates). A page whose reader text changes after it is named here.
 BASE = 'f088d159'
 CHANGED_PAGES = [
-    # 22 December 2026: one sentence each, linking the new support page.
+    # 22 December 2026, the same words in a new order: Crisp's Buy comes onto a phone's first screen on these pages.
+    # /download/ and /pricing/ also gained one sentence each that day, linking the new support page.
+    'best/free-video-upscaler-mac/index.html',
+    'de/download/index.html',
+    'de/preise/index.html',
     'download/index.html',
+    'es/descargar/index.html',
+    'es/precios/index.html',
+    'ja/download/index.html',
+    'ja/pricing/index.html',
     'pricing/index.html',
+    'pt-br/download/index.html',
+    'pt-br/precos/index.html',
     # 22 December 2026: the Topaz page names Mac and Windows; UniFab's new price and tool counts; the Windows page's first sentence.
     'vs/dvdfab-enlarger-ai-alternative/index.html',
     'vs/switch-from-topaz-video-ai-to-crisp/index.html',

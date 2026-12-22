@@ -68,8 +68,10 @@ function setup() {
 
 // A plain launch only, as every other browser test does. Chromium's unsupported one-process mode was kept here as a Mac
 // fallback until 2026-12-21; it dies with EXC_BREAKPOINT and puts a crash box on the screen of the Mac that runs it.
+// The rule makes every host name fail inside the browser: a Buy click that opens a new tab is not held by the page's own
+// request handler in time, and 8 of them reached crispvideo.app on every run (2026-12-22), into our own Buy counts.
 async function launchChromium() {
-    return await chromium.launch();
+    return await chromium.launch({args: ['--host-resolver-rules=MAP * ~NOTFOUND']});
 }
 
 async function openFixture(platform, path, options = {}) {
@@ -237,8 +239,8 @@ async function scenario(platform, path) {
                 await label(goal + ' ' + action, async () => {
                     const state = await ordinary(fixture, selector, goal, input);
                     if (goal === 'Buy') {
-                        assert.equal(state.fallbackTimers, 1, 'Buy should keep the 600 ms fallback');
-                        assert.deepEqual(state.clickPrevented, [true], 'a plain Buy click is held until the goal is sent');
+                        assert.equal(state.fallbackTimers, 0, 'Buy must not wait for stats');
+                        assert.deepEqual(state.clickPrevented, [true], 'a plain Buy click goes through the price check, once');
                     }
                     if (goal === 'Download') assert.equal(state.hints, 1, 'download should show the next steps');
                 });
@@ -294,7 +296,7 @@ async function scenario(platform, path) {
     }
 
     for (const releaseBuy of [true, false]) {
-        await label(releaseBuy ? 'Buy callback navigation' : 'Buy 600 ms navigation', async () => {
+        await label(releaseBuy ? 'Buy navigation' : 'Buy navigation when stats never answer', async () => {
             const {page, close, navigations} = await openFixture(platform, path, {commitBuy: true});
             try {
                 const href = await prepare(page, Buy, {releaseBuy});

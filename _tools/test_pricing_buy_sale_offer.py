@@ -59,7 +59,7 @@ class PricingBuySaleOffer(unittest.TestCase):
                 const {chromium} = await import(existsSync('../scripts/quiet_playwright.mjs')
                     ? '../scripts/quiet_playwright.mjs' : '/Users/matthewkerr/Projects/Outlier/crisp/scripts/quiet_playwright.mjs');
                 const html = readFileSync(0, 'utf8');
-                const browser = await chromium.launch();
+                const browser = await chromium.launch({args: ['--host-resolver-rules=MAP * ~NOTFOUND']});  // nothing leaves this Mac
                 try {
                     const page = await browser.newPage({viewport: {width: 375, height: 667}, offline: true});
                     await page.route('**/*', route => {
