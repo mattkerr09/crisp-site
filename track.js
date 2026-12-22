@@ -90,16 +90,23 @@ window.plausible = window.plausible || function () { (window.plausible.q = windo
 (function () {
   if (window.crispSendLinkBound) return;
   window.crispSendLinkBound = true;
-  var fallbackActions = new WeakMap();
+  var actions = new WeakMap();
   var currentSends = new WeakMap();
   var TITLE = 'Crisp Video for Mac and Windows';
   var TEXT = 'Crisp Video for Mac and Windows is free, with the full editor and 4K upscaling up to 15 seconds, everything else at full length, with a small “crispvideo.app” mark. Open this on your Mac or PC to download it.';
   var SAY = {
     shared: 'Done. When you’re at your computer, open the link to download Crisp.',
     copied: 'Link copied. Paste it into a note or a message to yourself, then open it on your Mac or PC.',
-    other: 'Here’s the link. Copy it, or email or text it to yourself:',
-    nocopy: 'Press and hold the link to copy it, or email or text it to yourself:'
+    pick: 'Send it now, open it on your Mac or PC:',
+    again: 'Pick another way to send yourself the link:',
+    opened: 'When you’re at your computer, open the link to download Crisp. If nothing opened, use Copy link.',
+    nocopy: 'Press and hold the link to copy it, or send it another way:'
   };
+  var WAYS = [
+    ['Email', 'email', function (u) { return 'mailto:?subject=' + encodeURIComponent('Crisp Video for Mac and Windows: download link') + '&body=' + encodeURIComponent(TEXT + '\n\n' + u); }],
+    ['Text', 'text', function (u) { return 'sms:?&body=' + encodeURIComponent(TEXT + ' ' + u); }],
+    ['WhatsApp', 'whatsapp', function (u) { return 'https://wa.me/?text=' + encodeURIComponent(TEXT + ' ' + u); }]
+  ];
   function kcCarry(url) { try { var s = JSON.parse(localStorage.getItem('kc_aff') || 'null'); var v = (s && s.exp > Date.now() && s.v) || {}; var q = []; var r = v.ref || v.landing_source; if (r) q.push('ref=' + encodeURIComponent(r)); ['via', 'rekomi_ref', 'affonso_referral', 'awc', 'cjevent', 'irclickid'].forEach(function (k) { if (v[k]) q.push(k + '=' + encodeURIComponent(v[k])); }); return q.length ? url + '&' + q.join('&') : url; } catch (e) { return url; } }
   function ev(name, props) { try { if (window.plausible) window.plausible(name, { props: props }); } catch (e) {} }
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
@@ -127,75 +134,78 @@ window.plausible = window.plausible || function () { (window.plausible.q = windo
     var to = b.getAttribute('data-send-box'), named = to ? document.querySelector('[data-send-mac-link="' + to + '"]') : null;
     return named || b.closest('p') || b;
   }
+  function say(s, key, showUrl) {
+    s.querySelector('.sendlink-msg').textContent = SAY[key];
+    s.querySelector('.sendlink-url').hidden = !showUrl;
+  }
+  function result(name) { ev('Send Mac Link Result', { result: name }); }
+  function shareData(url) { return { title: TITLE, text: TEXT, url: url }; }
+  function canShare(url) {
+    if (typeof navigator.share !== 'function') return false;
+    try { return typeof navigator.canShare !== 'function' || !!navigator.canShare(shareData(url)); } catch (e) { return true; }
+  }
+  function share(s) {
+    var attempt = {}, p;
+    currentSends.set(s, attempt);
+    function finish(name, key) {
+      if (currentSends.get(s) !== attempt) return;
+      currentSends.delete(s);
+      say(s, key, false);
+      result(name);
+    }
+    try { p = navigator.share(shareData(s.getAttribute('data-url'))); } catch (e) { p = Promise.reject(e); }
+    Promise.resolve(p).then(function () { finish('shared', 'shared'); },
+      function (e) { finish(e && e.name === 'AbortError' ? 'cancelled' : 'share-failed', 'again'); });
+  }
   function box(host, url) {
     var s = host.nextElementSibling;
     if (!s || s.className !== 'sendlink') {
       s = el('div', 'sendlink');
       s.setAttribute('role', 'group');
-      s.setAttribute('aria-label', 'Your link for later');
-      var msg = s.appendChild(el('p', 'sendlink-msg'));
-      msg.setAttribute('role', 'status');
-      var u = s.appendChild(el('p', 'sendlink-url'));
-      fallbackActions.set(u, function () {
-        try { var r = document.createRange(); r.selectNodeContents(u); var g = window.getSelection(); g.removeAllRanges(); g.addRange(r); } catch (e) {}
-      });
+      s.setAttribute('aria-label', 'Ways to send yourself the link');
+      s.appendChild(el('p', 'sendlink-msg')).setAttribute('role', 'status');
       var w = s.appendChild(el('p', 'sendlink-ways'));
+      WAYS.forEach(function (way) {
+        var a = w.appendChild(el('a', 'btn btn-ghost', way[0]));
+        if (way[1] === 'whatsapp') { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener'); }
+        actions.set(a, function () { say(s, 'opened', false); result(way[1]); });
+      });
       var c = w.appendChild(el('button', 'btn btn-ghost', 'Copy link'));
       c.type = 'button';
-      fallbackActions.set(c, function () {
-        copy(s.getAttribute('data-url'), function (ok) {
-          msg.textContent = ok ? 'Link copied. Paste it into a note or a message to yourself.' : 'This browser would not copy it. Press and hold the link to copy it.';
-          ev('Send Mac Link Result', { result: ok ? 'copy' : 'copy-failed' });
-        });
+      actions.set(c, function () {
+        copy(s.getAttribute('data-url'), function (ok) { say(s, ok ? 'copied' : 'nocopy', !ok); result(ok ? 'copy' : 'copy-failed'); });
       });
-      fallbackActions.set(w.appendChild(el('a', 'btn btn-ghost', 'Email it')), function () { ev('Send Mac Link Result', { result: 'email' }); });
-      fallbackActions.set(w.appendChild(el('a', 'btn btn-ghost', 'Text it')), function () { ev('Send Mac Link Result', { result: 'text' }); });
+      if (canShare(url)) {
+        var m = w.appendChild(el('button', 'btn btn-ghost', 'More'));
+        m.type = 'button';
+        m.setAttribute('aria-label', 'More ways to send the link');
+        actions.set(m, function () { share(s); });
+      }
+      var u = s.appendChild(el('p', 'sendlink-url'));
+      actions.set(u, function () {
+        try { var r = document.createRange(); r.selectNodeContents(u); var g = window.getSelection(); g.removeAllRanges(); g.addRange(r); } catch (e) {}
+      });
       host.parentNode.insertBefore(s, host.nextSibling);
     }
     s.setAttribute('data-url', url);
     s.querySelector('.sendlink-url').textContent = url;
     var links = s.querySelectorAll('.sendlink-ways a');
-    links[0].setAttribute('href', 'mailto:?subject=' + encodeURIComponent('Crisp Video for Mac and Windows: download link') + '&body=' + encodeURIComponent(TEXT + '\n\n' + url));
-    links[1].setAttribute('href', 'sms:?&body=' + encodeURIComponent(TEXT + ' ' + url));
+    for (var i = 0; i < WAYS.length; i++) links[i].setAttribute('href', WAYS[i][2](url));
     return s;
   }
-  function show(host, url, result) {
-    try {
-      var s = box(host, url), full = result !== 'shared';
-      s.querySelector('.sendlink-msg').textContent = SAY[result === 'shared' ? 'shared' : result === 'copied' ? 'copied' : result === 'copy-failed' ? 'nocopy' : 'other'];
-      s.querySelector('.sendlink-url').hidden = !full;
-      s.querySelector('.sendlink-ways').hidden = !full;
-      if (s.scrollIntoView) s.scrollIntoView({ block: 'nearest' });   
-    } catch (e) {}
-    ev('Send Mac Link Result', { result: result });
-  }
   function send(b) {
-    var host = sendHost(b), attempt = {};
-    currentSends.set(host, attempt);
-    function finish(result) {
-      if (currentSends.get(host) !== attempt) return;
-      currentSends.delete(host);
-      show(host, url, result);
-    }
     var where = b.getAttribute('data-send-mac-link') || (!b.closest ? 'page' : b.closest('.pbox') ? 'guide' : b.closest('.hero') ? 'hero-line' : 'page');
     var url = kcCarry('https://crispvideo.app' + location.pathname + '?utm_source=phone-share&utm_medium=share');
-    var data = { title: TITLE, text: TEXT, url: url };
     ev('Send Mac Link', { where: where });
-    var can = typeof navigator.share === 'function';
-    try { if (can && typeof navigator.canShare === 'function' && !navigator.canShare(data)) can = false; } catch (e) {}
-    if (can) {
-      var p;
-      try { p = navigator.share(data); } catch (e) { p = Promise.reject(e); }
-      Promise.resolve(p).then(function () { finish('shared'); },
-        function (e) { finish(e && e.name === 'AbortError' ? 'cancelled' : 'share-failed'); });
-      return;
-    }
-    copy(url, function (ok) { finish(ok ? 'copied' : 'copy-failed'); });
+    var s = box(sendHost(b), url);
+    currentSends.delete(s);
+    say(s, 'pick', false);
+    if (s.scrollIntoView) s.scrollIntoView({ block: 'nearest' });
   }
   window.addEventListener('click', function (e) {
     if (!e.target || !e.target.closest) return;
     var b = e.target.closest('[data-send-mac-link]');
-    var action = !b && fallbackActions.get(e.target.closest('button, a, .sendlink-url'));
+    var action = !b && actions.get(e.target.closest('button, a, .sendlink-url'));
     if (!b && !action) return;
     if (e.defaultPrevented) return;
     if (b) send(b);

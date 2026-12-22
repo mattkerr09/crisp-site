@@ -199,19 +199,24 @@ async function ordinary(fixture, selector, goal, action) {
     return state;
 }
 
-async function share(fixture, selector, error, action) {
+async function send(fixture, selector, action) {
     const {page} = fixture;
-    await prepare(page, selector, {shareError: error});
+    await prepare(page, selector);
     await activate(page, selector, action);
     const state = await inspect(page);
-    assert.equal(state.shares, 1);
-    assert.equal(state.copies, 0);
-    assert.deepEqual(state.goals, ['Send Mac Link', 'Send Mac Link Result']);
-    assert.equal(state.boxes, 1);
-    if (error)
-        assert.equal(await page.locator('.sendlink-ways').isVisible(), true);
-    if (error === null)
-        assert.equal(await page.locator('.sendlink-ways').isVisible(), false);
+    assert.deepEqual([state.goals, state.shares, state.copies, state.boxes], [['Send Mac Link'], 0, 0, 1]);
+    assert.deepEqual(await page.locator('.sendlink-ways > :visible').allTextContents(),
+        ['Email', 'Text', 'WhatsApp', 'Copy link', 'More'], 'every way to send shows at once');
+    assert.equal(await page.locator('.sendlink-url').isVisible(), false);
+}
+
+async function more(fixture, error, action) {
+    const {page} = fixture;
+    await prepare(page, '.sendlink button:last-of-type', {shareError: error});
+    await activate(page, '.sendlink button:last-of-type', action);
+    const state = await inspect(page);
+    assert.deepEqual([state.goals, state.shares, state.copies, state.boxes], [['Send Mac Link Result'], 1, 0, 1]);
+    assert.equal(await page.locator('.sendlink-ways').isVisible(), true);
 }
 
 const failures = [];
@@ -257,17 +262,18 @@ async function scenario(platform, path) {
             });
         }
         for (const action of [{}, 'Enter', 'Space', 'script']) {
-            await label('Send success ' + JSON.stringify(action), () => share(fixture, Send, null, action));
-            await label('Share AbortError ' + JSON.stringify(action), () => share(fixture, Send, 'AbortError', action));
+            await label('Send ' + JSON.stringify(action), () => send(fixture, Send, action));
+            await label('More, shared ' + JSON.stringify(action), () => more(fixture, null, action));
+            await label('More, closed ' + JSON.stringify(action), () => more(fixture, 'AbortError', action));
         }
-        await label('share failure', () => share(fixture, Send, 'NotAllowedError', 'Enter'));
-        await label('share failure reuses its box', async () => {
+        await label('share failure', () => more(fixture, 'NotAllowedError', 'Enter'));
+        await label('a second press reuses its box', async () => {
             const box = await page.locator('.sendlink').elementHandle();
-            await share(fixture, Send, 'NotAllowedError', 'Enter');
+            await send(fixture, Send, 'Enter');
             assert.equal(await box.evaluate(e => e.isConnected), true);
         });
         for (const [action, selector] of [['copy', '.sendlink button'], ['email', '.sendlink a[href^="mailto:"]'],
-            ['text', '.sendlink a[href^="sms:"]']]) {
+            ['text', '.sendlink a[href^="sms:"]'], ['whatsapp', '.sendlink a[href^="https://wa.me/"]']]) {
             await label('cancel fallback ' + action, () => cancelled(fixture, selector, 'earlier window bubble', 'Enter'));
         }
         await label('copy fallback works once', async () => {
@@ -276,13 +282,16 @@ async function scenario(platform, path) {
             const state = await inspect(page);
             assert.deepEqual([state.goals, state.copies], [['Send Mac Link Result'], 1]);
         });
-        await label('share unavailable copies once', async () => {
-            await page.evaluate(() => { Object.defineProperty(navigator, 'share', {value: undefined}); });
+        await label('no share sheet: the same ways without More', async () => {
+            await page.evaluate(() => {
+                Object.defineProperty(navigator, 'share', {value: undefined});
+                document.querySelectorAll('.sendlink').forEach(e => e.remove());
+            });
             await prepare(page, Send);
             await activate(page, Send, 'Space');
             const state = await inspect(page);
-            assert.deepEqual([state.goals, state.copies, state.boxes],
-                [['Send Mac Link', 'Send Mac Link Result'], 1, 1]);
+            assert.deepEqual([state.goals, state.copies, state.boxes], [['Send Mac Link'], 0, 1]);
+            assert.deepEqual(await page.locator('.sendlink-ways > :visible').allTextContents(), ['Email', 'Text', 'WhatsApp', 'Copy link']);
         });
         await label('untracked link', async () => {
             const selector = path === '/' ? 'footer a[href="/legal/privacy/"]' : '.crumb a';
