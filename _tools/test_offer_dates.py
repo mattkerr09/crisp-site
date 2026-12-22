@@ -16,6 +16,8 @@ CHANGED_PAGES = [
     'download/index.html',
     'es/descargar/index.html',
     'es/precios/index.html',
+    # 22 December 2026: outside prices and facts on the VHS guide read again.
+    'how-to/convert-vhs-to-digital-mac/index.html',
     'ja/download/index.html',
     'ja/pricing/index.html',
     'pricing/index.html',
