@@ -17,7 +17,7 @@ for n in range(1, TIMES + 1):
         with limit(180, f"start {n}: the page and the engine"), sync_playwright() as p:
             os.startfile(links[0])
             b, page = page_of(p, 90); row["page_s"] = round(time.time() - t, 1)
-            answer = health(page); row["engine_s"] = round(time.time() - t, 1); row["build"] = str(answer.get("build"))
+            row["build"] = build_number(page); row["engine_s"] = round(time.time() - t, 1)
             if row["build"] != BUILD: raise RuntimeError(f"the engine says build {row['build']}")
             table = processes(); pid, = shell_pids(table); row["shell"] = pid
             row["family"] = sorted({r["name"] for r in family(pid, table)}); row["rings"] = rings(table)

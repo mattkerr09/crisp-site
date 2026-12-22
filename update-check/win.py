@@ -169,6 +169,11 @@ def health(page, seconds=90):
             time.sleep(0.5)
 
 
+def build_number(page):
+    """The engine says {"build": {"sha": …, "number": 2458, "time": …}}; a source copy may say only a number."""
+    b = health(page).get("build"); return str(b.get("number") if isinstance(b, dict) else b)
+
+
 def skip_welcome(page, pid, seconds=5):
     try: page.locator("#welcome-skip").wait_for(state="visible", timeout=seconds * 1000)
     except Exception: return False

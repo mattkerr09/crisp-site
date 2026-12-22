@@ -63,12 +63,14 @@ jobs:
         with: {name: "${{ github.job }}-${{ matrix.build }}", retention-days: 7, path: "${{ runner.temp }}/out/"}
   update:
     needs: reopen
+    if: ${{ !cancelled() }}  # each part reports, whatever the one before it said
     runs-on: windows-latest
     timeout-minutes: 45
     steps: *steps
   # 1.0.2415 is the control: it sent more than one checkout, so the counter has to be able to see that.
   double:
     needs: update
+    if: ${{ !cancelled() }}
     runs-on: windows-latest
     timeout-minutes: 30
     strategy:

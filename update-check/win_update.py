@@ -11,7 +11,7 @@ try:
     out["before"] = version()
     if not out["before"].startswith(OLD): done("NOT PROVEN", "the old version is not installed")
     with limit(420, "the released app offers the update"), sync_playwright() as p:
-        subprocess.Popen([str(EXE)], cwd=str(FOLDER)); b, page = page_of(p, 90); out["old_build"] = health(page).get("build")
+        subprocess.Popen([str(EXE)], cwd=str(FOLDER)); b, page = page_of(p, 90); out["old_build"] = build_number(page)
         old = shell_pids(); skip_welcome(page, old[0], 8); shot("1-open")
         page.evaluate("() => localStorage.setItem('update-check-marker', 'kept')")
         marker = pathlib.Path.home() / ".crisp" / "update-check-marker"; marker.parent.mkdir(exist_ok=True); marker.write_text("kept")
@@ -27,7 +27,7 @@ try:
             time.sleep(2)
         else: done("FAIL", f"after 300 s: on disk {version()}, running {shell_pids()}")
     with limit(240, "the new version's window"), sync_playwright() as p:
-        b, page = page_of(p, 90); out["new_build"] = str(health(page).get("build")); out["stored"] = page.evaluate("() => localStorage.getItem('update-check-marker')")
+        b, page = page_of(p, 90); out["new_build"] = build_number(page); out["stored"] = page.evaluate("() => localStorage.getItem('update-check-marker')")
         out["folder"] = marker.read_text() if marker.exists() else ""; time.sleep(3); shot("4-new")
     if out["new_build"] != NEW.split(".")[-1]: done("FAIL", "the new engine is not the new build")
     if out["stored"] != "kept" or out["folder"] != "kept": done("FAIL", "the update lost something Crisp had saved")

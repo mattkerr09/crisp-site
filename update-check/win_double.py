@@ -18,7 +18,7 @@ with limit(60, "the counter counts"):
     if seen != 2: sys.exit(f"::error::NOT PROVEN: the start log showed {seen} of 2 known starts")
 with limit(240, "Buy"), sync_playwright() as p:
     if not till_is_shut(): sys.exit("::error::NOT PROVEN: Buy was not pressed, this runner can still reach the till")
-    subprocess.Popen([str(EXE)], cwd=str(FOLDER)); b, page = page_of(p, 90); print("build", health(page).get("build"), flush=True)
+    subprocess.Popen([str(EXE)], cwd=str(FOLDER)); b, page = page_of(p, 90); print("build", build_number(page), flush=True)
     pid, = shell_pids(); skip_welcome(page, pid, 8)
     press_on_page(page, "#license-pill", pid); page.locator("#license-buy-btn").wait_for(state="visible", timeout=15000); time.sleep(1); shot("1-before")
     press_on_page(page, "#license-buy-btn", pid, times=2); time.sleep(12); shot("2-after")
