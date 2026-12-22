@@ -4,6 +4,8 @@ Crisp cleans up old home videos, VHS transfers and early phone clips, and upscal
 offline. Your videos never leave your computer, and there's no account. You can trim, add captions and export on a real
 timeline when it's done.
 
+**Crisp Pro: 50% off, only $9.50 until December 24, then 33% off, only $12.73 until January 31.** One payment. The free version needs no account.
+
 **Download:** [crispvideo.app/download](https://crispvideo.app/download/?utm_source=github)
 
 - **Mac:** Apple Silicon (M1 or later), macOS 14 or later. Signed and notarized by Apple.
