@@ -20,10 +20,14 @@ CHANGED_PAGES = [
     'how-to/convert-vhs-to-digital-mac/index.html',
     'ja/download/index.html',
     'ja/pricing/index.html',
+    # Free ways to upscale a video, compared (R009).
+    'learn/is-topaz-video-ai-free/index.html',
     'pricing/index.html',
     'pt-br/download/index.html',
     'pt-br/precos/index.html',
     # 22 December 2026: the Topaz page names Mac and Windows; UniFab's new price and tool counts; the Windows page's first sentence.
+    # Aiarty's price, read again on 22 December 2026, on its own page, the home table and the Topaz switch page.
+    'vs/aiarty-video-enhancer-alternative-mac/index.html',
     'vs/dvdfab-enlarger-ai-alternative/index.html',
     # 22 December 2026 (RULES 121): correction notes and lines that ran Crisp down came off these three, and the apology off /pricing/.
     'vs/hitpaw-vikpea-alternative-mac/index.html',

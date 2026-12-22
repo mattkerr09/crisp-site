@@ -17,7 +17,7 @@ I1, I2, I3, G1, I4, G2, I5 = map(sale_clock.parse, (
     '2027-02-01T05:00:00Z'))
 TIMES = (I1, I2, I3, G1, I4, G2, I5)
 VALUES = {offer.money(offer.amount(t), lang) for lang in ['en', *offer.WORDS] for t in offer.TIMES}
-VALUES.update(offer.money(Decimal(rival) - offer.amount(t)) for rival in ('165', '54.95') for t in offer.TIMES)
+VALUES.update(offer.money(Decimal(rival) - offer.amount(t)) for rival in ('149', '54.95') for t in offer.TIMES)
 TOKEN = re.compile(r'(?<!\d)(?:' + '|'.join(map(re.escape, sorted(VALUES, key=len, reverse=True))) + r')(?!\d|[.,]\d)')
 META = re.compile(r'<meta\b[^>]*description[^>]*>', re.I)
 SKIP = re.compile(r'<!--.*?-->|<(script|style)\b[^>]*>.*?</\1>', re.S | re.I)

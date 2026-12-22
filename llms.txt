@@ -38,7 +38,7 @@ Crisp Pro sale: 50% off, $9.50 until December 24 at midnight Eastern, with code 
 - [Switch from Topaz Video AI to Crisp: pricing](https://crispvideo.app/vs/switch-from-topaz-video-ai-to-crisp/): Topaz went subscription-only in October 2025; Topaz Video costs $299/yr.
 - [UniFab alternative for Mac (2026): native, with a timeline](https://crispvideo.app/vs/unifab-alternative-mac/): Crisp is a one-time purchase for Mac and Windows. UniFab All-In-One for Mac: US$229.99 for life (US$319.99 standard), 23 tools, 5 computers.
 - [Topaz Video AI alternative for Windows: offline, one-time](https://crispvideo.app/vs/topaz-alternative-windows/): Crisp upscales and restores video offline on a Windows PC with a one-time Pro licence.
-- [Aiarty Video Enhancer vs Crisp on Mac: pricing](https://crispvideo.app/vs/aiarty-video-enhancer-alternative-mac/): Aiarty Video Enhancer is $165 lifetime for 3 machines. 50% off, $9.50 until December 24, paid once.
+- [Aiarty Video Enhancer vs Crisp on Mac: pricing](https://crispvideo.app/vs/aiarty-video-enhancer-alternative-mac/): Aiarty Video Enhancer is $149 lifetime for 3 machines. 50% off, $9.50 until December 24, paid once.
 - [DaVinci Resolve Super Scale vs Topaz Video on Mac (2026)](https://crispvideo.app/vs/davinci-resolve-super-scale-vs-topaz/): Super Scale comes with DaVinci Resolve Studio ($295).
 - [Video2X for Mac (2026): no Mac build, and what to use](https://crispvideo.app/vs/video2x-alternative-mac/): Video2X ships for Windows and Linux only, built for x86 chips with AVX2.
 - [Nero AI Video Upscaler alternative: Mac and Windows](https://crispvideo.app/vs/nero-ai-video-upscaler-alternative/): Crisp runs on Mac and Windows with one payment, three computers and a timeline.
@@ -56,7 +56,7 @@ Crisp Pro sale: 50% off, $9.50 until December 24 at midnight Eastern, with code 
 
 ## Learn
 - [Learn: video restoration explained](https://crispvideo.app/learn/): how video restoration and upscaling actually work
-- [Is Topaz Video AI free? No trial now, every plan checked](https://crispvideo.app/learn/is-topaz-video-ai-free/): Topaz Video is $299.00 a year or $59.00 a month, read 22 November 2026; there is no free desktop plan.
+- [Is Topaz Video AI free? No trial now, every plan checked](https://crispvideo.app/learn/is-topaz-video-ai-free/): No.
 - [What is AI video upscaling? What a video enhancer does](https://crispvideo.app/learn/what-is-ai-video-upscaling/): What AI video upscaling is, and what a video enhancer really does: three separate jobs (bigger, cleaner, sharper), measured on two real clips.
 - [Why Topaz ended perpetual licences (and what it costs now)](https://crispvideo.app/learn/why-topaz-ended-perpetual-licences/): Topaz Labs stopped selling perpetual licences on 3 October 2025.
 - [Why VHS tapes degrade, and what can still be recovered](https://crispvideo.app/learn/why-vhs-tapes-degrade/): Magnetic tape loses signal whether you play it or not.
