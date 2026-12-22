@@ -180,9 +180,9 @@ RIVAL_PRICES = (
     '    <thead><tr><th scope="col">App</th><th scope="col">Pay once</th><th scope="col">Pay every year</th></tr></thead>\n'
     '    <tbody>\n'
     '      <tr><th scope="row">Topaz Video</th><td>Not listed</td><td>$299</td></tr>\n'
-    '      <tr><th scope="row">AVCLabs Video Enhancer AI</th><td>$149.90 on sale, regular $299.90, 1 computer</td><td>$95.96 on sale, regular $119.95</td></tr>\n'
-    '      <tr><th scope="row">Aiarty Video Enhancer</th><td>$149 on sale, regular $235</td><td>$79 on sale, regular $99</td></tr>\n'
-    '      <tr><th scope="row">VideoProc Converter AI</th><td>$54.95 on sale, regular $89.95, 1 computer</td><td>$34.95 on sale, regular $59.95</td></tr>\n'
+    '      <tr><th scope="row">AVCLabs Video Enhancer AI</th><td>$149.90 on sale, regular $299.90, 1 computer</td><td>$95.96 on sale, regular $119.95, 1 computer</td></tr>\n'
+    '      <tr><th scope="row">Aiarty Video Enhancer</th><td>$149 on sale, regular $235, 3 computers</td><td>$79 on sale, regular $99, 1 computer</td></tr>\n'
+    '      <tr><th scope="row">VideoProc Converter AI</th><td>$54.95 on sale, regular $89.95, 1 computer</td><td>$34.95 on sale, regular $59.95, 3 computers</td></tr>\n'
     '    </tbody>\n'
     '  </table></div>\n'
     '  <p class="price-receipts">US dollars, read on each maker&rsquo;s own page on 22 December 2026: '
@@ -349,9 +349,9 @@ def pages() -> dict[Path, str]:
             f'<a href="{BUNDLE_URL}?src=crisp-pricing" rel="nofollow" data-track="pricing-page-bundle">'
             f'{BUNDLE_LEAD}{bundle_price}{BUNDLE_ACTION}</a>',
             "pricing-page", True,
-            RIVAL_PRICES + pricing_questions(f) + llms_txt.free_pro_html(f["cap"]) + "\n" + PRICING_FACTS
+            "  <h2>What you get free, and what Pro adds</h2>\n" + llms_txt.free_pro_html(f["cap"]) + "\n" + PRICING_FACTS
             + f"  <p>To spend the free {f['cap']} seconds on the part you care about, trim the clip to it, then run Enhance on it or "
-              "export with Upscale on export.</p>\n", show_maker=True),
+              "export with Upscale on export.</p>\n" + pricing_questions(f) + RIVAL_PRICES, show_maker=True),
         SITE / "download" / "index.html": page(
             "download", "Download Crisp for Mac and Windows",
             f"Download Crisp Video for Mac and Windows. Free to use: enhanced exports up to {f['cap']} seconds, everything else at full length.",
