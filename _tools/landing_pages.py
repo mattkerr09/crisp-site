@@ -312,7 +312,7 @@ def facts_body(f: dict) -> str:
         ("Other exports", "GIF, a still frame, or the sound alone (MP3, M4A, WAV, AIFF, FLAC, ALAC, Opus, OGG or WMA)."),
         ("Photo exports", "On a Mac: PNG, JPEG, BMP and TIFF photos keep their format. HEIC, WebP and AVIF photos are saved "
                           "as PNG."),
-        ("Largest video upscale", "4K."),
+        ("Video upscaling", "Up to 4K."),
         ("Free version", f"Free, with no account: {free}."),
         ("Licence", f'Paid once. One key covers up to {f["macs"]} computers at a time, Mac or Windows. '
                     f'{f["updates"][0].upper() + f["updates"][1:].replace(" included", " is included")}.'),

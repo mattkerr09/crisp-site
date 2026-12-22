@@ -354,6 +354,11 @@ class ComparedPages(unittest.TestCase):
                     guide = (ROOT / 'how-to/upscale-a-photo-mac/index.html').read_text()
                     added = [m for m in media(guide) if '/photo-max-cat' in m]
                     self.assertEqual(len(added), 2)
+                    # On a phone this page shows a tighter crop of the same picture, so Buy sits higher; its alt text fits both.
+                    self.assertIn('/photo-max-cat-close-tall.jpg" width="720" height="1300"', added[0])
+                    added[0] = added[0].replace('close-tall.jpg" width="720" height="1300"', 'close-mid.jpg" width="720" height="1080"')
+                    added[1] = re.sub(r'alt="[^"]*"', 'alt="Close-up of a tabby cat’s eye, twice. Before: a small, squeezed photo, '
+                                      'blurry and blocky. Photo Max: separate hairs, clean whiskers and a clear eye."', added[1])
                     pinned = added + pinned
                 if name == 'best/free-video-upscaler-mac/index.html':
                     river = [m for m in media(raw) if '/river-crisp-max' in m]
