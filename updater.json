@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2458",
-  "notes": "A double-click on Buy opens one checkout page. Crisp plays your clips from any folder or drive on your computer.",
-  "pub_date": "2026-12-22T18:04:18Z",
+  "version": "1.0.2466",
+  "notes": "Montages cut on the beat, even when the song takes a moment to start. Your own before and after now has the next step right under it.",
+  "pub_date": "2026-12-22T21:40:01Z",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUpiQ0U3RDJjQWgwSXplbHJISUJ6TmpiMTY1dU5VNGFHSzBlMWluZ1BNYitKdUkvYWdQOHJtWk5vVkw2TmY5ZVpGWHdWeGQ3bCtMSHpqcjluSW9QK0FNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTUxNTg3CWZpbGU6Q3Jpc3AuYXBwLnRhci5negptcHRzdUxkcFdYL0NlalZpMU9kMi9WSzNyb0lPMWVSampIaDUzaFlZRUZSZXdvN3puY3lYaFdITmJDY2gwLzBYdGcxR3pid05tb2krckJjOG53WEFBdz09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2458.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUJ0OHA4ajdoUVZBSmlMOW5xY1JweXdOMjZaSzVxc0R2eG1CRUhNcjRRVG5yRmkxWW5qQjRhd3pzOVk0NWg0Y2tnYlFjdzZGOUxHS3hmM2gyYlFJYXdJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTc0NDA5CWZpbGU6Q3Jpc3AuYXBwLnRhci5nego0d1R0ZFowMk0xQ1ZkVkwrWFpYKzUvTDFOVlNPVHhNZTNpdkpaQ2tvZTVvRnhhTEk0K2QvRW56c2c0S0JBMThkT0NWcXpBSHN1REdnMStEV3grblJBdz09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2466.app.tar.gz"
     }
   }
 }
