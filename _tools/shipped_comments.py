@@ -267,7 +267,30 @@ def node_check(scripts: list[str]) -> list[str]:
     return bad
 
 
+#: What git leaves in a file when a merge is not finished. Two pages carried it into a commit on 22 December 2026, where a
+#: browser shows it as text at the top of the page. A line of exactly
+#: seven "=" is one of them; the longer rules in licence texts are not.
+MERGE_MARK = re.compile(r"^(?:<{7} |>{7} |\|{7} |={7}$)", re.M)
+
+
+def merge_marks() -> list[str]:
+    """Every tracked text file, tools included, that still holds a merge marker: "path:line"."""
+    names = subprocess.run(["git", "ls-files", "-z"], cwd=SITE, capture_output=True, text=True, check=True).stdout.split("\0")
+    out = []
+    for name in filter(None, names):
+        p = SITE / name
+        if p.suffix not in {".html", ".css", ".js", ".mjs", ".txt", ".xml", ".json", ".py", ".md", ".svg", ".webmanifest"} or not p.is_file():
+            continue
+        text = p.read_text(encoding="utf-8", errors="replace")
+        out += [f"{name}:{text.count(chr(10), 0, m.start()) + 1}" for m in MERGE_MARK.finditer(text)]
+    return out
+
+
 def run(write: bool) -> int:
+    marks = merge_marks()
+    if marks:
+        print(f"FAIL: unfinished merge, {len(marks)} marker lines: " + ", ".join(marks[:8]))
+        return 1
     if not shutil.which("node"):
         print("BLOCKED: node is not on PATH, so a stripped script cannot be proven to parse")
         return 1
@@ -340,6 +363,10 @@ def selftest() -> int:
         if len(found) != n or (want is not None and out != want) or (want is None and out != src):
             print(f"FAIL: selftest {src[:60]!r} -> {out!r} ({len(found)} found, wanted {n})")
             return 1
+    left = "<" * 7 + " HEAD\na\n" + "=" * 7 + "\nb\n" + ">" * 7 + " 5382 (x)\n"
+    if len(MERGE_MARK.findall(left)) != 3 or MERGE_MARK.search("=" * 75 + "\n<p>a</p>\n"):
+        print("FAIL: selftest merge markers")
+        return 1
     if shutil.which("node") and node_check(["var x = ;"]) == []:
         print("FAIL: selftest node --check accepted a broken script, so the parse proof proves nothing")
         return 1
