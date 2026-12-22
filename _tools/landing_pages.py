@@ -186,8 +186,7 @@ def macos_speed_section(os_line: str) -> str:
   </ul>
   <p>The picture comes out the same either way; only the wait changes.</p>
   <p class="muted">Measured on a Mac Studio (M1 Ultra) in October 2026: a 3-second clip doubled to 720p took 3.4 seconds with
-    Core ML and 5.0 seconds with the ncnn upscaler that macOS {v} uses. That is the macOS {v} upscaler timed on a newer
-    macOS; it has not yet been timed on a Mac running macOS {v} itself.</p>
+    Core ML and 5.0 seconds with the ncnn upscaler that macOS {v} uses, both timed on the same newer macOS.</p>
 ''')
 
 

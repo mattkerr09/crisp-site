@@ -165,6 +165,12 @@ round_one.LATER_EDITS['vs/topaz-alternative-mac/index.html'] = [
     ('"text":"' + FAQ_1_OLD + '$19.', '"text":"' + FAQ_1_NEW + '$19, paid once, with no subscription.'),
     ('<p>' + FAQ_1_OLD + '$19.',
      '<p>' + FAQ_1_NEW + '<span data-launch-price data-full-price="$19, paid once">$19, paid once</span>, with no subscription.'),
+    # 22 December 2026: the December replay edits these lines, so the change is pinned after it.
+    (" What it <em>won't</em> do is replace Topaz's deep pro restoration pipeline: on the hardest archival work, or when you want per-artifact sliders, Topaz's broader lineup wins. ",
+     '  '),
+    ('denoise, upscale\n  and colour; <strong>deinterlacing it does not do</strong>, so tape and broadcast material needs\n  that pass first, see the\n  <a href="https://crispvideo.app/how-to/deinterlace-video-mac/">deinterlacing walkthrough</a>.',
+     'all four: Enhance deinterlaces before\n  the upscale, so tapes go straight in. The\n  <a href="https://crispvideo.app/how-to/deinterlace-video-mac/">deinterlacing walkthrough</a> shows how.'),
+    (' It checks the source for combing and warns you before the render.</p>', '</p>'),
 ]
 
 
@@ -182,16 +188,10 @@ REREAD_20261201['vs/topaz-alternative-mac/index.html'] += [
      'fits better</h2>\n  <p>Topaz is a pro toolbox.'),
     ("stronger tool, and we won't pretend otherwise.",
      'one to rent.'),
-    (" What it <em>won't</em> do is replace Topaz's deep pro restoration pipeline: on the hardest archival work, or when you want per-artifact sliders, Topaz's broader lineup wins. ",
-     '  '),
     ("Topaz's broader lineup still wins, and we're honest about that.</p>",
      'Topaz has the broader lineup.</p>'),
     ("still has more, we're honest about that.</p>",
      'has more.</p>'),
-    ('denoise, upscale\n  and colour; <strong>deinterlacing it does not do</strong>, so tape and broadcast material needs\n  that pass first, see the\n  <a href="https://crispvideo.app/how-to/deinterlace-video-mac/">deinterlacing walkthrough</a>.',
-     'all four: Enhance deinterlaces before\n  the upscale, so tapes go straight in. The\n  <a href="https://crispvideo.app/how-to/deinterlace-video-mac/">deinterlacing walkthrough</a> shows how.'),
-    ('Max. It checks the source for combing and warns you before the render.</p>',
-     'Max.</p>'),
 ]
 
 
