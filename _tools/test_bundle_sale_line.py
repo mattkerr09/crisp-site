@@ -111,6 +111,15 @@ PHOTO_MAX_SIZE_FAQ = json.dumps({
 }).encode("utf-8")
 
 
+# 2026-12-22 (CEO): the home page answers "Is Clipchamp enough?" in the same words as the Windows comparison.
+CLIPCHAMP_FAQ = json.dumps({
+    "@type": "Question",
+    "name": "Is Clipchamp enough?",
+    "acceptedAnswer": {
+        "@type": "Answer",
+        "text": 'We make Crisp, so here is where each one fits. Clipchamp is the right choice for a clean clip that only needs to be bigger: its free exports go up to 1080p. Clipchamp is Microsoft’s video editor. The Upscale tab in its Windows app uses AI to raise a clip up to 4K, and the work runs on your PC. It needs a supported Windows 11 PC and a personal, work or school account. It is not in the browser version. Exporting in 4K takes a Microsoft 365 Personal or Family subscription, Clipchamp Premium, or a work or school plan. For old, noisy or damaged video, Crisp is built for the repair as well as the size. It restores, denoises and upscales video up to 4K on Windows 10 or 11, offline, with no account. Clipchamp facts from Microsoft’s own pages, read 22 December 2026.'
+    },
+}, ensure_ascii=False).encode()
 WHO_IS_CRISP_FOR_FAQ = json.dumps({
     "@type": "Question",
     "name": "Who is Crisp for?",
@@ -142,6 +151,7 @@ def schema(page, path):
         if path == "index.html" and b'"@type": "FAQPage"' in block:
             block = block.replace(PHOTO_MAX_SIZE_FAQ + b", ", b"", 1)
             block = block.replace(WHO_IS_CRISP_FOR_FAQ + b", ", b"", 1)
+            block = block.replace(CLIPCHAMP_FAQ + b", ", b"", 1)
         block = VERSION.sub(rb"\1VERSION\2", block)
         for pattern in PER_RELEASE:
             block = pattern.sub(rb"\1PER_RELEASE\2", block)
