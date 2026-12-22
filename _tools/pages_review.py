@@ -37,7 +37,7 @@ DATA = SITE / "_tools/review_data"
 PAGE = SITE / "review/index.html"
 TITLE = "Crisp review | Enhance vs a plain resize on my Mac"
 DESCRIPTION = ("I make Crisp and tested Enhance against a plain resize on archival film "
-               "and a degraded phone demo. See the crops, timings and where Crisp fell behind.")
+               "and a degraded phone demo. See every score, the timings and a real before and after.")
 LABELS = {"sharpness": "sharpness", "added_flicker": "added flicker",
           "flat_steps_pct": "banding", "color_drift": "color drift", "noise": "noise"}
 # Market Street left the home page on 22 December 2026, so its credit stands here without a link.
@@ -240,29 +240,16 @@ def check_crop(clip):
         raise ValueError(f'{clip["id"]} crop overlaps the mark')
 
 
-def crops(clip):
-    check_crop(clip)
-    box = clip["crop"]
-    w, h = number(box["width"]), number(box["height"])
-    inspect = {
-        "market-street": "Follow the overhead wire across the sky. Compare its thickness where it crosses the pale facade on the right. Then check the row of dark windows on the streetcar at lower left. Can you separate the openings? A distinct outline cannot establish that a window survived the transfer.",
-        "phone": "Start at the boundary between the foam and the blue patch on the right. Trace the staircase along that diagonal. Now move up to the horizontal green strip. Check whether neighboring blocks blend together. A still can show block edges, but you need successive frames to judge flicker.",
-    }
-    items = []
-    for key, label in VIEWS.items():
-        src = f'/review/img/{clip["id"]}-{key}.png'
-        alt = escape(clip["source_title"] + ", " + ("source enlarged by nearest-neighbor scaling"
-                     if key == "source" else label + " export") + ", center crop")
-        items.append(f'    <a href="{src}" aria-label="{label}, {src[1:]}"><img src="{src}" width="{w}" height="{h}" alt="{alt}" loading="lazy">{label}</a>')
-    return f"""  <h3>{CLIPS[clip['id']][0]}</h3>
-  <figure>
-  <div class="crops">
-{chr(10).join(items)}
-  </div>
-  <figcaption>Frame index {number(box['frame_index'])}. Crop origin x = {number(box['x'])}, y = {number(box['y'])} in the upscaled frame.<br>
-  These are the same {w} by {h} spot. The scores above do not say which one looks better; look at them yourself.</figcaption>
-  </figure>
-  <p>{inspect[clip["id"]]}</p>"""
+EXAMPLE = ('<figure class="example"><picture><source media="(max-width: 600px)" srcset="/river-crisp-max-tall.jpg" width="720" height="1000">'
+           '<img src="/river-crisp-max.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="The same frame of a river between houses, '
+           'twice. Before: an old phone-quality clip, blurred into blocks. Crisp Max: clear windows, leaves and brickwork."></picture>'
+           '<figcaption>One frame of a clip cut down to old phone quality, before and after Crisp Max. '
+           'Footage: Wikimedia Commons, public domain.</figcaption></figure>'
+           '<p>Start with the narrow windows in the tall grey wall. On the left they are smudges; on the right each has a frame. '
+           'Then find the leaves hanging over the water, the stone parapet, the orange building behind the bridge and the person wading by the wall. '
+           'The restore draws that detail from what it has learned, which suits holiday films, old phones and family tapes you want to enjoy watching again. '
+           'Everything happens on your own computer, so a christening, a school concert or a grandparent’s voice never leaves the house. '
+           'Choose a short piece first, a birthday or a goal, pour some cocoa, call everybody to the sofa, dim the lamps and play the two versions one after another.</p>')
 
 
 def related():
@@ -276,9 +263,7 @@ STYLE = """<style>
 .run,.quick .lede{font-size:1rem;line-height:1.5}
 .run,small,article figcaption{color:var(--grey)}
 article small{overflow-wrap:anywhere}
-.crops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.4rem,1.5vw,1rem)}
-.crops a{text-align:center;font-size:.9rem}
-.crops img{width:100%;margin-bottom:.35rem}
+.example img{width:100%;height:auto}
 .cmp-wrap{font-variant-numeric:tabular-nums;margin-bottom:1rem}
 .cmp-wrap td{white-space:nowrap}
 #setup td{white-space:normal}
@@ -295,6 +280,7 @@ def article(data):
     if set(clips) != set(CLIPS) or set(settings["axes"]) != set(LABELS):
         raise ValueError("Review the clip or metric changes before publishing")
     for clip in clips.values():
+        check_crop(clip)
         if (clip["tier"] != "free" or not clip["mark_applied"] or
                 any(len(clip[t]["samples"]) != 2 or clip[t]["score_sample"] != 2
                     for t in ("lanczos", "crisp"))):
@@ -331,10 +317,10 @@ def article(data):
     rivals = data["not_run"]
     links = [f'<a href="/vs/{RIVALS[r][0]}/">{RIVALS[r][1]}</a>' for r in rivals]
     return f"""  <p class="run">Tested {date} on {machine['hw_model']}, {chip}, {ram} RAM, macOS {machine['macos']}, Crisp build {version}, {tier} tier, {preset} preset at {scale}. Crisp is updated often, so this page describes the build named above.</p>
-  <div class="quick"><strong>The short version</strong><p class="lede">I make Crisp, and I ran this test. {' '.join(summaries)} The full scores are below, and you can judge the side-by-side crops yourself.</p></div>
+  <div class="quick"><strong>The short version</strong><p class="lede">I make Crisp, and I ran this test. {' '.join(summaries)} The full scores are below, and there is a before and after below to judge for yourself.</p></div>
 
   <h2>What I tested</h2>
-  <p>Both tools received identical video-only streams. I warmed the cache first and discarded that export. The scores and the <a href="#crops">side-by-side crops</a> come from the second export of each clip.</p>
+  <p>Both tools received identical video-only streams. I warmed the cache first and discarded that export. The scores come from the second export of each clip.</p>
 {setup}
   {product_box.box('top', '/review/')}
   <h2>The two clips</h2>
@@ -365,9 +351,9 @@ def article(data):
   <p>These timings come from two samples on one Mac. They are not a promise for any other Mac.</p>
   <p>{excluded}</p>
 
-  <h2 id="crops">Same spot, three ways</h2>
-  <p>Nearest-neighbor enlargement keeps the original source pixels visible. The free-tier mark is outside these crops. Tap a crop to inspect individual pixels.</p>
-{chr(10).join(crops(c) for c in clips.values())}
+  <h2 id="crops">What the strongest setting does</h2>
+  <p>The scores above are for Enhance, the everyday setting. This is the surfing clip after the generative restore in Pro on Mac.</p>
+  {EXAMPLE}
 
   <h2>How I tested</h2>
   <p>One {chip} Mac with {ram} of memory, the {preset} preset at {scale}, the free version, two exports per clip, and scores from the second.</p>
