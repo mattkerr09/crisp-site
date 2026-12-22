@@ -138,6 +138,13 @@ def line(now, lang='en'):
     return sentence(now, lang) if lang in WORDS else offer_text('crisp', now) + '.'
 
 
+def once(now):
+    """The price inside a sentence that goes on: "..., $9.50 until December 24, paid once, with ..."."""
+    s = window(now)
+    price = f'${amount(now):.2f}'.removesuffix('.00')
+    return f"{price} until {s['endsShort']}, paid once" if s else f'{price}, paid once'
+
+
 def paragraph(now, lang='en', cls='pbox-change'):
     text = line(now, lang)
     hidden = '' if text else ' hidden'
@@ -242,6 +249,14 @@ def variants(attrs, kind, lang):
             return money(Decimal(rival) - amount(t))
         if full == sentence(TIMES[0], lang):
             return sentence(t, lang)
+        # The same price inside a longer sentence: no full stop, or without the percent (the Topaz page, 21 Dec 2026).
+        if lang == 'en' and full == money(amount(TIMES[0])) + ' once':
+            return sentence(t).removesuffix(', paid once.') + ', paid once' if s else full
+        # "...: 50% off, $9.50 until December 24." closing a sentence; "$19." after the sales (UniFab page, 21 Dec 2026).
+        if lang == 'en' and full == money(amount(TIMES[0])) + '.':
+            return offer_text('crisp', t) + '.' if s else full
+        if lang == 'en' and full == once(TIMES[0]):
+            return once(t)
         if full in (money(amount(TIMES[0]), lang), f'${amount(TIMES[0]):.2f}'):
             return money(amount(t), lang)
         raise ValueError('unknown price template: ' + full)
@@ -486,6 +501,9 @@ def copies(text, now, lang):
             old = fn(t, lang)
             if old and old in text:
                 text = text.replace(old, fn(now, lang))
+        joined = 'one-time purchase for Mac and Windows: '
+        if joined + once(t) in text:
+            text = text.replace(joined + once(t), joined + once(now))
         if 'Yes, Crisp is a one-time purchase for Mac at ' in text:
             prefix = 'Yes, Crisp is a one-time purchase for Mac at '
             text = text.replace(prefix + money(amount(t)) + '.', prefix + money(amount(now)) + '.')

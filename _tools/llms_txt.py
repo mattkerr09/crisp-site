@@ -649,6 +649,9 @@ def page_meta(rel: str) -> tuple[str, str]:
         first = first.partition("Black Friday sale:")[0] + price_copy(facts())
     if rel == "/vs/aiarty-video-enhancer-alternative-mac/" and "Crisp is one payment, no subscription." in desc:
         first += " " + price_short(facts())
+    # This description opens with Crisp's own sentence (CEO, 21 Dec 2026); the rival's dated figures are the second.
+    if rel == "/vs/unifab-alternative-mac/":
+        first = " ".join(re.split(r"(?<=[.!?])\s+", desc)[:2])
     return title, first
 
 

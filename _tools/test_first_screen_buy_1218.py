@@ -46,26 +46,36 @@ def main():
         assert at < (quick if quick > 0 else first_h2), f"{page}: strip is below the Quick answer"
         # the box that follows the answer is still there, once, as before
         assert s.count('data-pbox="top"') == 1 and s.count('data-pbox="end"') == 1, f"{page}: boxes changed"
-        # the sale sentence is the home hero's, in the same marker; the first sentence is the page's own quotable line
-        line = re.search(r'<p class="first-buy-line"><strong>([^<]+)</strong>(?: Free to use\.)? Crisp Pro: '
-                         r'<span data-launch-price data-full-price="([^"]+)">([^<]+)</span></p>', strip)
-        assert line, f"{page}: the strip's line is not the hero's"
-        lead, line = line[1], (line[0], line[2], line[3])
-        if page in product_box.WINDOWS_FIRST_PAGES and llms_txt.windows():
-            assert lead == "Windows 10 or 11, offline, one-time Pro.", f"{page}: lead {lead!r}"
+        if page == "vs/topaz-alternative-mac":
+            # The CEO's first sentence for this page (21 Dec 2026), then the dated Topaz fact: these words exactly.
+            price = llms_txt.money(FACTS["price"])
+            words = llms_txt.price_copy(FACTS).removesuffix(".")
+            fact = re.search(product_box.TOPAZ_READS[page], product_box.STRIP.sub("", s))
+            assert fact, f"{page}: the page does not state Topaz's price and read date itself"
+            assert (f'<p class="first-buy-line"><strong>Crisp is a Topaz Video alternative for Mac and Windows: '
+                    f'<span data-launch-price data-full-price="{price} once">{words}</span>, no subscription.</strong> '
+                    f'Topaz Video is ${fact[1]} a year, read {fact[2]}.</p>') in strip, f"{page}: first sentence"
         else:
-            assert lead == product_box.lead_for(page, s), f"{page}: lead {lead!r}"
-            assert "Crisp" in lead and ("offline" in lead or "never leave your computer" in lead), f"{page}: lead says too little: {lead!r}"
-        if page in product_box.TOPAZ_READS:
-            # the Topaz price and read date in the strip are the ones the page itself states, outside the strip
-            figure = re.search(r"\$(\d+) a year, read (\d{1,2} \w+ \d{4})", lead)
-            assert figure, f"{page}: no Topaz figure in the lead"
-            outside = product_box.STRIP.sub("", s)
-            assert f"${figure[1]} a year, read {figure[2]}" in outside, f"{page}: the page does not state {figure[0]!r} itself"
-        assert line[1] == llms_txt.PRICE_ONCE.format(price=llms_txt.money(FACTS["price"])), f"{page}: full price attribute {line[1]!r}"
-        assert line[2] == llms_txt.price_copy(FACTS), f"{page}: sale sentence {line[2]!r}"
-        if offer.offer_text("crisp", NOW):
-            assert line[2].startswith(offer.offer_text("crisp", NOW)), f"{page}: not the live sale line: {line[2]!r}"
+            # the sale sentence is the home hero's, in the same marker; the first sentence is the page's own quotable line
+            line = re.search(r'<p class="first-buy-line"><strong>([^<]+)</strong>(?: Free to use\.)? Crisp Pro: '
+                             r'<span data-launch-price data-full-price="([^"]+)">([^<]+)</span></p>', strip)
+            assert line, f"{page}: the strip's line is not the hero's"
+            lead, line = line[1], (line[0], line[2], line[3])
+            if page in product_box.WINDOWS_FIRST_PAGES and llms_txt.windows():
+                assert lead == "Windows 10 or 11, offline, one-time Pro.", f"{page}: lead {lead!r}"
+            else:
+                assert lead == product_box.lead_for(page, s), f"{page}: lead {lead!r}"
+                assert "Crisp" in lead and ("offline" in lead or "never leave your computer" in lead), f"{page}: lead says too little: {lead!r}"
+            if page in product_box.TOPAZ_READS:
+                # the Topaz price and read date in the strip are the ones the page itself states, outside the strip
+                figure = re.search(r"\$(\d+) a year, read (\d{1,2} \w+ \d{4})", lead)
+                assert figure, f"{page}: no Topaz figure in the lead"
+                outside = product_box.STRIP.sub("", s)
+                assert f"${figure[1]} a year, read {figure[2]}" in outside, f"{page}: the page does not state {figure[0]!r} itself"
+            assert line[1] == llms_txt.PRICE_ONCE.format(price=llms_txt.money(FACTS["price"])), f"{page}: full price attribute {line[1]!r}"
+            assert line[2] == llms_txt.price_copy(FACTS), f"{page}: sale sentence {line[2]!r}"
+            if offer.offer_text("crisp", NOW):
+                assert line[2].startswith(offer.offer_text("crisp", NOW)), f"{page}: not the live sale line: {line[2]!r}"
         # Download and Buy go through the hub, counted under this page's own strip tag
         assert f'data-track="pbox-strip-buy" href="{product_box.BUY}?src={slug}"' in strip, f"{page}: Buy link"
         assert ">Buy Pro</a>" in strip, f"{page}: button label"

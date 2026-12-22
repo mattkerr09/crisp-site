@@ -177,7 +177,16 @@ def strip(page: str, html: str = "") -> str:
     else:
         win = (llms_txt.windows_hero_button(src + "-windows").replace('data-track="hero-windows"', 'data-track="pbox-strip-windows"')
                .replace("btn btn-primary win-btn", "btn win-btn"))
-        line = f'<strong>{lead_for(page, html)}</strong> Crisp Pro: {price}'
+        if page.strip("/") == "vs/topaz-alternative-mac":
+            # The CEO's first sentence (21 Dec 2026): answers called Crisp Mac-only from this page. The dated Topaz fact follows it.
+            once = f"{llms_txt.money(f['price'])} once"
+            now_words = offer.variants(f' data-launch-price data-full-price="{once}"', 'launch-price', 'en')[offer.index(sale_clock.now())]
+            topaz = re.search(TOPAZ_READS["vs/topaz-alternative-mac"], STRIP.sub("", html))
+            assert topaz, "the Topaz page no longer states Topaz's yearly price and read date"
+            line = (f'<strong>Crisp is a Topaz Video alternative for Mac and Windows: <span data-launch-price data-full-price="{once}">'
+                    f'{now_words}</span>, no subscription.</strong> Topaz Video is ${topaz[1]} a year, read {topaz[2]}.')
+        else:
+            line = f'<strong>{lead_for(page, html)}</strong> Crisp Pro: {price}'
         actions = (f'{win}<a class="btn" data-track="pbox-strip" href="{llms_txt.dl_url(src)}" rel="nofollow">Download free for Mac</a> '
                    f'{buy}')
     import site_score_fixes

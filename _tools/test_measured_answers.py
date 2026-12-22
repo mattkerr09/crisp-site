@@ -290,6 +290,10 @@ def reviewed_december_edits(test, name, approved, source=None, reprice=lambda te
     return approved
 
 
+#: Edits to words that the December replay rewrites itself, so they can only be pinned after it: page -> [(old, new)].
+LATER_EDITS = {}
+
+
 def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls=False):
     approved = git("show", f"{REVIEWED}:{name}")
     # e526eab0 (SEO-CHANGES.tsv, 19 Dec) applies to current pages. The
@@ -329,6 +333,10 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls
                                     '"https://crispvideo.app/og.png?v=20261222"')
         for route in (BUY, DOWNLOAD):
             approved = approved.replace(f'href="{HUB}{route}?', f'href="{ORIGIN}{route}?')
+    if current_urls:
+        for old, new in LATER_EDITS.get(name, ()):
+            test.assertEqual(approved.count(old), 1, f"{name}: later edit does not land once: {old[:60]!r}")
+            approved = approved.replace(old, new)
     # The nav Download link goes to the clean download door (2026-12-21); the reviewed copy takes that one change, nothing else.
     # The page under test may be an older one (test_reviewed_pages_survive_sale_end): it keeps the link it was reviewed with.
     if not sitewide_chrome.NAV_QUERY.search(source):

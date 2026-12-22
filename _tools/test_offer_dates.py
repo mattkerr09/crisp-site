@@ -11,6 +11,13 @@ CHANGED_PAGES = [
     # 22 December 2026: one sentence each, linking the new support page.
     'download/index.html',
     'pricing/index.html',
+    # 22 December 2026: the Topaz page names Mac and Windows; UniFab's new price and tool counts; the Windows page's first sentence.
+    'vs/dvdfab-enlarger-ai-alternative/index.html',
+    'vs/switch-from-topaz-video-ai-to-crisp/index.html',
+    'vs/topaz-alternative-mac/index.html',
+    'vs/unifab-alternative-mac/index.html',
+    'vs/unifab-vs-topaz-vs-crisp/index.html',
+    'windows/index.html',
 ]
 
 

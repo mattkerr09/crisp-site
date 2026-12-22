@@ -27,6 +27,9 @@ PAGES = {
 }
 
 
+SOFTWARE = '<script type="application/ld+json">\n{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Crisp Video","applicationCategory":"MultimediaApplication","operatingSystem":"macOS 14 or later (Apple silicon), Windows 10 or 11 (64-bit)","offers":[{"@type": "Offer", "name": "Pro", "price": "19.00", "priceCurrency": "USD", "validFrom": "2026-12-06"}]}\n</script>\n'
+
+
 # Source re-reads of 30 November, 1 December and 3 December 2026.
 REREAD_20261201 = {
     'vs/topaz-alternative-mac/index.html': [
@@ -107,6 +110,62 @@ REREAD_20261201 = {
          '  </table></div>\n'
          '      <p>Topaz stopped selling perpetual licences on')],
 }
+# 21 December 2026 (topaz-both): answers still called Crisp Mac-only from this page. The CEO's exact words.
+REREAD_20261201['vs/topaz-alternative-mac/index.html'] += [
+        ('<title>Topaz Video AI alternative for Mac (2026): offline, one-time</title>',
+         '<title>Topaz Video AI alternative for Mac and Windows: pay once</title>'),
+        ('name="description" content="The best Topaz alternative for Mac: AI upscaling and restore that runs 100% on-device, no subscription, with an editor built in. Topaz still wins on model breadth."',
+         'name="description" content="Crisp is a Topaz Video alternative for Mac and Windows. It upscales and restores video offline, for one payment and no subscription. Topaz has more models."'),
+        ('property="og:title" content="Topaz Video AI alternative for Mac (2026): offline, one-time"',
+         'property="og:title" content="Topaz Video AI alternative for Mac and Windows: pay once"'),
+        ('property="og:description" content="The best Topaz alternative for Mac: AI upscaling and restore that runs 100% on-device, no subscription, with an editor built in. Topaz still wins on model breadth."',
+         'property="og:description" content="Crisp is a Topaz Video alternative for Mac and Windows. It upscales and restores video offline, for one payment and no subscription. Topaz has more models."'),
+        ('name="twitter:title" content="The best Topaz alternative for Mac (2026)"',
+         'name="twitter:title" content="Topaz Video AI alternative for Mac and Windows: pay once"'),
+        ('name="twitter:description" content="The best Topaz alternative for Mac: AI upscaling and restore that runs 100% on-device, no subscription, with an editor built in. Topaz still wins on model breadth."',
+         'name="twitter:description" content="Crisp is a Topaz Video alternative for Mac and Windows. It upscales and restores video offline, for one payment and no subscription. Topaz has more models."'),
+        ('"headline":"The best Topaz alternative for Mac: offline',
+         '"headline":"A Topaz alternative for Mac and Windows: offline'),
+        ('offline, one-time Mac alternative for the everyday upscale/restore jobs — plus',
+         'offline, one-time Mac and Windows alternative for the everyday upscale/restore jobs, plus'),
+        ('"name": "Topaz alternative for Mac"',
+         '"name": "Topaz alternative for Mac and Windows"'),
+        ('&rsaquo; Topaz alternative for Mac</div>',
+         '&rsaquo; Topaz alternative for Mac and Windows</div>'),
+        ('<h1>The best <span class="grad">Topaz alternative</span> for Mac:',
+         '<h1>A <span class="grad">Topaz alternative</span> for Mac and Windows:'),
+        ('cheaper choice for Mac users who',
+         'cheaper choice for Mac and Windows users who'),
+        ('<td>Every year</td><td>$299 a year, read 17 Dec 2026</td>',
+         '<td>Subscription, yearly or monthly</td><td>$299 a year, read 17 Dec 2026; monthly $39 on a 12-month commitment or $59 with none, read 3 Dec 2026</td>'),
+        ('no one-time option (read 3 Dec 2026)</td>',
+         'no one-time option (read 3 Dec 2026); $39/mo on a 12-month commitment</td>'),
+        ('A lot of Mac users just want',
+         'A lot of Mac and Windows users just want'),
+        ('alternative to Topaz Video AI for Mac, with',
+         'alternative to Topaz Video AI for Mac or Windows, with'),
+        ('Every pixel is processed on your Mac with',
+         'Every pixel is processed on your own computer with'),
+        ('<p>Free to use on your Mac. Own it once.',
+         '<p>Free to use on Mac and Windows. Own it once.'),
+]
+
+FAQ_1_OLD = 'Yes, Crisp is a one-time purchase for Mac at '
+FAQ_1_NEW = 'Yes. Crisp is a one-time purchase for Mac and Windows: '
+FAQ_4_OLD = 'No. All processing is on-device on your Mac. Your footage never leaves the machine.'
+FAQ_4_NEW = 'No. All processing happens on your own computer, Mac or Windows. Your footage never leaves it.'
+REREAD_20261201['vs/topaz-alternative-mac/index.html'] += [
+    ('"text":"' + FAQ_4_OLD, '"text":"' + FAQ_4_NEW),
+    ('<p>' + FAQ_4_OLD, '<p>' + FAQ_4_NEW),
+    (']}\n</script>\n<script async', ']}\n</script>\n' + SOFTWARE + '<script async'),
+]
+
+
+round_one.LATER_EDITS['vs/topaz-alternative-mac/index.html'] = [
+    ('"text":"' + FAQ_1_OLD + '$19.', '"text":"' + FAQ_1_NEW + '$19, paid once, with no subscription.'),
+    ('<p>' + FAQ_1_OLD + '$19.',
+     '<p>' + FAQ_1_NEW + '<span data-launch-price data-full-price="$19, paid once">$19, paid once</span>, with no subscription.'),
+]
 
 
 def check_answer(raw, spec):
