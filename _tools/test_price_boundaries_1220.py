@@ -27,6 +27,7 @@ BASE = "25dfcd7dee2abb43f0cfb66f31dadf36708b4d3a"
 ADDED_SLUGS = (
     "learn/what-is-bit-depth", "learn/what-is-dv-and-minidv-video", "learn/what-is-av1", "learn/what-is-apple-prores",
     "learn/what-is-4k-uhd", "learn/what-is-webp", "vs/30fps-vs-60fps", "vs/av1-vs-h264",
+    "for/tape-digitizing-shops",
 )
 OG_PICTURE = "og.png?v=20261222"
 # Pages rewritten on 22 December 2026 whose body links were cut or reordered on purpose; original_controls

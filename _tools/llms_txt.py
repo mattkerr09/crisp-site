@@ -120,7 +120,7 @@ LEARN_EXHIBITS = (
     "/learn/san-pietro-repair-and-restore-exports/",
     "/learn/sdr-hdr-phone-chroma-subsampling-round-trip/",
 )
-FOR = ["/for/family-archivists/", "/for/youtubers/"]
+FOR = ["/for/family-archivists/", "/for/tape-digitizing-shops/", "/for/youtubers/"]
 
 
 def read(rel: str) -> str:

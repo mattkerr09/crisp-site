@@ -116,6 +116,7 @@ Crisp Pro sale: 50% off, only $9.50 until December 24 at midnight Eastern, with 
 ## Who it is for
 - [Crisp Video for weddings, churches, teachers and more (Mac)](https://crispvideo.app/for/): by kind of work
 - [Old family videos: upscale VHS and camcorder on Mac or PC](https://crispvideo.app/for/family-archivists/): Restore VHS and camcorder files on Mac or PC.
+- [AI upscaling for tape transfer shops: VHS, Hi8, MiniDV](https://crispvideo.app/for/tape-digitizing-shops/): Offer an upscaled copy of customers’ VHS, Hi8 and MiniDV tapes.
 - [Upscale old YouTube videos up to 4K on a Mac (2026)](https://crispvideo.app/for/youtubers/): Upscale old YouTube videos up to 4K on a Mac, offline: why 4K uploads survive YouTube's encoder better, whether re-uploading is worth it, and when it is not.
 
 ## Legal
