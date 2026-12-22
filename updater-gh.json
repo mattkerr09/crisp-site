@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2396",
-  "notes": "Sorry \u2014 we switched Video Max off by mistake on 9 December. It's back on now for Crisp Pro, at full Max quality. Thanks for sticking with Crisp.",
-  "pub_date": "2026-12-21T10:28:33Z",
+  "version": "1.0.2406",
+  "notes": "Video Max is back on for Crisp Pro. When you reach a limit of Free, Crisp now shows you Pro and its Buy button straight away, with a before and after of your own video one click behind it. And once you have Pro, the whole video takes the place of the 15-second one in your edit. On Pro, a shared before and after no longer says \"Restored with Crisp\" unless you turn it on.",
+  "pub_date": "2026-12-22T04:40:27Z",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUJKZDA4RitxTXVTQ29DcXR4VytGb2tuRjVNM3NwSm5tbHVyY2ZSbVNTSENYekQ3UEtEQkhwdjF6cU5BUTR5dVhzVW0yL1ErV2J1TVFQK0FLU0ZTckFnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODQ4ODI2CWZpbGU6Q3Jpc3AuYXBwLnRhci5nego4dlhLT1cvNUhvSFFQVUNneUFHSVZpMVJUanZxM2g0VEFtSUo0UFE4cExzOGtnYmNMbHMvcWY5Y01EOWw1Tlk4UkU1Q0tMRzFQaWJiUHhuUGZ3eEJBdz09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2396.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYU5oOW5BSzJCZHBmdlNxTVltS3p3UC8zczV0T25FRVRmVFFPUlR2QUxNUTIrNUNacVN0dDFlak9zOEwzNWtQT2NGVkJnVnU2c0pYM3NoVjJZYVIydFFFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTE0MzM1CWZpbGU6Q3Jpc3AuYXBwLnRhci5negpUdFRnK3ZRaHcwL2ZqSGVabFJrenBIUVVndlpVWlR6aFZrVEt1bkgrcVBraTdqb0pjYVhtdE9hK3JsUXJMMzV5NVNIdmZoTkhxTU5qVk05ZFo1K0FDZz09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2406.app.tar.gz"
     }
   }
 }
