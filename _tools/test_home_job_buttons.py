@@ -9,9 +9,12 @@ import unittest
 SITE = Path(__file__).resolve().parent.parent
 NODE = Path("/opt/homebrew/bin/node")
 HOME = (SITE / "index.html").read_text(encoding="utf-8")
-KEY_LINE = '<p class="buy-note">Your license key arrives by email right after you pay. 30-day refund. Up to 3 computers.</p>'
-OWNER_LINE = ('<p class="buy-note">Just bought one of our apps? Its thank-you page shows an owner code for your '
-              'second, good for 60 days. During a sale you pay whichever price is lower.</p>')
+KEY_LINE = '<p class="buy-note">30-day refund on Pro.</p>'
+PRICING = (SITE / "pricing" / "index.html").read_text(encoding="utf-8")
+#: left the home page's first screen on 2026-12-21; they stand on /pricing/
+MOVED = ("Your license key arrives by email right after you pay and works on up to 3 computers.",
+         "Its thank-you page shows an owner code for your second, good for 60 days. "
+         "During a sale you pay whichever price is lower.")
 JOBS = (("family", "/how-to/restore-old-home-videos-mac/", "Old family videos"),
         ("phone", "#ba4", "Phone clips"))
 HARNESS = r"""
@@ -67,15 +70,15 @@ def run_cases():
 
 class JobButtons(unittest.TestCase):
     def test_home_has_the_lines_and_the_job_row(self):
-        self.assertEqual(HOME.count(KEY_LINE), 1, "key, refund and computers line")
-        self.assertEqual(HOME.count(OWNER_LINE), 1, "owner line")
-        hero = HOME[HOME.index('class="hero-say"'):HOME.index('<p class="hero-proof">')]
+        self.assertEqual(HOME.count(KEY_LINE), 1, "refund line")
+        for moved in MOVED:
+            self.assertEqual(PRICING.count(moved), 1, moved)
+        hero = HOME[HOME.index('class="hero-say"'):HOME.index('<p class="hero-req">')]
         self.assertLess(hero.index("hero-buy-btn"), hero.index(KEY_LINE))
-        self.assertLess(hero.index(KEY_LINE), hero.index(OWNER_LINE))
         self.assertNotIn("See a phone clip restored", HOME)
         self.assertEqual(len(re.findall(r"\bdata-job=", HOME)), len(JOBS))
         jobs = HOME[HOME.index('<div class="jobs">'):HOME.index('<div class="trust">')]
-        self.assertLess(HOME.index('<p class="hero-proof">'), HOME.index('<div class="jobs">'))
+        self.assertLess(HOME.index('<p class="hero-req">'), HOME.index('<div class="jobs">'))
         last = -1
         for job, href, text in JOBS:
             tag = f'<a class="btn btn-ghost" data-job="{job}" href="{href}">{text}</a>'

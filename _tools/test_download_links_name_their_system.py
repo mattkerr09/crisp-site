@@ -86,10 +86,10 @@ def check_card(document):
         for node in static_nodes(section) if node.tag == "p" and node.attrs.get("class") == "pricing-fine"
     ]
     expected_requirements = [
-        ("mac-only req-desk", "Needs a Mac with Apple silicon (M1 or later) and macOS 14 or later."),
-        ("win-only", "Needs Windows 10 or 11, 64-bit. AI upscaling needs graphics that support Vulkan; "
+        ("mac-only req-desk", "Needs a Mac with an M1 chip or later, macOS 14 or later and about 12 GB free disk space (more for long videos)."),
+        ("win-only", "Needs Windows 10 or 11, 64-bit, and about 12 GB free disk space (more for long videos). AI upscaling needs graphics that support Vulkan; "
                      "other PCs get a standard upscale, not AI."),
-        ("req-phone", "Runs on a Mac with Apple silicon and macOS 14 or later, or on Windows 10 or 11, 64-bit. "
+        ("req-phone", "Runs on a Mac with Apple silicon and macOS 14 or later, or on Windows 10 or 11, 64-bit, with about 12 GB free disk space (more for long videos). "
                       "AI upscaling on Windows needs graphics that support Vulkan; other PCs get a standard upscale, not AI."),
     ]
     actual_requirements = [

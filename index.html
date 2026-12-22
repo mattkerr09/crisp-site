@@ -14,7 +14,7 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="preload" href="/fonts/dmsans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bricolage-500.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/bricolage-700.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/demo-run-poster.jpg" as="image">
+<link rel="preload" href="/dial-1927-before-after.jpg" as="image" fetchpriority="high">
 <meta name="description" content="Crisp restores and upscales old video offline on Mac and Windows. Free, no account; enhanced clips stop at 15 seconds. Pro is one payment, no subscription.">
 <link rel="canonical" href="https://crispvideo.app/">
 <link rel="alternate" hreflang="en" href="https://crispvideo.app/">
@@ -156,8 +156,7 @@ p em, li em{color:#c3cad6;}
 .hero-top .pill{margin-bottom:1.1rem;}
 .hero-head{min-width:0;}
 .hero-eyebrow{font-size:.9rem;line-height:1.5;color:var(--ice);margin:0 0 .7rem;}
-.hero-proof{font-size:.9rem;line-height:1.5;color:var(--grey);margin:.9rem 0;}
-.hero-req{font-size:.9rem;line-height:1.5;color:var(--ice);margin:-.4rem 0 .9rem;}.req-phone{display:none;}.handheld .req-phone{display:inline;}.handheld .req-desk{display:none;}
+.hero-req{font-size:.9rem;line-height:1.5;color:var(--ice);margin:.3rem 0 .9rem;}.req-phone{display:none;}.handheld .req-phone{display:inline;}.handheld .req-desk{display:none;}
 [data-sale-countdown]{margin-inline-start:.4em;white-space:nowrap;}
 .lede-price [data-sale-countdown]:not([hidden]){display:block;margin-inline-start:0;}
 .hero-future{font-family:var(--head);font-weight:500;font-size:clamp(1.05rem,1.5vw,1.22rem);line-height:1.4;color:var(--ice);
@@ -167,7 +166,6 @@ p em, li em{color:#c3cad6;}
 .hero-say{padding-bottom:.35rem;min-width:0;}
 .hero-say .lede{max-width:46ch;margin:0 0 1.6rem;}
 .hero-top .cta{justify-content:flex-start;}
-.hero-top .fine{margin-top:.9rem;}
 @media (max-width:860px){
   .hero-top{display:flex;flex-direction:column;align-items:stretch;text-align:center;gap:0;}
   .hero-head,.hero-say{display:contents;}
@@ -259,6 +257,10 @@ p em, li em{color:#c3cad6;}
 .demo-frame{aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;
   border:1px solid var(--hair-lit);box-shadow:0 18px 60px rgba(0,0,0,.45);}
 .demo-video{display:block;width:100%;height:100%;object-fit:cover;background:#000;}
+.ab .demo-frame{position:relative;}.ab img{display:block;width:100%;height:100%;object-fit:cover;}
+.ab .demo-frame::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:rgba(255,255,255,.9);}
+.how-demo{margin:2.4rem auto 0;}
+.hero .oldmac{max-width:26rem;margin:2.4rem auto 0;text-align:center;}.hero .oldmac-row{justify-content:center;margin:0 auto;}
 .demo-cap{max-width:760px;margin:1rem auto 0;font-size:.88rem;line-height:1.65;color:var(--grey);text-align:center;}
 @media (min-width:861px){
   .hero{padding-top:3rem;}
@@ -484,8 +486,7 @@ h2.sub-label{margin:0;}
   text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
 @media (max-width:760px),(hover:none) and (pointer:coarse){.phone-link{display:block;}}
 @media (max-width:860px){
-  .hero-top .oldmac{margin-left:auto;margin-right:auto;text-align:center;}
-  .hero-top .oldmac-row{justify-content:center;margin:0 auto;}
+  .hero .oldmac-row{justify-content:center;}
 }
 .send-first{display:none;}
 .handheld .send-first{display:block;margin:1.5rem 0 0;}
@@ -506,9 +507,7 @@ h2.sub-label{margin:0;}
 .handheld .tier .btn[href*="crispvideo.app/dl/crisp"]{display:inline-flex;}
 .win .hero-say .cta .btn-primary:not(.win-btn){background:rgba(255,255,255,.03);color:var(--white);border-color:var(--hair-lit);box-shadow:none;}
 .win .hero-say .cta .btn-primary:not(.win-btn):hover{background:rgba(255,255,255,.07);box-shadow:none;}
-.win .hero .win-link,.win .hero .fine,.win .hero .oldmac{display:none;}   
-.win .hero .fine-win{display:block;margin-top:.9rem;font-size:.88rem;color:var(--grey-dim);}
-.win .hero .fine-win a{color:inherit;text-decoration:underline;text-underline-offset:3px;}
+.win .hero .win-link,.win .hero .oldmac{display:none;}   
 .lede-price{margin:-.9rem 0 1.6rem;max-width:46ch;font-size:clamp(1.08rem,1.7vw,1.34rem);line-height:1.5;color:var(--white);}
 .hero .lede-price strong{white-space:nowrap;}
 @media (max-width:860px){.hero-say .lede-price{max-width:58ch;margin:-1.2rem auto 2rem;}}
@@ -529,10 +528,6 @@ h2.sub-label{margin:0;}
   .handheld .hero-head>.send-first{order:4;margin:1rem 0 0;}
   .handheld .hero-head>.demo{order:4;}
   .handheld .hero-say>.cta{order:5;}
-  .handheld .hero-say>.hero-proof{order:6;}
-  .handheld .hero-say>.hero-req{order:6;}
-  .handheld .hero-say>.fine{order:6;}
-  .handheld .hero-say>.oldmac{order:7;}
   .handheld .hero-head>.hero-future{order:8;}
   .handheld .hero-head>.hero-maker{order:9;}
   .handheld .hero{padding-top:3.2rem;}
@@ -611,7 +606,7 @@ h2.sub-label{margin:0;}
 .jobs{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.7rem 1rem;margin:2.4rem auto 0;}
 .jobs-say{margin:0;font-size:1rem;line-height:1.5;color:var(--ice);}
 .jobs .btn{min-height:44px;}
-.handheld .hero-say>.buy-note{order:5;}
+.handheld .hero-say>.buy-note,.handheld .hero-say>.hero-req{order:5;text-align:center;align-self:stretch;}
 @media (min-width:1200px){
   .hero-say .cta{display:grid;grid-template-columns:max-content minmax(0,auto);align-items:center;}
   .win .hero-say .cta{grid-template-columns:repeat(2,max-content);}
@@ -621,9 +616,16 @@ h2.sub-label{margin:0;}
 @media (max-width:640px){
   :root:not(.handheld) .hero-say .cta>.hero-buy-btn{margin-top:.8rem;}
   .win .hero-say .cta>.hero-buy-btn{order:2;}
-  .handheld .hero-say>.cta{order:4;}
-  .handheld .hero-say>.buy-note{order:4;}
-  .handheld .hero-head>.demo{order:5;}
+  .handheld .hero{padding-top:1.6rem;}
+  .handheld .hero-head>.pill,.handheld .send-say{display:none;}
+  .handheld .hero-head>.demo{order:2;margin:.7rem auto 0;max-width:17rem;}
+  .handheld .hero-head>.demo>.demo-cap{margin-top:.3rem;font-size:.72rem;line-height:1.35;}
+  .handheld .hero-say>.lede-price{order:3;margin:.6rem auto 0;}
+  .handheld .hero-head>.send-first{order:4;margin:.6rem 0 0;align-self:stretch;text-align:center;}
+  .handheld .hero-say>.cta{order:4;margin-top:.2rem;}
+  .handheld .hero-say>.buy-note,.handheld .hero-say>.hero-req{order:4;}
+  .handheld .hero-say>.lede{order:6;margin:1.2rem auto .7rem;}
+  .handheld .hero-head>.hero-eyebrow{order:7;}
 }
 
 @media (prefers-reduced-motion:reduce){.hero::before{animation:none;}}
@@ -699,6 +701,13 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
     </div>
     <p class="hero-eyebrow">AI video enhancer for Mac and PC, offline</p>
     <h1 class="h-xl"><span class="setup">Crisp makes old, <span class="nowrap">low-res</span> video sharp</span><br><span class="grad">on Mac and Windows.</span></h1>
+    <figure class="demo ab" id="demo">
+      <div class="demo-frame">
+        <img src="/dial-1927-before-after.jpg" width="1280" height="720" fetchpriority="high" alt="One frame of a 1927 film, a rotary phone dial, shown twice. On the right, after Crisp, the numbers and the rim of the dial are sharper and darker.">
+        <span class="ba-tag ba-l">Before</span><span class="ba-tag ba-r">After</span>
+      </div>
+      <figcaption class="demo-cap">A real 1927 film, before and after Crisp 1.0.2371 on a Mac.</figcaption>
+    </figure>
     <p class="hero-future">The past, carried into the future: your family’s old videos, restored at your desk. Your videos never leave your computer.</p>
     <p class="hero-maker">I&rsquo;m Matthew Kerr, and I make Crisp in Grand Rapids. On my M1 Ultra it takes a 40-second
       1080p phone clip to 4K in <strong>3&nbsp;min 26&nbsp;s</strong>.</p>
@@ -709,15 +718,6 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
         Send me the link
       </button>
     </div>
-    <figure class="demo" id="demo">
-      <div class="demo-frame">
-        <video class="demo-video" width="1280" height="720" poster="/demo-run-poster.jpg" muted loop playsinline
-          src="/demo-run.mp4" preload="none" data-demo aria-label="Crisp 1.0.2210 restoring its built-in sample clip on a Mac, then showing the before and after"></video>
-      </div>
-      <figcaption class="demo-cap">The real app, recorded running: Crisp 1.0.2210 opens empty, restores the sample clip it ships
-        with, a short piece of a 1936 newsreel reduced to 320&times;240, then shows the before and after. Real time, nothing
-        sped up; the pointer is drawn in. The one-time welcome tour was closed before recording. Free copies carry the small mark you see on the result.</figcaption>
-    </figure>
       </div>
       <div class="hero-say">
     <p class="lede">Crisp Video restores, denoises and upscales footage up to 4K <strong>offline</strong>, then lets you edit it on a real timeline.</p>
@@ -731,17 +731,12 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
       <a class="btn hero-buy-btn" data-crisp-checkout data-track="hero-buy-btn" href="https://crispvideo.app/buy/crisp?src=home-hero-btn" rel="nofollow">Buy Crisp Pro<span data-sale-bar hidden>, $19 once</span><span data-sale-offer>, 50% off, $9.50 until December 24</span></a>
     </div>
     <p class="buy-note buy-promise">No ads. No subscription. Paid once.</p>
-    <p class="buy-note">Pro removes the small &ldquo;crispvideo.app&rdquo; mark and the 15-second limit on enhanced videos.</p>
-    <p class="buy-note">Your license key arrives by email right after you pay. 30-day refund. Up to 3 computers.</p>
-    <p class="buy-note">Just bought one of our apps? Its thank-you page shows an owner code for your second, good for 60 days. During a sale you pay whichever price is lower.</p>
-    <p class="hero-proof">Free download, about 107 MB, no email or account. Real exports, not previews. 30-day refund on Pro.</p>
-    <p class="hero-req"><span class="mac-only req-desk">Needs a Mac with Apple silicon (M1 or later) and macOS 14 or later.</span><span class="win-only">Needs Windows 10 or 11, 64-bit. AI upscaling needs graphics that support Vulkan; other PCs get a standard upscale, not AI.</span><span class="req-phone">Runs on a Mac with Apple silicon and macOS 14 or later, or on Windows 10 or 11, 64-bit.</span></p>
-    <p class="fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark ·
-      107&nbsp;MB · macOS 14 Sonoma or later (<a href="/download/#macos-speed">upscaling takes about 1.5&times; as long on 14</a>) · Apple Silicon<br>30-day refund ·
-      <a href="https://crispvideo.app/buy/crisp?src=home-hero" data-track="hero-buy" rel="nofollow" aria-label="Buy Pro, main section">Buy Pro</a></p>
-    <!-- windows-fine:begin --><p class="fine-win">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Windows 10 or 11, 64-bit. AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI<br>30-day refund · <a href="https://crispvideo.app/buy/crisp?src=home-hero-win" data-track="hero-buy-windows" rel="nofollow">Buy Pro</a> · or get it from the <a href="https://apps.microsoft.com/detail/xpdngln859ct8m" data-track="hero-ms-store" rel="nofollow">Microsoft Store</a></p><!-- windows-fine:end -->
-    <!-- windows-download:begin --><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="home-hero-windows" href="https://crispvideo.app/dl/crisp?src=home-hero-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2396-x64-setup.exe" rel="nofollow" aria-label="Download Crisp 1.0.2396 for Windows, main section">Download Crisp 1.0.2396 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><!-- windows-download:end -->
+    <p class="buy-note">30-day refund on Pro.</p>
+    <p class="hero-req"><span class="mac-only req-desk">Needs a Mac with an M1 chip or later, macOS 14 or later and about 12 GB free disk space (more for long videos).</span><span class="win-only">Needs Windows 10 or 11, 64-bit, and about 12 GB free disk space (more for long videos). AI upscaling needs graphics that support Vulkan; other PCs get a standard upscale, not AI.</span><span class="req-phone">Runs on a Mac with Apple silicon and macOS 14 or later, or on Windows 10 or 11, 64-bit, with about 12 GB free disk space (more for long videos).</span></p>
+    <!-- windows-download:begin --><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="home-hero-windows" href="https://crispvideo.app/dl/crisp?src=home-hero-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2396-x64-setup.exe" rel="nofollow" aria-label="Download Crisp 1.0.2396 for Windows, main section">Download Crisp 1.0.2396 for Windows</a></p><!-- windows-download:end -->
     <p class="phone-link">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p>
+      </div>
+    </div>
     <form method="post" class="oldmac" data-oldmac="hero" novalidate>
       <label class="oldmac-ask" for="oldmac-hero-email">On an older Mac? Leave your email and we&rsquo;ll tell you the day Crisp runs on it.</label>
       <div class="oldmac-row">
@@ -752,8 +747,6 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
       <div class="oldmac-hp" aria-hidden="true"><input name="website" type="text" tabindex="-1" autocomplete="off"></div>
       <p class="oldmac-msg" role="status" aria-live="polite"></p>
     </form>
-      </div>
-    </div>
     <div class="jobs">
       <p class="jobs-say">What are you restoring?</p>
       <a class="btn btn-ghost" data-job="family" href="/how-to/restore-old-home-videos-mac/">Old family videos</a>
@@ -840,7 +833,7 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
         <a class="btn btn-primary" data-crisp-checkout data-track="pricing" href="https://crispvideo.app/buy/crisp?src=home-pricing" rel="nofollow">Buy Crisp Pro</a>
       </div>
     </div>
-    <p class="pricing-fine">30-day refund on Pro. <span class="mac-only req-desk">Needs a Mac with Apple silicon (M1 or later) and macOS 14 or later.</span><span class="win-only">Needs Windows 10 or 11, 64-bit. AI upscaling needs graphics that support Vulkan; other PCs get a standard upscale, not AI.</span><span class="req-phone">Runs on a Mac with Apple silicon and macOS 14 or later, or on Windows 10 or 11, 64-bit. AI upscaling on Windows needs graphics that support Vulkan; other PCs get a standard upscale, not AI.</span></p>
+    <p class="pricing-fine">30-day refund on Pro. <span class="mac-only req-desk">Needs a Mac with an M1 chip or later, macOS 14 or later and about 12 GB free disk space (more for long videos).</span><span class="win-only">Needs Windows 10 or 11, 64-bit, and about 12 GB free disk space (more for long videos). AI upscaling needs graphics that support Vulkan; other PCs get a standard upscale, not AI.</span><span class="req-phone">Runs on a Mac with Apple silicon and macOS 14 or later, or on Windows 10 or 11, 64-bit, with about 12 GB free disk space (more for long videos). AI upscaling on Windows needs graphics that support Vulkan; other PCs get a standard upscale, not AI.</span></p>
   </div>
 </section>
 
@@ -1173,6 +1166,15 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
       <div class="step rv d3"><div class="n">3</div><h3>Export</h3>
         <p>The finished file lands beside your original, with your audio intact.</p></div>
     </div>
+    <figure class="demo how-demo">
+      <div class="demo-frame">
+        <video class="demo-video" width="1280" height="720" data-poster="/demo-run-poster.jpg" muted loop playsinline
+          src="/demo-run.mp4" preload="none" data-demo aria-label="Crisp 1.0.2210 restoring its built-in sample clip on a Mac, then showing the before and after"></video>
+      </div>
+      <figcaption class="demo-cap">The real app, recorded running: Crisp 1.0.2210 opens empty, restores the sample clip it ships
+        with, a short piece of a 1936 newsreel reduced to 320&times;240, then shows the before and after. Real time, nothing
+        sped up; the pointer is drawn in. The one-time welcome tour was closed before recording. Free copies carry the small mark you see on the result.</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -1378,7 +1380,7 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
         It is the activation limit on the key you are sold, and
         <a href="/legal/terms/">the terms</a> say the same. Personal and commercial work are both
         covered.</p></div></details>
-      <details><summary>I bought Pro. Where do I enter my key?</summary><p>Click Unlock Pro at the top right of Crisp, paste the key from your email and click Activate. If Unlock Pro doesn't open, choose Crisp &gt; Enter Your Key… from the menu bar on a Mac, or Help &gt; Enter Your Key… on Windows.</p></details>
+      <details><summary>I bought Pro. Where do I enter my key?</summary><p>Your license key arrives by email right after you pay. Click Unlock Pro at the top right of Crisp, paste the key from your email and click Activate. If Unlock Pro doesn't open, choose Crisp &gt; Enter Your Key… from the menu bar on a Mac, or Help &gt; Enter Your Key… on Windows.</p></details>
       <details><summary>Is it really 100% offline?</summary><p>Yes. Crisp runs entirely on your own computer, Mac or PC. No upload, no account, no queue, and it works with the Wi-Fi switched off. The only things that ever touch the network are checking for an update, activating a license and, on a Pro copy, re-checking it about once a week, the price check on a free copy (nothing about you is sent), and up to six anonymous counts sent once each. Never your footage.</p></details>
       <details><summary>How is this different from Topaz?</summary><p>Topaz moved to a subscription, and its Starlight restore models are split across two apps: Topaz Video holds the ones that &ldquo;can be rendered locally&rdquo;, and its cloud app, Astra, holds the ones that are &ldquo;cloud rendering only&rdquo;. <a href="https://docs.topazlabs.com/topaz-video/project-starlight-series/starlight-mini" rel="nofollow">Starlight Mini</a> is one of the local ones, and their docs put its bar at &ldquo;a minimum 36GB of RAM&rdquo; on Mac (read 30 November 2026). Crisp is a one-time-owned, fully-offline app with a generative-restore lane on-device, an AUTO mode instead of a picker of over 20 models, and interpolation that keeps your audio. Topaz's <a href="https://docs.topazlabs.com/topaz-video/filters/frame-interpolation" rel="nofollow">frame-interpolation docs</a> say &ldquo;the audio will not be modified by this enhancement and will be removed from the video&rdquo;. The bigger difference is shape. Their <a href="https://docs.topazlabs.com/topaz-video/reference-guide/user-interface" rel="nofollow">interface reference</a> documents two edits: the &ldquo;[ ]&rdquo; buttons that &ldquo;select the range of the input video&rdquo; and a Crop button. There is no timeline for arranging clips, so it takes a file and hands a file back (both read 30 November 2026). Crisp puts the upscale inside an edit: arrange, trim, split and reorder clips on a timeline, cut them to a track, then export the whole cut at 4K.</p></details>
       <details><summary>Do I need a powerful Mac?</summary><p>Any Apple-Silicon Mac runs the fast tier, but it is not instant. Measured on an M1 Ultra with Crisp 1.0.1469 on 13 October 2026, ten seconds of 1080p took about a minute to reach 4K, and ten seconds of 480p about 23 seconds: roughly 6× and 2× the clip’s own length. A MacBook Air is slower, and we have not timed one yet. Crisp shows progress and the time left while a clip renders. On Mac, Pro includes Photo Max and Video Max. In tests, Max pushed peak memory past 27&nbsp;GB on video. It needs at least 48&nbsp;GB of memory on a Mac for video and runs more comfortably with 64&nbsp;GB. On a single photo, peak memory dropped to about 11&nbsp;GB, and a 16&nbsp;GB Air handled it. Measured on an M1 Ultra, Max took about <strong>36 seconds per megapixel of output</strong>:
@@ -1796,7 +1798,7 @@ var CRISP_BUY_VIA = "https://crispvideo.app/buy/crisp";
 
 
 <script src="/notify.js" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Crisp Video the Crisp phone app?", "acceptedAnswer": {"@type": "Answer", "text": "No. Crisp Video is a Mac and Windows app from Kerr & Company, paid once. The Crisp photo and video app on phones is a different product from a different company."}}, {"@type": "Question", "name": "Is Crisp free?", "acceptedAnswer": {"@type": "Answer", "text": "Crisp restores and upscales old video offline on Mac and Windows, free and with no account. Enhanced videos stop at 15 seconds and carry a small mark. Pro, paid once, removes both. No upload, no subscription. The free version includes the full editor and preview. Enhanced videos are upscale, restore and colour exports. Every other video and GIF export runs at full length, still with the small \"crispvideo.app\" mark, and photo upscales on a Mac are unmarked, one photo at a time. Pro adds full-length enhanced exports, no mark and batch processing for one payment. On Mac, Pro includes Photo Max and Video Max."}}, {"@type": "Question", "name": "How many Macs does one licence cover?", "acceptedAnswer": {"@type": "Answer", "text": "Three at a time. Activate it on up to 3 computers, Mac or Windows; to move it to a fourth, deactivate one of the others first. The number comes from the licence itself, not from this page. It is the activation limit on the key you are sold, and the terms say the same. Personal and commercial work are both covered."}}, {"@type": "Question", "name": "I bought Pro. Where do I enter my key?", "acceptedAnswer": {"@type": "Answer", "text": "Click Unlock Pro at the top right of Crisp, paste the key from your email and click Activate. If Unlock Pro doesn't open, choose Crisp > Enter Your Key… from the menu bar on a Mac, or Help > Enter Your Key… on Windows."}}, {"@type": "Question", "name": "Is it really 100% offline?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Crisp runs entirely on your own computer, Mac or PC. No upload, no account, no queue, and it works with the Wi-Fi switched off. The only things that ever touch the network are checking for an update, activating a license and, on a Pro copy, re-checking it about once a week, the price check on a free copy (nothing about you is sent), and up to six anonymous counts sent once each. Never your footage."}}, {"@type": "Question", "name": "How is this different from Topaz?", "acceptedAnswer": {"@type": "Answer", "text": "Topaz moved to a subscription, and its Starlight restore models are split across two apps: Topaz Video holds the ones that “can be rendered locally”, and its cloud app, Astra, holds the ones that are “cloud rendering only”. Starlight Mini is one of the local ones, and their docs put its bar at “a minimum 36GB of RAM” on Mac (read 30 November 2026). Crisp is a one-time-owned, fully-offline app with a generative-restore lane on-device, an AUTO mode instead of a picker of over 20 models, and interpolation that keeps your audio. Topaz's frame-interpolation docs say “the audio will not be modified by this enhancement and will be removed from the video”. The bigger difference is shape. Their interface reference documents two edits: the “[ ]” buttons that “select the range of the input video” and a Crop button. There is no timeline for arranging clips, so it takes a file and hands a file back (both read 30 November 2026). Crisp puts the upscale inside an edit: arrange, trim, split and reorder clips on a timeline, cut them to a track, then export the whole cut at 4K."}}, {"@type": "Question", "name": "Do I need a powerful Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Any Apple-Silicon Mac runs the fast tier, but it is not instant. Measured on an M1 Ultra with Crisp 1.0.1469 on 13 October 2026, ten seconds of 1080p took about a minute to reach 4K, and ten seconds of 480p about 23 seconds: roughly 6× and 2× the clip’s own length. A MacBook Air is slower, and we have not timed one yet. Crisp shows progress and the time left while a clip renders. On Mac, Pro includes Photo Max and Video Max. In tests, Max pushed peak memory past 27 GB on video. It needs at least 48 GB of memory on a Mac for video and runs more comfortably with 64 GB. On a single photo, peak memory dropped to about 11 GB, and a 16 GB Air handled it. Measured on an M1 Ultra, Max took about 36 seconds per megapixel of output: 33 seconds a frame at 720p, and around 74 at 1080p. That is roughly 3 hours for five seconds of 1080p, 18 hours for thirty seconds, and three days for two minutes. Enhance is the lane for whole clips."}}, {"@type": "Question", "name": "Will it strip my audio or drift out of sync?", "acceptedAnswer": {"@type": "Answer", "text": "No. Audio is stream-copied and never re-timed, even when you interpolate to a higher frame rate. Color is converted and re-tagged correctly, so nothing comes out washed-out."}}, {"@type": "Question", "name": "What about damaged, dark, or noisy footage?", "acceptedAnswer": {"@type": "Answer", "text": "That's exactly the target. Crisp denoises and lifts shadows before it upscales, so low-light and compressed clips come out clean instead of amplifying the mess."}}, {"@type": "Question", "name": "Will it change my family's faces?", "acceptedAnswer": {"@type": "Answer", "text": "Not with Enhance, the default. Crisp has no face model, and nothing in the restore looks for a face to redraw it. A face gets the same clean-up as the rest of the frame: less noise and grain, a real 2× or 4×. It stays the face the camera recorded. A face that was tiny or out of focus stays soft, because that detail was never there. On Mac, Pro includes Photo Max and Video Max. Max rebuilds detail across the whole image, including faces. It can also draw things that were not in the film, such as letter-like marks on a sign or a number plate, or eyelashes on an eye, so check small details and faces at full size too. On the same old films where Max drew letters, Enhance, the default, sharpened what was there and drew none, so it is the safer choice for signs and number plates. One face through both lanes."}}, {"@type": "Question", "name": "Does it do photos and editing too?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Drop a JPEG, PNG, or HEIC and Crisp upscales & restores the still in a few seconds. And the built-in Montage mode auto-edits a long video into a highlight reel, a tightened condense, or a music montage cut to the beat, all on-device and without the timeline."}}, {"@type": "Question", "name": "How big a photo can Photo Max take?", "acceptedAnswer": {"@type": "Answer", "text": "Photo Max works on photos up to 1080 pixels on the short side on Macs with less than 32 GB of memory, 1440 at 32 GB, and 2160 at 64 GB or more. Bigger photos go through Enhance instead."}}, {"@type": "Question", "name": "Who is Crisp for?", "acceptedAnswer": {"@type": "Answer", "text": "Anyone with video that looks small and soft on a modern screen and who wants it sharper: family films and tapes that are already files on your computer, old phone clips, and footage from older cameras. It runs on a Mac or a Windows PC, on your own computer, so your videos never leave it. You do not need editing skills: drop the file in, pick what to fix, and export."}}, {"@type": "Question", "name": "What does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "No subscription, ever. The Crisp editor and 4K upscaler are free (upscaling, restoring and colour exports stop at 15 seconds, everything else runs at full length, and every video export carries a small “crispvideo.app” mark). 50% off, $9.50 until December 24, paid once. It removes the watermark and the 15-second limit and adds batch. On Mac, Pro includes Photo Max and Video Max. No monthly bill, no credits, no cloud."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Crisp Video the Crisp phone app?", "acceptedAnswer": {"@type": "Answer", "text": "No. Crisp Video is a Mac and Windows app from Kerr & Company, paid once. The Crisp photo and video app on phones is a different product from a different company."}}, {"@type": "Question", "name": "Is Crisp free?", "acceptedAnswer": {"@type": "Answer", "text": "Crisp restores and upscales old video offline on Mac and Windows, free and with no account. Enhanced videos stop at 15 seconds and carry a small mark. Pro, paid once, removes both. No upload, no subscription. The free version includes the full editor and preview. Enhanced videos are upscale, restore and colour exports. Every other video and GIF export runs at full length, still with the small \"crispvideo.app\" mark, and photo upscales on a Mac are unmarked, one photo at a time. Pro adds full-length enhanced exports, no mark and batch processing for one payment. On Mac, Pro includes Photo Max and Video Max."}}, {"@type": "Question", "name": "How many Macs does one licence cover?", "acceptedAnswer": {"@type": "Answer", "text": "Three at a time. Activate it on up to 3 computers, Mac or Windows; to move it to a fourth, deactivate one of the others first. The number comes from the licence itself, not from this page. It is the activation limit on the key you are sold, and the terms say the same. Personal and commercial work are both covered."}}, {"@type": "Question", "name": "I bought Pro. Where do I enter my key?", "acceptedAnswer": {"@type": "Answer", "text": "Your license key arrives by email right after you pay. Click Unlock Pro at the top right of Crisp, paste the key from your email and click Activate. If Unlock Pro doesn't open, choose Crisp > Enter Your Key… from the menu bar on a Mac, or Help > Enter Your Key… on Windows."}}, {"@type": "Question", "name": "Is it really 100% offline?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Crisp runs entirely on your own computer, Mac or PC. No upload, no account, no queue, and it works with the Wi-Fi switched off. The only things that ever touch the network are checking for an update, activating a license and, on a Pro copy, re-checking it about once a week, the price check on a free copy (nothing about you is sent), and up to six anonymous counts sent once each. Never your footage."}}, {"@type": "Question", "name": "How is this different from Topaz?", "acceptedAnswer": {"@type": "Answer", "text": "Topaz moved to a subscription, and its Starlight restore models are split across two apps: Topaz Video holds the ones that “can be rendered locally”, and its cloud app, Astra, holds the ones that are “cloud rendering only”. Starlight Mini is one of the local ones, and their docs put its bar at “a minimum 36GB of RAM” on Mac (read 30 November 2026). Crisp is a one-time-owned, fully-offline app with a generative-restore lane on-device, an AUTO mode instead of a picker of over 20 models, and interpolation that keeps your audio. Topaz's frame-interpolation docs say “the audio will not be modified by this enhancement and will be removed from the video”. The bigger difference is shape. Their interface reference documents two edits: the “[ ]” buttons that “select the range of the input video” and a Crop button. There is no timeline for arranging clips, so it takes a file and hands a file back (both read 30 November 2026). Crisp puts the upscale inside an edit: arrange, trim, split and reorder clips on a timeline, cut them to a track, then export the whole cut at 4K."}}, {"@type": "Question", "name": "Do I need a powerful Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Any Apple-Silicon Mac runs the fast tier, but it is not instant. Measured on an M1 Ultra with Crisp 1.0.1469 on 13 October 2026, ten seconds of 1080p took about a minute to reach 4K, and ten seconds of 480p about 23 seconds: roughly 6× and 2× the clip’s own length. A MacBook Air is slower, and we have not timed one yet. Crisp shows progress and the time left while a clip renders. On Mac, Pro includes Photo Max and Video Max. In tests, Max pushed peak memory past 27 GB on video. It needs at least 48 GB of memory on a Mac for video and runs more comfortably with 64 GB. On a single photo, peak memory dropped to about 11 GB, and a 16 GB Air handled it. Measured on an M1 Ultra, Max took about 36 seconds per megapixel of output: 33 seconds a frame at 720p, and around 74 at 1080p. That is roughly 3 hours for five seconds of 1080p, 18 hours for thirty seconds, and three days for two minutes. Enhance is the lane for whole clips."}}, {"@type": "Question", "name": "Will it strip my audio or drift out of sync?", "acceptedAnswer": {"@type": "Answer", "text": "No. Audio is stream-copied and never re-timed, even when you interpolate to a higher frame rate. Color is converted and re-tagged correctly, so nothing comes out washed-out."}}, {"@type": "Question", "name": "What about damaged, dark, or noisy footage?", "acceptedAnswer": {"@type": "Answer", "text": "That's exactly the target. Crisp denoises and lifts shadows before it upscales, so low-light and compressed clips come out clean instead of amplifying the mess."}}, {"@type": "Question", "name": "Will it change my family's faces?", "acceptedAnswer": {"@type": "Answer", "text": "Not with Enhance, the default. Crisp has no face model, and nothing in the restore looks for a face to redraw it. A face gets the same clean-up as the rest of the frame: less noise and grain, a real 2× or 4×. It stays the face the camera recorded. A face that was tiny or out of focus stays soft, because that detail was never there. On Mac, Pro includes Photo Max and Video Max. Max rebuilds detail across the whole image, including faces. It can also draw things that were not in the film, such as letter-like marks on a sign or a number plate, or eyelashes on an eye, so check small details and faces at full size too. On the same old films where Max drew letters, Enhance, the default, sharpened what was there and drew none, so it is the safer choice for signs and number plates. One face through both lanes."}}, {"@type": "Question", "name": "Does it do photos and editing too?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Drop a JPEG, PNG, or HEIC and Crisp upscales & restores the still in a few seconds. And the built-in Montage mode auto-edits a long video into a highlight reel, a tightened condense, or a music montage cut to the beat, all on-device and without the timeline."}}, {"@type": "Question", "name": "How big a photo can Photo Max take?", "acceptedAnswer": {"@type": "Answer", "text": "Photo Max works on photos up to 1080 pixels on the short side on Macs with less than 32 GB of memory, 1440 at 32 GB, and 2160 at 64 GB or more. Bigger photos go through Enhance instead."}}, {"@type": "Question", "name": "Who is Crisp for?", "acceptedAnswer": {"@type": "Answer", "text": "Anyone with video that looks small and soft on a modern screen and who wants it sharper: family films and tapes that are already files on your computer, old phone clips, and footage from older cameras. It runs on a Mac or a Windows PC, on your own computer, so your videos never leave it. You do not need editing skills: drop the file in, pick what to fix, and export."}}, {"@type": "Question", "name": "What does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "No subscription, ever. The Crisp editor and 4K upscaler are free (upscaling, restoring and colour exports stop at 15 seconds, everything else runs at full length, and every video export carries a small “crispvideo.app” mark). 50% off, $9.50 until December 24, paid once. It removes the watermark and the 15-second limit and adds batch. On Mac, Pro includes Photo Max and Video Max. No monthly bill, no credits, no cloud."}}]}</script>
 <script data-crisp-offer>
 (function(){
   var windows=[[1796545004000,1798174799000],[1798174800000,1801457999000]], rows=[["$19 once.","50% off, $9.50 until December 24, paid once.","33% off, $12.73 until January 31, paid once."],[", $19 once",", $19 once",", $19 once"],["",", 50% off, $9.50 until December 24",", 33% off, $12.73 until January 31"],["$19","$9.50","$12.73"],["","50% off, $9.50 until December 24.","33% off, $12.73 until January 31."],["$69 once","50% off, $48.50 until December 24","33% off, $64.99 until January 31"],["$19 once.","50% off, $9.50 until December 24, paid once.","33% off, $12.73 until January 31, paid once."],["$19 once.","50% off, $9.50 until December 24, paid once.","33% off, $12.73 until January 31, paid once."],["$19 once.","50% off, $9.50 until December 24, paid once.","33% off, $12.73 until January 31, paid once."],["$19 once.","50% off, $9.50 until December 24, paid once.","33% off, $12.73 until January 31, paid once."],["$19","$9.50","$12.73"],["$19","$9.50","$12.73"],["$19","$9.50","$12.73"],["$19","$9.50","$12.73"],["$19","$9.50","$12.73"],["$19 once.","50% off, $9.50 until December 24, paid once.","33% off, $12.73 until January 31, paid once."],["$19 once.","50% off, $9.50 until December 24, paid once.","33% off, $12.73 until January 31, paid once."]], nodes=document.querySelectorAll("[data-launch-price],[data-bundle-price],[data-crisp-offer-line],[data-sale-offer],[data-sale-bar],[data-xsell-cents]");

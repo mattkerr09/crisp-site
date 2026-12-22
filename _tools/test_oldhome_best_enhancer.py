@@ -109,7 +109,8 @@ class OldHomeAndEnhancer(unittest.TestCase):
 
     def test_recording_and_proof_match_home(self):
         demo = next(n for n in nodes(self.home, 'video') if 'data-demo' in n.attrs)
-        cap = next(n for n in nodes(self.home, 'figcaption') if n.attrs.get('class') == 'demo-cap')
+        # the first demo-cap is the first screen's still; the recording's is the second
+        cap = [n for n in nodes(self.home, 'figcaption') if n.attrs.get('class') == 'demo-cap'][-1]
         mp4 = Path(demo.attrs['src'])
         self.assertEqual(mp4.suffix, '.mp4')
         # The hero loads the MP4 directly. The two articles also offer the WebM.
@@ -121,7 +122,7 @@ class OldHomeAndEnhancer(unittest.TestCase):
             for attr in ('muted', 'playsinline', 'controls'):
                 self.assertIn(attr, video.attrs)
             self.assertNotIn('autoplay', video.attrs)
-            self.assertEqual(video.attrs['poster'], demo.attrs['poster'])
+            self.assertEqual(video.attrs['poster'], demo.attrs['data-poster'])
             self.assertEqual([(n.attrs['src'], n.attrs['type']) for n in video.walk() if n.tag == 'source'], assets)
             for path, _ in assets:
                 self.assertTrue((SITE / path.lstrip('/')).is_file())

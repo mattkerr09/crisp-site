@@ -124,10 +124,11 @@ def box(src: str, buy_first: bool, platform_swap: bool = False, *, sale_offer: b
     buy = (f'<a class="btn{" btn-ghost" if not buy_first else ""}" data-crisp-checkout data-track="{src}-buy" '
            f'href="{buy_base()}?src={src}" rel="nofollow">{buy_label}</a>')
     win = platform_swap and bool(llms_txt.windows())
+    disk = f" · {llms_txt.DISK_FREE}" if src == "pricing-page" else ""
     win_dl = (f'<a class="btn win-btn" data-track="{src}-windows" '
               f'href="{llms_txt.dl_win_url(src + "-windows")}" rel="nofollow">Download free for Windows</a> ') if win else ""
     win_fine = (f'<p class="pbox-fine fine-win">Free to use: {llms_txt.free_tier(f["cap"], "&ldquo;", "&rdquo;")} · '
-                f'{llms_txt.WIN_REQ}. {llms_txt.WIN_AI} · '
+                f'{llms_txt.WIN_REQ}{disk}. {llms_txt.WIN_AI} · '
                 f'{f["refund_days"]}-day refund, no reason needed. '
                 f'Also on the <a href="{llms_txt.MS_STORE}" data-track="{src}-ms-store" rel="nofollow">Microsoft Store</a>.</p>') if win else ""
     found = (f'<p class="pbox-found">{llms_txt.price_copy(f)} '
@@ -144,7 +145,7 @@ def box(src: str, buy_first: bool, platform_swap: bool = False, *, sale_offer: b
             f'<p class="pbox-actions">{win_dl}{buy + " " + dl if buy_first else dl + " " + buy}</p>'
             f'{windows_line(src)}'
             f'<p class="pbox-fine{" mac-only" if win else ""}">Free to use: {llms_txt.free_tier(f["cap"], "&ldquo;", "&rdquo;")} · {f["os"]}{llms_txt.speed_note(f["os"])} · '
-            f'{f["chip"]} · {f["refund_days"]}-day refund, no reason needed.</p>'
+            f'{f["chip"]}{disk} · {f["refund_days"]}-day refund, no reason needed.</p>'
             f'{win_fine}'
             f'</aside>\n')
 
@@ -160,6 +161,14 @@ def _referral_line() -> str:
     if not m:
         raise SystemExit("landing_pages: 404.html lost the referral snippet line it is read from")
     return m.group(0)
+
+
+# Facts that left the home page's first screen (CEO, 2026-12-21) and are not in the lists above them.
+PRICING_FACTS = (
+    "  <p>The free download is about 107 MB, with no email or account, and free exports are real files, not previews. "
+    "Your license key arrives by email right after you pay and works on up to 3 computers.</p>\n"
+    "  <p>Just bought one of our apps? Its thank-you page shows an owner code for your second, good for 60 days. "
+    "During a sale you pay whichever price is lower.</p>\n")
 
 
 # The Free versus Pro lists keep Max to one plain line (CEO, 2026-11-20, from Quality Desk's stranger walk: "48 GB of memory"
@@ -306,7 +315,7 @@ def pages() -> dict[Path, str]:
             f"{llms_txt.price_markup(f)} {f['updates'].replace(' included', ' is included').capitalize()}. "
             f'<a href="{BUNDLE_URL}?src=crisp-pricing" rel="nofollow" data-track="pricing-page-bundle">'
             f'{BUNDLE_LEAD}{bundle_price}{BUNDLE_ACTION}</a>',
-            "pricing-page", True, llms_txt.free_pro_html(f["cap"]) + "\n", show_maker=True),
+            "pricing-page", True, llms_txt.free_pro_html(f["cap"]) + "\n" + PRICING_FACTS, show_maker=True),
         SITE / "download" / "index.html": page(
             "download", "Download Crisp for Mac and Windows",
             f"Download Crisp Video for Mac and Windows. Free to use: enhanced exports up to {f['cap']} seconds, everything else at full length.",
@@ -344,18 +353,17 @@ def pages() -> dict[Path, str]:
     return {p: sitewide_chrome.max_offer(site_score_fixes.finish(p, s)) for p, s in result.items()}
 
 
-def windows_line(src: str) -> str:
+def windows_line(src: str, *, gpu_note: bool = True) -> str:
     """The Windows download line: one definition, llms_txt.windows_line (the in-article boxes use it too)."""
-    return llms_txt.windows_line(src)
+    return llms_txt.windows_line(src, gpu_note=gpu_note)
 
 
 #: the home page's Windows line sits between these markers, under the hero's Mac button; this file writes it and --check reads it
 WIN_HOME = re.compile(r"<!-- windows-download:begin -->.*?<!-- windows-download:end -->", re.S)
 
 
-#: the Windows hero button (before the Mac button) and the Windows fine print (after the Mac's), written the same way
+#: the Windows hero button (before the Mac button), written the same way
 WIN_HERO = re.compile(r"<!-- windows-hero:begin -->.*?<!-- windows-hero:end -->", re.S)
-WIN_FINE = re.compile(r"<!-- windows-fine:begin -->.*?<!-- windows-fine:end -->", re.S)
 # the "Get Crisp" step further down offered only the Mac download, so a PC visitor who scrolled, or a PC buyer sent there
 # from the thank-you page, found no installer (Windows buy-path audit, 2026-11-08)
 WIN_STEP = re.compile(r"<!-- windows-step:begin -->.*?<!-- windows-step:end -->", re.S)
@@ -403,7 +411,7 @@ def home_price_change(source: str, f: dict) -> str:
 
 def home(s: str) -> str:
     import offer
-    for rx, name in ((WIN_HOME, "windows-download"), (WIN_HERO, "windows-hero"), (WIN_FINE, "windows-fine"), (WIN_STEP, "windows-step")):
+    for rx, name in ((WIN_HOME, "windows-download"), (WIN_HERO, "windows-hero"), (WIN_STEP, "windows-step")):
         assert rx.search(s), f"index.html: the {name} markers are gone"
     src = "home-pricing-free"
     windows_url = llms_txt.dl_win_url(f"{src}-windows")
@@ -434,10 +442,9 @@ def home(s: str) -> str:
         block = f"<!-- {name}:begin -->\n{llms_txt.free_pro_items_html(items)}\n<!-- {name}:end -->"
         s, count = re.subn(pattern, lambda m: indent(block, m[1]), s, flags=re.M | re.S)
         assert count == 1, f"index.html: expected one marked {name} block, found {count}"
-    s = WIN_HOME.sub(lambda _m: "<!-- windows-download:begin -->" + windows_line("home-hero") + "<!-- windows-download:end -->", s, count=1)
+    s = WIN_HOME.sub(lambda _m: "<!-- windows-download:begin -->" + windows_line("home-hero", gpu_note=False) + "<!-- windows-download:end -->", s, count=1)
     s = WIN_HERO.sub(lambda _m: "<!-- windows-hero:begin -->" + llms_txt.windows_hero_button("home-hero-win") + "<!-- windows-hero:end -->", s, count=1)
     s = WIN_STEP.sub(lambda _m: "<!-- windows-step:begin -->" + windows_line("home-download-section") + "<!-- windows-step:end -->", s, count=1)
-    s = WIN_FINE.sub(lambda _m: "<!-- windows-fine:begin -->" + llms_txt.windows_hero_fine(cap, "home-hero-win") + "<!-- windows-fine:end -->", s, count=1)
     import site_score_fixes
     s = s if llms_txt.founding_live(f) or llms_txt.change_live(f) else offer.render_html(s, sale_clock.now())
     return site_score_fixes.finish(SITE / "index.html", s)

@@ -44,7 +44,7 @@ class HomeHeroBuyButton(unittest.TestCase):
         self.assertNotIn("btn-ghost", classes[1].split())
         self.assertEqual(label, 'Buy Crisp Pro<span data-sale-bar>, $19 once</span><span data-sale-offer hidden></span>')
         self.assertNotRegex(attrs + label, r"\b(?:HOLIDAY|NEWYEAR|off)\b|\u2014|&mdash;")
-        self.assertEqual(page.count(OLD_LINK), 1)
+        self.assertEqual(page.count(OLD_LINK), 0)
 
     def test_static_button(self):
         self.check_button((SITE / "index.html").read_text(encoding="utf-8"))

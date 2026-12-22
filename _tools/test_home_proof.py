@@ -18,7 +18,7 @@ QUESTION = "Is Crisp Video the Crisp phone app?"
 ANSWER = ("No. Crisp Video is a Mac and Windows app from Kerr & Company, paid once. "
           "The Crisp photo and video app on phones is a different product from a different company.")
 EYEBROW = "AI video enhancer for Mac and PC, offline"
-PROOF = "Free download, about 107 MB, no email or account. Real exports, not previews. 30-day refund on Pro."
+PROOF = "30-day refund on Pro."
 PAGES = ["/best/image-upscaler-mac/", "/best/photo-enhancer-mac/", "/how-to/restore-old-photos-mac/",
          "/tools/fit-video-to-size/", "/learn/is-it-safe-to-upload-family-videos-to-an-ai-upscaler/"]
 
@@ -32,11 +32,11 @@ def nodes(source):
 def home_checks():
     source = llms_txt.read("/")
     visible = re.sub(r'<script\b[^>]*>.*?</script>|<style\b[^>]*>.*?</style>', '', source, flags=re.S)
-    assert visible.count(EYEBROW) == visible.count(PROOF) == 1
+    assert visible.count(EYEBROW) == visible.count('<p class="buy-note">' + PROOF) == 1
     assert re.search(r'<p class="hero-eyebrow">' + re.escape(EYEBROW) + r'</p>\s*<h1', visible)
     assert '<h1 class="h-xl"><span class="setup">Crisp makes old, <span class="nowrap">low-res</span> video sharp</span><br><span class="grad">on Mac and Windows.</span></h1>' in source
-    assert re.search(r'</div>\s*(?:<p class="buy-note(?: buy-promise)?">[^<]*</p>\s*)*<p class="hero-proof">' + re.escape(PROOF), source)
-    for cls in ("hero-eyebrow", "hero-proof"):
+    assert re.search(r'</div>\s*(?:<p class="buy-note(?: buy-promise)?">[^<]*</p>\s*)*<p class="hero-req">', source)
+    for cls in ("hero-eyebrow", "hero-req"):
         assert re.search(r'\.' + cls + r'\s*\{', source), cls + " needs a CSS rule"
     shown = faq_jsonld.visible_faq(source)
     assert shown.count((QUESTION, ANSWER)) == 1

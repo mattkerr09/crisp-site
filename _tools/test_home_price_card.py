@@ -82,13 +82,7 @@ def check_card(source, base, cap):
         "pricing must be the first section after the hero"
     assert not any(node.tag in {"ul", "ol"} for node in hero.walk()), "a list returned to the hero"
     for cls in ("fine", "fine-win"):
-        current = one((node for node in hero.walk() if has_class(node, cls)), f"hero .{cls}")
-        previous = one((node for node in base_hero.walk() if has_class(node, cls)), f"base hero .{cls}")
-        expected = element(base, previous)
-        if cls == "fine":
-            # The Mac download grew in 35353058. Keep the rest of the original markup exact.
-            expected = expected.replace("94&nbsp;MB", "107&nbsp;MB", 1)
-        assert current.tag == "p" and element(source, current) == expected, f"hero .{cls} changed"
+        assert not any(has_class(node, cls) for node in hero.walk()), f"hero .{cls} came back to the first screen"
 
     grid = one((node for node in card.walk() if has_class(node, "tiers")), "pricing grid")
     columns = [node for node in grid.children if node.tag != "#text"]
@@ -127,9 +121,9 @@ def check_card(source, base, cap):
     fine = one((node for node in content if has_class(node, "pricing-fine")), "pricing fine print")
     assert fine.tag == "p" and content[-2:] == [grid, fine], "fine print must sit directly under the columns"
     assert one((node for node in card.walk() if has_class(node, "pricing-fine")), "shared fine print") is fine
-    req = one((node for node in base_hero.walk() if has_class(node, "hero-req")), "base hero requirements")
-    needs = base[req.open_end:req.close_start]
-    assert needs.endswith("64-bit.</span>"), "the hero requirements end with the phone line"
+    req = one((node for node in hero.walk() if has_class(node, "hero-req")), "hero requirements")
+    needs = source[req.open_end:req.close_start]
+    assert needs.endswith("(more for long videos).</span>"), "the hero requirements end with the phone line"
     graphics = " AI upscaling on Windows needs graphics that support Vulkan; other PCs get a standard upscale, not AI."
     assert source[fine.open_end:fine.close_start] == "30-day refund on Pro. " + needs[:-len("</span>")] + graphics + "</span>", \
         "pricing fine print must open with the Pro refund, copy all three sets of requirements and give phones the graphics note"

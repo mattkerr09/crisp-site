@@ -532,6 +532,9 @@ def dl_url(src: str) -> str:
 #: which scripts/windows_release.py writes with the version and the VERSIONED, immutable installer it published, so a link
 #: here can never name an installer that was not published. None until a Windows release exists.
 WIN_REQ = "Windows 10 or 11, 64-bit"
+#: Working space, from the shipped engine's own check (ffmpeg_io.working_space, 1.0.2396): a 10-minute 1080p video made
+#: 4K needs 11.2 GB; a long one needs more. A buyer with no room was refunded on 13 November.
+DISK_FREE = "about 12 GB free disk space (more for long videos)"
 #: AND THE GRAPHICS (CEO, 2026-11-05). The AI upscaler is ncnn on Vulkan, so on Windows AI upscaling needs graphics that support Vulkan.
 #: Since Crisp 1.0.2183 a PC whose driver offers none gets a standard upscale (ffmpeg Lanczos + light denoise, named "not AI") instead of
 #: errors.NO_VULKAN_ON_THIS_PC, so every place that states the requirement says both halves: WIN_AI (CEO, 2026-11-23, RULES 71). Hardware: NVIDIA
@@ -580,7 +583,7 @@ def current_windows(s: str) -> str:
     return WIN_LABEL.sub(lambda m: m.group(1) + w["version"] + m.group(2), s)
 
 
-def windows_line(src: str) -> str:
+def windows_line(src: str, *, gpu_note: bool = True) -> str:
     """The Windows download, through the hub's counting route like the Mac's (src = this place + "-windows"). Empty until a
     Windows release exists. Claims are only what the release run proved: the version, the requirement, the signer. ONE definition
     for the home hero, the door pages and the 94 in-article boxes (it lived in landing_pages.py until the boxes needed it too)."""
@@ -588,8 +591,8 @@ def windows_line(src: str) -> str:
     if not w:
         return ""
     return (f'<p class="win-link">On {WIN_REQ}? <a data-track="{src}-windows" href="{dl_win_url(src + "-windows")}" '
-            f'rel="nofollow">Download Crisp {w["version"]} for Windows</a> '
-            f'<span class="win-gpu">{WIN_AI}.</span></p>')
+            f'rel="nofollow">Download Crisp {w["version"]} for Windows</a>'
+            + (f' <span class="win-gpu">{WIN_AI}.</span></p>' if gpu_note else '</p>'))
 
 
 def windows_hero_button(src: str) -> str:
@@ -604,21 +607,6 @@ def windows_hero_button(src: str) -> str:
 
 #: Crisp's live Microsoft Store listing (read 2026-11-07: live, 1.0.1853)
 MS_STORE = "https://apps.microsoft.com/detail/xpdngln859ct8m"
-
-
-def windows_hero_fine(cap: int, src: str) -> str:
-    """The Windows twin of the hero's fine print (shown instead of the Mac's on a Windows desktop): the same free-tier sentence, the
-    Windows requirement from WIN_REQ / WIN_GPU, the same price and refund line, and its own Buy link."""
-    if not windows():
-        return ""
-    return (f'<p class="fine-win">Free to use: {free_tier(cap, "&ldquo;", "&rdquo;")} · {WIN_REQ}. {WIN_AI}'
-            # The price is said once on the first screen, in the hero's own price line by the button (10 Nov, both blind
-            # reviewers: four times was too many), so this line starts at the refund.
-            f'<br>30-day refund · '
-            # Crisp's Buy route redirects to the hub with a 302 and keeps src.
-            f'<a href="https://crispvideo.app/buy/crisp?src={src}" data-track="hero-buy-windows" rel="nofollow">Buy Pro</a>'
-            # a second way in, never instead of the direct download (CEO, 2026-11-08): the same app on the Microsoft Store
-            f' · or get it from the <a href="{MS_STORE}" data-track="hero-ms-store" rel="nofollow">Microsoft Store</a></p>')
 
 
 def quarter(d: Decimal) -> Decimal:
