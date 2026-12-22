@@ -28,6 +28,22 @@ LINK = re.compile(rb"<a\b[^>]*>.*?</a>|<link\b[^>]*>", re.I | re.S)
 HERO_LEVERS = (  # the 2026-12-16 home levers: the two job buttons are new and the phone-clip link left the first button row; no other link may change
     re.compile(rb'<a class="btn btn-ghost" data-job="(?:family|phone)" href="[^"]*">[^<]*</a>\s*'),
     re.compile(rb'<a class="btn btn-ghost" href="#ba4">See a phone clip restored</a>\s*'),
+    # 2026-12-21: the two small-print blocks left the first screen, with their Buy, store and timing links
+    re.compile(rb'<a [^>]*data-track="(?:hero-buy|hero-buy-windows|hero-ms-store)"[^>]*>.*?</a>', re.S),
+    re.compile(rb'<a href="/download/#macos-speed">.*?</a>', re.S),
+    # the first screen's picture loads first (it was the recording's poster)
+    re.compile(rb'<link rel="preload" href="/(?:demo-run-poster|dial-1927-before-after(?:-phone)?)\.jpg"[^>]*>\s*'),
+)
+FAQ_REWORDED = (  # 2026-12-21: three home FAQ answers were reworded (the key email, the speed line, the Max timing)
+    ('"text": "Click Unlock Pro', '"text": "Your license key arrives by email right after you pay. Click Unlock Pro'),
+    ("but it is not instant. Measured on an M1 Ultra with Crisp 1.0.1469 on 13 October 2026, ten seconds of 1080p took about a "
+     "minute to reach 4K, and ten seconds of 480p about 23 seconds: roughly 6× and 2× the clip’s own length. A MacBook Air is "
+     "slower, and we have not timed one yet. Crisp shows progress and the time left while a clip renders.",
+     "and Crisp shows the time left while it works. On an M1 Ultra, ten seconds of 1080p took about a minute to reach 4K, and "
+     "ten seconds of 480p about 23 seconds. A MacBook Air takes longer."),
+    ("That is roughly 3 hours for five seconds of 1080p, 18 hours for thirty seconds, and three days for two minutes. Enhance "
+     "is the lane for whole clips.",
+     "Max is for a few seconds that matter; plan on about 3 hours for five seconds of 1080p. Enhance is for whole clips."),
 )
 SCHEMA = re.compile(rb'<script\b[^>]*type="application/ld\+json"[^>]*>.*?</script>', re.I | re.S)
 VERSION = re.compile(rb'("softwareVersion"\s*:\s*")[^"]*(")')  # every release rewrites this one field; the bundle commit never touches it
@@ -235,6 +251,10 @@ def main():
             following, = [i for i, link in enumerate(expected) if b'href="https://crispvideo.app/#buy"' in link]
             expected.insert(following, bundle)
         assert links(current, tag)[0] == expected, f"{path}: link markup changed"
+        if path == "index.html":
+            for old, new in FAQ_REWORDED:
+                assert old.encode() in approved, old
+                approved = approved.replace(old.encode(), new.encode())
         assert schema(current, path) == schema(approved, path), f"{path}: JSON-LD changed"
         if path == 'index.html':
             for key in ('hero-buy-btn','pricing-free','pricing-free-windows'):

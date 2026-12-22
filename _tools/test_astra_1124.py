@@ -54,7 +54,7 @@ for(const [name,page] of Object.entries(pages))for(const attrs of page.links){
   }
 }
 console.log({crossed,early,native,errors});
-assert.equal(crossed,(403+2*ADDED)*3*2);
+assert.equal(crossed,(401+2*ADDED)*3*2);
 // Cross between the offer capture listener and analytics.
 for(const [i,at] of edges.entries()){
   const s=silent(load(fresh,at-1)), a=new Element(fresh.links.find(a=>a["data-track"]==="hero-buy-btn"));
@@ -106,7 +106,7 @@ class Astra(unittest.TestCase):
                        track=(offer.SITE / "track.js").read_text(),
                        edges=list(map(boundary.ms, boundary.EDGES)),
                        bars={"current": (offer.SITE / "sale-bar.js").read_text()}, currentBar="current")
-        # Each added guide page carries two Buy links, on top of the 403 in the pinned inventory.
+        # Each added guide page carries two Buy links, on top of the 401 in the pinned inventory (403 less the two small hero links, 2026-12-21).
         script = script.replace("ADDED", str(len(ADDED_ROUTES)))
         result = subprocess.run(["node", "-e", boundary.VM + script], text=True,
                                 input=json.dumps(payload))

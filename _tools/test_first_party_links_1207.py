@@ -110,7 +110,8 @@ def main():
     old_home = Links(git("show", f"{BASE}:index.html")).hrefs
     old_src = {src for href in route_links(old_home, HUB, BUY) for src in sources(href)}
     new_src = {src for href in route_links(pages["index.html"], ORIGIN, BUY) for src in sources(href)}
-    expected_src = old_src | {"home-hero-btn"}
+    # 2026-12-21: the two small "Buy Pro" links left the first screen; the hero Buy button stands
+    expected_src = old_src - {"home-hero", "home-hero-win"} | {"home-hero-btn"}
     if not old_src or expected_src != new_src:
         raise SystemExit(f"Home Buy src values changed from {sorted(expected_src)} to {sorted(new_src)}")
 

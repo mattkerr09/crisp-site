@@ -9,7 +9,7 @@ import unittest
 SITE = Path(__file__).resolve().parent.parent
 NODE = Path("/opt/homebrew/bin/node")
 HOME = (SITE / "index.html").read_text(encoding="utf-8")
-KEY_LINE = '<p class="buy-note">30-day refund on Pro.</p>'
+KEY_LINE = '<p class="buy-note">Pro removes the 15-second limit and the small mark. 30-day refund.</p>'
 PRICING = (SITE / "pricing" / "index.html").read_text(encoding="utf-8")
 #: left the home page's first screen on 2026-12-21; they stand on /pricing/
 MOVED = ("Your license key arrives by email right after you pay and works on up to 3 computers.",

@@ -18,7 +18,7 @@ QUESTION = "Is Crisp Video the Crisp phone app?"
 ANSWER = ("No. Crisp Video is a Mac and Windows app from Kerr & Company, paid once. "
           "The Crisp photo and video app on phones is a different product from a different company.")
 EYEBROW = "AI video enhancer for Mac and PC, offline"
-PROOF = "30-day refund on Pro."
+PROOF = "Pro removes the 15-second limit and the small mark. 30-day refund."
 PAGES = ["/best/image-upscaler-mac/", "/best/photo-enhancer-mac/", "/how-to/restore-old-photos-mac/",
          "/tools/fit-video-to-size/", "/learn/is-it-safe-to-upload-family-videos-to-an-ai-upscaler/"]
 
