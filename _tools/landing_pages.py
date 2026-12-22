@@ -236,6 +236,11 @@ def page(slug: str, title: str, desc: str, h1: str, lede: str, src: str, buy_fir
     # the two buying doors point at help; the translations replace this whole paragraph, so it stays English only
     help_line = (f' For help with keys, refunds or a problem, see <a href="{llms_txt.BASE}/support/">Crisp support</a>.'
                  if slug in ("download", "pricing") else "")
+    # The price and download pages put the box, with Crisp's Buy, straight after the heading, so a phone shows it on the first
+    # screen and before the bundle link (buying-path audit, 2026-12-22). The other doors explain the mark first.
+    intro = f'  <p class="lede">{lede}</p>\n{maker_line}'
+    buy_box = f'  {box(src, buy_first, platform_swap=True, sale_offer=(src == "pricing-page"))}'
+    top = buy_box + intro if slug in OPEN_DOORS else intro + buy_box
     return sitewide_chrome.add_sale_bar(f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -262,8 +267,7 @@ def page(slug: str, title: str, desc: str, h1: str, lede: str, src: str, buy_fir
 
 <article><div class="wrap">
   <h1>{h1}</h1>
-  <p class="lede">{lede}</p>
-{maker_line}  {box(src, buy_first, platform_swap=True, sale_offer=(src == "pricing-page"))}{extra}  <p>Everything Pro adds, the licence terms and the answers to the usual questions are on the <a href="{llms_txt.BASE}/#buy">home page</a>.{help_line}</p>
+{top}{extra}  <p>Everything Pro adds, the licence terms and the answers to the usual questions are on the <a href="{llms_txt.BASE}/#buy">home page</a>.{help_line}</p>
 </div></article>
 
 <footer><div class="wrap">

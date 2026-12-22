@@ -226,7 +226,15 @@ def main():
             current = current.replace(added, b"", 1)
         for lever in HERO_LEVERS:
             current, approved = lever.sub(b"", current), lever.sub(b"", approved)
-        assert links(current, tag)[0] == links(approved, tag)[0], f"{path}: link markup changed"
+        expected = links(approved, tag)[0]
+        if path == "pricing/index.html":
+            # 2026-12-22: Crisp's own Buy box comes before the bundle link on this page. Only that one link moves,
+            # to just before the link to the home page's Buy section, and its markup stays the reviewed one.
+            bundle, = [link for link in expected if tag in link.partition(b">")[0]]
+            expected.remove(bundle)
+            following, = [i for i, link in enumerate(expected) if b'href="https://crispvideo.app/#buy"' in link]
+            expected.insert(following, bundle)
+        assert links(current, tag)[0] == expected, f"{path}: link markup changed"
         assert schema(current, path) == schema(approved, path), f"{path}: JSON-LD changed"
         if path == 'index.html':
             for key in ('hero-buy-btn','pricing-free','pricing-free-windows'):

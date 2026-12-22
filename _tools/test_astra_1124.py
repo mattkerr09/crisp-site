@@ -21,73 +21,54 @@ PRICES = [
 ADDED_ROUTES = list(boundary.ADDED_SLUGS)
 
 DELAY = r"""
-let crossed=0, escaped=0, accepted=0, native=0;
+// Matthew, 2026-12-21: Buy never asks about a price change. The first click opens checkout, whatever the clock does around it.
+let crossed=0, early=0, native=0;
+const silent=s=>{s.ctx.confirm=m=>assert.fail("price question: "+m);return s};
+const waiting=s=>[...s.timeouts.values()].some(v=>v.d===600);
 for(const [name,page] of Object.entries(pages))for(const attrs of page.links){
-  const app=new URL(attrs.href).pathname.split("/").pop();
   if(!attrs.href.includes("/buy/"))continue;
-  for(const [i,at] of edges.entries())for(const first of ["callback","timer"]){
-    const a=new Element(attrs), s=load(page,at-1,false,true);
-    const prompts=[];
-    s.ctx.confirm=message=>{prompts.push(message);return false};
-    s.fire("pointerdown",a);s.fire("pointerup",a);s.fire("click",a);
-    assert.equal(s.nav.length,0);
-    s.set(at+599);
-    if(first==="timer")s.tick(); // also check callback before any overdue timer
-    s.finish(first);s.finish(first==="timer"?"callback":"timer");
+  for(const at of edges)for(const key of [false,true]){
+    const press=(s,a)=>{s.fire(key?"keydown":"pointerdown",a);return ()=>{
+      if(!key)s.fire("pointerup",a);
+      s.fire("click",a,false,false,key?-1:17,key?0:1);
+    }};
+    const a=new Element(attrs), s=silent(load(page,at-1,false,true));
+    const release=press(s,a);
+    s.set(at);release();
+    check(s.nav.length===1&&s.nav[0]===attrs.href&&s.events.join()==="Buy"&&!a.note&&!waiting(s),name+" crossed press");
     crossed++;
-    if(s.nav.length)escaped++;
-    check(!s.nav.length&&prompts.length===1&&prompts[0].includes(prices[i][app]),
-          name+" "+first+" bypassed "+prices[i][app]);
 
-    const yes=load(page,at-1,false,true), confirmed=[];
-    yes.ctx.confirm=m=>{confirmed.push(m);return true};
-    yes.fire("keydown",a);yes.fire("click",a,false,false,-1,0);
-    yes.set(at);
-    yes.finish(first);yes.finish(first==="timer"?"callback":"timer");
-    check(confirmed.length===1&&confirmed[0].includes(prices[i][app])&&
-          yes.nav.length===1&&yes.nav[0]===attrs.href,name+" changed Enter "+first);
-    accepted++;
-    if(first==="callback"){
-      // No tracker or bar. The inline guard must stop a crossed press on its own.
-      const bare=load(page,at-1,false,false,true);
-      bare.fire("pointerdown",a);bare.set(at);bare.fire("pointerup",a);bare.fire("click",a);
-      check(!bare.nav.length&&a.note?.textContent.includes(prices[i][app]),name+" blocked scripts");
-      bare.fire("pointerdown",a);bare.fire("pointerup",a);bare.fire("click",a);
-      check(!bare.events.length&&bare.nav.length===1&&bare.nav[0]===attrs.href,name+" native retry");
-      native++;
-    }
+    // Stats never answer here (hold), and checkout is already open before the price moves.
+    const before=silent(load(page,at-1,false,true));
+    press(before,a)();
+    check(before.nav.length===1&&before.nav[0]===attrs.href&&before.events.join()==="Buy",name+" waited for stats");
+    before.set(at);before.tick();
+    check(before.nav.length===1&&before.events.length===1,name+" acted again at the edge");
+    early++;
+
+    // No tracker or bar: the page's own link opens checkout on the first click too.
+    const bare=silent(load(page,at-1,false,false,true)), letGo=press(bare,a);
+    bare.set(at);letGo();
+    check(!bare.events.length&&bare.nav.length===1&&bare.nav[0]===attrs.href&&!a.note,name+" blocked scripts");
+    native++;
   }
 }
-console.log({crossed,escaped,accepted,native,errors});
+console.log({crossed,early,native,errors});
 assert.equal(crossed,(403+2*ADDED)*3*2);
-for(const [i,at] of edges.entries())for(const first of ["callback","timer"]){
-  const a=new Element(fresh.links.find(a=>a["data-track"]==="hero-buy-btn"));
-  for(const move of [false,true]){
-    const s=load(fresh,at-1,false,true), prompts=[];
-    s.ctx.confirm=m=>{prompts.push(m);return true};
-    s.fire("keydown",a);s.fire("click",a,false,false,-1,0);
-    if(move)s.set(at);
-    s.finish(first);s.finish(first==="timer"?"callback":"timer");
-    check(s.nav.length===1&&s.nav[0]===a.href&&prompts.length===Number(move),"Enter retry");
-  }
-}
-// Cross between the offer capture listener and analytics, not just during the timeout.
+// Cross between the offer capture listener and analytics.
 for(const [i,at] of edges.entries()){
-  const s=load(fresh,at-1), a=new Element(fresh.links.find(a=>a["data-track"]==="hero-buy-btn"));
-  const prompts=[];
-  s.ctx.confirm=m=>{prompts.push(m);return false};
+  const s=silent(load(fresh,at-1)), a=new Element(fresh.links.find(a=>a["data-track"]==="hero-buy-btn"));
   s.ctx.addEventListener("click",()=>s.set(at),true);
   s.fire("click",a);
-  check(!s.nav.length&&prompts[0]?.includes(prices[i].crisp),"edge during click "+i);
+  check(s.nav.join()===a.href&&s.events.join()==="Buy","edge during click "+i);
 }
-// The dialog itself may span another change.
+// A stats script that throws cannot stop checkout.
 {
-  const s=load(fresh,edges[0]-1,false,true);
+  const s=silent(load(fresh,edges[0]));
+  s.ctx.plausible=()=>{throw Error("stats")};
   const a=new Element({href:"https://crispvideo.app/buy/crisp?src=home-after-download"});
-  const prompts=[];
-  s.ctx.confirm=m=>{prompts.push(m);s.set(edges[1]);return prompts.length===1};
-  s.fire("click",a);s.set(edges[0]);s.finish("callback");s.finish("timer");
-  check(!s.nav.length&&prompts.length===2&&prompts[0].includes("$19")&&prompts[1].includes("$12.73"),"stale dialog");
+  s.fire("click",a);
+  check(s.nav.join()===a.href,"stats error stopped Buy");
 }
 process.exitCode=errors?1:0;
 """

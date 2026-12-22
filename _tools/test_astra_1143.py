@@ -24,6 +24,7 @@ async function fixture(at,reverse,blocked=false,price=29.25,expiry={expires_at:"
   }
   mount.previousElementSibling={children:Object.values(rows)};
   s.ctx.document.querySelector=q=>q==="[data-owner-offer]"?mount:null;
+  s.ctx.confirm=m=>assert.fail("price question: "+m);
   s.ctx.performance={now:()=>0};
   s.ctx.__crispReturn={payment_id:"fixture",status:"succeeded"};
   const offers=apps.map(app=>({app,price_usd:typeof price==="number"?price:price[app],
@@ -63,9 +64,12 @@ function drain(s,reverse=false,after=()=>{}){
   if(reverse)tasks.reverse();
   for(const [id,v] of tasks)if(s.timeouts.delete(id)){v.f();after(v.f.name)}
 }
-function finish(s,first){
-  s.finish(first);
-  s.finish(first==="timer"?"callback":"timer");
+// The address checkout must open: 1193 checks q against the owner's current checkout, including a public sale.
+const quote=(s,app,cents)=>s.offers.find(o=>o.app===app).buy_url+"&q="+cents;
+// Matthew, 2026-12-21: no price question, no note, no wait. One click, one count, one checkout.
+function opened(s,target,label,events=1){
+  check(s.nav.length===1&&s.nav[0]===target&&s.events.length===events&&!s.mount.note&&
+        ![...s.timeouts.values()].some(v=>v.d===600),label+" nav="+s.nav+" events="+s.events);
 }
 """
 
@@ -98,39 +102,20 @@ for(const blocked of [false,true])for(const reverse of [false,true]){
   s.fire(down,a);s.set(at);
   if(key)s.fire("pageshow");else s.fire("pointerup",a);
   click(a);
-  const b=s.visible(app).link;
-  const notice=[b.note,s.mount.note].find(n=>n&&!n.hidden);
-  check(!s.nav.length&&!s.events.length&&notice?.textContent.includes(amounts[i+1]),
-        "crossed press "+i+" "+app+" key="+key+" blocked="+blocked);
-  if(s.events.length||s.nav.length)continue;
-  s.fire(down,b);click(b);
-  if(!blocked)finish(s,"callback");
-  check(s.nav.length===1&&s.nav[0]===b.href,"visible retry "+i);
+  opened(s,blocked?a.href:quote(s,app,[1950,2925,2613,2925][i]),
+         "crossed press "+i+" "+app+" key="+key+" blocked="+blocked,blocked?0:1);
+  s.verify(amounts[i+1],"after the click "+i);
 }
 """
 
 PENDING = r"""
-for(const [i,at] of edges.entries())for(const app of apps)for(const reverse of [false,true])
-for(const first of ["callback","timer"])for(const yes of [false,true]){
-  const s=await fixture(at,reverse), a=s.visible(app).link, prompts=[];
-  s.ctx.confirm=m=>{prompts.push(m);return yes};
+for(const [i,at] of edges.entries())for(const app of apps)for(const reverse of [false,true]){
+  const s=await fixture(at,reverse), a=s.visible(app).link;
   s.fire("pointerdown",a);s.fire("pointerup",a);s.fire("click",a);
-  assert.equal(s.nav.length,0);
-  s.set(at+599);
-  if(first==="timer")drain(s);
-  finish(s,first);
-  // 1193 checks q against the owner's current checkout (including a public sale).
-  const target=s.offers.find(o=>o.app===app).buy_url+"&q="+[1950,2925,2613,2925][i];
-  check(prompts.length===1&&prompts[0].includes(amounts[i+1])&&
-        s.nav.length===Number(yes)&&(!yes||s.nav[0]===target),
-        "pending "+i+" "+app+" "+first+" "+yes+" "+prompts+" nav="+s.nav);
+  opened(s,a.href,"before the edge "+i+" "+app);
+  s.set(at+599);drain(s);
+  opened(s,a.href,"after the edge "+i+" "+app);
 }
-const s=await fixture(edges[2],true), a=s.visible("outlier").link, prompts=[];
-s.ctx.confirm=m=>{prompts.push(m);s.set(edges[3]);return prompts.length===1};
-s.fire("click",a);s.set(edges[2]);finish(s,"callback");
-assert.equal(prompts.length,2);
-assert.ok(prompts[0].includes("$26.13")&&prompts[1].includes("$29.25"));
-assert.deepEqual(s.nav,[]);
 """
 
 MIXED = r"""
@@ -149,17 +134,16 @@ for(const [i,at] of edges.entries())for(const reverse of [false,true]){
   const order=s.offers.filter(o=>o.app==="docket"||amounts[i+1]==="$29.25");
   assert.deepEqual(shown.map(row=>row.children[0].getAttribute("href")),order.map(o=>o.buy_url+"&q="+Math.round(o.price_usd*100)));
   assert.equal(s.visible("outlier").price,amounts[i+1]);
-  s.fire("click",a,false,false,-1,0);finish(s,"timer");
+  s.fire("click",a,false,false,-1,0);
   assert.deepEqual(s.nav,[a.href]);
 }
 """
 
 UNCHANGED = r"""
-for(const [i,at] of edges.entries())for(const app of apps)for(const first of ["callback","timer"]){
+for(const [i,at] of edges.entries())for(const app of apps){
   const s=await fixture(at,false,false,12), a=s.visible(app).link;
-  s.ctx.confirm=()=>assert.fail("unchanged owner");
   s.fire("pointerdown",a);s.set(at);drain(s);s.verify("$12","unchanged");
-  s.fire("pointerup",a);s.fire("click",a);finish(s,first);
+  s.fire("pointerup",a);s.fire("click",a);
   assert.deepEqual(s.nav,[a.href]);
 }
 """
@@ -221,12 +205,9 @@ for(const reverse of [true,false]){
       const link=tab.visible(app).link;
       const clicks=tab.events.length;
       tab.fire("click",link);
-      assert.equal(tab.events.length,clicks);
-      assert.ok(tab.mount.note?.textContent.includes("$39"));
-      tab.fire("click",link);
       assert.equal(tab.events.length,clicks+1);
-      finish(tab,"callback");
       assert.equal(tab.nav.at(-1),link.href);
+      assert.ok(!tab.mount.note);
     }
     assert.equal(tab.nav.length,2);
   }
@@ -260,19 +241,17 @@ for(const app of apps){
 
   const legacy=await ownerTab(false);
   const oldLink=legacy.visible(app).link;
-  legacy.fire("click",oldLink);
   // A prior inline script could return a cached winner without proof of expiry.
   legacy.ctx.crispOwnerOffer={render(){},winner:()=>({link:oldLink,cents:2925})};
-  let prompt;
-  legacy.ctx.confirm=m=>{prompt=m;return false};
-  legacy.set(end);finish(legacy,"callback");
-  check(!legacy.nav.length&&prompt?.includes("$39"),"trusted legacy owner");
+  legacy.set(end);legacy.fire("click",oldLink);
+  assert.equal(legacy.nav.length,1);
+  quoted(legacy.nav[0],app,3900);
 
   const unpriced=await fixture(end,false,false,{docket:null,outlier:null},exact,true);
   // CEO handoff 2026-12-20 11:34Z: a null quote cannot replace the public offer.
   unpriced.verify("$39","unquoted owner offer");
   const link=unpriced.visible(app).link;
-  unpriced.fire("click",link);finish(unpriced,"timer");
+  unpriced.fire("click",link);
   check(unpriced.nav.length===1&&unpriced.nav[0]===link.href&&link.href.includes("/buy/"+app),
         "unpriced owner link opened instead of the public checkout");
 }
@@ -285,8 +264,8 @@ for(const reverse of [true,false])for(const app of apps)for(const blocked of [tr
     s.set(end);
     if(wake){s.fire("resume");s.set(end+86400000)}
     s.fire("click",old);
-    check(!s.events.length&&!s.nav.length&&s.mount.note?.textContent.includes("$39"),
-          "stale activation "+[app,blocked,wake]);
+    opened(s,blocked?old.href:s.nav[0],"stale activation "+[app,blocked,wake],blocked?0:1);
+    if(!blocked)quoted(s.nav[0],app,3900);
     s.verify("$39","activation");
   }
 }
@@ -301,44 +280,22 @@ for(const blocked of [true,false])for(const offset of [-1,0,599]){
   s.fire(down,a);s.set(end+offset);
   if(key)s.fire("pageshow");else s.fire("pointerup",a);
   click(a);
+  opened(s,blocked||offset<0?a.href:s.nav[0],"owner expiry "+[app,reverse,key,blocked,offset],blocked?0:1);
   if(offset>=0){
-    check(!s.nav.length&&!s.events.length&&s.mount.note?.textContent.includes("$39"),
-          "crossed owner expiry "+[app,reverse,key,blocked,offset]);
+    if(!blocked)quoted(s.nav[0],app,3900);
     s.verify("$39","release");
-    const retry=s.visible(app).link;
-    s.fire(down,retry);click(retry);
   }
-  if(!blocked)finish(s,"callback");
-  assert.deepEqual(s.nav,[s.visible(app).link.href]);
 }
 """
 
 EXPIRY_PENDING = r"""
-for(const app of apps)for(const reverse of [true,false])for(const first of ["timer","callback"])
-for(const yes of [false,true])for(const offset of [-1,0,599]){
-  const s=await ownerTab(reverse), a=s.visible(app).link, prompts=[];
-  s.ctx.confirm=m=>{prompts.push(m);return yes};
+for(const app of apps)for(const reverse of [true,false]){
+  const s=await ownerTab(reverse), a=s.visible(app).link;
   s.fire("pointerdown",a);s.fire("pointerup",a);s.fire("click",a);
-  assert.deepEqual(s.nav,[]);
-  s.set(end+offset);
-  if(first==="timer"&&offset>=0)s.tick();
-  finish(s,first);
-  const changed=offset>=0;
-  check(prompts.length===Number(changed)&&(!changed||prompts[0].includes("$39"))&&
-        s.nav.length===Number(!changed||yes),"owner pending "+[app,first,yes,offset,prompts,s.nav]);
-  s.verify(changed?"$39":"$29.25","after "+first);
-  if(changed&&yes&&s.nav.length)quoted(s.nav[0],app,3900);
-  if(!changed)assert.deepEqual(s.nav,[a.href]);
-}
-// The first confirmation can stay open through the code expiry.
-for(const app of apps){
-  const s=await ownerTab(false,false,issued), prompts=[];
-  s.ctx.confirm=m=>{prompts.push(m);s.set(end);return prompts.length===1};
-  s.fire("click",s.visible(app).link);
-  s.set(edges[2]);finish(s,"callback");
-  assert.equal(prompts.length,2);
-  assert.ok(prompts[0].includes("$26.13")&&prompts[1].includes("$39"));
-  assert.deepEqual(s.nav,[]);
+  opened(s,a.href,"last ms "+app);
+  s.set(end);s.tick();
+  opened(s,a.href,"after expiry "+app);
+  s.verify("$39","after expiry");
 }
 """
 

@@ -273,32 +273,17 @@ def stale_guard(now):
             ')document.documentElement.classList.add("crisp-stale")})(Date.now())</script>\n')
 
 
-INLINE = '''<script data-crisp-offer>
+INLINE = r'''<script data-crisp-offer>
 (function(){
   var windows=WINDOWS, rows=ROWS, nodes=document.querySelectorAll("SELECTOR");
-  var prices=PRICES, current, timer, note, changed={}, presses=new Map(), released;
+  var current, timer;
   function checkout(e){
-    if(!e.target || !e.target.closest)return;
-    var link=e.target.closest("a[href]");
-    if(!link||!link.href||!link.href.startsWith("https:"))return;
-    var url=new URL(link.href);
-    var product=url.pathname.split("/")[2];
-    OWNER_LINK
-    if(url.pathname!=="/buy/"+product)return;
-    if(product==="crisp"?url.host==="crispvideo.app":
-       url.host==="kerr-affiliate-hub.kerrco.workers.dev"&&/^(bundle|docket|outlier)$/.test(product)){
-      return {link:link,product:product,price:PUBLIC_PRICE};
-    }
+    var link=e.target&&e.target.closest&&e.target.closest("a[href]");
+    return link&&/^https:\/\/(crispvideo\.app\/buy\/crisp|kerr-affiliate-hub\.kerrco\.workers\.dev\/(buy\/(bundle|docket|outlier)|owner\/go))([?#]|$)/.test(link.href);
   }
-  OFFER_PRICE
+  OWNER_EXPIRY
   function update(STAMP){
     var now=CLOCK, i=windows.findIndex(function(w){return now>=w[0]&&now<w[1]})+1;
-    if(current!==undefined&&OFFER_CHANGED){
-      for(var p in prices){
-        changed[p]=PREVIOUS_PRICE!==NEXT_PRICE?now+15000:0;
-      }
-      if(note)note.hidden=true;
-    }
     SYNC_BAR
     current=i;
     nodes.forEach(function(el,n){
@@ -315,53 +300,12 @@ INLINE = '''<script data-crisp-offer>
     NEXT_EDGE
     SCHEMA_UPDATE
   }
-  function begin(e){
-    if(e.defaultPrevented)return;
-    var buy=checkout(e);
-    if(buy)presses.set(e.type==="keydown"?"key":e.pointerId,buy);
-  }
-  window.addEventListener("pointerdown",begin,true);
-  window.addEventListener("pointerup",function(e){released=e.pointerId},true);
-  window.addEventListener("pointercancel",function(e){presses.delete(e.pointerId)},true);
   window.addEventListener("keydown",function(e){
-    if(e.key!=="Enter"||!checkout(e))return;
-    if(e.repeat)e.preventDefault();
-    else begin(e);
+    if(e.key==="Enter"&&e.repeat&&checkout(e))e.preventDefault();
   },true);
-  window.addEventListener("keyup",function(e){if(e.key==="Enter")presses.delete("key")},true);
-  function activate(e){
-    if(e.defaultPrevented||e.type==="auxclick"&&e.button!==1)return;
-    var buy=checkout(e);
-    if(!buy)return;
-    var id=e.detail===0?"key":(e.pointerId===undefined?released:e.pointerId);
-    var press=presses.get(id);
-    presses.delete(id);
-    released=undefined;
-    update();
-    var price=ACTIVE_PRICE;
-    if(press&&press.link!==buy.link){
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      return;
-    }
-    if(CURRENT_LINK!(Date.now()<changed[buy.product])&&(!press||press.price===price)){
-      if(note)note.hidden=true;
-      return;
-    }
-    changed[buy.product]=0;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    if(!note){
-      note=document.createElement("p");
-      note.setAttribute("aria-live","polite");
-      note.setAttribute("style","position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;box-sizing:border-box;background:#111827;color:white;padding:.75rem;z-index:100;pointer-events:none");
-    }
-    NOTICE_TARGET.insertAdjacentElement("afterend",note);
-    note.hidden=false;
-    note.textContent="The price just changed to "+price+". Press Buy again to confirm.";
-  }
-  window.addEventListener("click",activate,true);
-  window.addEventListener("auxclick",activate,true);
+  window.addEventListener("click",function(e){
+    if(!e.defaultPrevented&&checkout(e))update();
+  },true);
   window.addEventListener("pageshow",update);
   window.addEventListener("visibilitychange",update,true);
   BIND_REFRESH
@@ -428,23 +372,17 @@ def inline_script(source, now, lang=None):
 
     def encode(x):
         return json.dumps(x, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-    prices = {slug: [money(Decimal(c) / 100) for c in row] for slug, row in checkout_cents().items()}
     fields = list(schema_updates(source, lang))
     update = SCHEMA_UPDATE.replace('FIELDS', encode(fields)) if fields else ''
     owner = 'data-owner-offer' in source
     # Only a matching pinned banner can participate in the shared clock.
     bar = f'src="/sale-bar.js?v={BAR_STAMP}"' in source
-    def price(product, slot):
-        stamp = 'now' if slot == 'i' else 'renderedAt'
-        return f'offerPrice({product},{slot},{stamp})' if owner else f'prices[{product}][{slot}]'
     def optional(template, key, code):
         return template.replace(key, code) if code else re.sub(r'(?m)^ +' + key + r'\n', '', template)
 
     script = INLINE.replace('STAMP', 'stamp' if bar or owner else '')
     script = script.replace('CLOCK', 'typeof stamp==="number"?stamp:Date.now()' if bar or owner else 'Date.now()')
-    # A code may expire without a public window changing. Compare the last
-    # render with the new sample and arm one timer for the earlier boundary.
-    script = script.replace('OFFER_CHANGED', '(current!==i||renderedAt<expiry&&now>=expiry)' if owner else 'current!==i')
+    # A code may expire without a public window changing. Arm one timer for the earlier boundary.
     script = script.replace('NEXT_EDGE', '''var nextAt=edge?edge[now<edge[0]?0:1]:Infinity;
     if(now<expiry)nextAt=Math.min(nextAt,expiry);
     if(nextAt<Infinity)timer=setTimeout(update,Math.min(2147483647,nextAt-now));''' if owner else
@@ -453,30 +391,15 @@ def inline_script(source, now, lang=None):
                       'if(current!==i&&typeof stamp!=="number"&&window.crispRenderSale)window.crispRenderSale(now);')
     script = optional(script, 'BIND_REFRESH', (bar or owner) and
                       'window.crispUpdateOffer=update;\n  window.addEventListener("resume",update,true);')
-    script = optional(script, 'OWNER_LINK', owner and '''if(url.host==="kerr-affiliate-hub.kerrco.workers.dev"&&url.pathname==="/owner/go"){
-      var match=/^ty-crisp-owner-(docket|outlier)$/.exec(link.getAttribute("data-track"));
-      if(match)return {link:link,product:match[1],price:offerPrice(match[1],current,renderedAt),owner:true};
-      return;
-    }''')
-    script = optional(script, 'OFFER_PRICE', owner and '''var renderedAt, expiry;
-  function offerPrice(product,slot,stamp){
-    var item=window.crispOwnerOffer&&window.crispOwnerOffer.winner(product,slot,stamp);
-    return item&&item.price||prices[product][slot];
-  }''')
-    script = optional(script, 'SYNC_OWNER', owner and '''renderedAt=now;
-    if(window.crispOwnerOffer){
+    script = optional(script, 'OWNER_EXPIRY', owner and 'var expiry;')
+    script = optional(script, 'SYNC_OWNER', owner and '''if(window.crispOwnerOffer){
       expiry=window.crispOwnerOffer.expiresAt;
       window.crispOwnerOffer.render(i,now);
     }''')
-    script = script.replace('CURRENT_LINK', '(!buy.owner||window.crispOwnerOffer.winner(buy.product,current,renderedAt))&&' if owner else '')
     return (script.replace('WINDOWS', encode(WINDOWS))
-            .replace('PUBLIC_PRICE', price('product', 'current'))
-            .replace('PREVIOUS_PRICE', price('p', 'current')).replace('NEXT_PRICE', price('p', 'i'))
-            .replace('ACTIVE_PRICE', price('buy.product', 'current'))
-            .replace('NOTICE_TARGET', '(window.crispOwnerOffer?window.crispOwnerOffer.mount:buy.link)' if owner else 'buy.link')
             .replace('    SCHEMA_UPDATE\n', '    ' + update + '\n' if update else '')
-            .replace('var prices=PRICES', 'var schemaSlot, prices=PRICES' if fields else 'var prices=PRICES')
-            .replace('SELECTOR', SELECTOR).replace('PRICES', encode(prices))
+            .replace('var current, timer;', 'var schemaSlot, current, timer;' if fields else 'var current, timer;')
+            .replace('SELECTOR', SELECTOR)
             .replace('ROWS', encode(rows)))
 
 
@@ -599,8 +522,7 @@ def files(site):
 
 
 def render_tracker(source):
-    # Analytics can finish after the click, even when the bar never loads.
-    # Generate its last-moment check from the same source as the inline prices.
+    # Buy opens the checkout address for the moment of the click, even when the bar never loads.
     table = json.dumps(dict(windows=WINDOWS, cents=checkout_cents()), separators=(',', ':'))
     updated, count = re.subn(r'(?m)^  var checkoutTable = .*;$', '  var checkoutTable = ' + table + ';', source)
     if count != 1:

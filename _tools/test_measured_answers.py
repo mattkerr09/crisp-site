@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 
 from end_sale import Rewrite, Sale
+import landing_pages
 import llms_txt
 import offer
 import product_box
@@ -338,6 +339,10 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls
     if sitewide_chrome.KCO in source:
         before = sitewide_chrome.KCO.replace('<li><a href="https://crispvideo.app/support/">Support</a></li>', "")
         approved = approved.replace(before, sitewide_chrome.KCO)
+    # The strip pages carry the shared platform switch (2026-12-22, product_box.place_switch), so a Windows visitor sees the
+    # Windows download first. The reviewed copy takes exactly what the generator writes, and only when the page under test has it.
+    if landing_pages.WINDOWS_HEAD in source:
+        approved = product_box.place_switch(approved, "/" + name.removesuffix("index.html"))
     # Allow the shared sale bar only in the exact form the generator writes.
     if "sale-bar.js" in source:
         approved = sitewide_chrome.add_sale_bar(approved)

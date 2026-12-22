@@ -20,18 +20,24 @@ window.plausible = window.plausible || function () { (window.plausible.q = windo
     return { cents: cents, url: url };
   }
 
-  function displayedPrice(product) {
-    var nodes = document.querySelectorAll("[data-launch-price],[data-bundle-price],[data-xsell-cents]");
-    for (var i = 0; i < nodes.length; i++) {
-      var node = nodes[i];
-      if (node.hidden || node.hasAttribute("data-rival")) continue;
-      var slug = node.hasAttribute("data-bundle-price") || /\/buy\/bundle\?/.test(node.getAttribute("href"))
-        ? "bundle" : node.getAttribute("data-product") || "crisp";
-      if (slug !== product) continue;
-      var amount = /\$\s*(\d+(?:[.,]\d{2})?)|(\d+(?:[.,]\d{2})?)\s*(?:US)?\$/.exec(node.textContent);
-      if (amount) return Math.round(Number((amount[1] || amount[2]).replace(",", ".")) * 100);
-    }
-    return null;
+  function statsArriving() {
+    return !window.plausible.l && location.hostname === "crispvideo.app" && document.readyState !== "complete" &&
+      (!navigator.webdriver || window.__plausible) && localStorage.plausible_ignore !== "true" &&
+      !performance.getEntriesByType("resource").some(function (r) { return /\/js\/pa-/.test(r.name); });
+  }
+
+  function countBuy(name) {
+    var props = { button: name };
+    try {
+      if (statsArriving()) {
+        fetch("https://stats.kerrandcompanyholdings.com/api/event", {
+          method: "POST", headers: { "Content-Type": "text/plain" }, keepalive: true,
+          body: JSON.stringify({ n: "Buy", v: 33, u: location.href, d: "crispvideo.app", r: document.referrer || null, p: props })
+        }).catch(function () {});
+        return;
+      }
+    } catch (err) {}
+    try { window.plausible("Buy", { props: props }); } catch (err) {}
   }
 
   function trackLink(e) {
@@ -63,26 +69,8 @@ window.plausible = window.plausible || function () { (window.plausible.q = windo
       var purchase = /^https:\/\/(?:crispvideo\.app|kerr-affiliate-hub\.kerrco\.workers\.dev)\/buy\/(crisp|bundle|docket|outlier)(?:[?#]|$)/.exec(url);
       var owner = ownerBuy && /^ty-crisp-owner-(docket|outlier)$/.exec(tracked);
       var product = owner ? owner[1] : purchase && purchase[1];
-      var ownerCents = owner && Number(a.getAttribute("data-owner-cents"));
-      var accepted = ownerCents || (product && displayedPrice(product));
-      var done = false;
-      var go = function () {
-        if (done) return;
-        done = true;
-        if (product) {
-          var quote = checkoutQuote(product, url, ownerBuy);
-          while (quote.cents !== accepted) {
-            var amount = "$" + (quote.cents / 100).toFixed(2).replace(/\.00$/, "");
-            if (!window.confirm("The price just changed to " + amount + ". Continue to checkout?")) return;
-            accepted = quote.cents;
-            quote = checkoutQuote(product, url, ownerBuy);
-          }
-          url = quote.url;
-        }
-        window.location.href = url;
-      };
-      setTimeout(go, 600);
-      window.plausible("Buy", { props: { button: name }, callback: go });
+      countBuy(name);
+      window.location.href = product ? checkoutQuote(product, url, ownerBuy).url : url;
       return;
     }
     if (goal === "Download") {
