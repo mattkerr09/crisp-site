@@ -657,6 +657,25 @@ SOURCES_REREAD = {
         "https://www.avclabs.com/purchase-video-enhancer-ai.html": 1,
         "https://www.aiarty.com/ai-video-enhancer/buy.htm": 1,
         "https://www.videoproc.com/video-converting-software/buy.htm": 1},
+    # "Is Clipchamp enough?", from Microsoft's own pages (22 December 2026).
+    "vs/topaz-alternative-windows/index.html": {
+        "https://support.microsoft.com/en-us/clipchamp/how-to-upscale-videos-with-video-super-resolution": 1,
+        "https://clipchamp.com/en/blog/how-to-upscale-video-windows/": 1,
+        "https://support.microsoft.com/en-us/clipchamp/how-to-choose-the-right-export-resolution": 1,
+        "https://support.microsoft.com/en-us/clipchamp/4k-video-support-in-clipchamp": 1},
+    # Each free tool's limits with the maker's page, a table added 22 December 2026. The counts are the whole page's.
+    "best/free-video-upscaler-mac/index.html": {
+        "https://www.capcut.com/tools/ai-video-upscaler": 3,
+        "https://www.capcut.com/pricing": 4,
+        "/download/": 2,
+        "https://ffmpeg.org/legal.html": 3,
+        "https://handbrake.fr/": 3,
+        "https://handbrake.fr/docs/en/latest/advanced/resizing-video.html": 3,
+        "https://www.media.io/video-enhancer.html": 3,
+        "https://www.media.io/pricing.html": 4,
+        "https://github.com/xinntao/Real-ESRGAN": 3,
+        "https://ffmpeg.org/about.html": 1,
+        "https://github.com/k4yt3x/video2x": 1},
 }
 
 
