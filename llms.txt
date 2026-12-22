@@ -32,7 +32,7 @@ Crisp Pro sale: 50% off, only $9.50 until December 24, 2026. Then 33% off, only 
 - [FAQ](https://crispvideo.app/#faq): memory, speed, the Max lane, privacy, licensing
 
 ## Comparisons
-- [Crisp compared with other video tools for Mac and Windows](https://crispvideo.app/vs/): every comparison, with sources and dates
+- [Crisp compared with other Mac video tools](https://crispvideo.app/vs/): every comparison, with sources and dates
 - [Crisp review | Enhance vs a plain resize on my Mac](https://crispvideo.app/review/): I make Crisp and tested Enhance against a plain resize on archival film and a degraded phone demo.
 - [Crisp: a Topaz Video AI alternative you pay for once (Mac and Windows)](https://crispvideo.app/vs/topaz-alternative-mac/): Crisp is a Topaz Video alternative for Mac and Windows.
 - [Switch from Topaz Video AI to Crisp: pricing](https://crispvideo.app/vs/switch-from-topaz-video-ai-to-crisp/): Topaz went subscription-only in October 2025; Topaz Video costs $299/yr.
@@ -114,9 +114,9 @@ Crisp Pro sale: 50% off, only $9.50 until December 24, 2026. Then 33% off, only 
 - [Free Background Remover for People](https://crispvideo.app/tools/background-remover/): Remove the background from a photo of a person for free.
 
 ## Who it is for
-- [Crisp Video for weddings, churches, teachers and more](https://crispvideo.app/for/): by kind of work
+- [Crisp Video for weddings, churches, teachers and more (Mac)](https://crispvideo.app/for/): by kind of work
 - [Old family videos: upscale VHS and camcorder on Mac or PC](https://crispvideo.app/for/family-archivists/): Restore VHS and camcorder files on Mac or PC.
-- [Upscale old YouTube videos up to 4K on Mac or PC (2026)](https://crispvideo.app/for/youtubers/): Upscale old YouTube videos up to 4K on Mac or PC, offline: why 4K uploads survive YouTube's encoder better, whether re-uploading is worth it, and when it is not.
+- [Upscale old YouTube videos up to 4K on a Mac (2026)](https://crispvideo.app/for/youtubers/): Upscale old YouTube videos up to 4K on Mac or PC, offline: why 4K uploads survive YouTube's encoder better, whether re-uploading is worth it, and when it is not.
 
 ## Legal
 - [Terms of Use | Crisp Video for Mac and Windows](https://crispvideo.app/legal/terms/): The terms governing your use of Crisp, including licence, warranties, and limitation of liability.
