@@ -542,6 +542,10 @@ def inspect_page(name, source, amounts, sale, counts, book, known):
                 assert text.startswith(f"{sale.bp // 100}% off, {usd(expected)} until {end_day(sale)}")
         elif "data-rival" in attrs:
             expected = int(Decimal(attrs["data-rival"]) * 100) - expected
+        elif kind == "launch-price" and attrs.get("data-full-price") == "$19, paid once":
+            # The Topaz page's FAQ sentence (CEO's words, 21 Dec 2026) has no percent: pinned to exactly these words.
+            want = f"{usd(expected)} until {end_day(sale)}, paid once" if sale else f"{usd(expected)}, paid once"
+            assert lang == "en" and text == want, (name, text, want)
         elif kind == "launch-price" and len(text) > 12:
             terms(text, sale, lang)
         if currency(text) != [expected] and (kind == "bundle-price" or "/buy/bundle?" in attrs.get("href", "")):
