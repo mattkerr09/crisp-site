@@ -50,6 +50,13 @@ KCO = ('<div class="kco" data-kco><ul class="kco-list">'
        + '<li><a href="https://crispvideo.app/support/">Support</a></li>'
        + "</ul></div>")
 
+#: THE TRANSLATED HOME PAGES, one row in the footer of every English page but the home page and the legal pages (Search desk,
+#: 2026-12-22): the 39 translated pages could not be reached by following links from the home page.
+LANGUAGES = [("es", "/es/", "Español"), ("de", "/de/", "Deutsch"), ("pt-BR", "/pt-br/", "Português"), ("ja", "/ja/", "日本語")]
+LANG_ROW = ('<p class="lang-row">'
+            + " &middot; ".join(f'<a lang="{c}" hreflang="{c}" href="{u}">{n}</a>' for c, u, n in LANGUAGES) + "</p>")
+LANG_ROW_RE = re.compile(r'\n  <p class="lang-row">.*?</p>', re.S)
+
 #: The homepage's older, longer cross-sell ("Also built by the same person") is REPLACED by the standard block,
 #: so the page does not carry two.
 HOME_SIBLING = re.compile(r'  <div class="wrap foot foot-sibling">\n.*?\n  </div>\n(?=</footer>)', re.S)
@@ -352,6 +359,20 @@ def max_offer(source: str) -> str:
     return source.replace('</main>', f'<p class="wrap">{message}</p></main>', 1)
 
 
+def wants_languages(p: Path, s: str) -> bool:
+    """An English inner page with our footer. The home page holds still, and the legal pages are pinned word for word."""
+    if p == SITE / "index.html" or p.name != "index.html" or p.is_relative_to(SITE / "legal") or language(p) or is_arm(p):
+        return False
+    return p.is_relative_to(SITE) and p.parent.name != "thank-you" and "data-kco" in s
+
+
+def language_row(p: Path, s: str) -> str:
+    s = LANG_ROW_RE.sub("", s)
+    if wants_languages(p, s):
+        s = KCO_BLOCK.sub(lambda m: m[0] + "\n  " + LANG_ROW, s, count=1)
+    return s
+
+
 def apply(p: Path) -> bool:
     s = o = p.read_text()
     if REDIRECT_STUB.search(s):
@@ -378,6 +399,7 @@ def apply(p: Path) -> bool:
             assert s.count("</footer>") == 1, f"{p}: expected one </footer>"
             s, n = re.subn(r"</div>(\s*)</footer>", lambda m: "  " + kco_for(p) + "\n</div>" + m.group(1) + "</footer>", s)
             assert n == 1, f"{p}: footer does not end in </div></footer>"
+    s = language_row(p, s)
     # the Download/Buy events, on every page with a body (moved out of the homepage 2026-09-28)
     if TRACK is None:
         raise FileNotFoundError(TRACK_FILE)
@@ -436,6 +458,8 @@ def missing(p: Path) -> list[str]:
         out.append("kco footer")
     elif has_footer(s) and kco_for(p) not in s and not is_arm(p):
         out.append("stale kco footer")
+    if language_row(p, s) != s:
+        out.append("language row")
     if "</body>" in s and TRACK_RE.findall(s) != [TRACK]:
         out.append("track.js")
     wants_bar, is_home = wants_founding(p, s), p == SITE / "index.html"

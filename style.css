@@ -232,6 +232,7 @@ article > *{position:relative;z-index:1;}
 .kco-h{margin:0 0 .45rem;font-weight:600;color:var(--grey);}
 .kco-list{list-style:none;margin:0;padding:0;display:grid;gap:.3rem;}
 .kco-list a{color:var(--grey);text-decoration:underline;text-underline-offset:2px;}
+.lang-row{margin:.7rem 0 0;font-size:.84rem;color:var(--grey-dim);}.lang-row a{color:var(--grey);text-decoration:underline;text-underline-offset:2px;display:inline-block;padding:.25rem 0;}
 
 code{overflow-wrap:anywhere;}
 pre{max-width:100%;overflow-x:auto;}

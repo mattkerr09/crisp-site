@@ -351,6 +351,10 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls
     if sitewide_chrome.KCO in source:
         before = sitewide_chrome.KCO.replace('<li><a href="https://crispvideo.app/support/">Support</a></li>', "")
         approved = approved.replace(before, sitewide_chrome.KCO)
+    # The row of translated home pages under the company block (Search desk, 2026-12-22): that exact row, in that one place.
+    row = "\n  " + sitewide_chrome.LANG_ROW
+    if sitewide_chrome.KCO + row in source:
+        approved = approved.replace(sitewide_chrome.KCO, sitewide_chrome.KCO + row)
     # The strip pages carry the shared platform switch (2026-12-22, product_box.place_switch), so a Windows visitor sees the
     # Windows download first. The reviewed copy takes exactly what the generator writes, and only when the page under test has it.
     if landing_pages.WINDOWS_HEAD in source:

@@ -663,6 +663,8 @@ def original_controls(pages):
         def version_free(attrs):
             return {k: re.sub(r"(?<!\d)1\.0\.\d{4}(?!\d)", "1.0.N", v) if isinstance(v, str) else v
                     for k, v in attrs.items()}
+        # the footer's row of translated home pages (2026-12-22): that exact row, once
+        html = html.replace("\n  " + sitewide_chrome.LANG_ROW, "", 1)
         links = [version_free(n.attrs) for n in Document(html).elements("a")]
         # Links to pages added after the pin (the hubs list them) are not part of the original.
         return [a for a in links if not to_added(a)]

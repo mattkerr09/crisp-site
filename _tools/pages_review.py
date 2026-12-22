@@ -407,6 +407,7 @@ def build(path):
         body=f'  {byline.NEW}published {day} · last updated {day}</div>\n' + article(data))
     source = source.replace("</head>", STYLE + "\n" + landing_pages._referral_line() + "</head>")
     source = source.replace("</body>", sitewide_chrome.TRACK + "\n</body>")
+    source = sitewide_chrome.language_row(PAGE, source)
     source = sitewide_chrome.add_sale_bar(source)
     source = offer.render_html(source, sale_clock.now())
     source, info = faq_jsonld.rebuild(source)
