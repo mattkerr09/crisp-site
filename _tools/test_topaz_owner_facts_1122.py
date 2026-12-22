@@ -146,8 +146,10 @@ class TopazOwnerFactsTests(unittest.TestCase):
         values = []
         for attr in ('name="description"', 'property="og:description"', 'name="twitter:description"'):
             value = unescape(re.search(r'<meta ' + attr + r' content="([^"]+)"', source)[1])
+            # The question is "is it free?", so "No." comes first and the prices are in the sentence right after it.
             # A decimal point inside a price does not end a sentence.
-            first_sentence = re.split(r"[.!?](?:\s|$)", value, maxsplit=1)[0]
+            self.assertTrue(value.startswith("No. "))
+            first_sentence = re.split(r"[.!?](?:\s|$)", value[4:], maxsplit=1)[0]
             self.assertIn("$299.00", first_sentence)
             self.assertIn("$59.00", first_sentence)
             self.assertLessEqual(len(value), 155)

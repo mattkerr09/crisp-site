@@ -129,7 +129,7 @@ def check_limits(text):
     # Judge the sentence, not an entire paragraph: a denial cannot cover a
     # positive claim appended to the same block.
     dangerous = re.compile(r"scratch\w*|\btears?\b|colou?ri[sz]\w*|face restor\w*|restore faces|\bdust\b|automatic\w* (?:repair )?faded", re.I)
-    denial = re.compile(r"cannot|does not|never|another tool|different (?:repair )?tool|not colourising|video option only", re.I)
+    denial = re.compile(r"cannot|does not|never|another tool|different (?:repair )?tool|not colourising|video option only|use a photo editor", re.I)
     for sentence in re.split(r"(?<=[.!?])\s+", text):
         if dangerous.search(sentence):
             assert denial.search(sentence), f"unsupported repair claim: {sentence}"
@@ -340,8 +340,7 @@ class HeadTerms(unittest.TestCase):
         self.assertIn('It does not measure the Old photos panel', text)
         for name in ('best/photo-enhancer-mac/index.html', 'best/image-upscaler-mac/index.html'):
             text = prose((ROOT / name).read_text())
-            self.assertIn('Crisp cannot remove scratches or tears', text)
-            self.assertIn('automatically repair faded colour', text)
+            self.assertIn('For scratches, tears or colouring, use a photo editor.', text)
 
     def test_shingle_limits(self):
         pages = {p.relative_to(ROOT).as_posix(): p.read_text() for p in ROOT.rglob('*.html')

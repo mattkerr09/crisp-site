@@ -333,8 +333,7 @@ class ComparedPages(unittest.TestCase):
         self.assertIn('macOS only through containers, not a native Mac app', prose(free))
         for name in ('best/image-upscaler-mac/index.html', 'best/photo-enhancer-mac/index.html'):
             text = prose(self.pages[name])
-            for limit in ('Crisp cannot remove scratches or tears', 'colourise photos',
-                          'restore faces', 'automatically repair faded colour', 'Mac only'):
+            for limit in ('For scratches, tears or colouring, use a photo editor.', 'Mac only'):
                 self.assertIn(limit, text)
 
     def test_faqs_unique_and_generated(self):

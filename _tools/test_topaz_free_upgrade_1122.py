@@ -15,7 +15,7 @@ KEPT_H2 = [
     "What Topaz Video costs today",
     "How it got here",
     "Free and one-time options on a Mac",
-    "What Topaz still does better",
+    "Where Topaz fits better",
     "Questions people ask",
     "Related",
 ]
@@ -96,7 +96,7 @@ class TopazFreeUpgradeTests(unittest.TestCase):
         self.assertLessEqual(len(title), 60)
         for attr in ('name="description"', 'property="og:description"', 'name="twitter:description"'):
             value = re.search(r'<meta ' + attr + r' content="([^"]+)"', self.source)[1]
-            self.assertTrue(value.startswith("Topaz Video is $299.00 a year or $59.00 a month"))
+            self.assertTrue(value.startswith("No. Topaz Video is $299.00 a year or $59.00 a month"))
             self.assertLess(len(unescape(value)), 155)
 
     def test_no_long_dashes(self):
@@ -106,8 +106,9 @@ class TopazFreeUpgradeTests(unittest.TestCase):
         before_h2 = self.source.split("<h2>", 1)[0]
         answer = text(re.search(r'<p class="lede">(.*?)</p>', before_h2, re.S)[1])
         self.assertLessEqual(len(answer.split()), 60)
-        for required in ("No free desktop plan", "16 December 2025", "$299.00", "$59.00",
-                         "3 December 2026", "you'll keep access through the end of your billing period"):
+        # 22 December 2026: the answer is "No." first; the cancellation line stays in the FAQ (test_cancellation_faq).
+        self.assertTrue(answer.startswith("No. Topaz Video has no free desktop plan."))
+        for required in ("16 December 2025", "$299.00", "$59.00", "22 December 2026"):
             self.assertIn(required, answer)
         self.assertNotIn("$254", answer)
         self.assertLess(before_h2.index('class="updated"'), before_h2.index('class="quick"'))
@@ -125,7 +126,7 @@ class TopazFreeUpgradeTests(unittest.TestCase):
         self.assertIn(ADOBE, hrefs)
 
     def test_plan_table(self):
-        table = re.search(r'<div class="cmp-wrap"><table[^>]*>(.*?)</table>', self.source, re.S)[1]
+        table = re.search(r'<table aria-label="What Topaz Video costs today">(.*?)</table>', self.source, re.S)[1]
         rows = re.findall(r"<tr>(.*?)</tr>", re.search(r"<tbody>(.*?)</tbody>", table, re.S)[1], re.S)
         self.assertEqual(len(rows), 8)
         for value in ("$59.00", "$299.00", "$699.00", "$29.00", "$39.00",
@@ -172,7 +173,7 @@ class TopazFreeUpgradeTests(unittest.TestCase):
 
     def test_en_dash_negative_control(self):
         with self.assertRaises(AssertionError):
-            check_dashes(self.source.replace("No free desktop plan.", "No free desktop plan.\u2013", 1))
+            check_dashes(self.source.replace("no free desktop plan.", "no free desktop plan.\u2013", 1))
 
     def test_removed_heading_negative_control(self):
         with self.assertRaises(AssertionError):
