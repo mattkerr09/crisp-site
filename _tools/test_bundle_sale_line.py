@@ -133,7 +133,7 @@ WHO_IS_CRISP_FOR_FAQ = json.dumps({
 
 
 HOME_WORDS = (  # 21 December 2026, the CEO's title and the description that goes with it: (now, approved copy). Any other change still fails.
-    (b'"Crisp Video: Crisp video enhancer, free offline download"', b'"Crisp Video: free offline video enhancer for Mac and PC"'),
+    (b'"Crisp video enhancer: free offline download for Mac and PC"', b'"Crisp Video: free offline video enhancer for Mac and PC"'),
     (b'"Crisp makes offline AI video software for Mac and Windows, with photo tools on Mac. ', b'"Crisp makes offline AI video and photo software for Mac. '),
     (b'"Crisp restores and upscales old video offline on Mac and Windows. Free, with no account; enhanced videos stop',
      b'"Free forever on your computer: edit, preview and export. Enhanced videos stop'),

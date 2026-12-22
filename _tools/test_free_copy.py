@@ -15,7 +15,7 @@ from test_end_sale import site_at
 
 
 # CEO, 2026-12-21: the home description opens with what Crisp does and where it runs, then names the free limit.
-HOME_DESCRIPTION = ("Crisp restores and upscales old video offline on Mac and Windows. Free, no account; "
+HOME_DESCRIPTION = ("Crisp is an offline AI video upscaler and enhancer for Mac and Windows. Free, no account; "
                     "enhanced clips stop at {cap} seconds. Pro is one payment, no subscription.")
 PRICING_DESCRIPTION = ("Upscale, restore and denoise video offline on Mac and Windows. Crisp Pro is a one-time purchase: "
                        "no subscription, 30-day refund. Download it free.")
