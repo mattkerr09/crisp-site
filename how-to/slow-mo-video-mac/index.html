@@ -6,35 +6,27 @@
 <script data-crisp-offer-stale>(function(t){if([[1796545004000,1798174799000],[1798174800000,1801457999000]].findIndex(function(w){return t>=w[0]&&t<w[1]})+1!==1)document.documentElement.classList.add("crisp-stale")})(Date.now())</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
-<title>Slow motion video on a Mac: it lowers the frame rate</title>
+<title>Smooth slow motion video on a Mac: 2x, 4x or 8x, offline</title>
 <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="description" content="Slow motion video on a Mac in Crisp: a 30fps clip at 0.5× keeps the same 60 frames at 15fps, at 0.25× 7.5fps. Why quarter speed judders, and what adds frames.">
+<meta name="description" content="Make smooth slow motion on a Mac with Crisp: pick 2x, 4x or 8x slower. It adds the in-between frames and keeps the sound at its pitch. Runs offline.">
 <meta name="theme-color" content="#060810">
 <link rel="canonical" href="https://crispvideo.app/how-to/slow-mo-video-mac/">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Slow motion lowers the frame rate: it doesn't add frames">
-<meta property="og:description" content="Slow motion video on a Mac in Crisp: a 30fps clip at 0.5× keeps the same 60 frames at 15fps, at 0.25× 7.5fps. Why quarter speed judders, and what adds frames.">
+<meta property="og:title" content="How to make smooth slow motion video on a Mac">
+<meta property="og:description" content="Make smooth slow motion on a Mac with Crisp: pick 2x, 4x or 8x slower. It adds the in-between frames and keeps the sound at its pitch. Runs offline.">
 <meta property="og:url" content="https://crispvideo.app/how-to/slow-mo-video-mac/">
 <meta property="og:site_name" content="Crisp">
 <meta property="og:image" content="https://crispvideo.app/og.png?v=20261222">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Slow motion lowers the frame rate: it doesn't add frames">
-<meta name="twitter:description" content="Slow motion video on a Mac in Crisp: a 30fps clip at 0.5× keeps the same 60 frames at 15fps, at 0.25× 7.5fps. Why quarter speed judders, and what adds frames.">
+<meta name="twitter:title" content="How to make smooth slow motion video on a Mac">
+<meta name="twitter:description" content="Make smooth slow motion on a Mac with Crisp: pick 2x, 4x or 8x slower. It adds the in-between frames and keeps the sound at its pitch. Runs offline.">
 <meta name="twitter:image" content="https://crispvideo.app/og.png?v=20261222">
 <link rel="preload" href="/fonts/dmsans-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/bricolage-700.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article",
-"headline":"Slowing a clip down lowers its frame rate. It doesn't add frames",
-"description":"Crisp's Speed lane rescales timestamps and keeps every frame: a 30fps clip at 0.5× is the same 60 frames at 15fps. Adding frames is a separate pass (Smooth motion, RIFE) that raises the rate without slowing the clip.",
-"datePublished":"2026-07-04","dateModified":"2026-12-22",
-"author":{"@type":"Person","name":"Matthew Kerr","url":"https://crispvideo.app/about/"},
-"publisher":{"@type":"Organization","name":"Crisp"},
-"mainEntityOfPage":{"@type":"WebPage","@id":"https://crispvideo.app/how-to/slow-mo-video-mac/"}}
-</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does slowing a video down duplicate frames or create new ones?", "acceptedAnswer": {"@type": "Answer", "text": "Neither, in the Speed lane. Crisp rescales the presentation timestamps and writes out the frames it was given. A 2-second 30fps clip has 60 frames; at 0.5× the output still has 60 frames over about 4 seconds, so the file reads 15fps. At 0.25×, the same 60 frames read 7.5fps."}}, {"@type": "Question", "name": "Why does quarter-speed slow motion judder?", "acceptedAnswer": {"@type": "Answer", "text": "Output frame rate is source rate times speed. A 30fps source at 0.25× plays 7.5 unique frames a second, and at the 0.1× floor, 3. Nothing was generated to fill the gap, so each frame is held four to ten times longer than it was shot to be."}}, {"@type": "Question", "name": "Does the audio drop in pitch?", "acceptedAnswer": {"@type": "Answer", "text": "No. The track is stretched with atempo stages, which change tempo and leave pitch alone. Measured on a 440 Hz tone at 0.25×: eight seconds long, still 440 Hz."}}, {"@type": "Question", "name": "How do I get smooth slow motion rather than juddery slow motion?", "acceptedAnswer": {"@type": "Answer", "text": "Two passes in order: Enhance with Smooth motion (RIFE adds the in-between frames at the same duration), then the Speed lane on that output. A single job will not do both."}}, {"@type": "Question", "name": "Does the audio drop in pitch when a clip is slowed down?", "acceptedAnswer": {"@type": "Answer", "text": "No. Crisp stretches the audio with a chain of ffmpeg atempo stages, which changes tempo and leaves pitch alone. Measured on a 440 Hz test tone slowed to 0.25×: the output tone is still 440 Hz over four times the length. The same helper runs behind per-clip speed on the timeline."}}, {"@type": "Question", "name": "How do I get smooth slow motion instead of juddery slow motion?", "acceptedAnswer": {"@type": "Answer", "text": "Run two passes, in order. First Enhance with Smooth motion, which uses RIFE (rife-v4.6) to add in-between frames and raises the frame rate over the same duration. Then run the Speed lane on that result. One job never does both. The request box plans only the slow-down if you ask for both in one sentence."}}]}</script>
-<script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Crisp", "item": "https://crispvideo.app/"}, {"@type": "ListItem", "position": 2, "name": "How-to", "item": "https://crispvideo.app/how-to/"}, {"@type": "ListItem", "position": 3, "name": "Slow motion lowers the frame rate", "item": "https://crispvideo.app/how-to/slow-mo-video-mac/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How to make smooth slow motion video on a Mac","description":"Make smooth slow motion on a Mac with Crisp: pick 2x, 4x or 8x slower. It adds the in-between frames and keeps the sound at its pitch. Runs offline.","datePublished":"2026-07-04","dateModified":"2026-12-22","author":{"@type":"Person","name":"Matthew Kerr","url":"https://crispvideo.app/about/"},"publisher":{"@type":"Organization","name":"Crisp"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://crispvideo.app/how-to/slow-mo-video-mac/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does Crisp create new frames for slow motion?","acceptedAnswer":{"@type":"Answer","text":"Yes. The Slow motion tool uses RIFE v4.6 to make new frames between the ones you shot, so a 30 fps clip stays 30 fps and gets 2, 4 or 8 times longer."}},{"@type":"Question","name":"Does the audio drop in pitch?","acceptedAnswer":{"@type":"Answer","text":"No. Crisp slows the sound by the same amount and keeps its pitch. You can also choose No sound."}},{"@type":"Question","name":"What is the difference between Slow motion and Speed?","acceptedAnswer":{"@type":"Answer","text":"Slow motion adds frames. Speed spreads the frames you already have over more time, from 0.1× to 8×, which also covers speeding a clip up."}}]}</script>
+<script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Crisp", "item": "https://crispvideo.app/"}, {"@type": "ListItem", "position": 2, "name": "How-to", "item": "https://crispvideo.app/how-to/"}, {"@type": "ListItem", "position": 3, "name": "Slow motion", "item": "https://crispvideo.app/how-to/slow-mo-video-mac/"}]}</script>
 <!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end --><style data-kc-sale-space>
 html.kc-sale-space body{--sale-bar-space:44px}html.crisp-reserved body{--sale-bar-space:44px}@media(max-width:1340px){html.kc-sale-space body{--sale-bar-space:66px}}@media(max-width:1340px){html.crisp-reserved body{--sale-bar-space:66px}}@media(max-width:760px){html.kc-sale-space body{--sale-bar-space:34px}}@media(max-width:760px){html.crisp-reserved body{--sale-bar-space:34px}}@media(max-width:520px){html.kc-sale-space body{--sale-bar-space:54px}}@media(max-width:520px){html.crisp-reserved body{--sale-bar-space:54px}}
 html.kc-sale-space body{padding-top:var(--sale-bar-space)}
@@ -79,20 +71,39 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
 </div></nav>
 
 <main><article><div class="wrap">
-  <div class="crumb"><a href="https://crispvideo.app/">Crisp</a> &rsaquo; <a href="https://crispvideo.app/how-to/">How-to</a> &rsaquo; Slow motion lowers the frame rate</div>
-  <h1>Slowing a clip down <span class="grad">lowers its frame rate</span>. It doesn't add frames</h1>
-  <div class="quick"><strong>Quick answer</strong><p class="lede"><strong>To make slow motion video on a Mac in Crisp, the Speed lane rescales the timestamps and writes out exactly the frames it was handed.</strong> A 2-second 30fps clip holds 60 frames; at <strong>0.5×</strong> the output is still 60 frames, now about 4 seconds long and tagged <strong>15fps</strong>. At 0.25× those same 60 frames read 7.5fps. Nothing is invented, which is where the judder comes from. Adding frames is a different pass entirely.</p></div>
-      <aside class="pbox" data-pbox="top"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$19">$9.50</span> once</p><p class="pbox-change" data-crisp-offer-line>50% off, only $9.50 until December 24.</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-top" href="https://crispvideo.app/dl/crisp?src=how-to-slow-mo-video-mac-pbox-top&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow" aria-label="Download free for Mac, top of the page">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-top-buy" href="https://crispvideo.app/buy/crisp?src=how-to-slow-mo-video-mac-pbox-top" rel="nofollow" aria-label="Buy Pro, top of the page">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="how-to-slow-mo-video-mac-pbox-top-windows" href="https://crispvideo.app/dl/crisp?src=how-to-slow-mo-video-mac-pbox-top-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2406-x64-setup.exe" rel="nofollow" aria-label="Download Crisp 1.0.2406 for Windows, top of the page">Download Crisp 1.0.2406 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed" aria-label="slower upscaling on macOS 14, top of the page">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
+  <div class="crumb"><a href="https://crispvideo.app/">Crisp</a> &rsaquo; <a href="https://crispvideo.app/how-to/">How-to</a> &rsaquo; Slow motion</div>
+  <h1>How to make <span class="grad">smooth slow motion</span> video on a Mac</h1>
+  <div class="quick"><strong>Quick answer</strong><p class="lede">To make smooth slow motion on a Mac, open your clip in Crisp, pick 2x, 4x or 8x slower under Slow motion and press Apply. Crisp creates the in-between frames so the clip keeps its frame rate, and slows the sound at its normal pitch, offline; the free version does the whole clip with a small “crispvideo.app” mark.</p></div>
+  <div class="box">
+    <h3 style="margin-top:0">Tested: the voice stays at its pitch</h3>
+    <p style="margin-bottom:0">We slowed a two-second 440 Hz tone to 0.25×. It came out eight seconds long, still 440 Hz. That run used Speed, and Slow motion slows sound with the same audio filter.</p>
+  </div>
+      <aside class="pbox" data-pbox="top"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$19">$9.50</span> once</p><p class="pbox-change" data-crisp-offer-line>50% off, $9.50 until December 24.</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-top" href="https://crispvideo.app/dl/crisp?src=how-to-slow-mo-video-mac-pbox-top&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow" aria-label="Download free for Mac, top of the page">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-top-buy" href="https://crispvideo.app/buy/crisp?src=how-to-slow-mo-video-mac-pbox-top" rel="nofollow" aria-label="Buy Pro, top of the page">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="how-to-slow-mo-video-mac-pbox-top-windows" href="https://crispvideo.app/dl/crisp?src=how-to-slow-mo-video-mac-pbox-top-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2406-x64-setup.exe" rel="nofollow" aria-label="Download Crisp 1.0.2406 for Windows, top of the page">Download Crisp 1.0.2406 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed" aria-label="slower upscaling on macOS 14, top of the page">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
   <div class="updated">By Matthew Kerr, who makes Crisp in Grand Rapids · published 2026-07-04 · last updated 2026-12-22</div>
 
-  <h2>What the Speed lane actually does to the file</h2>
-  <p>Picking a slow-mo speed does not touch the pictures. Crisp rescales every frame's
-  presentation timestamp so the same pictures are spread over a longer stretch of time, stretches
-  the audio to match, and re-encodes. On every slow-mo setting tested, the frame count coming out
-  equalled the frame count going in.</p>
-  <p>Here is the same 2-second, 1920×1080, 30fps test clip run through the Speed lane at four
-  settings, with the output measured with <code>ffprobe</code> rather than predicted:</p>
-  <div class="cmp-wrap"><table class="cmp" aria-label="What the Speed lane actually does to the file">
+  <h2>Slow motion in three steps</h2>
+  <ol class="steps">
+    <li>
+      <h3>Put your clip on the timeline</h3>
+      <p>Open Crisp, drop in your video and select the clip. You can <a href="https://crispvideo.app/how-to/trim-video-mac/">trim it</a> first.</p>
+    </li>
+    <li>
+      <h3>Choose how slow</h3>
+      <p>Under <strong>Tools</strong>, find <strong>Slow motion</strong>. Pick 2x, 4x or 8x slower, then Keep sound or No sound.</p>
+    </li>
+    <li>
+      <h3>Press Apply</h3>
+      <p>Crisp makes a new, slower clip with the added frames and keeps your original. You can also type “slow motion” or “slow motion 4x” in the box above the preview and press <strong>Do it</strong>.</p>
+    </li>
+  </ol>
+  <p>A two-second clip at 30 frames per second becomes four seconds at 2x, still at 30 frames per second. The frames come from RIFE v4.6, which builds each one from the two real frames around it. Background: <a href="https://crispvideo.app/learn/what-is-frame-interpolation/">what frame interpolation does</a>. To make the picture bigger too, see <a href="https://crispvideo.app/how-to/upscale-video-on-mac/">how to upscale video on a Mac</a>.</p>
+
+  <h2>Smoother without slower</h2>
+  <p><strong>Smooth motion</strong> raises the frame rate and keeps the length. Type “make it 60 fps” or “triple the frame rate” in the box above the preview and press <strong>Do it</strong>. On Mac, Pro includes Photo Max and Video Max.</p>
+
+  <h2>A plain speed change</h2>
+  <p>Speed retimes the frames you already have. It suits footage shot at a high frame rate: a 120 fps clip at 0.25× still shows 30 frames a second. We ran a 2-second, 30 fps, 1920×1080 clip through it and measured the output with <code>ffprobe</code>:</p>
+  <div class="cmp-wrap"><table class="cmp" aria-label="Speed test results">
     <thead><tr><th>Speed</th><th>Frames in → out</th><th>Output duration</th><th>Output frame rate</th></tr></thead>
     <tbody>
       <tr><th scope="row">0.75×</th><td>60 → 60</td><td>2.67 s</td><td>22.5 fps</td></tr>
@@ -101,131 +112,24 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
       <tr><th scope="row">0.1×</th><td>60 → 60</td><td>19.70 s</td><td>3 fps</td></tr>
     </tbody>
   </table></div>
-  <p>The rule underneath the table is one line of arithmetic: <strong>output frame rate = source
-  frame rate × speed.</strong> That single relationship answers most of what people want to know
-  before they commit to a render.</p>
-
-  <h2>Why 0.5× usually looks fine and 0.25× usually doesn't</h2>
-  <p>At half speed a 30fps clip lands on 15 unique frames per second. That is thin, but each
-  frame still carries recognisable motion between it and the next one. At quarter speed the same
-  footage lands on 7.5, and at Crisp's slowest setting (0.1×, the engine's floor) on 3. There is
-  no filling-in step, so each frame simply sits on screen four or ten times longer than the camera
-  intended it to. What reads as "stuttery slow motion" is that held frame.</p>
-  <p>This is also why footage shot at a high rate slows so much better. A clip recorded at 120fps
-  has four times the frames to spend, so 0.25× still delivers 30 unique frames per second. The
-  same rate the 30fps clip had before anyone touched it. If you know in advance that a shot will
-  be slowed, the cheapest fix is at the camera, not in the app.</p>
-  <p>The speed range Crisp accepts is <strong>0.1× to 8×</strong>. The four cards in the app cover
-  0.25×, 0.5×, 2× and 4×; the numbers in between are reachable through the request box.</p>
-
-  <h2>What happens to the audio: the pitch stays put</h2>
-  <p>Stretching audio the naive way drops its pitch, which is what turns a slowed voice into a
-  drone. Crisp does not do that. It stretches the track with a chain of ffmpeg <code>atempo</code>
-  stages, a filter that changes tempo and leaves pitch alone. <code>atempo</code> only accepts a
-  factor between 0.5 and 2.0 per stage, so anything outside that is decomposed: 0.25× becomes
-  <code>atempo=0.5,atempo=0.5</code>, and the 0.1× floor becomes four stages whose product is 0.1.</p>
-  <p>Checked rather than assumed: a 440 Hz sine tone, two seconds long, run through the Speed lane
-  at 0.25×. The output is eight seconds long and its dominant frequency is still 440 Hz. The same
-  helper is reused by the timeline's per-clip speed property, so a slowed clip inside an edit keeps
-  its pitch too.</p>
-  <p>Two smaller things the lane does while it is in there. Only the video and first audio stream
-  are carried across: a subtitle or data track is dropped, because its timestamps were not
-  retimed. And if you set trim points on the same job, the trim is applied to the input first and
-  the retime second, which is the order the sentence "take this piece, then slow it down" implies.
-  See <a href="https://crispvideo.app/how-to/trim-video-mac/">trimming a video</a> for that side of it.</p>
-
-  <h2>The pass that does add frames is a different job</h2>
-  <p>Crisp can invent in-between frames. That is <strong>Smooth motion</strong>, in the Enhance
-  lane, and it runs RIFE (model <code>rife-v4.6</code>) over the frames. The important part, and
-  the part that surprises people: <strong>Smooth motion does not slow anything down.</strong> It
-  produces 2× or 3× the frames and plays them at 2× or 3× the frame rate, so the clip's duration is
-  unchanged and the original audio still lines up. A 30fps clip comes back as a 30fps-long, 60fps
-  clip.</p>
-  <p>So smooth slow motion is two passes, in this order:</p>
-  <ol class="steps">
-    <li>
-      <h3>Ask for smooth motion</h3>
-      <p>Type “make it 60 fps” (2×, 30→60) or “triple the frame rate” (3×) and press <strong>Do it</strong>. RIFE generates the in-between frames. Duration does not
-      change. Background reading: <a href="https://crispvideo.app/learn/what-is-frame-interpolation/">what frame interpolation actually does</a>.</p>
-    </li>
-    <li>
-      <h3>Then slow the result down</h3>
-      <p>Type “slow it down to 0.5x”, or set Speed to 0.5× under This clip and export. Slowing a 60fps file to 0.5× lands on 30fps. The rate you started with, but over twice
-      the time, with every frame distinct instead of held.</p>
-    </li>
-  </ol>
-  <div class="box">
-    <h3 style="margin-top:0">Two constraints worth knowing before you start</h3>
-    <p>Smooth motion lives inside the <a href="https://crispvideo.app/how-to/upscale-video-on-mac/">upscale lane</a>, and the smallest
-    scale that lane offers is 2×. There is no "interpolate without enlarging" setting, so the
-    intermediate file comes back both smoother and considerably bigger. Separately, the
-    <strong>Max quality</strong> preset refuses Smooth motion outright and says so rather than
-    quietly skipping it. On Mac, Pro includes Photo Max and Video Max. Use a standard preset for smooth motion.</p>
-    <p style="margin-bottom:0">Interpolation also runs <em>after</em> the upscale inside that
-    pass, not before: the frames RIFE reads are the enlarged ones.</p>
-  </div>
-
-  <h2>Asking for it in words</h2>
-  <p>The request box reads a multiplier or a percentage and hands the number straight to the lane.
-  Verified against the parser:</p>
-  <div class="cmp-wrap"><table class="cmp" aria-label="Asking for it in words">
-    <thead><tr><th>What you type</th><th>What Crisp plans</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">slow it down</th><td>0.5×</td></tr>
-      <tr><th scope="row">slow it down a bit</th><td>0.75×</td></tr>
-      <tr><th scope="row">slow it way down</th><td>0.25×</td></tr>
-      <tr><th scope="row">slow it down 3x</th><td>0.333×</td></tr>
-      <tr><th scope="row">slow it to 10%</th><td>0.1×, with a note that this is as slow as Crisp goes</td></tr>
-      <tr><th scope="row">slow the middle down</th><td>Refused: see below</td></tr>
-    </tbody>
-  </table></div>
-  <p>Two refusals are worth calling out, because both are the app being honest rather than
-  failing. Asking to slow part of a clip is declined with an instruction: Crisp changes a whole
-  clip at a time, so <a href="https://crispvideo.app/how-to/trim-video-mac/#split">split the clip</a> where the change should start
-  and apply the speed to that piece. And asking for both things in one sentence ("slow it down and
-  smooth the motion") plans only the slow-down. One job runs one lane. Run Smooth motion first as
-  its own job, then the Speed lane on what comes out.</p>
-
-  <h2>Inside a multi-clip edit</h2>
-  <p>On the timeline, speed is a per-clip property rather than a separate render. Set a clip to
-  0.25×, 0.5×, 1.5×, 2× or 4× and it is baked in at export, reversibly. You can change your mind
-  without re-rendering a new source file. The per-clip range the exporter validates is the same
-  0.1×–8× the standalone lane uses, and it runs the same pitch-preserving audio chain. Muting a
-  clip disables its volume control, since a muted segment skips the audio branch entirely; if you
-  want the slowed clip silent under music, <a href="https://crispvideo.app/how-to/mute-video-mac/">muting it</a> is the clean route.</p>
-  <p>One thing to check before any of this: if your source is variable-frame-rate, the "source
-  frame rate" in the arithmetic above is an average rather than a fact. <a href="https://crispvideo.app/learn/what-is-variable-frame-rate/">Variable frame rate and
-  why it breaks edits</a> covers what to do about it. If you only want a plain speed change with
-  none of this detail, <a href="https://crispvideo.app/how-to/change-video-speed-mac/">changing video speed</a> is the shorter page.</p>
+  <p>Type “slow it down” for 0.5×, “slow it down a bit” for 0.75× or “slow it way down” for 0.25×. On the timeline, each clip also has its own Speed setting: 0.25×, 0.5×, 1.5×, 2× or 4×. To slow only one moment, <a href="https://crispvideo.app/how-to/trim-video-mac/#split">split the clip</a> first. See also <a href="https://crispvideo.app/how-to/mute-video-mac/">muting a clip</a>, <a href="https://crispvideo.app/learn/what-is-variable-frame-rate/">what variable frame rate is</a> and <a href="https://crispvideo.app/how-to/change-video-speed-mac/">changing video speed</a>.</p>
 
   <div class="cta">
     <h2>Try it on your own clip</h2>
-    <p>Free to use on your Mac, and your videos never leave your computer. The render runs on your machine. Free
-    video exports carry a small "crispvideo.app" mark; Pro removes it and unlocks batch.</p>
+    <p>Free to use on your Mac, and your videos never leave your computer. Free
+    video exports carry a small "crispvideo.app" mark; Pro removes it and adds batch.</p>
     <a class="btn" href="https://crispvideo.app/#download">Download Crisp for Mac</a>
     <p class="muted" style="margin-top:.8rem;margin-bottom:0">Apple Silicon · macOS 14+ · Notarized</p>
   </div>
 
   <h2>Questions people ask about this</h2>
-  <h3>Does slowing a video down duplicate frames or create new ones?</h3>
-  <p>Neither, in the Speed lane. Crisp rescales the presentation timestamps and writes out the
-  frames it was given. A 2-second 30fps clip has 60 frames; at 0.5× the output still has 60 frames
-  over about 4 seconds, so the file reads 15fps. At 0.25×, the same 60 frames read 7.5fps.</p>
-  <h3>Why does quarter-speed slow motion judder?</h3>
-  <p>Output frame rate is source rate times speed. A 30fps source at 0.25× plays 7.5 unique frames
-  a second, and at the 0.1× floor, 3. Nothing was generated to fill the gap, so each frame is held
-  four to ten times longer than it was shot to be.</p>
+  <h3>Does Crisp create new frames for slow motion?</h3>
+  <p>Yes. The Slow motion tool uses RIFE v4.6 to make new frames between the ones you shot, so a 30 fps clip stays 30 fps and gets 2, 4 or 8 times longer.</p>
   <h3>Does the audio drop in pitch?</h3>
-  <p>No. The track is stretched with <code>atempo</code> stages, which change tempo and leave pitch
-  alone. Measured on a 440 Hz tone at 0.25×: eight seconds long, still 440 Hz.</p>
-  <h3>How do I get smooth slow motion rather than juddery slow motion?</h3>
-  <p>Two passes in order: Enhance with Smooth motion (RIFE adds the in-between frames at the same
-  duration), then the Speed lane on that output. A single job will not do both.</p>
-  <h3>Does the audio drop in pitch when a clip is slowed down?</h3>
-  <p>No. Crisp stretches the audio with a chain of ffmpeg atempo stages, which changes tempo and leaves pitch alone. Measured on a 440 Hz test tone slowed to 0.25×: the output tone is still 440 Hz over four times the length. The same helper runs behind per-clip speed on the timeline.</p>
-  <h3>How do I get smooth slow motion instead of juddery slow motion?</h3>
-  <p>Run two passes, in order. First Enhance with Smooth motion, which uses RIFE (rife-v4.6) to add in-between frames and raises the frame rate over the same duration. Then run the Speed lane on that result. One job never does both. The request box plans only the slow-down if you ask for both in one sentence.</p>
-  <aside class="pbox" data-pbox="end"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$19">$9.50</span> once</p><p class="pbox-change" data-crisp-offer-line>50% off, only $9.50 until December 24.</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-end" href="https://crispvideo.app/dl/crisp?src=how-to-slow-mo-video-mac-pbox-end&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow" aria-label="Download free for Mac, end of the page">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-end-buy" href="https://crispvideo.app/buy/crisp?src=how-to-slow-mo-video-mac-pbox-end" rel="nofollow" aria-label="Buy Pro, end of the page">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="how-to-slow-mo-video-mac-pbox-end-windows" href="https://crispvideo.app/dl/crisp?src=how-to-slow-mo-video-mac-pbox-end-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2406-x64-setup.exe" rel="nofollow" aria-label="Download Crisp 1.0.2406 for Windows, end of the page">Download Crisp 1.0.2406 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed" aria-label="slower upscaling on macOS 14, end of the page">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
+  <p>No. Crisp slows the sound by the same amount and keeps its pitch. You can also choose No sound.</p>
+  <h3>What is the difference between Slow motion and Speed?</h3>
+  <p>Slow motion adds frames. Speed spreads the frames you already have over more time, from 0.1× to 8×, which also covers speeding a clip up.</p>
+  <aside class="pbox" data-pbox="end"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$19">$9.50</span> once</p><p class="pbox-change" data-crisp-offer-line>50% off, $9.50 until December 24.</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-end" href="https://crispvideo.app/dl/crisp?src=how-to-slow-mo-video-mac-pbox-end&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow" aria-label="Download free for Mac, end of the page">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-end-buy" href="https://crispvideo.app/buy/crisp?src=how-to-slow-mo-video-mac-pbox-end" rel="nofollow" aria-label="Buy Pro, end of the page">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="how-to-slow-mo-video-mac-pbox-end-windows" href="https://crispvideo.app/dl/crisp?src=how-to-slow-mo-video-mac-pbox-end-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2406-x64-setup.exe" rel="nofollow" aria-label="Download Crisp 1.0.2406 for Windows, end of the page">Download Crisp 1.0.2406 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed" aria-label="slower upscaling on macOS 14, end of the page">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
 
   <h2>Related</h2>
   <ul>

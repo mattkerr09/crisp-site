@@ -54,7 +54,7 @@ NOTES = {
     "make-a-split-screen-video-mac": "Stacked for Reels, side by side for reactions.",
     "picture-in-picture-video-mac": "Easy to do, and easy to do badly. Where the inset belongs.",
     "reverse-video-mac": "Backwards, audio included, or a seamless boomerang.",
-    "slow-mo-video-mac": "0.5x and 0.25x, with the audio pitch-corrected.",
+    "slow-mo-video-mac": "Smooth 2x, 4x or 8x, with the sound at its normal pitch.",
     "split-a-clip-in-video-mac": "Press S at the playhead, then trim or re-time each half.",
     "trim-video-mac": "Frame-accurate: a range, the first ten seconds, or everything after a point.",
     # Give it a look

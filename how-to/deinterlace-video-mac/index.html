@@ -8,12 +8,12 @@
 <meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
 <title>Deinterlace video on a Mac, and what interlacing is</title>
 <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="description" content="Deinterlace video on a Mac, and what interlacing is: how to tell comb teeth from look-alikes, the ffmpeg check, and why a file's flag can lie after re-encoding.">
+<meta name="description" content="Deinterlace video on a Mac with Crisp: run Enhance and it removes the comb lines before upscaling, or reverses 3:2 pulldown for film. Runs offline.">
 <meta name="theme-color" content="#060810">
 <link rel="canonical" href="https://crispvideo.app/how-to/deinterlace-video-mac/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="How to deinterlace video on a Mac, and what interlacing is">
-<meta property="og:description" content="Deinterlace video on a Mac, and what interlacing is: how to tell comb teeth from look-alikes, the ffmpeg check, and why a file's flag can lie after re-encoding.">
+<meta property="og:description" content="Deinterlace video on a Mac with Crisp: run Enhance and it removes the comb lines before upscaling, or reverses 3:2 pulldown for film. Runs offline.">
 <meta property="og:url" content="https://crispvideo.app/how-to/deinterlace-video-mac/">
 <meta property="og:site_name" content="Crisp">
 <meta property="og:image" content="https://crispvideo.app/og.png?v=20261222">
@@ -21,12 +21,10 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="How to deinterlace video on a Mac, and what interlacing is">
-<meta name="twitter:description" content="Deinterlace video on a Mac, and what interlacing is: how to tell comb teeth from look-alikes, the ffmpeg check, and why a file's flag can lie after re-encoding.">
+<meta name="twitter:description" content="Deinterlace video on a Mac with Crisp: run Enhance and it removes the comb lines before upscaling, or reverses 3:2 pulldown for film. Runs offline.">
 <meta name="twitter:image" content="https://crispvideo.app/og.png?v=20261222">
 <link rel="preload" href="/fonts/dmsans-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/bricolage-700.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"How to deinterlace video on a Mac, and what interlacing is","description":"Deinterlace video on a Mac, and what interlacing is: how to tell comb teeth from look-alikes, the ffmpeg check, and why a file's flag can lie after re-encoding.","datePublished":"2026-07-23","dateModified":"2026-12-22","author":{"@type":"Person","name":"Matthew Kerr","url":"https://crispvideo.app/about/"},"publisher":{"@type":"Organization","name":"Crisp","url":"https://crispvideo.app/"},"mainEntityOfPage":"https://crispvideo.app/how-to/deinterlace-video-mac/"}
-</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How to deinterlace video on a Mac, and what interlacing is","description":"Deinterlace video on a Mac with Crisp: run Enhance and it removes the comb lines before upscaling, or reverses 3:2 pulldown for film. Runs offline.","datePublished":"2026-07-23","dateModified":"2026-12-22","author":{"@type":"Person","name":"Matthew Kerr","url":"https://crispvideo.app/about/"},"publisher":{"@type":"Organization","name":"Crisp","url":"https://crispvideo.app/"},"mainEntityOfPage":"https://crispvideo.app/how-to/deinterlace-video-mac/"}</script>
 <script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Crisp", "item": "https://crispvideo.app/"}, {"@type": "ListItem", "position": 2, "name": "How-to", "item": "https://crispvideo.app/how-to/"}, {"@type": "ListItem", "position": 3, "name": "Deinterlace", "item": "https://crispvideo.app/how-to/deinterlace-video-mac/"}]}</script>
 <!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end --><style data-kc-sale-space>
 html.kc-sale-space body{--sale-bar-space:44px}html.crisp-reserved body{--sale-bar-space:44px}@media(max-width:1340px){html.kc-sale-space body{--sale-bar-space:66px}}@media(max-width:1340px){html.crisp-reserved body{--sale-bar-space:66px}}@media(max-width:760px){html.kc-sale-space body{--sale-bar-space:34px}}@media(max-width:760px){html.crisp-reserved body{--sale-bar-space:34px}}@media(max-width:520px){html.kc-sale-space body{--sale-bar-space:54px}}@media(max-width:520px){html.crisp-reserved body{--sale-bar-space:54px}}
@@ -74,32 +72,50 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
 <main><article><div class="wrap">
   <div class="crumb"><a href="https://crispvideo.app/">Crisp</a> &rsaquo; <a href="https://crispvideo.app/how-to/">How-to</a> &rsaquo; Deinterlace</div>
   <h1>How to <span class="grad">deinterlace video</span> on a Mac, and what interlacing is</h1>
-  <div class="updated">By Matthew Kerr, who makes Crisp in Grand Rapids · published 2026-07-23 · last updated 2026-12-22</div>
 
-  <div class="quick"><strong>Quick answer</strong><p class="lede">If moving objects in your footage have horizontal comb teeth along their edges while
-  everything stationary looks fine, the video is interlaced. It has to be straightened out before
-  anything else touches it. Every other operation treats those teeth as detail worth preserving.
-  Crisp now does that step for you when you enhance or upscale; the rest of this page is what it is
-  doing, and how to do it yourself if you would rather.</p></div>
+  <div class="quick"><strong>Quick answer</strong><p class="lede">To deinterlace a video on a Mac, open it in Crisp, pick Auto, Old home video or Enhance and press Run. Crisp spots the comb lines and rebuilds whole frames before it upscales, offline; free exports run up to 15 seconds with a small mark, and Pro does the whole tape.</p></div>
 <aside class="pbox" data-pbox="top"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$19">$9.50</span> once</p><p class="pbox-change" data-crisp-offer-line>50% off, only $9.50 until December 24.</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-top" href="https://crispvideo.app/dl/crisp?src=how-to-deinterlace-video-mac-pbox-top&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow" aria-label="Download free for Mac, top of the page">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-top-buy" href="https://crispvideo.app/buy/crisp?src=how-to-deinterlace-video-mac-pbox-top" rel="nofollow" aria-label="Buy Pro, top of the page">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="how-to-deinterlace-video-mac-pbox-top-windows" href="https://crispvideo.app/dl/crisp?src=how-to-deinterlace-video-mac-pbox-top-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2406-x64-setup.exe" rel="nofollow" aria-label="Download Crisp 1.0.2406 for Windows, top of the page">Download Crisp 1.0.2406 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed" aria-label="slower upscaling on macOS 14, top of the page">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
 
   <figure>
 <picture><source media="(max-width: 600px)" srcset="/interlaced-tram-crisp-tall.jpg" width="720" height="1200"><img src="/interlaced-tram-crisp.jpg" width="1280" height="640" decoding="async" alt="A close-up of a tram window, twice. Before: every edge is striped with comb teeth. Crisp: one clean line around the window."></picture>
 <figcaption>One frame of a passing tram, recorded as interlaced video on purpose, before and after Crisp on Auto. Footage: Alexis Doine, Wikimedia Commons, CC0.</figcaption>
 </figure>
+  <div class="updated">By Matthew Kerr, who makes Crisp in Grand Rapids · published 2026-07-23 · last updated 2026-12-22</div>
 
-  <h2>What interlacing is</h2>
-  <p>Broadcast television could not transmit enough bandwidth for full frames at a smooth rate, so it
-  sent half of each frame at a time: all the odd-numbered lines, then all the even ones, a fiftieth
-  or sixtieth of a second later. On a CRT this worked, because the phosphors and your eye blended the
-  two fields into one apparently complete image.</p>
-  <p>Modern displays do not work that way. They show whole frames, so the two fields, captured at
-  genuinely different moments, get displayed simultaneously. Anything that moved between them
-  appears twice, offset, interleaved a line at a time. That is the comb.</p>
-  <p>It is invisible on static shots, which is the trap. A talking-head interview can look completely
-  fine until someone waves, and then a third of the frame turns into a zipper.</p>
+  <h2>Deinterlace step by step</h2>
+  <ol class="steps">
+    <li>
+      <h3>Import the original capture</h3>
+      <p>Press <strong>Import</strong> and pick the file as it came off the tape or disc, before any resizing.</p>
+    </li>
+    <li>
+      <h3>Choose Auto, Old home video or Enhance</h3>
+      <p>Select the clip. Under <strong>Tools</strong>, choose the preset next to Enhance. Use one of these three for interlaced footage. On Mac, Pro includes Photo Max and Video Max.</p>
+    </li>
+    <li>
+      <h3>Keep tape motion if you want it</h3>
+      <p>Tick <strong>Keep tape motion</strong> to keep both moments from each interlaced frame as separate frames. Rendering can take longer.</p>
+    </li>
+    <li>
+      <h3>Press Run</h3>
+      <p>When it finishes, the Jobs list says <em>Deinterlaced</em> or <em>Inverse telecine</em>.</p>
+    </li>
+  </ol>
 
-  <h2>Where it comes from</h2>
+  <h2>Video or film? Crisp picks the fix</h2>
+  <ul>
+    <li><strong>Shot on video</strong>: two moments in every frame. Crisp deinterlaces it and keeps the frame rate, unless you keep tape motion.</li>
+    <li><strong>Shot on film</strong>: whole film frames were split to fit 24 into 30, called 3:2 pulldown. Crisp reverses it, so you get the photographed frames back at 24 fps.</li>
+  </ul>
+  <p>On a DVD-shaped telecined clip here, 300 frames became 240 and the whole job went from 19.6 s to 17.4 s.</p>
+
+  <h2 id="tell-it-apart">Is your video interlaced?</h2>
+  <p>Pause on a shot with real movement and zoom in on a moving edge. Comb teeth on the moving edge with a clean still background means interlaced. The teeth are horizontal and evenly spaced. Skew, square blocks and smeared ghosting are different problems.</p>
+  <p>To check by machine, run <code>ffmpeg -i in.mp4 -vf idet -f null -</code> and read the last “Multi frame detection” line. Crisp reads the same line. See <a href="/how-to/read-ffmpeg-idet-output/">how to read ffmpeg idet output</a> when the counts disagree.</p>
+  <p>Check the original, because a file’s flag can be wrong. On the 1936 newsreel restored for this site, the original MPEG-2 reported field_order=tt. After it was cut and re-encoded, the container claimed progressive while every frame was still combed: idet read 96 of 96 frames interlaced, and 82 of 82 progressive on the same clip after inverse telecine. Resizing hides the comb too: our 640&times;480 original read as interlaced and the same frames scaled to 1280&times;720 read as clean, damage still visible.</p>
+
+  <h2>Where interlacing comes from</h2>
+  <p>Television sent half of each frame at a time: the odd lines, then the even lines a fiftieth or sixtieth of a second later. A modern screen shows both at once, so anything that moved shows the comb.</p>
   <div class="cmp-wrap"><table aria-label="Where it comes from">
     <thead><tr><th>Source</th><th>Interlaced?</th></tr></thead>
     <tbody>
@@ -111,100 +127,10 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
       <tr><th scope="row">Modern cameras, 1080p / 4K</th><td>No</td></tr>
     </tbody>
   </table></div>
+  <p>Deinterlace before you upscale or denoise, so the comb is gone before anything sharpens it. Crisp does it in that order.</p>
 
-  <h2>The two ways to fix it, and what each costs</h2>
-  <p><strong>Blend or discard.</strong> Throw away one field and interpolate the missing lines back.
-  You keep the original frame rate and lose real vertical resolution: a 1080i source becomes
-  something closer to 540 lines of genuine detail, resampled back up. Simple, fast, slightly soft.</p>
-  <p><strong>Bob, or field doubling.</strong> Treat each field as its own frame, so 50 fields per
-  second become 50 frames per second. You keep the full temporal smoothness (motion looks
-  genuinely fluid, which is what interlacing was buying in the first place) at the cost of doubling
-  the frame rate, which changes how the footage cuts against anything else.</p>
-  <p>For home video and archive restoration, the first is usually right: it preserves the frame rate
-  the rest of your edit expects. For sport or anything where the motion itself is the content, the
-  second preserves something real that the first discards.</p>
-  <p>There is no third option that loses nothing. The information genuinely was captured at two
-  different instants, and any single frame you produce is a compromise between them.</p>
-
-  <h2>Why it has to come first</h2>
-  <p>An AI upscaler has no concept of fields. Hand it a combed frame and it sees a regular
-  high-contrast horizontal pattern, exactly what it has been trained to preserve and enhance, and
-  it will render those teeth sharper and more permanent than they were. Denoisers make the same
-  mistake in reverse, reading the regular pattern as structure and protecting it.</p>
-  <p>Once either has run, the combing is no longer a separable artefact. It is part of the picture.</p>
-
-  <h2>The check that takes ten seconds</h2>
-  <ol>
-    <li>Scrub to a shot with real movement, a person walking, a car, a pan.</li>
-    <li>Pause and zoom in on a moving edge.</li>
-    <li>Teeth on the moving edge and clean stationary background means interlaced. Uniform softness
-    everywhere with no teeth means it is progressive and merely soft, which is a different problem
-    with a different fix.</li>
-  </ol>
-  <h2>If it started life on film, deinterlacing is the wrong fix</h2>
-  <p>Most old footage people want restored was <em>shot on film</em> and transferred to video
-  later. To fit 24 film frames into 30 video frames a second, the transfer splits some film frames
-  across two video frames: <strong>3:2 pulldown</strong>, or telecine. The result looks like
-  interlacing, and it is not: the original progressive frames are all still in there, chopped up.</p>
-  <p>Deinterlace it and you throw away what you were trying to keep. <code>yadif</code> will happily
-  process a telecined file, soften every frame it touches and leave you at 30fps. The right move is
-  <strong>inverse telecine</strong>, which reassembles the film frames and gives you back the
-  23.976fps progressive footage the camera actually shot:</p>
-  <pre><code>ffmpeg -i in.mp4 -vf "fieldmatch,decimate" -r 24000/1001 out.mp4</code></pre>
-  <p>Two things worth knowing, both measured on a 1936 newsreel we restored for this site. The
-  first is that <strong>the file lies about itself</strong>: the original scan honestly reported
-  its fields, but once it had been cut and re-encoded (which is how most footage reaches you)
-  the container claimed to be progressive while every single frame was still combed. Do not trust
-  the flag; look at the frames. <code>ffmpeg -i in.mp4 -vf idet -f null -</code> counts them for
-  you, and the last "Multi frame detection" line is the verdict.</p>
-  <p>The second is that <strong>the check stops working once anything has been resized</strong>.
-  Scaling blends the two woven fields into each other, so the comb teeth turn into a soft ghost
-  that looks like motion blur. On our clip the 640&times;480 original read as interlaced and the
-  identical frames scaled to 1280&times;720 read as clean, with the damage still plainly visible.
-  Check the original, before you touch it.</p>
-  <p>Inverse telecine also has a bonus: it removes about a fifth of the frames, because a fifth of
-  them were duplicates. Anything you do afterwards (restoring, upscaling, exporting) has 20%
-  less work to do.</p>
-
-  <h2>What to deinterlace with</h2>
-  <p>If you are using Crisp, nothing. It checks for combing when you enhance or upscale, and
-  straightens it out first, before anything sharpens it. You do not have to spot it, and you do not
-  have to run another app before this one.</p>
-  <p>It also picks between the two fixes above rather than applying one to everything, because the
-  right answer depends on where the footage came from:</p>
-  <ul>
-    <li><strong>Shot on video</strong>: genuinely interlaced, two different instants per frame.
-    Crisp deinterlaces it, the blend-or-discard route, and the frame rate stays where it was.</li>
-    <li><strong>Shot on film</strong>: telecined, whole frames split across fields to fit 24 into
-    30. Crisp reverses the pulldown instead, so you get the frames that were actually photographed
-    back at 24fps rather than blends of two of them.</li>
-  </ul>
-  <p>The line under the progress bar tells you which one it chose. It reads
-  <em>Inverse telecine</em> or <em>Deinterlaced</em> at the end of the route. On a DVD-shaped
-  telecined clip here, 300 frames became 240 and the whole job went from 19.6s to 17.4s: reversing
-  the pulldown removes a fifth of the frames, so everything after it has a fifth less to do. On a
-  very short clip the pre-pass costs more than it saves (a three-second 480×360 file ran about 4%
-  slower) but it is still the version made of real frames.</p>
-  <p><strong>Two exceptions worth knowing.</strong> The <em>Max</em> preset restores the frames it
-  is handed and does not straighten them first. On Mac, Pro includes Photo Max and Video Max. Enhance can deinterlace combed footage first.
-  HDR sources also skip the check entirely. For either of those, or if you are not using Crisp at all, the two free tools are:</p>
-  <ul>
-    <li><strong>HandBrake</strong>: free and open source, with a window. Its <em>Decomb</em> filter
-    detects combing per frame and only deinterlaces the frames that actually need it, which is the
-    "blend or discard" route: same frame rate, slightly softer.</li>
-    <li><strong>ffmpeg</strong>, if you are comfortable at a command line. <code>-vf yadif</code> is
-    the standard blend/discard filter and <code>-vf bwdif</code> is a better-quality version of the
-    same idea. For the bob route (field doubling, double the frame rate) use
-    <code>-vf yadif=1</code>.</li>
-  </ul>
-
-    <h2 id="tell-it-apart">Telling interlacing apart, and checking it mechanically</h2>
-  <p><strong>Tell it from look-alikes.</strong> Comb teeth only appear on movement, and they are perfectly horizontal and evenly spaced. Rolling shutter skew leans vertical edges over but does not stripe them. Compression blocking shows up as square patches, usually in dark or busy areas, and does not care whether anything moved. Ghosting from a bad tape transfer smears rather than combs. If you are unsure, step through a few frames one at a time on a shot with fast motion: interlacing is unmistakable frame by frame and almost invisible at normal speed on some displays, which is how it survives into finished edits unnoticed.</p>
-  <p><strong>The mechanical check, and the two ways a file lies about it.</strong> The eyeball test needs a shot with real motion in it. The mechanical version is ffmpeg&rsquo;s idet filter, which classifies the frames themselves: <code>ffmpeg -i in.mp4 -vf idet -f null -</code>. The last &ldquo;Multi frame detection&rdquo; line is the verdict, with TFF and BFF counts against Progressive. That is the same line Crisp reads, and it answers &ldquo;unknown&rdquo; rather than guessing when it cannot classify at least eight frames. The container flag is not the answer. Measured on the 1936 newsreel restored for this site, the original MPEG-2 honestly reported field_order=tt, but once the clip had been cut and re-encoded (the state most footage reaches you in) the container claimed progressive while every frame was still combed: idet read 96 of 96 frames interlaced on the file that lied, and 82 of 82 progressive on the same clip after inverse telecine. Re-encoding falsifies the flag; it does not hide the combing from a detector that reads frames.</p>
-  <p><strong>In Crisp.</strong> When you enhance or upscale, Crisp checks the source for combing and fixes it before anything sharpens it, and it picks the right fix rather than one fix for everything: footage that started on film needs the pulldown reversed instead. It does not guess between the two fixes, because guessing wrong is destructive in one direction: reversing a pulldown on genuinely interlaced video drops one real frame in five that nobody ever duplicated. So the frame rate narrows the choice first (a 3:2 pulldown can only exist near 30 fps, and 25 fps PAL material is interlaced but never telecined).</p>
-
-  <p>See <a href="/how-to/read-ffmpeg-idet-output/">how to read ffmpeg idet output</a> when the counts disagree.</p>
-  <p>The <a href="/vs/yadif-vs-bwdif/">yadif vs bwdif test</a> shows what each filter does at frame rate and field rate.</p>
+  <h2>Prefer the command line?</h2>
+  <p><code>-vf bwdif</code> or <code>-vf yadif</code> deinterlaces in ffmpeg, and <code>-vf yadif=1</code> doubles the frame rate. For film with pulldown, use <code>ffmpeg -i in.mp4 -vf "fieldmatch,decimate" -r 24000/1001 out.mp4</code>. The <a href="/vs/yadif-vs-bwdif/">yadif vs bwdif test</a> shows what each filter does at frame rate and field rate.</p>
 
   <h2>Related</h2>
   <ul>

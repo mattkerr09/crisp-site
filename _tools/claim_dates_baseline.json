@@ -151,22 +151,6 @@
     "text": "Make the card in whatever you like (Preview, Keynote, Canva, even a screenshot), export it as a PNG or JPEG and drop it on the timeline."
    }
   ],
-  "how-to/deinterlace-video-mac": [
-   {
-    "vendors": [
-     "HandBrake"
-    ],
-    "kind": "PRICE",
-    "text": "HandBrake: free and open source, with a window."
-   },
-   {
-    "vendors": [
-     "HandBrake"
-    ],
-    "kind": "FEATURE",
-    "text": "Its Decomb filter detects combing per frame and only deinterlaces the frames that actually need it, which is the \"blend or discard\" route: same frame rate, slightly softer."
-   }
-  ],
   "how-to/edit-hdr-video-mac": [
    {
     "vendors": [
@@ -473,75 +457,6 @@
     ],
     "kind": "FEATURE",
     "text": "iMovie's stabilizer zooms in to hide the edges (you lose frame); online tools upload your footage and often watermark it."
-   }
-  ],
-  "how-to/upscale-a-finished-edit-to-4k-mac": [
-   {
-    "vendors": [
-     "Topaz"
-    ],
-    "kind": "FEATURE",
-    "text": "All 100% offline: no Topaz cloud, no subscription."
-   },
-   {
-    "vendors": [
-     "Topaz"
-    ],
-    "kind": "FEATURE",
-    "text": "Most tools make you choose: edit in one app, then upscale in another (usually a paid, cloud one like Topaz)."
-   },
-   {
-    "vendors": [
-     "Topaz"
-    ],
-    "kind": "FEATURE",
-    "text": "Both run on-device; Topaz's full-quality Starlight models render in the cloud on a Mac; a smaller local Starlight Mini does run on Apple Silicon."
-   },
-   {
-    "vendors": [
-     "Topaz"
-    ],
-    "kind": "FEATURE",
-    "text": "No exporting a cut, re-importing into Topaz, paying per-minute in the cloud."
-   },
-   {
-    "vendors": [
-     "Topaz",
-     "iMovie"
-    ],
-    "kind": "FEATURE",
-    "text": "Edit on a timeline | No. Trim and crop on one clip, no timeline | Yes"
-   },
-   {
-    "vendors": [
-     "Topaz",
-     "iMovie"
-    ],
-    "kind": "FEATURE",
-    "text": "Upscale to 4K | Yes | No"
-   },
-   {
-    "vendors": [
-     "Topaz",
-     "iMovie"
-    ],
-    "kind": "FEATURE",
-    "text": "Edit then upscale in one export | Separate app | No upscaler"
-   },
-   {
-    "vendors": [
-     "Topaz",
-     "iMovie"
-    ],
-    "kind": "FEATURE",
-    "text": "100% offline | Flagship is cloud | Yes"
-   },
-   {
-    "vendors": [
-     "Topaz"
-    ],
-    "kind": "FEATURE",
-    "text": "Your videos never leave your computer, unlike Topaz cloud."
    }
   ],
   "learn/what-the-denoise-setting-does": [
