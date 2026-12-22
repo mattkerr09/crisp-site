@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2438",
-  "notes": "Very large photos no longer stop with an error when you enhance them. Buy opens one checkout page in your browser.",
-  "pub_date": "2026-12-22T11:55:34Z",
+  "version": "1.0.2458",
+  "notes": "Crisp now plays your clips from any folder or drive on your computer. A double-click on Buy opens one checkout page.",
+  "pub_date": "2026-12-22T16:14:24Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYU0rZVBIWjdxME9ualh5QUU5QTNQd01mcUZjTjRWRE5lNE4zM21FVFk4MHp1OHZzRktEaWhiM2NSNm93K3RJR1VmOVhFR3JsUWh4Tk5LKzJ4MThWd2dJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTQwNTM0CWZpbGU6Q3Jpc3AtMS4wLjI0MzgteDY0LXNldHVwLmV4ZQpTQzFRWkorQzBXWlRxclFqd1NIT0FiRUx5TDVKV1pnNnNGMm5vdXYzbzZNS3U2SzdtMkdUeGgyeEFXTVRhV1U0RkNXeUp6WjRvOTNVVWhpSlVQSGtBdz09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2438-x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUh4Rk05Y21ZaXN2Y2RUekZDZnQxYjhqd1UyUUVMUUptUGdBMGRMK29wdzk0MlFicVBDZi8wRDdQT2tGS0hzZUhkeEJqaUl5TTh6cWNPb2RLYzNzVWdRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTU2MDYzCWZpbGU6Q3Jpc3AtMS4wLjI0NTgteDY0LXNldHVwLmV4ZQpGeWNxR09MUzlXelVLZWJMLzNlZmxqdDJPVW9UYjBZUzE5NlZkdGE5cHVGVi9QQWlBT0ZaUEJxZFB5dWxJSG54R3RpS1hIREFwejNEbG9jUll4R0tEUT09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2458-x64-setup.exe"
     }
   }
 }
