@@ -246,7 +246,13 @@ class ComparedPages(unittest.TestCase):
                     self.assertRegex(shown, r'\d')
                     self.assertTrue(measured.visible(opening[1]).links or 'claims-checked' in raw[opening.end():raw.index('<aside')])
                     self.assertNotRegex(shown, r'\b(?:crown|pick|winner)\b|best overall')
-                for claim in gate_read_dates.page_claims(raw, name):
+                # 22 December 2026: the free-limits table was read that day and says so in each row. Every other claim
+                # keeps its 20 November date, so the table is judged apart from the rest of the page.
+                limits = re.search(r'<h2>Free limits at a glance</h2>.*?</table>', raw, re.S)
+                self.assertEqual(bool(limits), name == 'best/free-video-upscaler-mac/index.html')
+                if limits:
+                    self.assertEqual(limits[0].count('read 22 December 2026'), limits[0].count('<th scope="row">'))
+                for claim in gate_read_dates.page_claims(raw.replace(limits[0], '') if limits else raw, name):
                     self.assertIsNotNone(claim.covered, claim.text)
                     self.assertEqual(claim.covered.isoformat(), '2026-11-20', claim.text)
                 measured.check_page_dates(self, ROOT, name, raw, "2026-11-20")
@@ -331,6 +337,10 @@ class ComparedPages(unittest.TestCase):
                     self.assertEqual(len(example), 2)
                     at = pinned.index(recording[0])
                     pinned[at:at + 3] = example
+                if name == 'best/free-video-upscaler-mac/index.html':
+                    river = [m for m in media(raw) if '/river-crisp-max' in m]
+                    self.assertEqual(len(river), 2)
+                    pinned = river + pinned
                 self.assertEqual(media(raw), pinned)
                 for video in re.findall(r'<video\b[^>]*>', raw):
                     self.assertIn('muted', video)
