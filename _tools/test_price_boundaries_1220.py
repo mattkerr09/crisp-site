@@ -672,7 +672,7 @@ def original_controls(pages):
     # Use the supplied same-host, trusted-click, retry and download fixtures.
     # All provider requests in these tests go to the local recorder.
     suite = OPS / "affiliate-hub"
-    pattern = ("^same-host (buy|download)|^snippet: only trusted clicks|^/buy/crisp (sends|retries)"
+    pattern = ("^same-host (buy|download)|^snippet: only trusted clicks|^/buy/crisp (sends|opens Dodo's own link)"
                "|^/dl/<app>: counts a person")
     run = subprocess.run(["node", "--test", "--test-reporter=tap", "--test-name-pattern=" + pattern,
                           str(suite / "snippet.test.mjs"), str(suite / "worker.test.mjs")],
