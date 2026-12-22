@@ -275,7 +275,7 @@ def home_guide_errors(doc: Document, lang: str, entries: list[dict], root: Path 
 
 def guide_footer(words) -> str:
     company = KCO.replace('Made by Kerr &amp; Company', words.FOOTER['made_by'])
-    company = company.replace('>Support</a>', f">{words.FOOTER['support']}</a>")
+    company = company.replace('>Support</a>', f">{words.FOOTER['support']}</a>").replace('>Facts</a>', f">{words.FOOTER['facts']}</a>")
     for label, path in (('pricing', '/pricing/'), ('download', '/download/')):       # the language's own pages (22 Dec)
         company = company.replace(f'href="{ORIGIN}{path}">{label.capitalize()}</a>',
                                   f'href="{ORIGIN}{dict(words.ROUTES)[path]}">{words.FOOTER[label]}</a>')

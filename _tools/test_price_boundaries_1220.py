@@ -375,8 +375,9 @@ def interactions(pages, reader, book, now):
     # Pages added after the pin bring their own Buy links; original_controls holds each of those by rule.
     added = {f"{slug}/index.html" for slug in ADDED_SLUGS}
     counts = Counter(urlsplit(a["href"]).path for name, item in inputs.items() if name not in added for a in item["links"])
-    assert counts == {"/buy/crisp": 393, "/buy/bundle": 6, "/buy/outlier": 1,
-                      "/buy/docket": 1, "/dl/crisp": 788}, counts
+    # /facts/ (2026-12-22) added one Buy link and three Download links.
+    assert counts == {"/buy/crisp": 393 + 1, "/buy/bundle": 6, "/buy/outlier": 1,
+                      "/buy/docket": 1, "/dl/crisp": 788 + 3}, counts
     for p, item in inputs.items():
         if item["links"]:
             assert item["code"], p
@@ -632,11 +633,12 @@ def historical_head(name):
 
 
 def with_support_link(html, german=False):
-    """A pinned page with our own links the footer gained on 22 December 2026 (Pricing, Download and Support): those three items,
+    """A pinned page with our own links the footer gained on 22 December 2026 (Pricing, Download, Facts and Support): those four items,
     once, at the end of the company list."""
     item = "".join(f'<li><a href="{ORIGIN}/{slug}/">{name}</a></li>'
                    for slug, name in ((("de/preise", "Preise") if german else ("pricing", "Pricing")),
-                                      ("de/download" if german else "download", "Download"), ("support", "Support")))
+                                      ("de/download" if german else "download", "Download"), ("facts", "Fakten" if german else "Facts"),
+                                      ("support", "Support")))
     assert item not in html
     html, count = re.subn(r'(<ul class="kco-list">(?:<li>.*?</li>)+)</ul>', lambda m: m[1] + item + "</ul>", html)
     assert count == 1, "the company list is not there exactly once"
@@ -687,7 +689,7 @@ SOURCES_REREAD = {
 #: The two footer links of 22 December 2026 as sitewide_chrome writes them: a translated page opens its own language's pages.
 FOOTER_PAIR = re.compile(rf'<li><a href="{re.escape(ORIGIN)}(?:/pricing/|/de/preise/|/es/precios/|/ja/pricing/|/pt-br/precos/)">[^<]+</a></li>'
                          rf'<li><a href="{re.escape(ORIGIN)}(?:/download/|/de/download/|/es/descargar/|/ja/download/|/pt-br/download/)">[^<]+</a></li>'
-                         rf'(?=<li><a href="{re.escape(ORIGIN)}/support/">[^<]+</a></li></ul>)')
+                         rf'(?=<li><a href="{re.escape(ORIGIN)}/facts/">[^<]+</a></li><li><a href="{re.escape(ORIGIN)}/support/">[^<]+</a></li></ul>)')
 
 
 #: The squirrel picture's credit (22 December 2026): CC BY 4.0 asks for the source and the licence. Exactly these two links, once.
@@ -725,8 +727,8 @@ def original_controls(pages):
         # Links to pages added after the pin (the hubs list them) are not part of the original.
         return [a for a in links if not to_added(a)]
     def to_added(a):
-        # the footer and Pricing/Download links to /support/ (2026-12-21) are new too
-        return a.get("href") == f"{ORIGIN}/support/" or any(f"/{slug}/" in a.get("href", "") for slug in ADDED_SLUGS)
+        # the footer and Pricing/Download links to /support/ (2026-12-21) and the footer link to /facts/ (2026-12-22) are new too
+        return a.get("href") in (f"{ORIGIN}/support/", f"{ORIGIN}/facts/") or any(f"/{slug}/" in a.get("href", "") for slug in ADDED_SLUGS)
     def swapped_out(expected, now, added):
         # related_links.py caps each Related block, so a link to a new page can push one old guide link out.
         # Allowed only as that swap: the current links are the original ones minus some first-party /learn/ or /vs/

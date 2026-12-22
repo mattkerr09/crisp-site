@@ -54,7 +54,7 @@ for(const [name,page] of Object.entries(pages))for(const attrs of page.links){
   }
 }
 console.log({crossed,early,native,errors});
-assert.equal(crossed,(401+2*ADDED)*3*2);
+assert.equal(crossed,(401+1+2*ADDED)*3*2);  // + the one Buy link on /facts/ (2026-12-22)
 // Cross between the offer capture listener and analytics.
 for(const [i,at] of edges.entries()){
   const s=silent(load(fresh,at-1)), a=new Element(fresh.links.find(a=>a["data-track"]==="hero-buy-btn"));
@@ -154,7 +154,7 @@ class Astra(unittest.TestCase):
             self.assertEqual(counts, dict(en=2, de=1, es=1, ja=1, **{"pt-br": 1}, sister=2))
 
     def test_page_inventory(self):
-        self.assertEqual(len(self.pages), 238 + len(ADDED_ROUTES) + 1)  # + /support/ (2026-12-21)
+        self.assertEqual(len(self.pages), 238 + len(ADDED_ROUTES) + 2)  # + /support/ (2026-12-21) and /facts/ (2026-12-22)
         sitemap = (offer.SITE / "sitemap.xml").read_text()
         def urls(xml):
             return [node.text for node in ET.fromstring(xml).iterfind(".//{*}loc")]
@@ -163,10 +163,10 @@ class Astra(unittest.TestCase):
         # /pricing/ and the two download doors left noindex on 2026-12-21 (CEO, RULES 115) and joined the sitemap, last, after the added routes.
         doors = ["https://crispvideo.app/" + slug + "/" for slug in ("pricing", "download", "de/download")]
         self.assertEqual(urls(sitemap)[len(pinned_urls):],
-                         ["https://crispvideo.app/" + slug + "/" for slug in ADDED_ROUTES] + doors
+                         ["https://crispvideo.app/" + slug + "/" for slug in ADDED_ROUTES] + [doors[0], "https://crispvideo.app/facts/"] + doors[1:]
                          + ["https://crispvideo.app/support/"])
-        self.assertEqual(len(set(urls(sitemap))), 187 + len(ADDED_ROUTES) + len(doors) + 1)
-        self.assertEqual(len(urls(sitemap)), 187 + len(ADDED_ROUTES) + len(doors) + 1)
+        self.assertEqual(len(set(urls(sitemap))), 187 + len(ADDED_ROUTES) + len(doors) + 2)
+        self.assertEqual(len(urls(sitemap)), 187 + len(ADDED_ROUTES) + len(doors) + 2)
         pinned = boundary.git("grep", "-h", 'name="robots"', "93ec779429", "--", "*.html")
         prior = sorted(re.findall(r'<meta name="robots"[^>]+>', pinned.decode()))
         current = sorted(tag for src in self.pages.values()

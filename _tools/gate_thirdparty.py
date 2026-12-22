@@ -114,6 +114,9 @@ NAVIGATION_FROM_JS = {
     ("checkout.dodopayments.com", "index.html"):
         "CRISP_CHECKOUT_URL — assigned to the Buy button's href, so it is where a "
         "click SENDS you. Nothing is fetched from Dodo to render this page.",
+    ("wa.me", "track.js"):
+        "the WhatsApp choice under Send me the link: the href of a link the visitor "
+        "presses, with only Crisp's own address in it. Nothing is fetched from WhatsApp.",
     # CRISP_BUY_VIA uses crispvideo.app. The hub bundle link is an ordinary anchor.
     # ("www.producthunt.com", "founding.js") lived here from launch day (CEO 2026-10-03) for the bar's "We're live on
     # Product Hunt" link. REMOVED 2026-11-10 with that line: its window (3-4 Oct) had passed, and founding.js's text is
