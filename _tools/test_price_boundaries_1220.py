@@ -650,6 +650,11 @@ def original_controls(pages):
                 before = before.replace(old_bar, current_bar)
                 # The share picture changed on 22 December 2026; only its version number may differ from the pin.
                 before = re.sub(r"og\.png\?v=\d{8}(?!\d)", OG_PICTURE, before)
+                # The footer gained one Support link on 22 December 2026. Exactly that item, once, and only at the end of the
+                # company list; every other word of the legal pages still has to match.
+                item = f'<li><a href="{ORIGIN}/support/">Support</a></li>'
+                before, added_support = re.subn(r'(<ul class="kco-list">(?:<li>.*?</li>)+)</ul>', lambda m: m[1] + item + "</ul>", before)
+                assert added_support == 1, name
                 assert version_free_text(after) == version_free_text(without_offer_code(before)), name
     assert proc.returncode == 0
     routes = Counter()
