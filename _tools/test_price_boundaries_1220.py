@@ -966,7 +966,9 @@ def snapshots(pages, reader, book, now):
                 if sale:
                     assert sale.code in llms
                     terms(llms, sale, "en")
-                assert all(v == actual["crisp"] for v in currency(llms) if v in known)
+                # The one sale line also names the sale after this one, with its own price; offer.py's tests read it.
+                now_only = "\n".join(l for l in llms.splitlines() if not l.startswith("Crisp Pro sale:"))
+                assert all(v == actual["crisp"] for v in currency(now_only) if v in known)
             if counts["bundle discrepancy"]:
                 failures["bundle discrepancy"] = counts["bundle discrepancy"]
             for k, minimum in dict(pages=len(pages), links=5281, marks=893, schema=503, Pro=11,

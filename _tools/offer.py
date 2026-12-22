@@ -178,11 +178,12 @@ def bundle_text(now, lang='en'):
 
 
 def sale_line(now):
+    """llms.txt's line: this sale and every later one, with years, because a reader may keep it past the switch."""
     s = window(now)
     if not s or 'crisp' in NOT_ON_SALE:
         return ''
-    return (f"Crisp Pro sale: {offer_text('crisp', now)}{s['endsText'][len(s['endsShort']):]}, "
-            f"with code {s['code']} applied when you press Buy.")
+    sales = [f"{offer_text('crisp', t['starts'])}, {day(t['ends'])[:4]}." for t in SALES[SALES.index(s):]]
+    return 'Crisp Pro sale: ' + ' Then '.join(sales) + f" Code {s['code']} is applied when you press Buy."
 
 
 def day(ms):

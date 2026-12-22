@@ -83,7 +83,7 @@ def check(name, source, now):
         lines = [l for l in source.splitlines() if l.startswith('Crisp Pro sale:')]
         if (lines != ([offer.sale_line(now)] if offer.sale_line(now) else [])
                 or offer.sentence(now) not in source or any(m[0] != offer.money(offer.amount(now))
-                                                          for m in TOKEN.finditer(source))):
+                                                          for m in TOKEN.finditer(source.replace(offer.sale_line(now), '')))):
             yield 'mixed or stale prices: ' + ', '.join(sorted(set(TOKEN.findall(source))))
         return
     for m in OBSOLETE.finditer(source):
