@@ -119,7 +119,7 @@ def plant_stale_inputs(site):
 
 def seed_script_tags(site):
     """Use the current sale bar, the current nav link and the historical site's own tracking script."""
-    from sitewide_chrome import NAV_QUERY, TRACK_RE, add_sale_bar, excludes_sale_bar, track_tag
+    from sitewide_chrome import NAV_QUERY, TRACK_RE, add_sale_bar, excludes_sale_bar, kco_for, track_tag
 
     track = track_tag(site / "track.js")
     for path in site.rglob("*.html"):
@@ -128,6 +128,9 @@ def seed_script_tags(site):
             continue
         source = path.read_text(encoding="utf-8")
         tagged = NAV_QUERY.sub(r"\1\2", TRACK_RE.sub(track, source))
+        # the company block gained the /support/ line (2026-12-21); a historical page takes exactly that block
+        block = kco_for(SITE / relative)
+        tagged = tagged.replace(re.sub(r'<li><a href="https://crispvideo\.app/support/">[^<]*</a></li>', "", block), block)
         if not excludes_sale_bar(relative):
             tagged = add_sale_bar(tagged)
         if tagged != source:
