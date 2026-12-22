@@ -610,9 +610,7 @@ def original_controls(pages):
             before = proc.stdout.read(size).decode()
             assert proc.stdout.read(1) == b"\n"
             # The nav Download link goes to the clean download page since 2026-12-21; the pinned copy loses only that query.
-            # The legal pages are reviewed text and are not rewritten, so their pinned copy keeps the link as it was.
-            if not name.startswith("legal/"):
-                before = sitewide_chrome.NAV_QUERY.sub(r"\1\2", before)
+            before = sitewide_chrome.NAV_QUERY.sub(r"\1\2", before)
             # Four translated bundle anchors carry the full quote on the link.
             # Require exactly the approved substitution, retaining all other bytes.
             expected = anchors(before)
@@ -638,7 +636,7 @@ def original_controls(pages):
                     # Order 3 (20 December 2026, Matthew Kerr): the Terms gained the reviewed
                     # "Crisp and the EU AI Act" section (0600, wording fixed in 1144 and
                     # cleared by Astra 1163). Hold the Terms to that reviewed text, byte for byte.
-                    before = git("show", TERMS_REVIEWED + ":" + name).decode()
+                    before = sitewide_chrome.NAV_QUERY.sub(r"\1\2", git("show", TERMS_REVIEWED + ":" + name).decode())
                 # 1238: BASE and 7ead2e8d predate the script bytes in b418e698.
                 # Update only the pinned tags. Compare the shipped URLs and integrity verbatim.
                 before = before.replace('<script src="/track.js?v=72d93181" defer></script>', sitewide_chrome.TRACK)

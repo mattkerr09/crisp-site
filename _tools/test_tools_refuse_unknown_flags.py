@@ -118,8 +118,8 @@ def plant_stale_inputs(site):
 
 
 def seed_script_tags(site):
-    """Use the current sale bar and the historical site's own tracking script."""
-    from sitewide_chrome import TRACK_RE, add_sale_bar, excludes_sale_bar, track_tag
+    """Use the current sale bar, the current nav link and the historical site's own tracking script."""
+    from sitewide_chrome import NAV_QUERY, TRACK_RE, add_sale_bar, excludes_sale_bar, track_tag
 
     track = track_tag(site / "track.js")
     for path in site.rglob("*.html"):
@@ -127,7 +127,7 @@ def seed_script_tags(site):
         if {".git", "_tools"}.intersection(relative.parts):
             continue
         source = path.read_text(encoding="utf-8")
-        tagged = TRACK_RE.sub(track, source)
+        tagged = NAV_QUERY.sub(r"\1\2", TRACK_RE.sub(track, source))
         if not excludes_sale_bar(relative):
             tagged = add_sale_bar(tagged)
         if tagged != source:
