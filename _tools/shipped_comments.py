@@ -274,8 +274,11 @@ MERGE_MARK = re.compile(r"^(?:<{7} |>{7} |\|{7} |={7}$)", re.M)
 
 
 def merge_marks() -> list[str]:
-    """Every tracked text file, tools included, that still holds a merge marker: "path:line"."""
-    names = subprocess.run(["git", "ls-files", "-z"], cwd=SITE, capture_output=True, text=True, check=True).stdout.split("\0")
+    """Every text file git tracks, tools included, that still holds a merge marker: "path:line"."""
+    r = subprocess.run(["git", "ls-files", "-z"], cwd=SITE, capture_output=True, text=True)
+    # the tests work on copies of the site that have no git folder: there every file is read
+    names = r.stdout.split("\0") if (SITE / ".git").exists() and r.returncode == 0 else [
+        str(p.relative_to(SITE)) for p in SITE.rglob("*") if not {".git", "node_modules"} & set(p.relative_to(SITE).parts)]
     out = []
     for name in filter(None, names):
         p = SITE / name
