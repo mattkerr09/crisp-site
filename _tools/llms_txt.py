@@ -684,6 +684,7 @@ def build() -> str:
                       if founding_live(f) and not bnpl_on(f, now) else ""))
     out += [
         f"- [System requirements]({BASE}/#download): Mac: {f['os']}, {f['chip']}; Windows: {WIN_REQ}; {WIN_AI}",
+        link("/facts/", "price, Mac and Windows requirements, file types, free version, licence, refunds and what goes online"),
         f"- [Licence terms]({BASE}/legal/terms/): one Pro licence runs on up to {f['macs']} computers at a time, Mac or Windows",
         f"- [Refunds]({BASE}/legal/refunds/): email within {f['refund_days']} days of purchase for a refund, "
         f"no reason needed",

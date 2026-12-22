@@ -50,7 +50,7 @@ DESCRIPTIONS = {
 }
 
 #: every door a search engine may index: they carry the full social tag set (a door with a noindex line is not listed)
-SOCIAL_PAGES = ("download/index.html", "pricing/index.html", "de/download/index.html",
+SOCIAL_PAGES = ("download/index.html", "pricing/index.html", "facts/index.html", "de/download/index.html",
                 "pt-br/download/index.html", "es/descargar/index.html", "ja/download/index.html")
 SOCIAL_REFERENCE = "how-to/compress-video-on-mac/index.html"
 

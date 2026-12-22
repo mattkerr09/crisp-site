@@ -55,6 +55,12 @@ WINDOWS_HEAD = """<script>document.documentElement.classList.add('js');
 NOINDEX = '<meta name="robots" content="noindex, follow">\n'
 #: the English doors a search engine may index (CEO, 2026-12-21); /w/, /restored/ and every other door stay hidden
 OPEN_DOORS = ("download", "pricing")
+#: the plain facts page, for buyers and AI assistants: indexable, English only, not a door (no translations, no hreflang)
+FACTS_SLUG = "facts"
+FACTS_TITLE = "Crisp Video facts: price, requirements and formats"
+FACTS_DESC = ("Plain facts about Crisp Video: what it does, Mac and Windows requirements, file types, free version, licence, "
+              "refunds and what goes online.")
+FACTS_PUBLISHED = "2026-12-22"
 
 
 def door_is_open(english: str, words) -> bool:
@@ -266,8 +272,76 @@ def alternates(slug: str) -> str:
                    for lang, route in routes)
 
 
+def facts_dates() -> tuple[str, str]:
+    """The facts page's published and last-updated days. page_dates.py moves the second from git history, so it is read back from
+    the page on disk and this generator never undoes it."""
+    path = SITE / FACTS_SLUG / "index.html"
+    found = re.search(r'"dateModified":\s*"([0-9-]+)"', path.read_text()) if path.is_file() else None
+    return FACTS_PUBLISHED, found.group(1) if found else FACTS_PUBLISHED
+
+
+def facts_head() -> str:
+    import byline
+    published, modified = facts_dates()
+    data = {"@context": "https://schema.org", "@type": "Article", "headline": "Crisp Video facts", "author": byline.AUTHOR,
+            "datePublished": published, "dateModified": modified}
+    return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "</script>\n"
+
+
+def facts_body(f: dict) -> str:
+    """The table and the questions. Every changing figure is read (price, systems, free limit, seats, refund days). The file types
+    are the app's own lists (ui/src/app.js VIDEO_EXTS and IMAGE_EXTS), the export formats its export pickers, and what goes
+    online is the privacy page's list."""
+    disk = llms_txt.DISK_FREE[0].upper() + llms_txt.DISK_FREE[1:]
+    free = llms_txt.free_tier(f["cap"], "&ldquo;", "&rdquo;")
+    rows = (
+        ("What it does", "Restores, denoises and upscales video up to 4K on your own computer, then lets you edit it on a "
+                         "timeline. On a Mac it also upscales photos."),
+        ("Maker", "Matthew Kerr, Kerr &amp; Company LLC, Grand Rapids, Michigan."),
+        ("Mac", f'{f["os"]}, {f["chip"]}.'),
+        ("Windows", f"{llms_txt.WIN_REQ}."),
+        ("Windows graphics", f"{llms_txt.WIN_AI}."),
+        ("Disk space", f"{disk}."),
+        ("Max quality (Mac, in Pro)", "A one-time download of about 4.6 GB. Photo Max needs 16 GB of memory or more. "
+                                      "Video Max needs 48 GB or more."),
+        ("Video files it opens", "MP4, MOV, M4V, MKV, AVI, WebM, MPG, MPEG, MPEG4, WMV, FLV, TS, MTS, M2TS, M2T, 3GP, OGV, "
+                                 "VOB, VRO, MOD, TOD, DV and DIF."),
+        ("Photo files it opens", "On a Mac: JPG, JPEG, PNG, WebP, BMP, TIF, TIFF, HEIC, HEIF and AVIF."),
+        ("Video it exports", "MP4, MOV or MKV. On a Mac: H.265 (HEVC), H.265 10-bit, H.264, AV1 or ProRes 422 (LT, 422, HQ). "
+                             "ProRes is saved as MOV. On Windows: H.264 by default."),
+        ("Other exports", "GIF, a still frame, or the sound alone (MP3, M4A, WAV, AIFF, FLAC, ALAC, Opus, OGG or WMA)."),
+        ("Photo exports", "On a Mac: PNG, JPEG, BMP and TIFF photos keep their format. HEIC, WebP and AVIF photos are saved "
+                          "as PNG."),
+        ("Largest video upscale", "4K."),
+        ("Free version", f"Free, with no account: {free}."),
+        ("Licence", f'Paid once. One key covers up to {f["macs"]} computers at a time, Mac or Windows. '
+                    f'{f["updates"][0].upper() + f["updates"][1:].replace(" included", " is included")}.'),
+        ("Price", llms_txt.price_markup(f)),
+        ("Refunds", f'If Crisp does not work for you, email us within {f["refund_days"]} days of purchase and we will refund '
+                    f'you. You do not need to give a reason. <a href="{llms_txt.BASE}/legal/refunds/">Refund policy</a>.'),
+        ("Stays on your computer", "Your videos and photos. Crisp processes them on your computer and never uploads them."),
+        ("Goes online", "Licence activation and a check about once a week (Pro), update checks and downloads, a price check on a "
+                        "copy that is not Pro, up to six anonymous counts sent once each, and on a Mac the optional Max download. "
+                        "On Windows the installer downloads Microsoft&rsquo;s WebView2 if the PC does not have it. "
+                        f'<a href="{llms_txt.BASE}/legal/privacy/">Privacy policy</a>.'),
+    )
+    asked = (
+        ("Is Crisp Video a subscription?", "No. You pay once for Crisp Pro. There is no monthly or yearly plan."),
+        ("Does Crisp upload my videos?", "No. Crisp processes your videos and photos on your computer and never uploads them."),
+        ("Will Crisp run on my computer?",
+         f'It runs on a Mac with {f["os"]} and {f["chip"]}, and on {llms_txt.WIN_REQ}.'),
+        ("Can Crisp open old camcorder and tape files?",
+         "Yes. It opens DV, VOB, MOD, TOD, MTS and M2TS files, as well as MP4, MOV, MKV and AVI."),
+    )
+    return ('  <h2>Crisp Video at a glance</h2>\n'
+            '  <div class="cmp-wrap"><table aria-label="Crisp Video facts">\n    <tbody>\n'
+            + "".join(f'      <tr><th scope="row">{name}</th><td>{value}</td></tr>\n' for name, value in rows)
+            + '    </tbody>\n  </table></div>\n'
+            + "  <h2>Questions buyers ask</h2>\n" + "".join(f"  <h3>{q}</h3>\n  <p>{a}</p>\n" for q, a in asked))
+
+
 def page(slug: str, title: str, desc: str, h1: str, lede: str, src: str, buy_first: bool, extra: str = "",
-         *, show_maker: bool = False, inline_style: str = "") -> str:
+         *, show_maker: bool = False, inline_style: str = "", byline_line: str = "", head_data: str = "") -> str:
     url = f"{llms_txt.BASE}/{slug}/"
     maker_line = ('  <p class="lede">I&rsquo;m Matthew Kerr, and I make Crisp in Grand Rapids, Michigan.</p>\n'
                   if show_maker else "")
@@ -280,7 +354,10 @@ def page(slug: str, title: str, desc: str, h1: str, lede: str, src: str, buy_fir
                  if slug in ("download", "pricing") else "")
     # The price and download pages put the box, with Crisp's Buy, straight after the heading, so a phone shows it on the first
     # screen and before the bundle link (buying-path audit, 2026-12-22). The other doors explain the mark first.
-    intro = f'  <p class="lede">{lede}</p>\n{maker_line}'
+    # the facts page ends on its last answer, so the FAQ data does not take a sentence that is not part of that answer
+    closing = "" if slug == FACTS_SLUG else (
+        f'  <p>Everything Pro adds, the licence terms and the answers to the usual questions are on the <a href="{llms_txt.BASE}/#buy">home page</a>.{help_line}</p>\n')
+    intro = f'  <p class="lede">{lede}</p>\n{byline_line}{maker_line}'
     buy_box = f'  {box(src, buy_first, platform_swap=True, sale_offer=(src == "pricing-page"))}'
     top = buy_box + intro if slug in OPEN_DOORS else intro + buy_box
     return sitewide_chrome.add_sale_bar(f"""<!DOCTYPE html>
@@ -295,11 +372,11 @@ def page(slug: str, title: str, desc: str, h1: str, lede: str, src: str, buy_fir
 <meta name="twitter:title" content="{title}">
 <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="description" content="{desc}">
-{"" if slug in OPEN_DOORS else NOINDEX}<meta name="theme-color" content="#060810">
+{"" if slug in OPEN_DOORS or slug == FACTS_SLUG else NOINDEX}<meta name="theme-color" content="#060810">
 <link rel="canonical" href="{url}">
 {alternates(slug)}<link rel="stylesheet" href="/style.css">
 {_analytics_line()}
-{_referral_line()}{(llms_txt.offer_schema(llms_txt.facts()) + chr(10)) if slug == "pricing" else ""}{style}</head>
+{_referral_line()}{(llms_txt.offer_schema(llms_txt.facts()) + chr(10)) if slug == "pricing" else ""}{head_data}{style}</head>
 <body>
 {bar}<!-- Generated by _tools/landing_pages.py. Edit that, not this file. -->
 <nav><div class="wrap nav-inner">
@@ -309,8 +386,7 @@ def page(slug: str, title: str, desc: str, h1: str, lede: str, src: str, buy_fir
 
 <article><div class="wrap">
   <h1>{h1}</h1>
-{top}{extra}  <p>Everything Pro adds, the licence terms and the answers to the usual questions are on the <a href="{llms_txt.BASE}/#buy">home page</a>.{help_line}</p>
-</div></article>
+{top}{extra}{closing}</div></article>
 
 <footer><div class="wrap">
   <p>&#9670; <strong style="color:var(--text-mid)">Crisp</strong>: offline AI video &amp; photo upscaler and auto-editor for Mac, and a video upscaler and editor for Windows. <a href="{llms_txt.BASE}/">crispvideo.app</a> &middot; <a href="{llms_txt.BASE}/about/">About</a></p>
@@ -358,6 +434,14 @@ def pages() -> dict[Path, str]:
             "Download Crisp for Mac and Windows",
             f"{download_intro} Free to use: {llms_txt.free_tier(f['cap'], '&ldquo;', '&rdquo;')}; Pro removes the mark and the limit.",
             "download-page", False, speed + MAX_NEEDS, show_maker=True),
+        SITE / FACTS_SLUG / "index.html": page(
+            FACTS_SLUG, FACTS_TITLE, FACTS_DESC, "Crisp Video facts",
+            "Crisp Video is an app for Mac and Windows that restores and upscales video on your own computer. "
+            f"You pay once. {llms_txt.price_markup(f)}",
+            "facts-page", False, facts_body(f),
+            byline_line=('  <div class="updated">By Matthew Kerr, who makes Crisp in Grand Rapids · '
+                         f'published {facts_dates()[0]} · last updated {facts_dates()[1]}</div>\n'),
+            head_data=facts_head()),
         # THE ADDRESS ON THE FREE MARK (CEO, 2026-11-05): every free video export carries "crispvideo.app" and, under it,
         # "crispvideo.app/w" (crisp scripts/make_watermark.py). This is that door: what Crisp is, and the download tagged
         # src=watermark, so the visits and downloads the mark sends can be counted.
@@ -392,6 +476,10 @@ def pages() -> dict[Path, str]:
     assert result[door].count(offer_data) == 1, "the offer data on /pricing/ moved"
     result[door], built = faq_jsonld.rebuild(result[door].replace(offer_data, offer_data + empty))
     assert built["action"] == "rebuilt" and len(built["new"]) == 5, built
+    door = SITE / FACTS_SLUG / "index.html"
+    assert result[door].count(facts_head()) == 1, "the article data on /facts/ moved"
+    result[door], built = faq_jsonld.rebuild(result[door].replace(facts_head(), facts_head() + empty))
+    assert built["action"] == "rebuilt" and len(built["new"]) == 4, built
     if not (founding_bundle or llms_txt.change_live(f)):
         result = {p: offer.render_html(s, sale_clock.now()) for p, s in result.items()}
     return {p: sitewide_chrome.language_row(p, sitewide_chrome.max_offer(site_score_fixes.finish(p, s))) for p, s in result.items()}

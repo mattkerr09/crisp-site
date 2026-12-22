@@ -92,6 +92,7 @@ FOOTER = {
     "made_by": "Hecho por Kerr &amp; Company",
     "pricing": "Precios",
     "download": "Descargar",
+    "facts": "Datos",
     "support": "Soporte",
 }
 CONTACT_CLASS = "kontakt"   # the styled class (style.css .kontakt), shared by every language: a code name, not visible text
