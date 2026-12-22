@@ -174,6 +174,13 @@ round_one.LATER_EDITS['vs/topaz-alternative-mac/index.html'] = [
 ]
 
 
+# 22 December 2026 (CEO): the montage line says what the montage does today.
+REREAD_20261201['vs/topaz-alternative-mac/index.html'] += [
+    ('condense out the dead air, or cut to the beat of a song, on-device.</li>',
+     'condense out the dead air, or make a montage set to a song, on-device.</li>'),
+]
+
+
 # 22 December 2026 (RULES 121): the lines that ran Crisp down are gone, and the page says that Enhance deinterlaces.
 REREAD_20261201['vs/topaz-alternative-mac/index.html'] += [
     ('An honest comparison that credits Topaz where it wins.","author":{"@type":"Person","name":"Matthew',

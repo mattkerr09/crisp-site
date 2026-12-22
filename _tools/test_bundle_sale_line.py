@@ -46,6 +46,8 @@ FAQ_REWORDED = (  # 2026-12-21: three home FAQ answers were reworded (the key em
     ("That is roughly 3 hours for five seconds of 1080p, 18 hours for thirty seconds, and three days for two minutes. Enhance "
      "is the lane for whole clips.",
      "Max is for a few seconds that matter; plan on about 3 hours for five seconds of 1080p. Enhance is for whole clips."),
+    # 2026-12-22 (CEO): the montage answer says what the montage does today
+    ("a music montage cut to the beat, all on-device", "a montage set to your music, all on-device"),
 )
 SCHEMA = re.compile(rb'<script\b[^>]*type="application/ld\+json"[^>]*>.*?</script>', re.I | re.S)
 VERSION = re.compile(rb'("softwareVersion"\s*:\s*")[^"]*(")')  # every release rewrites this one field; the bundle commit never touches it
