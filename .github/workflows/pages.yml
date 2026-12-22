@@ -32,6 +32,9 @@ on:
   push:
     branches: [main]
   schedule:
+    - cron: '3 5 25 12 *'
+    - cron: '19 5 25 12 *'
+    - cron: '47 5 25 12 *'
     - cron: '3 5 1 1 *'
     - cron: '19 5 1 1 *'
     - cron: '47 5 1 1 *'

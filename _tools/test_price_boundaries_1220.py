@@ -28,6 +28,7 @@ ADDED_SLUGS = (
     "learn/what-is-bit-depth", "learn/what-is-dv-and-minidv-video", "learn/what-is-av1", "learn/what-is-apple-prores",
     "learn/what-is-4k-uhd", "learn/what-is-webp", "vs/30fps-vs-60fps", "vs/av1-vs-h264",
 )
+OG_PICTURE = "og.png?v=20261222"
 TERMS_REVIEWED = "7ead2e8d7d5514a0d7fc040d247d4debd4425035"  # 1144 Terms wording, cleared by Astra 1163
 OLD = "b213e217"
 EASTERN = ZoneInfo("America/New_York")
@@ -642,6 +643,8 @@ def original_controls(pages):
                 before = before.replace('<script src="/track.js?v=72d93181" defer></script>', sitewide_chrome.TRACK)
                 old_bar, = sale_space.TAG.findall(before)
                 before = before.replace(old_bar, current_bar)
+                # The share picture changed on 22 December 2026; only its version number may differ from the pin.
+                before = re.sub(r"og\.png\?v=\d{8}(?!\d)", OG_PICTURE, before)
                 assert version_free_text(after) == version_free_text(without_offer_code(before)), name
     assert proc.returncode == 0
     routes = Counter()

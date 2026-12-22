@@ -1,6 +1,7 @@
 """The reviewed legal pages may take the generated script tags without copy edits."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import re
 import unittest
 from unittest.mock import patch
 
@@ -14,6 +15,14 @@ import test_price_boundaries_1220 as boundary
 TERMS = "legal/terms/index.html"
 LEGAL = ("legal/index.html", "legal/privacy/index.html", "legal/refunds/index.html", TERMS)
 SNAPSHOT = sale_clock.parse("2026-12-20T04:36:00Z")
+
+
+def reviewed_page(name):
+    """The reviewed copy, with the two shared links that moved since: the nav Download link (21 December) and
+    the share picture's version (22 December). Nothing else may differ."""
+    reviewed = boundary.git("show", boundary.TERMS_REVIEWED + ":" + name).decode()
+    reviewed = chrome.NAV_QUERY.sub(r"\1\2", reviewed)
+    return re.sub(r"og\.png\?v=\d{8}(?!\d)", boundary.OG_PICTURE, reviewed)
 
 
 class LegalAssetStamps(unittest.TestCase):
@@ -45,7 +54,7 @@ class LegalAssetStamps(unittest.TestCase):
                         reviewed = boundary.git("show", boundary.TERMS_REVIEWED + ":" + name)
                         path.write_bytes(reviewed)
                         self.assertTrue(chrome.apply(path))
-                        expected = chrome.add_sale_bar(chrome.TRACK_RE.sub(chrome.TRACK, reviewed.decode()))
+                        expected = chrome.add_sale_bar(chrome.TRACK_RE.sub(chrome.TRACK, chrome.NAV_QUERY.sub(r"\1\2", reviewed.decode())))
                         self.assertEqual(path.read_bytes(), expected.encode())
                         self.assertFalse(chrome.apply(path))
 
@@ -55,7 +64,7 @@ class LegalAssetStamps(unittest.TestCase):
         for name in LEGAL:
             # The reviewed copy predates the New Year start moving to 25 December;
             # allow only that one instant in its sale-space block.
-            reviewed = boundary.git("show", boundary.TERMS_REVIEWED + ":" + name).decode()
+            reviewed = reviewed_page(name)
             reviewed = reviewed.replace('["NEWYEAR",1798779600000,', '["NEWYEAR",1798174800000,').replace(
                 '[1798779600000,1801457999000]', '[1798174800000,1801457999000]')
             generated = chrome.add_sale_bar(chrome.TRACK_RE.sub(chrome.TRACK, reviewed))
@@ -73,7 +82,7 @@ class LegalAssetStamps(unittest.TestCase):
 
     @sale_clock.at(SNAPSHOT)
     def test_terms_reject_stale_assets_and_wording_edits(self):
-        reviewed = boundary.git("show", boundary.TERMS_REVIEWED + ":" + TERMS).decode()
+        reviewed = reviewed_page(TERMS)
         tracked = chrome.TRACK_RE.sub(chrome.TRACK, reviewed)
         generated = chrome.add_sale_bar(tracked)
         for case, source in (

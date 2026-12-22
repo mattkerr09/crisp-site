@@ -96,7 +96,7 @@ BAR = r"""
 for(const compact of [false,true])for(const [i,at] of edges.entries()){
   for(const event of ["visibilitychange","pageshow"]){
    // New Year starts one second after HOLIDAY ends: wake inside and after that second.
-   for(const offset of i===1?[500,10000]:[10000]){
+   for(const offset of i===0?[500,10000]:[10000]){
     const s=load(fresh,at-1,compact);
     vm.runInContext(bars[currentBar],s.ctx);
     s.fire("DOMContentLoaded");
@@ -104,7 +104,7 @@ for(const compact of [false,true])for(const [i,at] of edges.entries()){
     const offers=["50% off, $9.50 until December 24","","33% off, $12.73 until January 31",""];
     check(offers[i]?lead().includes(offers[i]):!lead(),"bad lead "+lead());
     s.set(at+offset);s.fire(event);
-    const next=i===1&&offset===10000?offers[2]:offers[i+1];
+    const next=i===0&&offset===10000?offers[2]:offers[i+1];
     check(next?lead().includes(next):!lead(),"stale "+event+" "+lead());
    }
   }
