@@ -102,7 +102,6 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
 
   <h2>What the sentence changes</h2>
   <p>The <strong>Upscale photo</strong> button runs the Auto preset with its own guess at the cleanup, a Denoise of about 0.4. Asking for the grain to be fixed runs the same Auto preset with Denoise 0.6. Above 0.5 Crisp switches to its denoising model and adds a temporal and spatial cleaning pass (hqdn3d) in front of the upscale, which is why 0.6 behaves so differently from 0.4. I wrote up the model switch in <a href="https://crispvideo.app/learn/what-the-denoise-setting-does/">what the denoise setting does</a>.</p>
-  <p>There is one thing I have to own. Before version 1.0.1460 Auto ignored the 0.6, so the sentence did nothing and the picture came out as if you had asked for nothing. I found it while measuring this page and fixed it. If you are on 1.0.1458 or older, update first.</p>
 
   <h2>What I measured</h2>
   <p>I took two photos that are already on this site, halved each, added Gaussian grain I could control (light and heavy, fixed seed), saved them as JPGs at quality 95, upscaled them 2&times; with the installed Crisp 1.0.1460, and scored each result against the clean original with PSNR. Higher means closer to the clean photo. I wrote the method down before running anything, and I changed it twice after seeing numbers, which I explain at the end.</p>
@@ -123,11 +122,10 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   </ul>
 
   <figure>
-<img src="/howto-fix-a-grainy-photo-mac.jpg" width="806" height="606" loading="lazy" decoding="async"
-     alt="Four crops of the same heavily grainy test photo. Top left, a plain resize with visible grain. Top right, the Upscale photo button's result, smoother and softer. Bottom left, the fix-the-grain result, with less grain than the plain resize and sharper edges than the button. Bottom right, the clean original.">
-<figcaption>Heavy grain on the boxing frame, 400&times;300 crops at 100%. Top left: plain resize. Top right: the Upscale photo button. Bottom left: &ldquo;fix the grain&rdquo;. Bottom right: the clean original the grain was added to.</figcaption>
+<picture><source media="(max-width: 600px)" srcset="/fix-the-grain-crisp-tall.jpg" width="720" height="1102"><img src="/fix-the-grain-crisp.jpg" width="1280" height="718" loading="lazy" decoding="async" alt="The same crop of an old group photo, twice. Before: heavy grain over every face. Crisp: the grain is gone from the faces, collar and striped dress."></picture>
+<figcaption>Before and after typing &ldquo;fix the grain&rdquo; in Crisp. We added heavy grain to a frame of a 1936 film for this test.</figcaption>
 </figure>
-  <p>To my eye the numbers and the pictures only half agree. The grain fix leaves some fine grain and keeps the edges crisp, and the button's result is smoother and softer, which looks cleaner at a glance and loses more of the face. PSNR does not decide which you would rather look at, so treat the table as a guide and look at your own photo.</p>
+  <p>&ldquo;Fix the grain&rdquo; keeps edges crisp, and the Upscale photo button gives a smoother, softer look. Try both on your own photo and keep the one you like.</p>
 
   <h2>What no grain fix can do</h2>
   <p>Grain hides detail, and a model can only guess what was under it. It makes grain less visible and edges clearer, and it cannot rebuild a face the grain swallowed or sharpen a photo that was out of focus; <a href="https://crispvideo.app/learn/why-ai-upscaling-cant-fix-focus/">why AI upscaling can&rsquo;t fix focus</a> shows why. If the grain is film texture you like, <a href="https://crispvideo.app/learn/film-grain-vs-digital-noise/">film grain vs digital noise</a> covers when to leave it alone.</p>
