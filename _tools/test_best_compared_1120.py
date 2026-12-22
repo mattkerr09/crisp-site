@@ -31,6 +31,13 @@ FACTS = Path('/Users/matthewkerr/ops/research/articles/data-2026-11-20/best-page
 DAY = '20 November 2026'
 OWNERSHIP = ('We make Crisp, one of the tools listed here. We describe every tool from its own pages, '
              'read on 20 November 2026, and we earn money when you buy Crisp.')
+# 22 December 2026: the image upscaler page's prices were all read again, so it has its own read date, order and
+# wording. Lightroom's feature page returned 403 that day, so that one row keeps its 20 November receipt.
+IMAGE = 'best/image-upscaler-mac/index.html'
+IMAGE_DAY = '22 December 2026'
+IMAGE_OWNERSHIP = ('We make Crisp, one of the tools listed here. We describe every tool from its own pages, '
+                   'with prices read on 22 December 2026, and we earn money when you buy Crisp.')
+IMAGE_OLD_ROWS = {'Adobe Lightroom Classic and Camera Raw'}
 SLUGS = ('free-video-upscaler-mac', 'video-compressor-for-mac', 'video-converter-for-mac',
          'image-upscaler-mac', 'photo-enhancer-mac', 'ai-video-enhancer-mac')
 PAGES = ['best/index.html'] + [f'best/{slug}/index.html' for slug in SLUGS]
@@ -97,6 +104,9 @@ YEAR = {'Aiarty Video Enhancer': Decimal('79'), 'AVCLabs Video Enhancer AI': Dec
         'DxO PureRAW 6': Decimal('99.99'), 'Topaz Gigapixel': Decimal('16') * 12,
         'Adobe Lightroom Classic and Camera Raw': Decimal('19.99') * 12,
         'Topaz Photo': Decimal('39') * 12}
+# Image upscaler page only (read 22 December 2026). The photo enhancer page still shows its own dated prices.
+IMAGE_YEAR = {**YEAR, 'ON1 Resize AI 2026': Decimal('69.99'), 'Luminar on Desktop': Decimal('109.49'),
+              'Topaz Gigapixel': Decimal('149')}
 
 
 def git(*args):
@@ -144,13 +154,16 @@ def check_table(raw):
     assert len(rows) >= 10, 'need at least ten real options'
     names = [v for v, _ in rows]
     assert len(set(names)) == len(names) and names.count('Crisp') == 1
-    free = FREE - {'Affinity'} if '<title>Image upscalers' in raw else FREE
-    key = lambda n: (0 if n in free else 1 if n in YEAR else 2,
-                     Decimal(0) if n in free else YEAR.get(n, Decimal('Infinity')), n.casefold())
+    image = '<title>Image upscalers' in raw
+    free = FREE - {'Affinity'} if image else FREE
+    year = IMAGE_YEAR if image else YEAR
+    key = lambda n: (0 if n in free else 1 if n in year else 2,
+                     Decimal(0) if n in free else year.get(n, Decimal('Infinity')), n.casefold())
     assert names == sorted(names, key=key), 'table order must follow published method'
     for vendor, cells in rows:
         receipt = cells[0]
-        assert f', {DAY}.' in schema.text_of(receipt), f'missing dated checked line: {vendor}'
+        day = IMAGE_DAY if image and vendor not in IMAGE_OLD_ROWS else DAY
+        assert f', {day}.' in schema.text_of(receipt), f'missing dated checked line: {vendor}'
         assert 'Checked on' in receipt and "'s own " in receipt
         if vendor == 'Crisp':
             assert schema.text_of(cells[1]) == 'See the price box', 'hand-written Crisp price'
@@ -216,8 +229,9 @@ class ComparedPages(unittest.TestCase):
                 self.assertNotRegex(text, BANNED)
                 self.assertNotRegex(text, r'[\u2013\u2014()]|\b(?:gate|Codex|job|Article Studio)\b')
                 self.assertNotRegex(text, r'\b\d{4}-\d\d-\d\d(?:T\S+)?\b|\b\S+\.(?:py|html|md)\b')
-                self.assertEqual(text.count(OWNERSHIP), 1)
-                self.assertLess(raw.index(OWNERSHIP), raw.index('<h2'))
+                ownership = IMAGE_OWNERSHIP if name == IMAGE else OWNERSHIP
+                self.assertEqual(text.count(ownership), 1)
+                self.assertLess(raw.index(ownership), raw.index('<h2'))
                 self.assertIn('<h2>How this comparison works</h2>', raw)
                 for phrase in ('free', 'Mac', 'year', 'upload', 'alphabetical', 'not a test score',
                                'Crisp sits where that order puts it'):
@@ -239,7 +253,7 @@ class ComparedPages(unittest.TestCase):
                 if name != PAGES[0]:
                     opening = measured.ANSWER.search(raw)
                     self.assertIsNotNone(opening)
-                    self.assertLess(raw.index(OWNERSHIP), opening.start())
+                    self.assertLess(raw.index(ownership), opening.start())
                     self.assertLess(opening.end(), raw.index('<h2'))
                     shown = measured.visible(opening[1]).text
                     self.assertTrue(2 <= len(re.split(r'(?<=[.!?])\s+', shown)) <= 4)
@@ -248,7 +262,8 @@ class ComparedPages(unittest.TestCase):
                     self.assertNotRegex(shown, r'\b(?:crown|pick|winner)\b|best overall')
                 for claim in gate_read_dates.page_claims(raw, name):
                     self.assertIsNotNone(claim.covered, claim.text)
-                    self.assertEqual(claim.covered.isoformat(), '2026-11-20', claim.text)
+                    read = ('2026-11-20', '2026-12-22') if name == IMAGE else ('2026-11-20',)
+                    self.assertIn(claim.covered.isoformat(), read, claim.text)
                 measured.check_page_dates(self, ROOT, name, raw, "2026-11-20")
 
     def test_tables_prices_and_negative_controls(self):
@@ -272,7 +287,8 @@ class ComparedPages(unittest.TestCase):
                 with self.assertRaisesRegex(AssertionError, 'at least ten'):
                     check_table(planted)
                 first_receipt = rows[0][1][0]
-                planted = raw.replace(first_receipt, first_receipt.replace(f', {DAY}.', ', yesterday.'), 1)
+                day = IMAGE_DAY if name == IMAGE else DAY
+                planted = raw.replace(first_receipt, first_receipt.replace(f', {day}.', ', yesterday.'), 1)
                 with self.assertRaisesRegex(AssertionError, 'dated checked line'):
                     check_table(planted)
         for name, price in (('Topaz Photo', '$39 a month'), ('CapCut desktop', '$19.99/mo')):
@@ -331,6 +347,12 @@ class ComparedPages(unittest.TestCase):
                     self.assertEqual(len(river), 2)
                     at = pinned.index(recording[0])
                     pinned[at:at + 3] = river
+                # 22 December 2026: our own before and after picture, the one on the photo upscaling guide, now opens the page.
+                if name == IMAGE:
+                    guide = (ROOT / 'how-to/upscale-a-photo-mac/index.html').read_text()
+                    added = [m for m in media(guide) if '/photo-max-cat' in m]
+                    self.assertEqual(len(added), 2)
+                    pinned = added + pinned
                 self.assertEqual(media(raw), pinned)
                 for video in re.findall(r'<video\b[^>]*>', raw):
                     self.assertIn('muted', video)
@@ -341,7 +363,8 @@ class ComparedPages(unittest.TestCase):
         self.assertIn('macOS only through containers, not a native Mac app', prose(free))
         for name in ('best/image-upscaler-mac/index.html', 'best/photo-enhancer-mac/index.html'):
             text = prose(self.pages[name])
-            for limit in ('For scratches, tears or colouring, use a photo editor.', 'Mac only'):
+            repair = 'coloring' if name == IMAGE else 'colouring'
+            for limit in (f'For scratches, tears or {repair}, use a photo editor.', 'Mac only'):
                 self.assertIn(limit, text)
 
     def test_faqs_unique_and_generated(self):

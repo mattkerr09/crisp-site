@@ -140,8 +140,9 @@ def check_comparison(raw, title):
     import test_best_compared_1120 as compared
     assert schema.text_of(re.search(r'<title>(.*?)</title>', raw)[1]) == title
     assert schema.text_of(schema.H1.search(raw)[1]) == title
-    assert compared.OWNERSHIP in raw
-    assert raw.index(compared.OWNERSHIP) < raw.index('<h2')
+    ownership = compared.IMAGE_OWNERSHIP if title.startswith('Image') else compared.OWNERSHIP
+    assert ownership in raw
+    assert raw.index(ownership) < raw.index('<h2')
     assert '<h2>How this comparison works</h2>' in raw
     compared.check_table(raw)
     compared.check_all_prices(raw)
@@ -251,6 +252,9 @@ class HeadTerms(unittest.TestCase):
 
     def test_vendor_facts_prices_and_dates(self):
         facts = FACTS.read_text()
+        # 22 December 2026: every price on the image upscaler page was read again.
+        for fact in ("Prices read again 22 December 2026", "$69.99", "$109.49", "$149.00", "$7.35"):
+            self.assertIn(fact, facts)
         for fact in ("$49.99", "$29/mo", "$39/mo", "$15/mo", "$10.50/mo", "Free and open source"):
             self.assertIn(fact, facts)
         for name in PAGES:
@@ -265,7 +269,8 @@ class HeadTerms(unittest.TestCase):
                 claims = gate_read_dates.page_claims(raw, name)
                 for claim in claims:
                     self.assertIsNotNone(claim.covered, claim.text)
-                    self.assertEqual(claim.covered.isoformat(), DAY, claim.text)
+                    read = (DAY, '2026-12-22') if name == 'best/image-upscaler-mac/index.html' else (DAY,)
+                    self.assertIn(claim.covered.isoformat(), read, claim.text)
                 # Every vendor paragraph/table/list item has a following dated
                 # receipt before the next section. This includes vendors that
                 # are not in the older site's competitor-name list.
@@ -340,7 +345,8 @@ class HeadTerms(unittest.TestCase):
         self.assertIn('It does not measure the Old photos panel', text)
         for name in ('best/photo-enhancer-mac/index.html', 'best/image-upscaler-mac/index.html'):
             text = prose((ROOT / name).read_text())
-            self.assertIn('For scratches, tears or colouring, use a photo editor.', text)
+            repair = 'coloring' if 'image-upscaler' in name else 'colouring'
+            self.assertIn(f'For scratches, tears or {repair}, use a photo editor.', text)
 
     def test_shingle_limits(self):
         pages = {p.relative_to(ROOT).as_posix(): p.read_text() for p in ROOT.rglob('*.html')
