@@ -8,7 +8,8 @@ from test_offer import I2, I4, I5
 
 # The live page set of 22 December 2026, 05:54 UTC. A page whose reader text changes after it is named here.
 BASE = '69a2a4ec'
-VERSION = re.compile(r'(?<!\d)1\.0\.\d{4}(?!\d)')
+# The app version in the download strip and the share picture's own version move without a word of the page changing.
+VERSION = re.compile(r'(?<!\d)1\.0\.\d{4}(?!\d)|(?<=og\.png\?v=)\d{8}')
 CHANGED_PAGES = [
     # 22 December 2026: the sale line gained one word, "only", in text the hash keeps; every example picture that did not
     # show a plain difference on a phone was replaced or taken off (owner); and eleven guides and the photo enhancer
@@ -111,7 +112,6 @@ def main():
                 continue  # added after BASE: nothing to compare with
             size = int(header[2])
             original = git.stdout.read(size).decode()
-            # The Windows version in the download strip moves with every release; it is not a change to the page's own words.
             original = VERSION.sub('1.0.N', original)
             assert git.stdout.read(1) == b'\n'
             raw = VERSION.sub('1.0.N', path.read_text())

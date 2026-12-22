@@ -143,9 +143,11 @@ async function checkOwner() {
   ]})});
   await mixed.done;
   assert.equal(mixed.mount.hidden, false);
-  const [, noPrice, priced] = mixed.mount.children;
-  assert.equal(noPrice.textContent, 'Get Outlier');
-  assert.equal(noPrice.children[0].getAttribute('href'), first.buy_url);
+  // CEO, 20 December 2026: an owner offer with no price cannot replace the public offer, so that app keeps its own row.
+  assert.equal(mixed.mount.children.length, 3);
+  const [, priced] = mixed.mount.children;
+  const ordinary = mixed.sisters.filter(row => !row.hidden);
+  assert.deepEqual(ordinary.map(row => row.getAttribute('data-xsell-app')), [first.app]);
   assert.equal(priced.textContent, 'Check Engine SEO: $15 once. Get Check Engine SEO');
 
   for (const offer of good.offers) {
@@ -253,7 +255,7 @@ async function checkGuard() {
   unchanged(run, 'no price while a sale runs');
   const after = start({at: noSale, request: async () => response({...good, offers: good.offers.map(offer => ({...offer, price_usd: null}))})});
   await after.done;
-  assert.equal(after.mount.hidden, false, 'no price once no sale runs');
+  unchanged(after, 'no price once no sale runs');
 }
 
 async function checkQueuedTimeout() {
@@ -300,9 +302,9 @@ function checkTracking() {
   const clicks = [];
   const events = [];
   const context = {
-    window: {plausible: (goal, data) => events.push([goal, data.props.button]), addEventListener: (type, callback) => { if (type === 'click') clicks.push(callback); }},
+    window: {location: {}, plausible: (goal, data) => events.push([goal, data.props.button]), addEventListener: (type, callback) => { if (type === 'click') clicks.push(callback); }},
     document: {addEventListener() {}, querySelectorAll: () => []},
-    setTimeout() {}
+    setTimeout() {}, URL
   };
   vm.runInNewContext(track, context);
   function click(href, name) {
