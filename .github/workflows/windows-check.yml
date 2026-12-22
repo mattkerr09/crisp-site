@@ -1,0 +1,78 @@
+name: windows-check
+
+# The signed Crisp for Windows: 20 starts and quits in a row, then its own update, then a double-click on Buy with the shop
+# out of reach. Public files only, no secrets. Nothing is built or published here.
+on:
+  push:
+    branches: [windows-check]
+permissions:
+  contents: read
+env:
+  CRISP_NO_COUNTS: "1"
+  OLD: "1.0.2438"
+  NEW: "1.0.2458"
+jobs:
+  reopen:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps: &steps
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: The signed installers, by hash
+        shell: bash
+        run: |
+          set -euo pipefail
+          T=$(cygpath -u "$RUNNER_TEMP"); mkdir -p "$T/out"; echo "OUT=$RUNNER_TEMP\\out" >> "$GITHUB_ENV"
+          python -m pip install --quiet pillow playwright
+          while read -r v sum; do
+            f="Crisp-1.0.$v-x64-setup.exe"
+            curl -fsSL -o "$T/$f" "https://github.com/mattkerr09/crisp-site/releases/download/v1/$f"
+            echo "$sum  $T/$f" | sha256sum -c -
+          done <<'LIST'
+          2458 633ab655fb69ec93cd7dd93fd0dd26b0b4a10977663bdc799bb36a097c13cff4
+          2438 f9fae9e9d57f818150f1c8b20100eaba13aa7bf6ac63f59b35d932f4147e2469
+          LIST
+          curl -fsSL -o "$T/Crisp-1.0.2415-x64-setup.exe" https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2415-x64-setup.exe
+      - name: No shop on this PC, and a page the test can read
+        shell: pwsh
+        run: |
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { Write-Host "resolution unchanged: $_" }
+          Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" "`r`n0.0.0.0 kerr-affiliate-hub.kerrco.workers.dev`r`n:: kerr-affiliate-hub.kerrco.workers.dev"
+          ipconfig /flushdns | Out-Null
+          reg add 'HKLM\SOFTWARE\Policies\Microsoft\Edge\URLBlocklist' /v 1 /t REG_SZ /d kerr-affiliate-hub.kerrco.workers.dev /f
+          reg add 'HKLM\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments' /v crisp.exe /t REG_SZ /d '--remote-debugging-port=9333 --mute-audio' /f
+      - name: Run
+        shell: pwsh
+        env: {CHECK: "${{ github.job }}", BUILD: "${{ matrix.build }}", WANT: "${{ matrix.want }}"}
+        run: |
+          $first = @{reopen='2458'; update='2438'; double=$env:BUILD}[$env:CHECK]
+          $p = Start-Process -Wait -PassThru -FilePath "$env:RUNNER_TEMP\Crisp-1.0.$first-x64-setup.exe" -ArgumentList '/S'
+          Write-Host "installed 1.0.$first, exit $($p.ExitCode)"
+          if ($env:CHECK -eq 'update') {
+            & 'C:\Program Files\Git\bin\bash.exe' update-check/update_cert.sh "$(($env:RUNNER_TEMP -replace '\\','/'))/cert" 2>$null
+            Import-Certificate -FilePath "$env:RUNNER_TEMP\cert\ca.pem" -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+            Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" "`r`n127.0.0.1 crispvideo.app"; ipconfig /flushdns | Out-Null
+            Start-Process -NoNewWindow python -ArgumentList 'update-check/update_feed.py',"$env:RUNNER_TEMP\cert",'updater-windows.json','windows-x86_64',$env:NEW,"$env:RUNNER_TEMP\Crisp-1.0.2458-x64-setup.exe",'update-check/windows.sig' -RedirectStandardOutput "$env:OUT\feed.log" -RedirectStandardError "$env:OUT\feed-err.log"
+            Start-Sleep 5; Write-Host 'feed bytes' (Invoke-WebRequest https://crispvideo.app/updater-windows.json -UseBasicParsing).Content.Length
+          }
+          python "update-check/win_$env:CHECK.py"; exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "${{ github.job }}-${{ matrix.build }}", retention-days: 7, path: "${{ runner.temp }}/out/"}
+  update:
+    needs: reopen
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps: *steps
+  # 1.0.2415 is the control: it sent more than one checkout, so the counter has to be able to see that.
+  double:
+    needs: update
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{build: "2458", want: one}, {build: "2415", want: more}]
+    steps: *steps
