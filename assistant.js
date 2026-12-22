@@ -89,7 +89,6 @@
       show(facts.quote);
       watchQuote(bubble, turn, facts, detail);
     }).catch(function () {
-      // The page keeps this figure right by its own clock, with no network.
       var price = document.querySelector("[data-launch-price]");
       price = price && price.textContent.trim();
       show(/^\$\d+(\.\d\d)?$/.test(price || "") ? "Crisp Pro is " + price + ", paid once." : "The Buy button shows today’s price.");

@@ -19,9 +19,10 @@ SNAPSHOT = sale_clock.parse("2026-12-20T04:36:00Z")
 
 def reviewed_page(name):
     """The reviewed copy, with the two shared links that moved since: the nav Download link (21 December) and
-    the share picture's version (22 December). Nothing else may differ."""
+    the share picture's version (22 December), and the sale line's one new word, "only" (22 December). Nothing else may differ."""
     reviewed = boundary.git("show", boundary.TERMS_REVIEWED + ":" + name).decode()
     reviewed = chrome.NAV_QUERY.sub(r"\1\2", reviewed)
+    reviewed = re.sub(r"(\d% off, )(?=\$\d+\.\d\d until [A-Z])", r"\1only ", reviewed)
     return boundary.with_support_link(re.sub(r"og\.png\?v=\d{8}(?!\d)", boundary.OG_PICTURE, reviewed))
 
 

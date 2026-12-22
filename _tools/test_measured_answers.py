@@ -7,6 +7,7 @@ number to an answer cannot make that number its own evidence.
 from datetime import date, datetime
 from difflib import SequenceMatcher
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -293,6 +294,9 @@ def reviewed_december_edits(test, name, approved, source=None, reprice=lambda te
 
 #: Edits to words that the December replay rewrites itself, so they can only be pinned after it: page -> [(old, new)].
 LATER_EDITS = {}
+# Example pictures changed on 22 December 2026 (owner: every example must show a plain difference on a phone), written out
+# in full in their own file. Each old text must be on the reviewed page exactly once; everything else still has to match.
+EXAMPLE_EDITS = json.loads((Path(__file__).with_name('example_edits_20261222.json')).read_text(encoding='utf-8'))
 
 
 def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls=False):
@@ -365,6 +369,10 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls
     if current_urls:
         approved = sitewide_chrome.max_offer(approved)
     source = site_score_fixes.finish(site_score_fixes.SITE / name, product_box.STRIP.sub("", source))
+    if current_urls:
+        for old, new in EXAMPLE_EDITS.get(name, ()):
+            test.assertEqual(approved.count(old), 1, f"{name}: example edit does not land once: {old[:60]!r}")
+            approved = approved.replace(old, new)
     test.assertEqual(without_update_dates(offer.mask(approved)), without_update_dates(offer.mask(source)),
                      f"{name}: copy differs from reviewed page")
     return approved
