@@ -58,6 +58,14 @@ class Offer(unittest.TestCase):
                         (site / 'index.html').write_text(f'<p>{offer.sentence(t, lang)}</p><p>{offer.line(t, lang)}</p>')
                         self.assertEqual(words.problems(site, allowlist=()), [])
 
+    def test_the_llms_line_names_this_sale_and_the_next(self):
+        new_year = "33% off, only $12.73 until January 31, 2027."
+        holiday = "Crisp Pro sale: 50% off, only $9.50 until December 24, 2026. Then " + new_year
+        first, second = offer.WINDOWS
+        self.assertEqual(offer.sale_line(first[1] - 1), holiday + " Code HOLIDAY is applied when you press Buy.")
+        self.assertEqual(offer.sale_line(second[0]), "Crisp Pro sale: " + new_year + " Code NEWYEAR is applied when you press Buy.")
+        self.assertEqual(offer.sale_line(second[1]), "")
+
     def test_templates(self):
         for lang in ('en', *offer.WORDS):
             for full in (offer.money(offer.amount(I1), lang), offer.sentence(I1,lang)):
