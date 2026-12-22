@@ -79,7 +79,7 @@ BOX_BEFORE_ANSWER_PAGES = ("windows",)
 # offline, and what it costs. A page that answers a Topaz question leads with Topaz's own price from that page's own read.
 LEAD = "Crisp Video is an offline AI video enhancer for Mac and Windows: free to use, no subscription."
 LEADS = {
-    "best/free-video-upscaler-mac": "Crisp is a free AI video upscaler for Mac: it runs offline, free exports stop at 15 seconds, no subscription.",
+    "best/free-video-upscaler-mac": "We make Crisp, a free AI video upscaler for Mac: it runs offline, free exports stop at 15 seconds, no subscription.",
     "how-to/upscale-video-on-mac": "Crisp is a free, offline way to upscale video on a Mac, up to 4K: your videos never leave your computer.",
     "for/family-archivists": "Crisp restores old family videos, from VHS or camcorder, offline on Mac and Windows;",
 }

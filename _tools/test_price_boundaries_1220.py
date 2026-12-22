@@ -21,7 +21,6 @@ from gate_lang import Document
 
 SITE = Path(__file__).resolve().parents[1]
 OPS = Path("/Users/matthewkerr/ops")
-SUPPORT_LINE = '<li><a href="https://crispvideo.app/support/">Support</a></li>'
 BASE = "25dfcd7dee2abb43f0cfb66f31dadf36708b4d3a"
 # Pages added after BASE, in sitemap order: the format-guide waves of 2026-12-21 onward. Append each wave's slugs here;
 # test_astra_1124.py reads this list too. Their hub links and the generated Related links are not in the pin.
@@ -653,10 +652,6 @@ def original_controls(pages):
                 expected = now
             if name.startswith("legal/") or name == "de/datenschutz/index.html":
                 after = without_offer_code(src)
-                # The shared company block gained one line, the link to /support/ (22 December 2026). Only that line comes off;
-                # reviewed copies from before it do not carry it.
-                assert after.count(SUPPORT_LINE) <= 1, name
-                after = after.replace(SUPPORT_LINE, "")
                 if name.startswith("de/"):
                     after = after.replace('class="windows-download"', 'class="win-link"')
                     # 1131, f838c652 and bdf5b56c: enforce the exact Mac line
