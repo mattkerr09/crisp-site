@@ -33,7 +33,7 @@ HERO_LEVERS = (  # the 2026-12-16 home levers: the two job buttons are new and t
     re.compile(rb'<a [^>]*data-track="(?:hero-buy|hero-buy-windows|hero-ms-store)"[^>]*>.*?</a>', re.S),
     re.compile(rb'<a href="/download/#macos-speed">.*?</a>', re.S),
     # the first screen's picture loads first (it was the recording's poster)
-    re.compile(rb'<link rel="preload" href="/(?:demo-run-poster|river-before-after(?:-phone)?)\.jpg"[^>]*>\s*'),
+    re.compile(rb'<link rel="preload" href="/(?:demo-run-poster|(?:river|cat)-before-after(?:-phone)?)\.jpg"[^>]*>\s*'),
 )
 FAQ_REWORDED = (  # 2026-12-21: three home FAQ answers were reworded (the key email, the speed line, the Max timing)
     ('"text": "Click Unlock Pro', '"text": "Your license key arrives by email right after you pay. Click Unlock Pro'),

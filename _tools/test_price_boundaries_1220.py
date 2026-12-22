@@ -28,7 +28,7 @@ ADDED_SLUGS = (
     "learn/what-is-bit-depth", "learn/what-is-dv-and-minidv-video", "learn/what-is-av1", "learn/what-is-apple-prores",
     "learn/what-is-4k-uhd", "learn/what-is-webp", "vs/30fps-vs-60fps", "vs/av1-vs-h264",
 )
-OG_PICTURE = "og.png?v=20261222"
+OG_PICTURE = "og.png?v=20261223"
 TERMS_REVIEWED = "7ead2e8d7d5514a0d7fc040d247d4debd4425035"  # 1144 Terms wording, cleared by Astra 1163
 OLD = "b213e217"
 EASTERN = ZoneInfo("America/New_York")

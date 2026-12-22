@@ -14,8 +14,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="preload" href="/fonts/dmsans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bricolage-500.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/bricolage-700.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/river-before-after.jpg" as="image" media="(min-width:641px)" fetchpriority="high">
-<link rel="preload" href="/river-before-after-phone.jpg" as="image" media="(max-width:640px)" fetchpriority="high">
+<link rel="preload" href="/cat-before-after.jpg" as="image" media="(min-width:641px)" fetchpriority="high">
+<link rel="preload" href="/cat-before-after-phone.jpg" as="image" media="(max-width:640px)" fetchpriority="high">
 <meta name="description" content="Crisp restores and upscales old video offline on Mac and Windows. Free, no account; enhanced clips stop at 15 seconds. Pro is one payment, no subscription.">
 <link rel="canonical" href="https://crispvideo.app/">
 <link rel="alternate" hreflang="en" href="https://crispvideo.app/">
@@ -30,13 +30,13 @@
 <meta property="og:title" content="Crisp Video: Crisp video enhancer, free offline download">
 <meta property="og:site_name" content="Crisp Video">
 <meta property="og:description" content="Crisp restores and upscales old video offline on Mac and Windows. Free, no account; enhanced clips stop at 15 seconds. Pro is one payment, no subscription.">
-<meta property="og:image" content="https://crispvideo.app/og.png?v=20261222">
+<meta property="og:image" content="https://crispvideo.app/og.png?v=20261223">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Crisp Video: Crisp video enhancer, free offline download">
 <meta name="twitter:description" content="Crisp restores and upscales old video offline on Mac and Windows. Free, no account; enhanced clips stop at 15 seconds. Pro is one payment, no subscription.">
-<meta name="twitter:image" content="https://crispvideo.app/og.png?v=20261222">
+<meta name="twitter:image" content="https://crispvideo.app/og.png?v=20261223">
 
 <style>
 @font-face{font-family:'DM Sans';src:url('/fonts/dmsans-latin.woff2') format('woff2');
@@ -261,6 +261,7 @@ p em, li em{color:#c3cad6;}
   border:1px solid var(--hair-lit);box-shadow:0 18px 60px rgba(0,0,0,.45);}
 .demo-video{display:block;width:100%;height:100%;object-fit:cover;background:#000;}
 .ab .demo-frame{position:relative;}.ab img{display:block;width:100%;height:100%;object-fit:cover;}
+.demo .ba-tag{top:.7rem;bottom:auto;}.demo .ba-r{left:calc(50% + .7rem);right:auto;}
 .ab .demo-frame::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:rgba(255,255,255,.9);}
 .hero .oldmac{max-width:26rem;margin:2.4rem auto 0;text-align:center;}.hero .oldmac-row{justify-content:center;margin:0 auto;}
 .demo-cap{max-width:760px;margin:1rem auto 0;font-size:.88rem;line-height:1.65;color:var(--grey);text-align:center;}
@@ -620,12 +621,13 @@ h2.sub-label{margin:0;}
 @media (max-width:640px){
   :root:not(.handheld) .hero-say .cta>.hero-buy-btn{margin-top:.8rem;}
   .win .hero-say .cta>.hero-buy-btn{order:2;}
-  .handheld .hero{padding-top:1.6rem;}
+  .handheld .hero{padding-top:.9rem;}
   .handheld .hero-head>.pill,.handheld .send-say{display:none;}
-  .handheld .hero-head>.demo{order:2;margin:.7rem auto 0;max-width:17rem;}
+  .handheld .hero-head>.demo{order:2;margin:.5rem calc(50% - 50vw) 0;width:100vw;max-width:none;}
+  .handheld .hero-head>.demo>.demo-frame{aspect-ratio:16/8.5;border-radius:0;border-width:1px 0;}
   .handheld .hero-head>.demo>.demo-cap{margin-top:.3rem;font-size:.72rem;line-height:1.35;}
-  .handheld .hero-say>.lede-price{order:3;margin:.6rem auto 0;}
-  .handheld .hero-head>.send-first{order:4;margin:.6rem 0 0;align-self:stretch;text-align:center;}
+  .handheld .hero-say>.lede-price{order:3;margin:.35rem auto 0;}
+  .handheld .hero-head>.send-first{order:4;margin:.4rem 0 0;align-self:stretch;text-align:center;}
   .handheld .hero-say>.cta{order:4;margin-top:.2rem;}
   .handheld .hero-say>.buy-note,.handheld .hero-say>.hero-req{order:4;}
   .handheld .hero-say>.lede{order:6;margin:1.2rem auto .7rem;}
@@ -707,10 +709,10 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
     <h1 class="h-xl"><span class="setup">Crisp makes old, <span class="nowrap">low-res</span> video sharp</span><br><span class="grad">on Mac and Windows.</span></h1>
     <figure class="demo ab" id="demo">
       <div class="demo-frame">
-        <picture><source media="(max-width:640px)" srcset="/river-before-after-phone.jpg"><img src="/river-before-after.jpg" width="1280" height="720" fetchpriority="high" alt="One frame of a river between houses, shown twice. On the left the old phone-quality clip is all blocks. On the right, after Crisp Max, the windows, the wall and the water are clear."></picture>
+        <picture><source media="(max-width:640px)" srcset="/cat-before-after-phone.jpg"><img src="/cat-before-after.jpg" width="1280" height="720" fetchpriority="high" alt="A close-up of a cat’s eyes and nose, shown twice. On the left the small photo is blurry and full of blocks. On the right, after Photo Max in Crisp, the eyes are clear and every hair stands out."></picture>
         <span class="ba-tag ba-l">Before</span><span class="ba-tag ba-r">After</span>
       </div>
-      <figcaption class="demo-cap">A clip cut down to old phone quality, then restored with Crisp Max, part of Pro on Mac.</figcaption>
+      <figcaption class="demo-cap">A photo shrunk to 160 pixels, restored with Photo Max (Pro on Mac).</figcaption>
     </figure>
     <p class="hero-future">The past, carried into the future: your family’s old videos, restored at your desk. Your videos never leave your computer.</p>
     <p class="hero-maker">I&rsquo;m Matthew Kerr, and I make Crisp in Grand Rapids. On my M1 Ultra it takes a 40-second
