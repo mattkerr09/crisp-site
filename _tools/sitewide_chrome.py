@@ -244,10 +244,14 @@ def language(p: Path) -> str | None:
 
 
 def kco_words(words) -> str:
-    """The footer block in a translation's own words. The pages it links to are English."""
-    return (KCO.replace("Made by Kerr &amp; Company", words.FOOTER["made_by"])
-            .replace(">Pricing</a>", f'>{words.FOOTER["pricing"]}</a>').replace(">Download</a>", f'>{words.FOOTER["download"]}</a>')
-            .replace(">Support</a>", f'>{words.FOOTER["support"]}</a>'))
+    """The footer block in a translation's own words. Pricing and Download open that language's own pages; support is English."""
+    out = (KCO.replace("Made by Kerr &amp; Company", words.FOOTER["made_by"])
+           .replace(">Pricing</a>", f'>{words.FOOTER["pricing"]}</a>').replace(">Download</a>", f'>{words.FOOTER["download"]}</a>')
+           .replace(">Support</a>", f'>{words.FOOTER["support"]}</a>'))
+    routes = dict(words.ROUTES)
+    for path in ("/pricing/", "/download/"):
+        out = out.replace(f'href="https://crispvideo.app{path}"', f'href="https://crispvideo.app{routes.get(path, path)}"')
+    return out
 
 
 def kco_for(p: Path) -> str:

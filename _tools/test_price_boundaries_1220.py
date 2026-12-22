@@ -625,11 +625,12 @@ def historical_head(name):
             | REREAD_HEAD.get(name, set()))
 
 
-def with_support_link(html, pricing="Pricing"):
+def with_support_link(html, german=False):
     """A pinned page with our own links the footer gained on 22 December 2026 (Pricing, Download and Support): those three items,
     once, at the end of the company list."""
     item = "".join(f'<li><a href="{ORIGIN}/{slug}/">{name}</a></li>'
-                   for slug, name in (("pricing", pricing), ("download", "Download"), ("support", "Support")))
+                   for slug, name in ((("de/preise", "Preise") if german else ("pricing", "Pricing")),
+                                      ("de/download" if german else "download", "Download"), ("support", "Support")))
     assert item not in html
     html, count = re.subn(r'(<ul class="kco-list">(?:<li>.*?</li>)+)</ul>', lambda m: m[1] + item + "</ul>", html)
     assert count == 1, "the company list is not there exactly once"
@@ -794,7 +795,7 @@ def original_controls(pages):
                 before = re.sub(r"og\.png\?v=\d{8}(?!\d)", OG_PICTURE, before)
                 # The sale line says "only $9.50" since 22 December 2026; the pin's own line gets that one word.
                 before = re.sub(r"\b((?:50|33)% off), (\$[\d.]+ until )", r"\1, only \2", before)
-                before = with_support_link(before, "Preise" if name.startswith("de/") else "Pricing")  # every other word of the legal pages still has to match
+                before = with_support_link(before, german=name.startswith("de/"))  # every other word of the legal pages still has to match
                 assert version_free_text(after) == version_free_text(without_offer_code(before)), name
     assert proc.returncode == 0
     routes = Counter()
