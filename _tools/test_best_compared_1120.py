@@ -345,16 +345,20 @@ class ComparedPages(unittest.TestCase):
                 if name == 'best/ai-video-enhancer-mac/index.html':
                     recording = [m for m in pinned if 'demo-run' in m]
                     self.assertEqual(len(recording), 3)
-                    river = [m for m in media(raw) if '/river-crisp-max' in m]
-                    self.assertEqual(len(river), 2)
+                    example = [m for m in media(raw) if '/squirrel-crisp-max' in m]
+                    self.assertEqual(len(example), 2)
                     at = pinned.index(recording[0])
-                    pinned[at:at + 3] = river
+                    pinned[at:at + 3] = example
                 # 22 December 2026: our own before and after picture, the one on the photo upscaling guide, now opens the page.
                 if name == IMAGE:
                     guide = (ROOT / 'how-to/upscale-a-photo-mac/index.html').read_text()
                     added = [m for m in media(guide) if '/photo-max-cat' in m]
                     self.assertEqual(len(added), 2)
                     pinned = added + pinned
+                if name == 'best/free-video-upscaler-mac/index.html':
+                    river = [m for m in media(raw) if '/river-crisp-max' in m]
+                    self.assertEqual(len(river), 2)
+                    pinned = river + pinned
                 self.assertEqual(media(raw), pinned)
                 for video in re.findall(r'<video\b[^>]*>', raw):
                     self.assertIn('muted', video)

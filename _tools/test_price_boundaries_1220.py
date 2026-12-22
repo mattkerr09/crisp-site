@@ -27,8 +27,9 @@ BASE = "25dfcd7dee2abb43f0cfb66f31dadf36708b4d3a"
 ADDED_SLUGS = (
     "learn/what-is-bit-depth", "learn/what-is-dv-and-minidv-video", "learn/what-is-av1", "learn/what-is-apple-prores",
     "learn/what-is-4k-uhd", "learn/what-is-webp", "vs/30fps-vs-60fps", "vs/av1-vs-h264",
+    "for/tape-digitizing-shops",
 )
-OG_PICTURE = "og.png?v=20261222"
+OG_PICTURE = "og.png?v=20261224"
 # Pages rewritten on 22 December 2026 whose body links were cut or reordered on purpose; original_controls
 # still holds their Buy and Download links to the pin.
 REWRITTEN_1222 = ("best/photo-enhancer-mac/index.html", "how-to/convert-vhs-to-digital-mac/index.html",
@@ -559,7 +560,12 @@ REREAD_HEAD = {"vs/unifab-alternative-mac/index.html": {
     "Aiarty Video Enhancer is $149 lifetime for 3 machines. Both offline on Mac. What the difference buys. Crisp is one payment, no subscription."},
     # Topaz's pricing page, read 22 December 2026.
     "learn/is-topaz-video-ai-free/index.html": {
-    "No. Topaz Video is $299.00 a year or $59.00 a month, read 22 December 2026. Free ways to upscale video, compared."}}
+    "No. Topaz Video is $299.00 a year or $59.00 a month, read 22 December 2026. Free ways to upscale video, compared."},
+    # The makers' prices are as they were; only the computers Crisp runs on were added, 22 December 2026.
+    "vs/davinci-resolve-super-scale-vs-topaz/index.html": {
+    "Super Scale comes with DaVinci Resolve Studio ($295). Topaz Video is $299 a year. What each does, and a third option for Mac and Windows that I timed on a Mac."},
+    "vs/switch-from-topaz-video-ai-to-crisp/index.html": {
+    "Topaz went subscription-only in October 2025; Topaz Video costs $299/yr. Fully offline on Mac and Windows. Crisp is one payment, no subscription."}}
 
 #: The home page's first screen (CEO, 22 December 2026) has three short lines where the fine print stood. The fine print's
 #: links went with it: the macOS 14 speed note, a second Buy for Mac and for Windows beside the big Buy button, and the
@@ -669,6 +675,12 @@ SOURCES_REREAD = {
         "https://www.adobe.com/products/photoshop/plans.html": 0,
         "https://www.adobe.com/products/photoshop-lightroom/compare-plans.html": 3,
     },
+    # "Is Clipchamp enough?", from Microsoft's own pages (22 December 2026).
+    "vs/topaz-alternative-windows/index.html": {
+        "https://support.microsoft.com/en-us/clipchamp/how-to-upscale-videos-with-video-super-resolution": 1,
+        "https://clipchamp.com/en/blog/how-to-upscale-video-windows/": 1,
+        "https://support.microsoft.com/en-us/clipchamp/how-to-choose-the-right-export-resolution": 1,
+        "https://support.microsoft.com/en-us/clipchamp/4k-video-support-in-clipchamp": 1},
 }
 
 
@@ -676,6 +688,11 @@ SOURCES_REREAD = {
 FOOTER_PAIR = re.compile(rf'<li><a href="{re.escape(ORIGIN)}(?:/pricing/|/de/preise/|/es/precios/|/ja/pricing/|/pt-br/precos/)">[^<]+</a></li>'
                          rf'<li><a href="{re.escape(ORIGIN)}(?:/download/|/de/download/|/es/descargar/|/ja/download/|/pt-br/download/)">[^<]+</a></li>'
                          rf'(?=<li><a href="{re.escape(ORIGIN)}/support/">[^<]+</a></li></ul>)')
+
+
+#: The squirrel picture's credit (22 December 2026): CC BY 4.0 asks for the source and the licence. Exactly these two links, once.
+PICTURE_CREDIT = ('<a href="https://commons.wikimedia.org/wiki/File:Squirrel_eating_nut.webmhd.webm" rel="nofollow">Anton Porsche, Wikimedia Commons</a>, '
+                  '<a href="https://creativecommons.org/licenses/by/4.0/" rel="nofollow">CC BY 4.0</a>')
 
 
 def original_controls(pages):
@@ -703,6 +720,7 @@ def original_controls(pages):
         html = html.replace("\n  " + sitewide_chrome.LANG_ROW, "", 1)
         # the footer's own Pricing and Download links (2026-12-22): plain, side by side, once, at the end of the company list
         html = FOOTER_PAIR.sub("", html, count=1)
+        html = html.replace(PICTURE_CREDIT, "", 1)
         links = [version_free(n.attrs) for n in Document(html).elements("a")]
         # Links to pages added after the pin (the hubs list them) are not part of the original.
         return [a for a in links if not to_added(a)]

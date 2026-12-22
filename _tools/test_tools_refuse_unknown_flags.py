@@ -58,7 +58,7 @@ WRITERS = {
 }
 BASE_READ_CODES = {"byline.py": 1, "dateline.py": 1, "page_dates.py": 1,
                    "related_links.py": 1, "sitemap_dates.py": 1, "wrap_tables.py": 1}
-CURRENT_READS = {"de_pages.py", "landing_pages.py", "lang_pages.py", "llms_txt.py", "product_box.py"}
+CURRENT_READS = {"de_pages.py", "landing_pages.py", "lang_pages.py", "llms_txt.py", "product_box.py", "sitewide_chrome.py"}
 
 
 def seed_site(folder):

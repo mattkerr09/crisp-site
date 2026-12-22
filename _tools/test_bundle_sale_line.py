@@ -34,7 +34,7 @@ HERO_LEVERS = (  # the 2026-12-16 home levers: the two job buttons are new and t
     re.compile(rb'<a [^>]*data-track="(?:hero-buy|hero-buy-windows|hero-ms-store)"[^>]*>.*?</a>', re.S),
     re.compile(rb'<a href="/download/#macos-speed">.*?</a>', re.S),
     # the first screen's picture loads first (it was the recording's poster)
-    re.compile(rb'<link rel="preload" href="/(?:demo-run-poster|river-before-after(?:-phone)?)\.jpg"[^>]*>\s*'),
+    re.compile(rb'<link rel="preload" href="/(?:demo-run-poster|(?:river|cat)-before-after(?:-phone)?)\.jpg"[^>]*>\s*'),
 )
 FAQ_REWORDED = (  # 2026-12-21: three home FAQ answers were reworded (the key email, the speed line, the Max timing)
     ('"text": "Click Unlock Pro', '"text": "Your license key arrives by email right after you pay. Click Unlock Pro'),
@@ -46,6 +46,8 @@ FAQ_REWORDED = (  # 2026-12-21: three home FAQ answers were reworded (the key em
     ("That is roughly 3 hours for five seconds of 1080p, 18 hours for thirty seconds, and three days for two minutes. Enhance "
      "is the lane for whole clips.",
      "Max is for a few seconds that matter; plan on about 3 hours for five seconds of 1080p. Enhance is for whole clips."),
+    # 2026-12-22 (CEO): the montage answer says what the montage does today
+    ("a music montage cut to the beat, all on-device", "a montage set to your music, all on-device"),
 )
 SCHEMA = re.compile(rb'<script\b[^>]*type="application/ld\+json"[^>]*>.*?</script>', re.I | re.S)
 VERSION = re.compile(rb'("softwareVersion"\s*:\s*")[^"]*(")')  # every release rewrites this one field; the bundle commit never touches it
@@ -111,6 +113,15 @@ PHOTO_MAX_SIZE_FAQ = json.dumps({
 }).encode("utf-8")
 
 
+# 2026-12-22 (CEO): the home page answers "Is Clipchamp enough?" in the same words as the Windows comparison.
+CLIPCHAMP_FAQ = json.dumps({
+    "@type": "Question",
+    "name": "Is Clipchamp enough?",
+    "acceptedAnswer": {
+        "@type": "Answer",
+        "text": 'We make Crisp, so here is where each one fits. Clipchamp is the right choice for a clean clip that only needs to be bigger: its free exports go up to 1080p. Clipchamp is Microsoft’s video editor. The Upscale tab in its Windows app uses AI to raise a clip up to 4K, and the work runs on your PC. It needs a supported Windows 11 PC and a personal, work or school account. It is not in the browser version. Exporting in 4K takes a Microsoft 365 Personal or Family subscription, Clipchamp Premium, or a work or school plan. For old, noisy or damaged video, Crisp is built for the repair as well as the size. It restores, denoises and upscales video up to 4K on Windows 10 or 11, offline, with no account. Clipchamp facts from Microsoft’s own pages, read 22 December 2026.'
+    },
+}, ensure_ascii=False).encode()
 WHO_IS_CRISP_FOR_FAQ = json.dumps({
     "@type": "Question",
     "name": "Who is Crisp for?",
@@ -122,7 +133,7 @@ WHO_IS_CRISP_FOR_FAQ = json.dumps({
 
 
 HOME_WORDS = (  # 21 December 2026, the CEO's title and the description that goes with it: (now, approved copy). Any other change still fails.
-    (b'"Crisp Video: Crisp video enhancer, free offline download"', b'"Crisp Video: free offline video enhancer for Mac and PC"'),
+    (b'"Crisp video enhancer: free offline download for Mac and PC"', b'"Crisp Video: free offline video enhancer for Mac and PC"'),
     (b'"Crisp makes offline AI video software for Mac and Windows, with photo tools on Mac. ', b'"Crisp makes offline AI video and photo software for Mac. '),
     (b'"Crisp restores and upscales old video offline on Mac and Windows. Free, with no account; enhanced videos stop',
      b'"Free forever on your computer: edit, preview and export. Enhanced videos stop'),
@@ -142,6 +153,7 @@ def schema(page, path):
         if path == "index.html" and b'"@type": "FAQPage"' in block:
             block = block.replace(PHOTO_MAX_SIZE_FAQ + b", ", b"", 1)
             block = block.replace(WHO_IS_CRISP_FOR_FAQ + b", ", b"", 1)
+            block = block.replace(CLIPCHAMP_FAQ + b", ", b"", 1)
         block = VERSION.sub(rb"\1VERSION\2", block)
         for pattern in PER_RELEASE:
             block = pattern.sub(rb"\1PER_RELEASE\2", block)

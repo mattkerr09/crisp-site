@@ -113,7 +113,7 @@ class OldHomeAndEnhancer(unittest.TestCase):
         self.assertNotIn('demo-run', self.home)
         for source in (self.family, self.best):
             self.assertEqual(nodes(source, 'video'), [])
-            for name in ('/river-crisp-max.jpg', '/river-crisp-max-tall.jpg'):
+            for name in ('/squirrel-crisp-max.jpg', '/squirrel-crisp-max-tall.jpg'):
                 self.assertIn(name, source)
                 self.assertTrue((SITE / name.lstrip('/')).is_file())
             self.assertIn('before and after Crisp Max, the generative restore in Pro on Mac', text_of(source))

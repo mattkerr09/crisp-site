@@ -421,8 +421,9 @@ def pages() -> dict[Path, str]:
             "Crisp Video: the AI video upscaler you pay for once",
             f"Crisp Video is an AI video upscaler for Mac and Windows. Crisp Pro is a one-time purchase for up to 3 computers, with no "
             f"subscription and a 30-day refund, no reason needed. "
-            f"{llms_txt.price_markup(f)} {f['updates'].replace(' included', ' is included').capitalize()}. "
-            f'<a href="{BUNDLE_URL}?src=crisp-pricing" rel="nofollow" data-track="pricing-page-bundle">'
+            f"{llms_txt.price_markup(f)} {f['updates'].replace(' included', ' is included').capitalize()}.</p>\n"
+            # The bundle offer has a paragraph of its own: a price for three apps must not sit in the sentence that prices Crisp Pro.
+            f'  <p class="lede"><a href="{BUNDLE_URL}?src=crisp-pricing" rel="nofollow" data-track="pricing-page-bundle">'
             f'{BUNDLE_LEAD}{bundle_price}{BUNDLE_ACTION}</a>',
             "pricing-page", True,
             "  <h2>What you get free, and what Pro adds</h2>\n" + llms_txt.free_pro_html(f["cap"]) + "\n" + PRICING_FACTS

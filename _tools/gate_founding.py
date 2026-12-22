@@ -31,6 +31,10 @@ SITE = Path(__file__).resolve().parent.parent
 STATE = SITE / "_tools" / "december_prices.json"
 
 
+# A rival's price that happens to equal our ended founding price: exact phrase, on the one page that quotes it.
+RIVAL_PHRASES = {"for/tape-digitizing-shops/index.html": "Add $9.99, or $4.99 with code SAVE50"}
+
+
 def sale_state() -> dict:
     try:
         return json.loads(STATE.read_text())["sale"]
@@ -120,7 +124,7 @@ def problems(site: Path, now: dt.datetime, state: dict | None) -> tuple[list[str
     sale_amount = re.compile(rf"(?<![\d.,]){amount}(?!\d|[.,]\d)") if amount else None
     for p in pages(site):
         source = p.read_text(encoding="utf-8", errors="replace")
-        text = visible(source)
+        text = visible(source).replace(RIVAL_PHRASES.get(p.relative_to(site).as_posix(), "\0"), "")
         hit = [n for n in needles if n in text]
         if hit:
             bad.append(f"{p.relative_to(site).as_posix()}: still shows the founding offer ({why}): {hit[:3]}")

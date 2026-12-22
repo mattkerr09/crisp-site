@@ -77,6 +77,14 @@ ANSWER_STEPS_20261219 = {
 RETITLED_20261219 = {
     "best/free-video-upscaler-mac/index.html": ("Free video upscalers for Mac compared", "Free AI video upscalers for Mac compared"),
 }
+# CEO, 22 December 2026: the description says what Crisp is and names it, for people who ask a chatbot.
+REDESCRIBED_20261222 = {
+    "best/free-video-upscaler-mac/index.html": (
+        "Free video enlargement routes for Mac, their limits, local and web processing, and paid alternatives. "
+        "Vendor facts checked 20 November 2026.",
+        "Crisp is a free AI video upscaler for Mac that works offline, with no account; free clips stop at 15 seconds. "
+        "Compared with the other free ones, with their limits."),
+}
 # Reviewed first paragraphs from 8 December 2026.
 CRISP_CASE_20261208 = {
     "best/ai-video-enhancer-mac/index.html": (
@@ -305,6 +313,8 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls
     # 97340d61 sale replay must retain its November title on both sides.
     if current_urls and name in RETITLED_20261219:
         approved = approved.replace(*RETITLED_20261219[name])
+    if current_urls and name in REDESCRIBED_20261222:
+        approved = approved.replace(*REDESCRIBED_20261222[name])
     # Later reviewed edits, applied to the reviewed page: each must land exactly once.
     for old, new in edits:
         test.assertEqual(approved.count(old), 1, f"{name}: re-pinned edit does not land once: {old[:60]!r}")
@@ -335,7 +345,7 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls
             return text
         approved = reviewed_december_edits(test, name, approved, source, reprice)
         approved = approved.replace('"https://crispvideo.app/og.png?v=20261102"',
-                                    '"https://crispvideo.app/og.png?v=20261222"')
+                                    '"https://crispvideo.app/og.png?v=20261224"')
         for route in (BUY, DOWNLOAD):
             approved = approved.replace(f'href="{HUB}{route}?', f'href="{ORIGIN}{route}?')
     if current_urls:

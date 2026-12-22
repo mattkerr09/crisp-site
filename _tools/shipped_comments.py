@@ -267,7 +267,53 @@ def node_check(scripts: list[str]) -> list[str]:
     return bad
 
 
+#: What git leaves in a file when a merge is not finished. Two pages carried it into a commit on 22 December 2026, where a
+#: browser shows it as text at the top of the page. A line of exactly
+#: seven "=" is one of them; the longer rules in licence texts are not.
+MERGE_MARK = re.compile(r"^(?:<{7} |>{7} |\|{7} |={7}$)", re.M)
+
+
+ONE_PER_PAGE = {"title", "canonical", "description", "robots", "og:title", "og:description", "og:url", "og:image",
+                "twitter:card", "twitter:title", "twitter:description", "twitter:image"}
+
+
+def merge_marks() -> list[str]:
+    """Every text file git tracks, tools included, that still holds a merge marker: "path:line"."""
+    r = subprocess.run(["git", "ls-files", "-z"], cwd=SITE, capture_output=True, text=True)
+    # the tests work on copies of the site that have no git folder: there every file is read
+    names = r.stdout.split("\0") if (SITE / ".git").exists() and r.returncode == 0 else [
+        str(p.relative_to(SITE)) for p in SITE.rglob("*") if not {".git", "node_modules"} & set(p.relative_to(SITE).parts)]
+    out = []
+    for name in filter(None, names):
+        p = SITE / name
+        if p.suffix not in {".html", ".css", ".js", ".mjs", ".txt", ".xml", ".json", ".py", ".md", ".svg", ".webmanifest"} or not p.is_file():
+            continue
+        text = p.read_text(encoding="utf-8", errors="replace")
+        out += [f"{name}:{text.count(chr(10), 0, m.start()) + 1}" for m in MERGE_MARK.finditer(text)]
+    return out
+
+
+def doubled_tags(src: str) -> list[str]:
+    """Head tags a page may hold once, but holds twice: a merge that keeps both sides leaves two descriptions."""
+    head = re.sub(r"<!--.*?-->|<script\b.*?</script>|<style\b.*?</style>", "", src.split("</head>", 1)[0], flags=re.S | re.I)
+    names = [n.lower() for tag in re.findall(r"<meta\b[^>]*>", head, re.I)
+             for n in re.findall(r"""\s(?:name|property)=["']([^"']+)["']""", tag, re.I)]
+    names += ["title"] * len(re.findall(r"<title\b", head, re.I))
+    names += ["canonical"] * len(re.findall(r"""<link\b[^>]*\srel=["']canonical["']""", head, re.I))
+    return sorted(n for n in set(names) if n in ONE_PER_PAGE and names.count(n) > 1)
+
+
 def run(write: bool) -> int:
+    marks = merge_marks()
+    if marks:
+        print(f"FAIL: unfinished merge, {len(marks)} marker lines: " + ", ".join(marks[:8]))
+        return 1
+    twice = [f"{p.relative_to(SITE)}: {', '.join(d)}" for p in sorted(SITE.rglob("*.html"))
+             if not {".git", "node_modules", "_tools"} & set(p.relative_to(SITE).parts)
+             and (d := doubled_tags(p.read_text(encoding="utf-8")))]
+    if twice:
+        print(f"FAIL: {len(twice)} pages hold the same head tag twice: " + "; ".join(twice[:8]))
+        return 1
     if not shutil.which("node"):
         print("BLOCKED: node is not on PATH, so a stripped script cannot be proven to parse")
         return 1
@@ -340,6 +386,15 @@ def selftest() -> int:
         if len(found) != n or (want is not None and out != want) or (want is None and out != src):
             print(f"FAIL: selftest {src[:60]!r} -> {out!r} ({len(found)} found, wanted {n})")
             return 1
+    left = "<" * 7 + " HEAD\na\n" + "=" * 7 + "\nb\n" + ">" * 7 + " 5382 (x)\n"
+    if len(MERGE_MARK.findall(left)) != 3 or MERGE_MARK.search("=" * 75 + "\n<p>a</p>\n"):
+        print("FAIL: selftest merge markers")
+        return 1
+    one = '<head><title>a</title><meta name="description" content="b"><meta property="og:description" content="b"></head>'
+    two = one.replace("</head>", '<meta content="c" name="description"></head><svg><title>x</title></svg>')
+    if doubled_tags(one) or doubled_tags(two) != ["description"]:
+        print("FAIL: selftest doubled head tags")
+        return 1
     if shutil.which("node") and node_check(["var x = ;"]) == []:
         print("FAIL: selftest node --check accepted a broken script, so the parse proof proves nothing")
         return 1

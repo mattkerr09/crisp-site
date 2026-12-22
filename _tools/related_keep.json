@@ -79,6 +79,11 @@
     "learn/is-topaz-video-ai-free/index.html": [
       "https://crispvideo.app/learn/why-topaz-ended-perpetual-licences/",
       "https://crispvideo.app/vs/topaz-alternative-mac/"
+    ],
+    "for/musicians/index.html": [
+      "https://crispvideo.app/for/youtubers/",
+      "https://crispvideo.app/for/family-archivists/",
+      "https://crispvideo.app/for/genealogists/"
     ]
   },
   "keep_pages": {
@@ -106,6 +111,7 @@
     "best/video-compressor-for-mac/index.html": "no safe place",
     "best/video-converter-for-mac/index.html": "no safe place",
     "for/family-archivists/index.html": "hand-written related section",
+    "for/tape-digitizing-shops/index.html": "hand-written related section",
     "for/genealogists/index.html": "hand-written related section",
     "for/youtubers/index.html": "hand-written related section",
     "how-to/add-a-border-to-video-mac/index.html": "hand-written related section",
