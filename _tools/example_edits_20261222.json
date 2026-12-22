@@ -53,6 +53,20 @@
   [
    "  <figure>\n<img src=\"/howto-upscale-a-photo-mac.jpg\" width=\"806\" height=\"606\" loading=\"lazy\" decoding=\"async\"\n     alt=\"Two rows of 400 by 300 pixel crops. In each row the left crop is a plain resize and looks soft, and the right crop is Crisp's result, with steeper edges and cleaner flat areas. The top row is an archival film frame, the bottom row a 1950s newsreel frame.\">\n<figcaption>Crops at 100% of the output. Left: a plain resize of the original to the same size. Right: Crisp, enlarged 3&times;. Top: the archival frame (3204&times;2316). Bottom: the newsreel frame (2880&times;2160).</figcaption>\n</figure>\n  <p>The right-hand crops have steeper edges and quieter flat areas. They also look a little smoothed, in places almost painted. That is what drawn detail looks like up close. I would call it a clear gain for viewing and printing at a larger size, and not a recovery of what the camera missed.</p>\n",
    "  <p>Crisp draws detail to fill the larger picture, so it is a clear gain for viewing and printing. Check faces and small print at full size before you keep the result.</p>\n"
+  ],
+  [
+   "  <h2>The short version</h2>\n",
+   "  <figure>\n<picture><source media=\"(max-width: 600px)\" srcset=\"/photo-max-cat-tall.jpg\" width=\"720\" height=\"1300\"><img src=\"/photo-max-cat.jpg\" width=\"1280\" height=\"612\" decoding=\"async\" alt=\"The same close-up of a tabby cat, twice. Before: a small, squeezed photo, soft and blocky. Photo Max: separate hairs, clean whiskers and clear eyes.\"></picture>\n<figcaption>A photo shrunk to 240&times;180 and squeezed hard, before and after Photo Max, the generative photo restore in Pro on Mac. Photo: Erik-Jan Leusink, Wikimedia Commons, CC0.</figcaption>\n</figure>\n\n  <h2>The short version</h2>\n"
+  ]
+ ],
+ "vs/topaz-alternative-mac/index.html": [
+  [
+   "\"text\":\"For most upscale/restore/smooth-motion jobs, yes. For a large catalogue of specialised pro models (Topaz Video lists more than 20, read 30 November 2026) and plugin pipelines, Topaz has more.\"",
+   "\"text\":\"For most upscale/restore/smooth-motion jobs, yes. Topaz Video lists more than 20 specialised models (read 30 November 2026) and charges by the year. Crisp covers the jobs most people open an upscaler for, with one payment.\""
+  ],
+  [
+   "  <p>For most upscale/restore/smooth-motion jobs, yes. For a large catalogue of specialised pro models (Topaz Video lists more than 20, read 30 November 2026) and plugin pipelines, Topaz has more.</p>\n",
+   "  <p>For most upscale/restore/smooth-motion jobs, yes. Topaz Video lists more than 20 specialised models (read 30 November 2026) and charges by the year. Crisp covers the jobs most people open an upscaler for, with one payment.</p>\n"
   ]
  ]
 }

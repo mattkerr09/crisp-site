@@ -569,6 +569,8 @@ PICTURE_LINKS_GONE = {
     "how-to/restore-old-film-footage-mac/index.html": (f"{ORIGIN}/for/family-archivists/#faces",),
     "learn/iss-night-city-16x-still-pair/index.html": ("/demo-still-before.jpg", "/demo-still-after.jpg"),
     "learn/archive-upscale-blind-sample-selection/index.html": ("market-street-pair.png", "chevrolet-pair.png"),
+    "review/index.html": ("#crops", *(f"/review/img/{clip}-{view}.png" for clip in ("market-street", "phone")
+                                      for view in ("source", "lanczos", "crisp"))),
 }
 
 
