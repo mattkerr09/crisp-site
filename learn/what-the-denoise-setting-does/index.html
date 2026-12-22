@@ -6,26 +6,26 @@
 <script data-crisp-offer-stale>(function(t){if([[1796545004000,1798174799000],[1798174800000,1801457999000]].findIndex(function(w){return t>=w[0]&&t<w[1]})+1!==1)document.documentElement.classList.add("crisp-stale")})(Date.now())</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
-<title>What the denoise setting does in Crisp: it swaps the model</title>
+<title>Crisp's Denoise setting: Auto, Off, Medium and Strong</title>
 <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="description" content="Crisp's denoise value does not run a filter over your frames. It selects which upscaling model does the job. Measured on three clips at three noise levels.">
+<meta name="description" content="What each Denoise choice in Crisp does to your video: when a noise filter runs before the upscale, which model upscales it, and which one to pick.">
 <meta name="theme-color" content="#060810">
 <link rel="canonical" href="https://crispvideo.app/learn/what-the-denoise-setting-does/">
 <meta property="og:type" content="article">
-<meta property="og:title" content="What the denoise setting does in Crisp: it swaps the model">
-<meta property="og:description" content="Crisp's denoise value does not run a filter over your frames. It selects which upscaling model does the job. Measured on three clips at three noise levels.">
+<meta property="og:title" content="Crisp's Denoise setting: Auto, Off, Medium and Strong">
+<meta property="og:description" content="What each Denoise choice in Crisp does to your video: when a noise filter runs before the upscale, which model upscales it, and which one to pick.">
 <meta property="og:url" content="https://crispvideo.app/learn/what-the-denoise-setting-does/">
 <meta property="og:site_name" content="Crisp">
 <meta property="og:image" content="https://crispvideo.app/og.png?v=20261222">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="What the denoise setting does in Crisp: it swaps the model">
-<meta name="twitter:description" content="Crisp's denoise value does not run a filter over your frames. It selects which upscaling model does the job. Measured on three clips at three noise levels.">
+<meta name="twitter:title" content="Crisp's Denoise setting: Auto, Off, Medium and Strong">
+<meta name="twitter:description" content="What each Denoise choice in Crisp does to your video: when a noise filter runs before the upscale, which model upscales it, and which one to pick.">
 <meta name="twitter:image" content="https://crispvideo.app/og.png?v=20261222">
 <link rel="preload" href="/fonts/dmsans-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/bricolage-700.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"What the denoise setting does: it swaps the model","description":"Crisp's denoise value does not run a filter over your frames. It selects which upscaling model does the job. Measured on three clips at three noise levels.","author":{"@type":"Organization","name":"Crisp Video"},"publisher":{"@type":"Organization","name":"Crisp Video"},"datePublished":"2026-09-15","dateModified":"2026-12-22"}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Should I denoise before or after upscaling in Crisp?", "acceptedAnswer": {"@type": "Answer", "text": "Above 0.5, before, and Crisp makes that choice for you. The denoise value selects which upscaling model runs, and above 0.5 it also adds an hqdn3d temporal+spatial pre-pass that runs BEFORE the upscale. At 0.5 and below there is no separate pass at all, so the only thing that changes is the model: below 0.5 at 2× on an HD source you get the Fast 2× model (on tape and SD, 576 lines or fewer, the larger General detail model is the default, for more detail), at 0.5 and above you get the General clean model (it removes noise). Note the thresholds differ by a hair. The model routes at 0.5 and above, the filter only above 0.5."}}, {"@type": "Question", "name": "What denoise value should I set?", "acceptedAnswer": {"@type": "Answer", "text": "If the source is noisy, grainy or otherwise damaged, set 0.5 or above so the job routes to the General clean model (it removes noise). In our measurement that model scored higher than the Fast 2× model default in all nine clip-and-noise cells, on both PSNR and VMAF, by 0.6 to 4.1 dB and 12.6 to 29.5 VMAF points. If the source is already clean, a plain resize landed closer to the original than any model route we measured."}}, {"@type": "Question", "name": "Is the AI upscale worth running on a clean source?", "acceptedAnswer": {"@type": "Answer", "text": "On fidelity, no. On our clean cells a lanczos resize led every model route, by 14.0 dB on the Apollo clip. As noise rises that reverses on PSNR: at heavy noise the General clean model (it removes noise) led lanczos by 6.1 dB on Apollo, 3.4 dB on boxing and 7.1 dB on the colour demo. VMAF still favoured lanczos in every cell, so these numbers measure closeness to the original and not which version you would rather watch."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Crisp's Denoise setting: Auto, Off, Medium and Strong","description":"What each Denoise choice in Crisp does to your video: when a noise filter runs before the upscale, which model upscales it, and which one to pick.","author":{"@type":"Organization","name":"Crisp Video"},"publisher":{"@type":"Organization","name":"Crisp Video"},"datePublished":"2026-09-15","dateModified":"2026-12-22"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does Crisp remove noise before or after upscaling?", "acceptedAnswer": {"@type": "Answer", "text": "Before. When the Denoise filter runs, it cleans each video frame first, so the upscaling model works from the cleaned picture. It runs on Medium and Strong, and on Auto for video 720p and smaller or very dark."}}, {"@type": "Question", "name": "Which Denoise setting should I use?", "acceptedAnswer": {"@type": "Answer", "text": "Leave it on Auto for most videos. Pick Medium for visible grain or speckle, and Strong for heavy noise. Choose Off when you want no separate noise filter."}}, {"@type": "Question", "name": "Does Off keep film grain?", "acceptedAnswer": {"@type": "Answer", "text": "Off adds no noise filter on normal footage, but the upscaling model still does its own cleanup, so some grain can be smoothed. Export a short stretch and check it at full size."}}]}</script>
 <script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Crisp", "item": "https://crispvideo.app/"}, {"@type": "ListItem", "position": 2, "name": "Learn", "item": "https://crispvideo.app/learn/"}, {"@type": "ListItem", "position": 3, "name": "The denoise setting", "item": "https://crispvideo.app/learn/what-the-denoise-setting-does/"}]}</script>
 <!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end --><style data-kc-sale-space>
 html.kc-sale-space body{--sale-bar-space:44px}html.crisp-reserved body{--sale-bar-space:44px}@media(max-width:1340px){html.kc-sale-space body{--sale-bar-space:66px}}@media(max-width:1340px){html.crisp-reserved body{--sale-bar-space:66px}}@media(max-width:760px){html.kc-sale-space body{--sale-bar-space:34px}}@media(max-width:760px){html.crisp-reserved body{--sale-bar-space:34px}}@media(max-width:520px){html.kc-sale-space body{--sale-bar-space:54px}}@media(max-width:520px){html.crisp-reserved body{--sale-bar-space:54px}}
@@ -72,94 +72,54 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
 
 <main><article><div class="wrap">
   <div class="crumb"><a href="https://crispvideo.app/">Crisp</a> &rsaquo; <a href="https://crispvideo.app/learn/">Learn</a> &rsaquo; The denoise setting</div>
-  <h1>What the denoise setting does: it swaps the model</h1>
+  <h1>Crisp's Denoise setting: Auto, Off, Medium and Strong</h1>
   <div class="updated">Crisp · built in Grand Rapids · published 2026-09-15 · last updated 2026-12-22</div>
 
-  <div class="quick"><strong>Quick answer</strong><p class="lede">In Crisp the denoise value does not run a
-  filter over your frames. It picks which upscaling model handles the job. Below 0.5 at 2× you get the
-  <strong>Fast 2× model (2x-ParimgCompact)</strong>; at 0.5 and above you get the
-  <strong>General clean model (it removes noise; RealESRGAN_General_WDN_x4_v3)</strong>; below 0.5 at any other scale you get the
-  <strong>General detail model (RealESRGAN_General_x4_v3)</strong>. Above 0.5 it also adds a temporal+spatial
-  hqdn3d pre-pass, which runs BEFORE the upscale; at 0.5 and below the model is the only thing
-  that changes.</p></div>
+  <div class="quick"><strong>Quick answer</strong><p class="lede">On <strong>Auto</strong>, the default, Crisp runs a
+  noise filter before the upscale on video 720p and smaller, and on very dark video. <strong>Off</strong> adds no filter,
+  and <strong>Medium</strong> and <strong>Strong</strong> filter video of any size first, then upscale it with the WDN model,
+  with Strong filtering harder.</p></div>
       <aside class="pbox" data-pbox="top"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$19">$9.50</span> once</p><p class="pbox-change" data-crisp-offer-line>50% off, only $9.50 until December 24.</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-top" href="https://crispvideo.app/dl/crisp?src=learn-what-the-denoise-setting-does-pbox-top&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow" aria-label="Download free for Mac, top of the page">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-top-buy" href="https://crispvideo.app/buy/crisp?src=learn-what-the-denoise-setting-does-pbox-top" rel="nofollow" aria-label="Buy Pro, top of the page">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="learn-what-the-denoise-setting-does-pbox-top-windows" href="https://crispvideo.app/dl/crisp?src=learn-what-the-denoise-setting-does-pbox-top-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2415-x64-setup.exe" rel="nofollow" aria-label="Download Crisp 1.0.2415 for Windows, top of the page">Download Crisp 1.0.2415 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed" aria-label="slower upscaling on macOS 14, top of the page">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
 
-  <h2>What the dial actually routes to</h2>
-  <p>Inside the app, <span class="prompt">presets.resolve_model_for_scale</span> reads the denoise
-  value and the requested scale factor, and returns a model. Three rules cover every case:</p>
-
-  <div class="cmp-wrap"><table aria-label="What the dial actually routes to">
-    <thead><tr><th>Denoise value</th><th>Scale</th><th>Model that runs</th></tr></thead>
+  <h2>What each setting does</h2>
+  <p>Denoise is in the editor's Enhance tool. This table is for video on the Auto preset with Scale left on Auto, which is how
+  Crisp starts.</p>
+  <div class="cmp-wrap"><table aria-label="What each setting does">
+    <thead><tr><th>Setting</th><th>Noise filter before the upscale</th><th>Model that upscales</th><th>Pick it for</th></tr></thead>
     <tbody>
-      <tr><th scope="row">below 0.5</th><td>2×</td><td><strong>Fast 2× model</strong></td></tr>
-      <tr><th scope="row">0.5 or above</th><td>any</td><td><strong>General clean model (it removes noise)</strong></td></tr>
-      <tr><th scope="row">below 0.5</th><td>any other</td><td><strong>General detail model</strong></td></tr>
+      <tr><th scope="row">Auto, video 720p or smaller</th><td>Yes</td><td>WDN model</td><td>Most old and low-resolution video</td></tr>
+      <tr><th scope="row">Auto, video 1080p or larger</th><td>Only if very dark</td><td>Fast 2× model</td><td>Most HD and 4K video</td></tr>
+      <tr><th scope="row">Off</th><td>No (see dark video below)</td><td>Fast 2× model for HD at 2×; General detail model at 3× and 4×, and for tape and SD at 2×</td><td>Footage you want no separate filter on</td></tr>
+      <tr><th scope="row">Medium</th><td>Yes</td><td>WDN model</td><td>Visible grain or speckle</td></tr>
+      <tr><th scope="row">Strong</th><td>Yes, stronger than Medium</td><td>WDN model</td><td>Heavy noise</td></tr>
     </tbody>
   </table></div>
+  <p>The WDN model is the one Crisp lists as General clean (RealESRGAN_General_WDN_x4_v3). The Fast 2× model is
+  2x-ParimgCompact, and the General detail model is RealESRGAN_General_x4_v3.</p>
+  <ul>
+    <li><strong>Dark video:</strong> the Auto preset brightens it, and on very dark video it also runs the noise filter as part of that step, even with Denoise on Off.</li>
+    <li><strong>If you set Scale to 2× yourself:</strong> Auto runs the filter on very dark video only. Pick Medium if you want it.</li>
+    <li><strong>1080p on Medium or Strong:</strong> the job uses a larger model than Auto does and takes about 1.7 times as long.</li>
+  </ul>
+  <p>Other presets have their own Auto. On <span class="prompt">Enhance → 4K</span> it is the same as Off. On
+  <span class="prompt">Low-light</span> it runs the filter and the WDN model. <span class="prompt">Old home video</span>
+  handles the picture the way the Auto preset does. Max and Anime have no Denoise menu.</p>
+  <p>Not sure? The free version exports 15 seconds of an AI upscale, with a small mark, so you can run the same stretch on
+  Auto and on Medium and keep the one you like. See the <a href="/learn/realesr-general-x4v3/">realesr-general-x4v3 and WDN guide</a>
+  for more on the two General models.</p>
 
-  <p>The <span class="prompt">enhance</span> preset carries denoise 0.4. So
-  <span class="prompt">crisp upscale --preset enhance --scale 2</span>, the most obvious command in
-  the app and the one most people will run first, quietly selects the <strong>Fast 2× model</strong>.
-  That is a compact super-resolution network. It is not Real-ESRGAN, and naming it that would be
-  false. Only the other two routes are Real-ESRGAN models.</p>
-  <p>This matters more than a naming quibble, because the difference between those routes is worth
-  several decibels, and the default sits on the losing side of it. The rest of this page is the
-  measurement that establishes that.</p>
-
-  <h2>The question Crisp cannot be asked</h2>
-  <p>Search for advice on denoising and upscaling and you will find a long argument about order:
-  clean the noise first so the model does not sharpen grain into texture, or upscale first so the
-  denoiser has more pixels to work with. It is a real argument about tools that have a separable
-  denoise filter.</p>
-  <p>Crisp does not. There is no filter pass to place before or after anything. Turning the dial
-  changes which network reconstructs the frame, and each of those networks handles noise internally
-  as part of reconstructing. If you came here looking for an ordering control, the honest answer is
-  that it does not exist and is not missing. The decision available to you is which model to route
-  to, which is a different decision with a different right answer.</p>
-
-  <h2>How this was measured</h2>
-  <p>Crisp 1.0.1223, measured 2026-09-15. Three clips whose native resolution we still hold: an
-  archival boxing clip that is nearly monochrome, a colour demo clip, and an Apollo archival clip.
-  Each was halved so that a 2× model lands back on exactly native resolution with no extra resample
-  in the chain. The Apollo clip is 1068×772 native, so it was run at 534×386 for that reason.</p>
-  <p>Each clip was scored at three noise levels (clean, light and heavy) against the clean
-  original. The scorers are the bundled ffmpeg's <span class="prompt">psnr</span> and
-  <span class="prompt">ssim</span> filters plus libvmaf, Netflix's perceptual metric, which is
-  compiled into the same ffmpeg and runs on the machine with no network call. The harness scores 60
-  frames per clip.</p>
-  <p>Vacuity control on all three clips: the truth scored against itself returned VMAF 99.62, 98.32
-  and 98.03. All three passed, which means the instrument can show near-perfection and a low score is
-  therefore a real difference rather than a broken comparison.</p>
-  <p>One instrument fault is worth recording because it nearly became a published number. The Apollo
-  clip first returned 0.00 in all nine of its cells while its vacuity control passed at 98.03. The
-  cause was a size mismatch: the round trip produced 1280×720 against a 1068×772 truth, ffmpeg
-  errored, and the harness printed that failure as a score of zero. A zero reads as a terrible
-  result. It was a failed measurement. The harness now prints the word rather than a number, and the
-  clip was re-run at the geometry above.</p>
-
-  <h2>The method bias, stated rather than buried</h2>
-  <p>The low-resolution input was made by lanczos-downscaling the truth. A lanczos upscale therefore
-  partially inverts the exact operation that degraded the file, which is structurally favourable to
-  it and is not how real low-resolution footage comes into existence. Anyone reading a
-  lanczos-versus-model comparison should know that before reading the numbers.</p>
-  <p>The noise levels are the control for it. Noise is not something the downscale put there and not
-  something a lanczos upscale can undo, so as noise rises the advantage the method hands lanczos
-  falls away. That is also, as it turns out, where the result changes.</p>
-  <p>A separate control built the degraded case a real clip actually is, crf 40 plus noise, on the
-  photographic source. The ranking did not flip there: lanczos 26.56 dB and VMAF 31.13,
-  Fast 2× model 24.85 and 17.91, General clean model (it removes noise) 25.10 and 27.43. Degradation
-  narrowed the gaps without reversing them on that clip.</p>
-
-  <h2>The numbers</h2>
-  <p>PSNR in decibels, then SSIM, then VMAF, against the clean truth. Higher is closer to the original on all three. The three do not agree, which is the point of showing all of them.</p>
-
+  <h2>What we measured</h2>
+  <p>On 15 September 2026, with Crisp 1.0.1223, we scored two of Crisp's models at 2× on three clips whose full-resolution originals we
+  still had: a boxing clip, a color demo clip and an Apollo archival clip. Each was halved, upscaled 2× and compared with the
+  original over 60 frames, clean and with light and heavy noise added. The Apollo clip was run at 534×386.</p>
+  <p>Each cell is PSNR in decibels, then SSIM, then VMAF. Higher is closer to the original.</p>
   <div class="cmp-wrap"><table aria-label="The numbers">
-    <thead><tr><th>Clip</th><th>Noise</th><th>Fast 2× model (default)</th><th>General clean model (it removes noise)</th><th>lanczos</th></tr></thead>
+    <thead><tr><th>Clip</th><th>Noise</th><th>Fast 2× model</th><th>WDN model (General clean)</th><th>lanczos</th></tr></thead>
     <tbody>
-      <tr><th scope="row">boxing (colour, but low-saturation)</th><td>clean</td><td>33.35 / 0.9566 / 75.59</td><td>36.33 / 0.9628 / 96.83</td><td>40.77 / 0.9798 / 98.99</td></tr>
+      <tr><th scope="row">boxing (color, but low saturation)</th><td>clean</td><td>33.35 / 0.9566 / 75.59</td><td>36.33 / 0.9628 / 96.83</td><td>40.77 / 0.9798 / 98.99</td></tr>
       <tr><th scope="row">boxing</th><td>light</td><td>33.15 / 0.9486 / 70.30</td><td>36.38 / 0.9606 / 95.92</td><td>37.90 / 0.9423 / 98.51</td></tr>
       <tr><th scope="row">boxing</th><td>heavy</td><td>30.18 / 0.8792 / 55.58</td><td>34.24 / 0.9225 / 84.83</td><td>30.84 / 0.6886 / 91.82</td></tr>
-      <tr><th scope="row">demo (colour)</th><td>clean</td><td>39.37 / 0.9832 / 66.43</td><td>42.35 / 0.9844 / 79.05</td><td>48.01 / 0.9918 / 90.86</td></tr>
+      <tr><th scope="row">demo (color)</th><td>clean</td><td>39.37 / 0.9832 / 66.43</td><td>42.35 / 0.9844 / 79.05</td><td>48.01 / 0.9918 / 90.86</td></tr>
       <tr><th scope="row">demo</th><td>light</td><td>40.10 / 0.9812 / 57.63</td><td>43.60 / 0.9854 / 77.90</td><td>40.16 / 0.9275 / 86.12</td></tr>
       <tr><th scope="row">demo</th><td>heavy</td><td>34.91 / 0.9271 / 33.97</td><td>38.23 / 0.9451 / 63.45</td><td>31.17 / 0.6090 / 71.96</td></tr>
       <tr><th scope="row">apollo (archival)</th><td>clean</td><td>32.07 / 0.9775 / 52.03</td><td>32.69 / 0.9767 / 65.54</td><td>46.66 / 0.9869 / 90.50</td></tr>
@@ -167,75 +127,18 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
       <tr><th scope="row">apollo</th><td>heavy</td><td>35.34 / 0.9446 / 53.90</td><td>37.24 / 0.9339 / 74.27</td><td>31.12 / 0.5942 / 77.93</td></tr>
     </tbody>
   </table></div>
+  <p>The WDN model scored higher than the Fast 2× model on PSNR and VMAF in all nine rows, and on SSIM in seven of nine.
+  The last column is a plain lanczos resize, the same method used to shrink the test files, which favors it on clean video.
+  At heavy noise the WDN model led that resize on PSNR by 6.1 dB on Apollo, 3.4 dB on boxing and 7.1 dB on the demo clip.
+  VMAF scored the resize highest in every row. The scores measure closeness to the original, so judge the look on your own footage.</p>
 
-  <h2>Finding one: the default is the weaker of the two models</h2>
-  <p><strong>The General clean model (it removes noise) beats the Fast 2× model in 9 of 9 cells, on both
-  metrics.</strong> The margin runs from 0.6 dB to 4.1 dB on PSNR and from 12.6 to 29.5 points on
-  VMAF. Every clip, every noise level, both scorers, one direction. <strong>SSIM, measured afterwards, does not agree in two cells:</strong> on the Apollo clip the compact net edges ahead at clean (0.9775 against 0.9767) and at heavy noise (0.9446 against 0.9339), so on SSIM the count is seven of nine rather than nine of nine. The direction still holds everywhere else, but it is not unanimous across all three scorers and we are not going to write it as though it were.</p>
-  <p>Since <span class="prompt">enhance</span> carries denoise 0.4, the default path at 2× is the
-  route that lost every cell. That is an unflattering thing to publish about our own default and it
-  is what the measurement says.</p>
-  <p>It is not yet a verdict on the default, and this page will not pretend otherwise. Fidelity and
-  apparent sharpness are different properties. A compact network tuned to look crisp on a screen can
-  produce a frame a viewer prefers while scoring below a softer one, and that is a plausible reason
-  for the choice. Settling it needs perceptual crops shown side by side, which have not been done.
-  The question is filed, not answered.</p>
-
-  <h2>Finding two: the crossover, which is the useful half</h2>
-  <p>On clean sources a plain lanczos resize wins easily. On the Apollo clip it leads the best model
-  route by 14.0 dB. If your footage is already clean and you only want more pixels, no model in this
-  test got you closer to the original than a resize did.</p>
-  <p>As real noise arrives that reverses on PSNR. At light noise the model route is already ahead on
-  two of the three clips: Apollo 42.11 against lanczos 40.00, and the colour demo 43.60 against
-  40.16, while boxing still favours lanczos at 37.90 against 36.38. At heavy noise the model leads
-  all three:</p>
-  <ul>
-    <li>apollo, heavy noise: General clean model (it removes noise) ahead by <strong>6.1 dB</strong></li>
-    <li>boxing, heavy noise: ahead by <strong>3.4 dB</strong></li>
-    <li>demo, heavy noise: ahead by <strong>7.1 dB</strong></li>
-  </ul>
-  <p>The model earns its cost exactly where the source is damaged, which is what it is for. On a
-  clean file it is an expensive way to get further from the original.</p>
-  <p>One qualification that cuts against us, and it is not a small one: <strong>VMAF still favours lanczos in every one of the nine cells.</strong> But the three scorers do not agree with each other, and saying so is the only honest way to report this. PSNR has the model overtaking at heavy noise. SSIM has it overtaking a step earlier, at light noise, and then winning heavy by a wide margin: lanczos falls to 0.6886, 0.6090 and 0.5942 on the three clips while the model route holds 0.9225, 0.9451 and 0.9339. VMAF never crosses at all. Counted plainly: across the nine cells lanczos wins all nine on VMAF, three on SSIM, and four on PSNR. <strong>No single number settles this, and a page that quoted one of them would be choosing its answer rather than reporting one.</strong> What we can say without picking a favourite: on a clean source a plain resize is closest to the original on all three measures; once there is real noise it depends which question you ask, and only the perceptual scorer still prefers the resize.</p>
-
-  <h2>What these metrics do and do not say</h2>
-  <p>PSNR and SSIM measure agreement with the original file, pixel by pixel and structure by
-  structure. They punish detail that is plausible but different from the original, and
-  plausible-but-different detail is precisely what a generative upscaler produces. It does not recover
-  the eyelash that was thrown away at encode time. It produces an eyelash, and a convincing one can
-  sit several decibels away from the real one. VMAF is the perceptual metric of the three, built to
-  predict what a viewer would report, but it is also scored against the original rather than judging
-  the frame on its own.</p>
-  <p>So these numbers answer one question: which route lands closest to the surviving original. They
-  do not answer which version you would rather watch, and nothing on this page should be read as a
-  claim that one route looks better than another. That is a judgement to make with your own footage
-  in front of you, at full size, in motion.</p>
-
-  <h2>What to do with this</h2>
-  <p>If your source is clean and you only need more resolution, a plain high-quality resize is the
-  closest thing to the original in every cell measured, and a model run buys you nothing on fidelity.</p>
-  <p>If your source is noisy, grainy, or archival, set denoise to 0.5 or above so the job routes to the
-  General clean model (it removes noise). That is the route that led on PSNR at heavy noise on all three clips,
-  and it outscored the compact default everywhere including the clean cells.</p>
-  <p>And do not go hunting for an ordering control. Crisp runs on your Mac, one model per job, and
-  the dial that looks like a filter strength is the model selector.</p>
-
-  <p>See the <a href="/learn/realesr-general-x4v3/">realesr-general-x4v3 and WDN guide</a> to pick a model for your footage.</p>
-  <h2>The denoise dial in detail</h2>
-  <h3>Should I denoise before or after upscaling in Crisp?</h3>
-  <p>Above 0.5, before, and Crisp makes that choice for you. The denoise value selects which upscaling model runs, and above 0.5 it also adds an hqdn3d temporal+spatial pre-pass that runs BEFORE the upscale. At 0.5 and below there is no separate pass at all, so the only thing that changes is the model: below 0.5 at 2× on an HD source you get the Fast 2× model (on tape and SD, 576 lines or fewer, the larger General detail model is the default, for more detail), at 0.5 and above you get the General clean model (it removes noise). Note the thresholds differ by a hair. The model routes at 0.5 and above, the filter only above 0.5.</p>
-  <h3>What denoise value should I set?</h3>
-  <p>If the source is noisy, grainy or otherwise damaged, set 0.5 or above so the job routes to the
-  General clean model (it removes noise). In our measurement that model scored higher than the
-  Fast 2× model default in all nine clip-and-noise cells, on both PSNR and VMAF, by 0.6 to 4.1 dB
-  and 12.6 to 29.5 VMAF points. If the source is already clean, a plain resize landed closer to the
-  original than any model route we measured.</p>
-  <h3>Is the AI upscale worth running on a clean source?</h3>
-  <p>On fidelity, no. On our clean cells a lanczos resize led every model route, by 14.0 dB on the
-  Apollo clip. As noise rises that reverses on PSNR: at heavy noise the General clean model (it removes noise) led
-  lanczos by 6.1 dB on Apollo, 3.4 dB on boxing and 7.1 dB on the colour demo. VMAF still favoured
-  lanczos in every cell, so these numbers measure closeness to the original and not which version you
-  would rather watch.</p>
+  <h2>Questions about Denoise</h2>
+  <h3>Does Crisp remove noise before or after upscaling?</h3>
+  <p>Before. When the Denoise filter runs, it cleans each video frame first, so the upscaling model works from the cleaned picture. It runs on Medium and Strong, and on Auto for video 720p and smaller or very dark.</p>
+  <h3>Which Denoise setting should I use?</h3>
+  <p>Leave it on Auto for most videos. Pick Medium for visible grain or speckle, and Strong for heavy noise. Choose Off when you want no separate noise filter.</p>
+  <h3>Does Off keep film grain?</h3>
+  <p>Off adds no noise filter on normal footage, but the upscaling model still does its own cleanup, so some grain can be smoothed. Export a short stretch and check it at full size.</p>
 
   <h2>Related</h2>
   <ul>

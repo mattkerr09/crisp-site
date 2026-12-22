@@ -652,6 +652,23 @@ SOURCES_REREAD = {
         "https://www.avclabs.com/purchase-video-enhancer-ai.html": 1,
         "https://www.aiarty.com/ai-video-enhancer/buy.htm": 1,
         "https://www.videoproc.com/video-converting-software/buy.htm": 1},
+    # 22 December 2026: prices read again; makers' pages that moved, and the free rival's receipt no longer sits under the answer.
+    "best/image-upscaler-mac/index.html": {
+        "https://upscayl.org/": 2,
+        "https://upscayl.org/download": 2,
+        "https://github.com/upscayl/upscayl": 2,
+        "https://www.on1.com/products/resize/": 0,
+        "https://www.on1.com/products/resize-ai/": 3,
+        "https://www.pixelmator.com/pro/": 0,
+        "https://www.apple.com/pixelmator-pro/": 2,
+        "https://skylum.com/luminar-neo": 0,
+        "https://skylum.com/luminar": 2,
+        "https://www.topazlabs.com/gigapixel": 0,
+        "https://www.topazlabs.com/topaz-gigapixel": 3,
+        "https://docs.topazlabs.com/topaz-gigapixel/system-requirements": 2,
+        "https://www.adobe.com/products/photoshop/plans.html": 0,
+        "https://www.adobe.com/products/photoshop-lightroom/compare-plans.html": 3,
+    },
 }
 
 
@@ -760,7 +777,7 @@ def original_controls(pages):
                 now.remove({"href": href})  # exactly these, with no tracking or other attribute
             if name in SOURCES_REREAD:
                 sources = SOURCES_REREAD[name]
-                assert Counter(a.get("href") for a in now if a.get("href") in sources) == sources, name
+                assert Counter(a.get("href") for a in now if a.get("href") in sources) == +Counter(sources), name
                 now, expected = ([a for a in links if a.get("href") not in sources] for links in (now, expected))
             if now != expected and name in REWRITTEN_1222:
                 # 22 December 2026 rewrite (article-studio/no-views-1): body links were cut or moved on purpose.

@@ -16,6 +16,8 @@ CHANGED_PAGES = [
     'about/index.html',
     'best/ai-video-enhancer-mac/index.html',
     'best/free-video-upscaler-mac/index.html',
+    # 22 December 2026: prices read again.
+    'best/image-upscaler-mac/index.html',
     'best/index.html',
     'best/photo-enhancer-mac/index.html',
     'best/way-to-restore-old-home-videos/index.html',
@@ -70,6 +72,8 @@ CHANGED_PAGES = [
     'learn/realesr-general-x4v3/index.html',
     'learn/san-pietro-repair-and-restore-exports/index.html',
     'learn/what-is-ai-video-upscaling/index.html',
+    # 22 December 2026: rewritten to say what each Denoise setting does.
+    'learn/what-the-denoise-setting-does/index.html',
     'learn/why-4k-exports-take-so-long/index.html',
     'learn/why-video-looks-worse-after-uploading/index.html',
     'pricing/index.html',
