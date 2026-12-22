@@ -114,6 +114,10 @@ class PricingBuySaleOffer(unittest.TestCase):
                     await check('$19', '', '', '$69 once');
                     await advance('2026-12-25T04:59:59.999Z');
                     await check('$19', '', '', '$69 once');
+                    await advance('2026-12-25T05:00:00Z');
+                    await check('$12.73', ', 33% off, $12.73 until January 31',
+                        '33% off, $12.73 until January 31.',
+                        '33% off, $64.99 until January 31');
                     await advance('2027-01-01T05:00:00Z');
                     await check('$12.73', ', 33% off, $12.73 until January 31',
                         '33% off, $12.73 until January 31.',

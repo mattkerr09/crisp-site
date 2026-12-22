@@ -170,7 +170,7 @@ def selftest():
         import sale_clock
         fixture = '<meta charset="utf-8"><body><span data-launch-price data-full-price="$29">$29</span></body>'
         (root / "index.html").write_text(fixture)
-        for when, price in (("2026-12-15T12:00:00Z", "$14.50"), ("2027-01-01T05:00:00Z", "$19.43")):
+        for when, price in (("2026-12-15T12:00:00Z", "$14.50"), ("2026-12-25T05:00:00Z", "$19.43")):
             shutil.rmtree(out)
             with sale_clock.at(sale_clock.parse(when)):
                 assert stage(root, out) == 0

@@ -9,7 +9,7 @@ import test_price_boundaries_1220 as boundary
 
 # Both Dodo windows, including the start before the verdict's three future edges.
 EDGES = ["2026-12-06T08:16:44Z", "2026-12-25T04:59:59Z",
-         "2027-01-01T05:00:00Z", "2027-02-01T04:59:59Z"]
+         "2026-12-25T05:00:00Z", "2027-02-01T04:59:59Z"]
 
 SETUP = r"""
 const apps=["docket","outlier"];
@@ -72,11 +72,15 @@ function finish(s,first){
 ROWS = r"""
 for(const [i,at] of edges.entries())for(const reverse of [false,true]){
   for(const event of ["timer","resume","pageshow","visibilitychange"]){
-    const s=await fixture(at,reverse);
-    s.verify(amounts[i],"before "+i);
-    s.set(at+(event==="timer"?0:600001));
-    if(event==="timer")drain(s);else s.fire(event);
-    s.verify(amounts[i+1],event+" edge "+i);
+    // New Year starts one second after HOLIDAY ends: a late wake lands in it.
+    const late=event==="timer"?0:600001;
+    for(const offset of i===1&&late?[500,late]:[late]){
+      const s=await fixture(at,reverse);
+      s.verify(amounts[i],"before "+i);
+      s.set(at+offset);
+      if(event==="timer")drain(s);else s.fire(event);
+      s.verify(amounts[i===1&&offset===600001?i+2:i+1],event+" edge "+i+" +"+offset);
+    }
   }
 }
 const s=await fixture(edges[0],true);
@@ -160,12 +164,13 @@ for(const [i,at] of edges.entries())for(const app of apps)for(const first of ["c
 }
 """
 
-# b04320d5:CHECK-VERDICT.md section 1. The 60-day timer crosses both
+# b04320d5:CHECK-VERDICT.md section 1. The long-running timer crosses both
 # NEWYEAR edges. The hub stores milliseconds, independent of the UTC date.
 EXPIRY = r"""
 const end=Date.parse("2027-03-02T04:59:00.000Z");
 const exact={expires:"2027-03-02",expires_at:new Date(end).toISOString()};
-const issued=end-60*86400000;
+// In the one-second gap after HOLIDAY, so both NEWYEAR edges are still ahead.
+const issued=edges[1]+500;
 function ownerTab(reverse,blocked=false,at=end-1,expiry=exact){
   return fixture(at+1,reverse,blocked,29.25,expiry,true);
 }

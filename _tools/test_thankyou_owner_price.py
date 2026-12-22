@@ -375,13 +375,15 @@ def main():
     check_drift(before)
     track = (SITE / "track.js").read_text(encoding="utf-8")
     sale_times = ["2026-12-06T08:16:43.999Z", "2026-12-06T08:16:44Z", "2026-12-20T12:00:00Z",
-                  "2026-12-25T04:59:58.999Z", "2026-12-25T04:59:59Z", "2027-01-01T04:59:59.999Z",
+                  "2026-12-25T04:59:58.999Z", "2026-12-25T04:59:59Z", "2026-12-25T05:00:00Z", "2027-01-01T04:59:59.999Z",
                   "2027-01-01T05:00:00Z", "2027-01-20T12:00:00Z", "2027-02-01T04:59:58.999Z",
                   "2027-02-01T04:59:59Z", "2027-02-01T04:59:59.999Z", "2027-02-01T05:00:00Z", NO_SALE]
     quotes = {at: {app: offer.cents(OFFER_APP[app], int(datetime.fromisoformat(at.replace("Z", "+00:00")).timestamp() * 1000))
                    for app in OFFER_APP} for at in sale_times}
     assert quotes["2026-12-06T08:16:43.999Z"]["docket"] == 3900 and quotes["2026-12-20T12:00:00Z"]["docket"] == 1950
     assert quotes["2027-01-20T12:00:00Z"]["outlier"] == 2613 and quotes[NO_SALE]["outlier"] == 3900
+    for at in ("2026-12-25T05:00:00Z", "2027-01-01T04:59:59.999Z"):
+        assert quotes[at] == {"docket": 2613, "outlier": 2613}
     for date, discounted in (("2026-12-25", 1950), ("2027-02-01", 2613)):
         for app in OFFER_APP:
             assert quotes[date + "T04:59:58.999Z"][app] == discounted

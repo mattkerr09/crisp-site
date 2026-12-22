@@ -33,12 +33,12 @@ OLD = "b213e217"
 EASTERN = ZoneInfo("America/New_York")
 PRODUCTS = ("crisp", "checkengine", "outlier")
 EDGES = [sale_clock.parse(stamp) for stamp in (
-    "2026-12-25T04:59:59Z", "2027-01-01T05:00:00Z", "2027-02-01T04:59:59Z")]
+    "2026-12-25T04:59:59Z", "2026-12-25T05:00:00Z", "2027-02-01T04:59:59Z")]
 # 5f1d86a9 section 1 requires correcting both layouts. Section 5 reproduces
 # the stale resume. Retain the prior site bytes in the cache replay too.
 # 66af6c32 section 1 and test_astra_1143.test_banner_after_each_task:
 # 08f22424 can still display the expired discount after the hero changes.
-CURRENT_BAR = "4977b18d"
+CURRENT_BAR = "b92b8871"
 
 
 def instants(now):
@@ -481,7 +481,7 @@ def inspect_page(name, source, amounts, sale, counts, book, known):
                     if obj.get("name") == "Pro":
                         counts["Pro"] += 1
                         assert cents == amounts["crisp"] and obj["priceCurrency"] == "USD", (name, cents)
-                        start = "2027-01-01" if sale and sale.code == "NEWYEAR" else "2026-12-06"
+                        start = "2026-12-25" if sale and sale.code == "NEWYEAR" else "2026-12-06"
                         assert obj.get("validFrom") == start, name
                         until = sale.ends_at.astimezone(EASTERN).date().isoformat() if sale else None
                         assert obj.get("priceValidUntil") == until, (name, obj)
@@ -702,8 +702,13 @@ def snapshots(pages, reader, book, now):
     assert kit.count(old_edge) == 1
     shared = kit.replace(old_edge, b"function endEdge(s) { return s.ends; }")
     assert shared == git("show", "93ec779429:sale-bar.js")
-    assert shared == (OPS / "kit/sale-bar/sale-bar.js").read_bytes()
     assert shared == subprocess.check_output(["git", "-C", str(OPS), "show", "202e0e5337:kit/sale-bar/sale-bar.js"])
+    # Matthew: New Year starts when HOLIDAY ends (ops 2d50ac92ff, that one line).
+    old_start = b"starts: Date.UTC(2027, 0, 1, 5, 0, 0),"
+    assert shared.count(old_start) == 1
+    shared = shared.replace(old_start, b"starts: Date.UTC(2026, 11, 25, 5, 0, 0),")
+    assert shared == subprocess.check_output(["git", "-C", str(OPS), "show", "2d50ac92ff:kit/sale-bar/sale-bar.js"])
+    assert shared == (OPS / "kit/sale-bar/sale-bar.js").read_bytes()
     # Astra 5f1d86a9 sections 1 and 5. Only wording and wake-up may differ.
     expected = shared.replace(b's.name + ": " + pct + " off " + a[0] + ", "', b'pct + " off, "')
     expected = expected.replace(b'st.pct + " off " + st.app + ", " + st.price + " until " + (st.endsShort || st.endsText)', b'offerText(st)')
@@ -712,7 +717,8 @@ def snapshots(pages, reader, book, now):
         win.addEventListener("visibilitychange", tick, true);
       }
       timer = win.setInterval''')
-    assert git("show", "49363e3b:sale-bar.js") == expected
+    assert git("show", "49363e3b:sale-bar.js") == expected.replace(
+        b"starts: Date.UTC(2026, 11, 25, 5, 0, 0),", old_start)
     # 66af6c32 section 1, PRICE-1214. Keep the exact prior kit check above.
     # Only allow the synchronous refresh, using the initiating clock sample.
     expected = expected.replace(b'''    function render() {

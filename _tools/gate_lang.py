@@ -898,6 +898,7 @@ class LanguageGate:
                 return _spans.findall(self.generator.thankyou_xsell.block())
         # CEO handoff 2026-12-20 item 22: checkout stops at ends, including
         # the gap between HOLIDAY and NEWYEAR. Exercise both sides in ms.
+        assert offer.SALES[0]["ends"] + 1000 == offer.SALES[1]["starts"]
         rows = xsell_at(offer.TIMES[0])
         assert rows and all(shown == regular for regular, shown in rows), "sale before the first window"
         for sale in offer.SALES:
@@ -905,8 +906,14 @@ class LanguageGate:
                 rows = xsell_at(ms)
                 assert rows and all(shown != regular and sale["code"] in shown for regular, shown in rows), \
                     f'{sale["code"]} cross-sell missing at {ms}'
+            following = [s for s in offer.SALES if s["starts"] == sale["ends"] + 1000]
             for ms in (sale["ends"], sale["ends"] + 1, sale["ends"] + 999, sale["ends"] + 1000):
                 rows = xsell_at(ms)
+                # New Year starts one second after HOLIDAY ends.
+                if following and ms == following[0]["starts"]:
+                    assert rows and all(shown != regular and following[0]["code"] in shown for regular, shown in rows), \
+                        f'{following[0]["code"]} cross-sell missing at {ms}'
+                    continue
                 assert rows and all(shown == regular for regular, shown in rows), \
                     f'{sale["code"]} cross-sell still discounted at {ms}'
         with tempfile.TemporaryDirectory(prefix=f"crisp-{self.lang}-generator-") as folder:

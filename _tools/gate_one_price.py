@@ -13,7 +13,7 @@ from landing_pages import BUNDLE_USD
 RIVALS = json.loads(Path(__file__).with_name('one_price_rivals.json').read_text())
 I1, I2, I3, G1, I4, G2, I5 = map(sale_clock.parse, (
     '2026-12-06T08:16:43.999Z', '2026-12-15T12:00:00Z', '2026-12-25T04:59:59Z',
-    '2026-12-25T04:59:59.500Z', '2027-01-01T05:00:00Z', '2027-02-01T04:59:59.999Z',
+    '2026-12-25T04:59:59.500Z', '2026-12-25T05:00:00Z', '2027-02-01T04:59:59.999Z',
     '2027-02-01T05:00:00Z'))
 TIMES = (I1, I2, I3, G1, I4, G2, I5)
 VALUES = {offer.money(offer.amount(t), lang) for lang in ['en', *offer.WORDS] for t in offer.TIMES}
