@@ -220,6 +220,10 @@ def main():
         base = sitewide_chrome.NAV_QUERY.sub(r"\1\2", base)
         tag = f'/buy/bundle?src={src}"'.encode("utf-8")
         current, approved = (offer.mask(text).encode() for text in (source, base))
+        # the two links to /support/ (2026-12-21): the footer line and, on Pricing, the help sentence; nothing else comes off
+        for added in (b'<li><a href="https://crispvideo.app/support/">Support</a></li>',
+                      b' For help with keys, refunds or a problem, see <a href="https://crispvideo.app/support/">Crisp support</a>.'):
+            current = current.replace(added, b"", 1)
         for lever in HERO_LEVERS:
             current, approved = lever.sub(b"", current), lever.sub(b"", approved)
         assert links(current, tag)[0] == links(approved, tag)[0], f"{path}: link markup changed"

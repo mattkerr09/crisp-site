@@ -96,6 +96,7 @@ FOOTER = {
     "line": '<strong style="color:var(--text-mid)">Crisp</strong>: IA offline para aumentar a resolução de vídeos e fotos e editar automaticamente no Mac, e para aumentar a resolução e editar vídeos no Windows.',
     "about": "Sobre nós",
     "made_by": "Feito por Kerr &amp; Company",
+    "support": "Suporte",
 }
 CONTACT_CLASS = "kontakt"   # the styled class (style.css .kontakt), shared by every language: a code name, not visible text
 CONTACT = ('<section class="kontakt"><h2>Contato</h2><p>Kerr &amp; Company LLC<br>'

@@ -46,6 +46,8 @@ MSVALIDATE = '<meta name="msvalidate.01" content="34D102FD9C044A2BDA597B17684272
 SIBLINGS = [("Made by Kerr &amp; Company", "https://kerrandcompanyholdings.com/")]
 KCO = ('<div class="kco" data-kco><ul class="kco-list">'
        + "".join(f'<li><a href="{u}">{n}</a></li>' for n, u in SIBLINGS)
+       # our own support page (2026-12-21): not a sister site, so the one-off-site-link rule above still holds
+       + '<li><a href="https://crispvideo.app/support/">Support</a></li>'
        + "</ul></div>")
 
 #: The homepage's older, longer cross-sell ("Also built by the same person") is REPLACED by the standard block,
@@ -230,11 +232,17 @@ def language(p: Path) -> str | None:
     return None
 
 
+def kco_words(words) -> str:
+    """The footer block in a translation's own words. The support page itself is English."""
+    return (KCO.replace("Made by Kerr &amp; Company", words.FOOTER["made_by"])
+            .replace(">Support</a>", f'>{words.FOOTER["support"]}</a>'))
+
+
 def kco_for(p: Path) -> str:
     lang = language(p)
     if lang:
         from lang_pages import load_words
-        return KCO.replace("Made by Kerr &amp; Company", load_words(lang).FOOTER["made_by"])
+        return kco_words(load_words(lang))
     return KCO
 
 

@@ -581,7 +581,8 @@ def original_controls(pages):
         # Links to pages added after the pin (the hubs list them) are not part of the original.
         return [a for a in links if not to_added(a)]
     def to_added(a):
-        return any(f"/{slug}/" in a.get("href", "") for slug in ADDED_SLUGS)
+        # the footer and Pricing/Download links to /support/ (2026-12-21) are new too
+        return a.get("href") == f"{ORIGIN}/support/" or any(f"/{slug}/" in a.get("href", "") for slug in ADDED_SLUGS)
     def swapped_out(expected, now, added):
         # related_links.py caps each Related block, so a link to a new page can push one old guide link out.
         # Allowed only as that swap: the current links are the original ones minus some first-party /learn/ or /vs/

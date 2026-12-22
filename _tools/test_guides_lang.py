@@ -275,6 +275,7 @@ def home_guide_errors(doc: Document, lang: str, entries: list[dict], root: Path 
 
 def guide_footer(words) -> str:
     company = KCO.replace('Made by Kerr &amp; Company', words.FOOTER['made_by'])
+    company = company.replace('>Support</a>', f">{words.FOOTER['support']}</a>")
     home = dict(words.ROUTES)["/"]
     label = FOOTER_LABEL[home.strip('/')]
     return (f'<footer><div class="wrap">\n'

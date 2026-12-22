@@ -233,6 +233,9 @@ def page(slug: str, title: str, desc: str, h1: str, lede: str, src: str, buy_fir
     if bar:
         bar += "\n"
     style = f"<style>{inline_style}</style>\n" if inline_style else ""
+    # the two buying doors point at help; the translations replace this whole paragraph, so it stays English only
+    help_line = (f' For help with keys, refunds or a problem, see <a href="{llms_txt.BASE}/support/">Crisp support</a>.'
+                 if slug in ("download", "pricing") else "")
     return sitewide_chrome.add_sale_bar(f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -260,7 +263,7 @@ def page(slug: str, title: str, desc: str, h1: str, lede: str, src: str, buy_fir
 <article><div class="wrap">
   <h1>{h1}</h1>
   <p class="lede">{lede}</p>
-{maker_line}  {box(src, buy_first, platform_swap=True, sale_offer=(src == "pricing-page"))}{extra}  <p>Everything Pro adds, the licence terms and the answers to the usual questions are on the <a href="{llms_txt.BASE}/#buy">home page</a>.</p>
+{maker_line}  {box(src, buy_first, platform_swap=True, sale_offer=(src == "pricing-page"))}{extra}  <p>Everything Pro adds, the licence terms and the answers to the usual questions are on the <a href="{llms_txt.BASE}/#buy">home page</a>.{help_line}</p>
 </div></article>
 
 <footer><div class="wrap">

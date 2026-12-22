@@ -296,7 +296,7 @@ class LanguagePages:
         footer = (f'{self.words.CONTACT}\n<footer><div class="wrap">\n'
                   f'  <p>&#9670; {self.words.FOOTER["line"]} <a href="{llms_txt.BASE}{self.routes["/"]}">crispvideo.app</a> &middot; '
                   f'<a href="{llms_txt.BASE}/about/">{self.words.FOOTER["about"]}</a></p>\n'
-                  f'  {landing.sitewide_chrome.KCO.replace("Made by Kerr &amp; Company", self.words.FOOTER["made_by"])}\n'
+                  f'  {landing.sitewide_chrome.kco_words(self.words)}\n'
                   '</div></footer>')
         source = re.sub(r'<footer>.*?</footer>', lambda m: footer, source, flags=re.S)
         # founding.js inserts English sentences. Localized offers use data-until.

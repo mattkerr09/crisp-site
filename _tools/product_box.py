@@ -17,7 +17,8 @@ WHERE:
           i.e. right after the intro. Not on legal documents (the terms themselves are not a sales page).
   end ... in place of the old one-button CTA line ("Download Crisp for Mac: Free to use…") where the page
           has it, otherwise before the "Related" heading, otherwise before </article>.
-NOT ON: the homepage (it IS the product page), /thank-you/, merge stubs that canonicalise elsewhere, and the
+NOT ON: the homepage (it IS the product page), /thank-you/, /support/ (help, no price
+on it, 2026-12-21), merge stubs that canonicalise elsewhere, and the
 arms of a running experiment (~/ops/search/ARMS.md) — a box is new copy and new links on the arm.
 
 FIRST SCREEN (CEO, 2026-12-18, RULES 107/111): ChatGPT sent 29 of Crisp's 58 real downloads in a week and 1 Buy click. On the pages its
@@ -207,7 +208,7 @@ def targets() -> list[Path]:
     a = arms()
     out = []
     for p in sorted(SITE.rglob("index.html")):
-        if ".git" in p.parts or "_tools" in p.parts or p == SITE / "index.html" or p.parent.name == "thank-you":
+        if ".git" in p.parts or "_tools" in p.parts or p == SITE / "index.html" or p.parent.name in ("thank-you", "support"):
             continue
         # Pages in another language carry their own box from _tools/lang_pages.py (German since 2026-11-08, pt-BR and es since
         # 2026-11-10), and _tools/gate_lang.py checks it. This tool writes English, so it must never touch them.

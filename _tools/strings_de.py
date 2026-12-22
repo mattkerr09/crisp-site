@@ -93,6 +93,7 @@ FOOTER = {
              "auf dem Mac, Videos unter Windows."),
     "about": "Über uns",
     "made_by": "Von Kerr &amp; Company",
+    "support": "Support",
 }
 
 # Locale data shared by the generator, gate and site-wide chrome.

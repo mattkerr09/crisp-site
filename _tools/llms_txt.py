@@ -732,6 +732,7 @@ def build() -> str:
         # see sitewide_chrome.SIBLINGS (Bing reads sitewide links between commonly owned sites as a link scheme).
         "## Company",
         link("/about/"),
+        link("/support/"),
         *[f"- [{html.unescape(n)}]({u}): the company behind Crisp" for n, u in SIBLINGS],
         "",
     ]
