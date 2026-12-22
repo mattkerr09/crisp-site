@@ -560,7 +560,8 @@ REREAD_HEAD = {"vs/unifab-alternative-mac/index.html": {
 #: links went with it: the macOS 14 speed note, a second Buy for Mac and for Windows beside the big Buy button, and the
 #: Microsoft Store (still on /download/).
 HOME_LINKS_GONE = ("/download/#macos-speed", f"{ORIGIN}/buy/crisp?src=home-hero", f"{ORIGIN}/buy/crisp?src=home-hero-win",
-                   "https://apps.microsoft.com/detail/xpdngln859ct8m")
+                   "https://apps.microsoft.com/detail/xpdngln859ct8m",
+                   "#restore")  # the 1950s newsreel's own link left with it (owner, 22 Dec: every example shows a plain difference)
 
 
 @lru_cache(None)
@@ -777,6 +778,11 @@ def snapshots(pages, reader, book, now):
         assert not re.search(rb"\b(crisp|outlier|checkengine)\b", off), "an app this site sells is off sale in the kit"
         js = re.sub(rb'^    (?!(?:crisp|outlier|checkengine):)\w+: *\["[^"]+", \d+\],?\n', b"", js.replace(off, b""), flags=re.M)
         assert all(js.count(b"    " + a + b":") == 1 for a in (b"crisp", b"outlier", b"checkengine"))
+        # The kit's sale line says "only" since ops 5bd36ec235 (owner, 22 Dec): that word, in its three places, and nothing else.
+        for new, old in ((b'a[0] + ", only " + price', b'a[0] + ", " + price'), (b'" off, only " + st.price', b'" off, " + st.price'),
+                         (b'st.app + ", only " + st.price', b'st.app + ", " + st.price')):
+            assert js.count(new) + js.count(old) == 1, "a sale line moved in the kit"
+            js = js.replace(new, old)
         return js
     live = (OPS / "kit/sale-bar/sale-bar.js").read_bytes()
     assert ours(shared) == ours(live)
