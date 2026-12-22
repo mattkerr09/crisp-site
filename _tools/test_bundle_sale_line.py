@@ -46,6 +46,8 @@ FAQ_REWORDED = (  # 2026-12-21: three home FAQ answers were reworded (the key em
     ("That is roughly 3 hours for five seconds of 1080p, 18 hours for thirty seconds, and three days for two minutes. Enhance "
      "is the lane for whole clips.",
      "Max is for a few seconds that matter; plan on about 3 hours for five seconds of 1080p. Enhance is for whole clips."),
+    # 2026-12-22 (CEO): the montage answer says what the montage does today
+    ("a music montage cut to the beat, all on-device", "a montage set to your music, all on-device"),
 )
 SCHEMA = re.compile(rb'<script\b[^>]*type="application/ld\+json"[^>]*>.*?</script>', re.I | re.S)
 VERSION = re.compile(rb'("softwareVersion"\s*:\s*")[^"]*(")')  # every release rewrites this one field; the bundle commit never touches it
@@ -131,7 +133,7 @@ WHO_IS_CRISP_FOR_FAQ = json.dumps({
 
 
 HOME_WORDS = (  # 21 December 2026, the CEO's title and the description that goes with it: (now, approved copy). Any other change still fails.
-    (b'"Crisp Video: Crisp video enhancer, free offline download"', b'"Crisp Video: free offline video enhancer for Mac and PC"'),
+    (b'"Crisp video enhancer: free offline download for Mac and PC"', b'"Crisp Video: free offline video enhancer for Mac and PC"'),
     (b'"Crisp makes offline AI video software for Mac and Windows, with photo tools on Mac. ', b'"Crisp makes offline AI video and photo software for Mac. '),
     (b'"Crisp restores and upscales old video offline on Mac and Windows. Free, with no account; enhanced videos stop',
      b'"Free forever on your computer: edit, preview and export. Enhanced videos stop'),

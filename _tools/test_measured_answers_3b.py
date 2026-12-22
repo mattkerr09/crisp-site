@@ -113,15 +113,15 @@ REREAD_20261201 = {
 # 21 December 2026 (topaz-both): answers still called Crisp Mac-only from this page. The CEO's exact words.
 REREAD_20261201['vs/topaz-alternative-mac/index.html'] += [
         ('<title>Topaz Video AI alternative for Mac (2026): offline, one-time</title>',
-         '<title>Crisp: a Topaz Video AI alternative you pay for once (Mac and Windows)</title>'),
+         '<title>Crisp: a Topaz Video AI alternative you pay for once</title>'),
         ('name="description" content="The best Topaz alternative for Mac: AI upscaling and restore that runs 100% on-device, no subscription, with an editor built in. Topaz still wins on model breadth."',
          'name="description" content="Crisp is a Topaz Video alternative for Mac and Windows. It upscales and restores video offline, for one payment and no subscription."'),
         ('property="og:title" content="Topaz Video AI alternative for Mac (2026): offline, one-time"',
-         'property="og:title" content="Crisp: a Topaz Video AI alternative you pay for once (Mac and Windows)"'),
+         'property="og:title" content="Crisp: a Topaz Video AI alternative you pay for once"'),
         ('property="og:description" content="The best Topaz alternative for Mac: AI upscaling and restore that runs 100% on-device, no subscription, with an editor built in. Topaz still wins on model breadth."',
          'property="og:description" content="Crisp is a Topaz Video alternative for Mac and Windows. It upscales and restores video offline, for one payment and no subscription."'),
         ('name="twitter:title" content="The best Topaz alternative for Mac (2026)"',
-         'name="twitter:title" content="Crisp: a Topaz Video AI alternative you pay for once (Mac and Windows)"'),
+         'name="twitter:title" content="Crisp: a Topaz Video AI alternative you pay for once"'),
         ('name="twitter:description" content="The best Topaz alternative for Mac: AI upscaling and restore that runs 100% on-device, no subscription, with an editor built in. Topaz still wins on model breadth."',
          'name="twitter:description" content="Crisp is a Topaz Video alternative for Mac and Windows. It upscales and restores video offline, for one payment and no subscription."'),
         ('"headline":"The best Topaz alternative for Mac: offline',
@@ -171,6 +171,13 @@ round_one.LATER_EDITS['vs/topaz-alternative-mac/index.html'] = [
     ('denoise, upscale\n  and colour; <strong>deinterlacing it does not do</strong>, so tape and broadcast material needs\n  that pass first, see the\n  <a href="https://crispvideo.app/how-to/deinterlace-video-mac/">deinterlacing walkthrough</a>.',
      'all four: Enhance deinterlaces before\n  the upscale, so tapes go straight in. The\n  <a href="https://crispvideo.app/how-to/deinterlace-video-mac/">deinterlacing walkthrough</a> shows how.'),
     (' It checks the source for combing and warns you before the render.</p>', '</p>'),
+]
+
+
+# 22 December 2026 (CEO): the montage line says what the montage does today.
+REREAD_20261201['vs/topaz-alternative-mac/index.html'] += [
+    ('condense out the dead air, or cut to the beat of a song, on-device.</li>',
+     'condense out the dead air, or make a montage set to a song, on-device.</li>'),
 ]
 
 

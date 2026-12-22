@@ -675,6 +675,12 @@ SOURCES_REREAD = {
         "https://www.adobe.com/products/photoshop/plans.html": 0,
         "https://www.adobe.com/products/photoshop-lightroom/compare-plans.html": 3,
     },
+    # "Is Clipchamp enough?", from Microsoft's own pages (22 December 2026).
+    "vs/topaz-alternative-windows/index.html": {
+        "https://support.microsoft.com/en-us/clipchamp/how-to-upscale-videos-with-video-super-resolution": 1,
+        "https://clipchamp.com/en/blog/how-to-upscale-video-windows/": 1,
+        "https://support.microsoft.com/en-us/clipchamp/how-to-choose-the-right-export-resolution": 1,
+        "https://support.microsoft.com/en-us/clipchamp/4k-video-support-in-clipchamp": 1},
 }
 
 

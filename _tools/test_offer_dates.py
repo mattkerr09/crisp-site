@@ -11,9 +11,6 @@ BASE = '69a2a4ec'
 # The app version in the download strip and the share picture's own version move without a word of the page changing.
 VERSION = re.compile(r'(?<!\d)1\.0\.\d{4}(?!\d)|(?<=og\.png\?v=)\d{8}')
 CHANGED_PAGES = [
-    # 22 December 2026: the sale line gained one word, "only", in text the hash keeps; every example picture that did not
-    # show a plain difference on a phone was replaced or taken off (owner); and eleven guides and the photo enhancer
-    # comparison were rewritten (article-studio/no-views-1 and -2), with the hub notes that point at them.
     'about/index.html',
     'best/ai-video-enhancer-mac/index.html',
     'best/free-video-upscaler-mac/index.html',
@@ -23,10 +20,14 @@ CHANGED_PAGES = [
     'best/photo-enhancer-mac/index.html',
     'best/way-to-restore-old-home-videos/index.html',
     'de/anleitung/video-hochskalieren-mac/index.html',
+    'de/index.html',
     'es/guia/mejorar-calidad-de-foto-mac/index.html',
+    'es/guia/mejorar-calidad-de-video-gratis/index.html',
     'es/guia/mejorar-calidad-de-video-mac/index.html',
+    'es/index.html',
     'for/family-archivists/index.html',
     'for/index.html',
+    'for/musicians/index.html',
     'for/youtubers/index.html',
     'free-vs-pro/index.html',
     'how-to/add-a-border-to-video-mac/index.html',
@@ -66,6 +67,7 @@ CHANGED_PAGES = [
     'how-to/upscale-a-photo-mac/index.html',
     'how-to/upscale-video-on-mac/index.html',
     'index.html',
+    'ja/index.html',
     'learn/archive-upscale-blind-sample-selection/index.html',
     'learn/index.html',
     'learn/is-topaz-video-ai-free/index.html',
@@ -79,7 +81,9 @@ CHANGED_PAGES = [
     'learn/why-video-looks-worse-after-uploading/index.html',
     'pricing/index.html',
     'pt-br/guia/melhorar-qualidade-da-foto-mac/index.html',
+    'pt-br/guia/melhorar-qualidade-de-video-gratis/index.html',
     'pt-br/guia/melhorar-qualidade-de-video-mac/index.html',
+    'pt-br/index.html',
     'review/index.html',
     'vs/aiarty-video-enhancer-alternative-mac/index.html',
     'vs/avclabs-video-enhancer-alternative-mac/index.html',

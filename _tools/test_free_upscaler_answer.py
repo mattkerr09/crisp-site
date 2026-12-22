@@ -139,7 +139,10 @@ class FreeUpscalerAnswer(unittest.TestCase):
                                               for where in ('top', 'end')])
         self.assertIn("src=best-free-video-upscaler-mac-pbox-top&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg", self.source)
         media = lambda s: re.findall(r'<(?:img|video|source)\b[^>]*>', s)
-        self.assertEqual(media(self.source), media(self.base))
+        # 22 December 2026 (owner: every example shows a plain difference): one before/after picture was added. Nothing else moved.
+        river = [m for m in media(self.source) if '/river-crisp-max' in m]
+        self.assertEqual(len(river), 2)
+        self.assertEqual(media(self.source), river + media(self.base))
 
     # cx-20261120-1420-crispsite-best-compared-tests, 20 November 2026: expanded rivals need sourced prices and dated links, not old link counts.
     def test_comparison_links_prices_and_free_terms(self):

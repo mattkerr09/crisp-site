@@ -355,6 +355,10 @@ class ComparedPages(unittest.TestCase):
                     added = [m for m in media(guide) if '/photo-max-cat' in m]
                     self.assertEqual(len(added), 2)
                     pinned = added + pinned
+                if name == 'best/free-video-upscaler-mac/index.html':
+                    river = [m for m in media(raw) if '/river-crisp-max' in m]
+                    self.assertEqual(len(river), 2)
+                    pinned = river + pinned
                 self.assertEqual(media(raw), pinned)
                 for video in re.findall(r'<video\b[^>]*>', raw):
                     self.assertIn('muted', video)

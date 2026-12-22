@@ -32,7 +32,7 @@ body{
 p strong, li strong, td strong{color:var(--white);font-weight:600;}
 p em, li em{color:#c3cad6;}
 img{max-width:100%;height:auto;display:block;}
-h1,h2,h3{overflow-wrap:break-word;}
+h1,h2,h3,p,li{overflow-wrap:break-word;}
 :lang(de) h1,:lang(de) h2,:lang(de) h3{hyphens:auto;-webkit-hyphens:auto;}
 a{color:var(--ice);text-decoration:none;}
 a:hover{text-decoration:underline;text-underline-offset:3px;}
