@@ -122,6 +122,10 @@
   [
    "  <figure>\n<img src=\"/howto-fix-a-grainy-photo-mac.jpg\" width=\"806\" height=\"606\" loading=\"lazy\" decoding=\"async\"\n     alt=\"Four crops of the same heavily grainy test photo. Top left, a plain resize with visible grain. Top right, the Upscale photo button's result, smoother and softer. Bottom left, the fix-the-grain result, with less grain than the plain resize and sharper edges than the button. Bottom right, the clean original.\">\n<figcaption>Heavy grain on the boxing frame, 400&times;300 crops at 100%. Top left: plain resize. Top right: the Upscale photo button. Bottom left: &ldquo;fix the grain&rdquo;. Bottom right: the clean original the grain was added to.</figcaption>\n</figure>\n  <p>To my eye the numbers and the pictures only half agree. The grain fix leaves some fine grain and keeps the edges crisp, and the button's result is smoother and softer, which looks cleaner at a glance and loses more of the face. PSNR does not decide which you would rather look at, so treat the table as a guide and look at your own photo.</p>\n",
    "  <p>&ldquo;Fix the grain&rdquo; keeps edges crisp, and the Upscale photo button gives a smoother, softer look. Try both on your own photo and keep the one you like.</p>\n"
+  ],
+  [
+   "  <p>For a folder of scans, follow the ",
+   "  <figure>\n<picture><source media=\"(max-width: 600px)\" srcset=\"/grainy-photo-lighthouse-tall.jpg\" width=\"720\" height=\"1102\"><img src=\"/grainy-photo-lighthouse.jpg\" width=\"1280\" height=\"718\" decoding=\"async\" alt=\"The top of an old iron lighthouse, twice. Before: grain all over the sky and the ironwork. Crisp: a much cleaner sky and sharp railings.\"></picture>\n<figcaption>Close-up of one photo before and after Crisp on Auto with Denoise at 0.6, the strength “fix the grain in this photo” sets. We added the grain to a small copy of a clean photo. Photo: Alfonso Ninguno, Wikimedia Commons, CC0.</figcaption>\n</figure>\n\n  <p>For a folder of scans, follow the "
   ]
  ]
 }
