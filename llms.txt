@@ -36,7 +36,7 @@ Crisp Pro sale: 50% off, $9.50 until December 24 at midnight Eastern, with code 
 - [Crisp review | Enhance vs a plain resize on my Mac](https://crispvideo.app/review/): I make Crisp and tested Enhance against a plain resize on archival film and a degraded phone demo.
 - [Topaz Video AI alternative for Mac and Windows: pay once](https://crispvideo.app/vs/topaz-alternative-mac/): Crisp is a Topaz Video alternative for Mac and Windows.
 - [Switch from Topaz Video AI to Crisp: pricing](https://crispvideo.app/vs/switch-from-topaz-video-ai-to-crisp/): Topaz went subscription-only in October 2025; Topaz Video costs $299/yr.
-- [UniFab alternative for Mac (2026): native, with a timeline](https://crispvideo.app/vs/unifab-alternative-mac/): UniFab All-In-One: US$219.99 now (US$319.99 standard), 19 tools, 5 computers.
+- [UniFab alternative for Mac (2026): native, with a timeline](https://crispvideo.app/vs/unifab-alternative-mac/): Crisp is a one-time purchase for Mac and Windows. UniFab All-In-One for Mac: US$229.99 for life (US$319.99 standard), 23 tools, 5 computers.
 - [Topaz Video AI alternative for Windows: offline, one-time](https://crispvideo.app/vs/topaz-alternative-windows/): Crisp upscales and restores video offline on a Windows PC with a one-time Pro licence.
 - [Aiarty Video Enhancer vs Crisp on Mac: pricing](https://crispvideo.app/vs/aiarty-video-enhancer-alternative-mac/): Aiarty Video Enhancer is $165 lifetime for 3 machines. 50% off, $9.50 until December 24, paid once.
 - [DaVinci Resolve Super Scale vs Topaz Video on Mac (2026)](https://crispvideo.app/vs/davinci-resolve-super-scale-vs-topaz/): Super Scale comes with DaVinci Resolve Studio ($295).

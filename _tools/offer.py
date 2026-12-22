@@ -252,6 +252,9 @@ def variants(attrs, kind, lang):
         # The same price inside a longer sentence: no full stop, or without the percent (the Topaz page, 21 Dec 2026).
         if lang == 'en' and full == money(amount(TIMES[0])) + ' once':
             return sentence(t).removesuffix(', paid once.') + ', paid once' if s else full
+        # "...: 50% off, $9.50 until December 24." closing a sentence; "$19." after the sales (UniFab page, 21 Dec 2026).
+        if lang == 'en' and full == money(amount(TIMES[0])) + '.':
+            return offer_text('crisp', t) + '.' if s else full
         if lang == 'en' and full == once(TIMES[0]):
             return once(t)
         if full in (money(amount(TIMES[0]), lang), f'${amount(TIMES[0]):.2f}'):

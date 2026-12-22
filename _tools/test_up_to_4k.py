@@ -52,7 +52,7 @@ ALLOWLIST = [
     # 3d587ef0 added the two comparisons and rewrote the UniFab answer.
     ("vs/dvdfab-enlarger-ai-alternative/index.html", "All-In-One includes upscaling to 4K/8K/16K", "rival: UniFab table cell"),
     ("vs/nero-ai-video-upscaler-alternative/index.html", "4 GB VRAM for 1080p to 4K", "HD-specific rival: Nero GPU requirement"),
-    ("vs/unifab-alternative-mac/index.html", "UniFab is a 19-tool AI suite (upscaling to 4K, 8K and 16K,", "rival: UniFab quick answer"),
+    ("vs/unifab-alternative-mac/index.html", "UniFab is a 23-tool AI suite (upscaling to 4K, 8K and 16K,", "rival: UniFab quick answer"),
     ("vs/inshot-alternative-mac/index.html", "Edit → upscale finished cut to 4K", "comparison table row, kept by job rule"),
     ("vs/real-esrgan-alternative-mac/index.html", "1080p phone clip to 4K", "HD-specific timed clip"),
     ("vs/switch-from-topaz-video-ai-to-crisp/index.html", "1080p to 4K", "HD-specific everyday job"),

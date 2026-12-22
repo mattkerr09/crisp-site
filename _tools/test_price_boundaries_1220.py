@@ -554,10 +554,17 @@ def inspect_page(name, source, amounts, sale, counts, book, known):
             assert currency(text) == [expected], (name, text, expected)
 
 
+#: Head text with a rival's price re-read after BASE, pinned word for word (UniFab's Mac page, read 22 December 2026).
+REREAD_HEAD = {"vs/unifab-alternative-mac/index.html": {
+    "Crisp is a one-time purchase for Mac and Windows. UniFab All-In-One for Mac: US$229.99 for life "
+    "(US$319.99 standard), 23 tools, 5 computers."}}
+
+
 @lru_cache(None)
 def historical_head(name):
     head = Document(git("show", BASE + ":" + name).decode())
-    return {n.attrs.get("content", "") for n in head.elements("meta")} | {n.text() for n in head.elements("title")}
+    return ({n.attrs.get("content", "") for n in head.elements("meta")} | {n.text() for n in head.elements("title")}
+            | REREAD_HEAD.get(name, set()))
 
 
 def original_controls(pages):
