@@ -28,7 +28,7 @@ ADDED_SLUGS = (
     "learn/what-is-bit-depth", "learn/what-is-dv-and-minidv-video", "learn/what-is-av1", "learn/what-is-apple-prores",
     "learn/what-is-4k-uhd", "learn/what-is-webp", "vs/30fps-vs-60fps", "vs/av1-vs-h264",
 )
-OG_PICTURE = "og.png?v=20261223"
+OG_PICTURE = "og.png?v=20261224"
 # Pages rewritten on 22 December 2026 whose body links were cut or reordered on purpose; original_controls
 # still holds their Buy and Download links to the pin.
 REWRITTEN_1222 = ("best/photo-enhancer-mac/index.html", "how-to/convert-vhs-to-digital-mac/index.html",
@@ -559,7 +559,12 @@ REREAD_HEAD = {"vs/unifab-alternative-mac/index.html": {
     "Aiarty Video Enhancer is $149 lifetime for 3 machines. Both offline on Mac. What the difference buys. Crisp is one payment, no subscription."},
     # Topaz's pricing page, read 22 December 2026.
     "learn/is-topaz-video-ai-free/index.html": {
-    "No. Topaz Video is $299.00 a year or $59.00 a month, read 22 December 2026. Free ways to upscale video, compared."}}
+    "No. Topaz Video is $299.00 a year or $59.00 a month, read 22 December 2026. Free ways to upscale video, compared."},
+    # The makers' prices are as they were; only the computers Crisp runs on were added, 22 December 2026.
+    "vs/davinci-resolve-super-scale-vs-topaz/index.html": {
+    "Super Scale comes with DaVinci Resolve Studio ($295). Topaz Video is $299 a year. What each does, and a third option for Mac and Windows that I timed on a Mac."},
+    "vs/switch-from-topaz-video-ai-to-crisp/index.html": {
+    "Topaz went subscription-only in October 2025; Topaz Video costs $299/yr. Fully offline on Mac and Windows. Crisp is one payment, no subscription."}}
 
 #: The home page's first screen (CEO, 22 December 2026) has three short lines where the fine print stood. The fine print's
 #: links went with it: the macOS 14 speed note, a second Buy for Mac and for Windows beside the big Buy button, and the

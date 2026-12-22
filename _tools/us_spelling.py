@@ -594,8 +594,9 @@ def python_protection(source, tree):
 
     def positions(node):
         # The AST counts UTF-8 bytes. The tokenizer counts characters.
-        start = offsets[node.lineno - 1] + len(lines[node.lineno - 1].encode()[:node.col_offset].decode())
-        end = offsets[node.end_lineno - 1] + len(lines[node.end_lineno - 1].encode()[:node.end_col_offset].decode())
+        # Python 3.9 gives names inside an f-string a column that can fall in the middle of an accented letter.
+        start = offsets[node.lineno - 1] + len(lines[node.lineno - 1].encode()[:node.col_offset].decode(errors="ignore"))
+        end = offsets[node.end_lineno - 1] + len(lines[node.end_lineno - 1].encode()[:node.end_col_offset].decode(errors="ignore"))
         return start, end
 
     def protect(node, key=False):
