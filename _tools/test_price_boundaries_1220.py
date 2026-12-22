@@ -39,7 +39,7 @@ EDGES = [sale_clock.parse(stamp) for stamp in (
 # the stale resume. Retain the prior site bytes in the cache replay too.
 # 66af6c32 section 1 and test_astra_1143.test_banner_after_each_task:
 # 08f22424 can still display the expired discount after the hero changes.
-CURRENT_BAR = "b92b8871"
+CURRENT_BAR = "9eb49826"
 
 
 def instants(now):
@@ -385,6 +385,7 @@ def interactions(pages, reader, book, now):
             "8ff8d38e": git("show", BASE + ":sale-bar.js").decode(),
             "57b729d6": git("show", "93ec779429:sale-bar.js").decode(),
             "08f22424": git("show", "49363e3b:sale-bar.js").decode(),
+            "b92b8871": git("show", "7c9d2ea3:sale-bar.js").decode(),  # before the line said "only"
             CURRENT_BAR: (SITE / "sale-bar.js").read_text()}
     assert "94927211" in old["tag"][0]
     clocks = []
@@ -520,7 +521,7 @@ def inspect_page(name, source, amounts, sale, counts, book, known):
             if sale:
                 terms(text, sale, lang)
                 if lang == "en":
-                    assert text == f"{sale.bp // 100}% off, {usd(expected)} until {end_day(sale)}"
+                    assert text == f"{sale.bp // 100}% off, only {usd(expected)} until {end_day(sale)}"
         elif kind == "xsell-cents":
             product = attrs["data-product"]
             expected = amounts[product]
@@ -530,7 +531,7 @@ def inspect_page(name, source, amounts, sale, counts, book, known):
             if sale:
                 terms(text, sale, "en")
                 assert sale.code in text and "midnight Eastern" in text
-                assert text.startswith(f"{sale.bp // 100}% off, {usd(expected)} until {end_day(sale)}")
+                assert text.startswith(f"{sale.bp // 100}% off, only {usd(expected)} until {end_day(sale)}")
         elif "data-rival" in attrs:
             expected = int(Decimal(attrs["data-rival"]) * 100) - expected
         elif kind == "launch-price" and attrs.get("data-full-price") == "$19, paid once":
@@ -702,6 +703,8 @@ def original_controls(pages):
                 before = before.replace(old_bar, current_bar)
                 # The share picture changed on 22 December 2026; only its version number may differ from the pin.
                 before = re.sub(r"og\.png\?v=\d{8}(?!\d)", OG_PICTURE, before)
+                # The sale line says "only $9.50" since 22 December 2026; the pin's own line gets that one word.
+                before = re.sub(r"\b((?:50|33)% off), (\$[\d.]+ until )", r"\1, only \2", before)
                 before = with_support_link(before)  # every other word of the legal pages still has to match
                 assert version_free_text(after) == version_free_text(without_offer_code(before)), name
     assert proc.returncode == 0
@@ -810,6 +813,10 @@ def snapshots(pages, reader, book, now):
     expected = expected.replace(b'function renderOffer() {\n      var now = Date.now();', b'function renderOffer(now) {')
     expected = expected.replace(b'    function start() {', b'''    function start() {
       if (app === "crisp") { win.crispRenderSale = render; }''')
+    # Owner, 22 December 2026: the sale line says "only $9.50". That word, in these two places, and nothing else.
+    for old, new in ((b'pct + " off, " + price', b'pct + " off, only " + price'), (b'st.pct + " off, " + st.price', b'st.pct + " off, only " + st.price')):
+        assert expected.count(old) == 1, old
+        expected = expected.replace(old, new)
     assert bar == expected
     assert sitewide_chrome.SALE_CUTOFF == EDGES[-1]
     states = json.loads(subprocess.check_output(["node", "-e", """

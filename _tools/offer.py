@@ -109,7 +109,7 @@ def money(value, lang='en'):
 
 
 def sale_terms(s, price):
-    return f"{(s['bp'] + 50) // 100}% off, {price} until {s['endsShort']}"
+    return f"{(s['bp'] + 50) // 100}% off, only {price} until {s['endsShort']}"
 
 
 def offer_text(app, now):
@@ -252,7 +252,7 @@ def variants(attrs, kind, lang):
         # The same price inside a longer sentence: no full stop, or without the percent (the Topaz page, 21 Dec 2026).
         if lang == 'en' and full == money(amount(TIMES[0])) + ' once':
             return sentence(t).removesuffix(', paid once.') + ', paid once' if s else full
-        # "...: 50% off, $9.50 until December 24." closing a sentence; "$19." after the sales (UniFab page, 21 Dec 2026).
+        # "...: 50% off, only $9.50 until December 24." closing a sentence; "$19." after the sales (UniFab page, 21 Dec 2026).
         if lang == 'en' and full == money(amount(TIMES[0])) + '.':
             return offer_text('crisp', t) + '.' if s else full
         if lang == 'en' and full == once(TIMES[0]):

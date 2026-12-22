@@ -82,7 +82,7 @@ for(const compact of [false,true])for(const [i,at] of edges.entries()){
     vm.runInContext(bars[currentBar],s.ctx);
     s.fire("DOMContentLoaded");
     const lead=()=>s.body.querySelector(".kc-sale")?.children[0].textContent||"";
-    const offers=["50% off, $9.50 until December 24","","33% off, $12.73 until January 31",""];
+    const offers=["50% off, only $9.50 until December 24","","33% off, only $12.73 until January 31",""];
     check(offers[i]?lead().includes(offers[i]):!lead(),"bad lead "+lead());
     s.set(at+offset);s.fire(event);
     const next=i===0&&offset===10000?offers[2]:offers[i+1];

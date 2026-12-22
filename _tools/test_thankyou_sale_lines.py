@@ -29,8 +29,8 @@ BANNED = re.compile(
 )
 
 LIST = "$39 once."
-HOLIDAY = "50% off, $19.50 until December 24 at midnight Eastern. Code HOLIDAY is applied at checkout."
-NEW_YEAR = "33% off, $26.13 until January 31 at midnight Eastern. Code NEWYEAR is applied at checkout."
+HOLIDAY = "50% off, only $19.50 until December 24 at midnight Eastern. Code HOLIDAY is applied at checkout."
+NEW_YEAR = "33% off, only $26.13 until January 31 at midnight Eastern. Code NEWYEAR is applied at checkout."
 CASES = {
     "2026-12-06T08:16:43Z": LIST,
     "2026-12-06T08:16:44Z": HOLIDAY,

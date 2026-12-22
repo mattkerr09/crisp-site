@@ -63,13 +63,13 @@
     return {
       name: s.name, code: s.code, app: a[0], pct: pct, price: price, ends: s.ends,
       endsText: s.endsText, endsShort: s.endsShort, soon: soon,
-      lead: pct + " off, " + price + " until " + s.endsText + ", with code",
+      lead: pct + " off, only " + price + " until " + s.endsText + ", with code",
       tail: (soon ? "when it comes out " + o[1] : "applied for you when you press Buy") + ".",
       left: leftText(endEdge(s) - now)
     };
   }
 
-  function offerText(st) { return st ? st.pct + " off, " + st.price + " until " + st.endsShort : ""; }
+  function offerText(st) { return st ? st.pct + " off, only " + st.price + " until " + st.endsShort : ""; }
 
   function offer(now, app) { return offerText(state(now, app)); }
 

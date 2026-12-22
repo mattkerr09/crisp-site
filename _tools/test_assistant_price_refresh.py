@@ -11,7 +11,7 @@ SCRIPT = Path(os.environ.get("ASSISTANT_JS") or Path(__file__).resolve().parent.
 NODE = r"""
 const assert = require('node:assert/strict'), fs = require('node:fs'), vm = require('node:vm');
 const source = fs.readFileSync(process.argv[1], 'utf8');
-const SALE = 'Crisp: 50% off, $9.50 until December 24.', FULL = 'Crisp: $19 once.', DETAIL = '3 computers per licence.';
+const SALE = 'Crisp: 50% off, only $9.50 until December 24.', FULL = 'Crisp: $19 once.', DETAIL = '3 computers per licence.';
 const END = 1798174799000;
 
 function page({reply, facts, links = [], phone = false}) {

@@ -156,8 +156,8 @@ BANNED = re.compile(
 LEAD = "Or all three apps, Crisp, Check Engine SEO and Outlier, "
 END = ". Get the bundle."
 LIST = "$69 once"
-BUNDLE_HOLIDAY = "50% off, $48.50 until December 24"
-BUNDLE_NEW_YEAR = "33% off, $64.99 until January 31"
+BUNDLE_HOLIDAY = "50% off, only $48.50 until December 24"
+BUNDLE_NEW_YEAR = "33% off, only $64.99 until January 31"
 CASES = {
     "2026-12-06T08:16:43Z": LIST,
     "2026-12-06T08:16:44Z": BUNDLE_HOLIDAY,

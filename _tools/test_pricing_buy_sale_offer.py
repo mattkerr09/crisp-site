@@ -101,31 +101,31 @@ class PricingBuySaleOffer(unittest.TestCase):
                         await page.evaluate(() => window.dispatchEvent(new Event('pageshow')));
                         await page.clock.fastForward(30000);
                     }
-                    await check('$9.50', ', 50% off, $9.50 until December 24',
-                        '50% off, $9.50 until December 24.',
-                        '50% off, $48.50 until December 24');
+                    await check('$9.50', ', 50% off, only $9.50 until December 24',
+                        '50% off, only $9.50 until December 24.',
+                        '50% off, only $48.50 until December 24');
                     await page.locator('.kc-sale [aria-label="Hide the sale bar"]').click();
                     await page.setViewportSize({width: 1280, height: 720});
                     await advance('2026-12-25T04:59:58.999Z');
-                    await check('$9.50', ', 50% off, $9.50 until December 24',
-                        '50% off, $9.50 until December 24.',
-                        '50% off, $48.50 until December 24');
+                    await check('$9.50', ', 50% off, only $9.50 until December 24',
+                        '50% off, only $9.50 until December 24.',
+                        '50% off, only $48.50 until December 24');
                     await advance('2026-12-25T04:59:59Z');
                     await check('$19', '', '', '$69 once');
                     await advance('2026-12-25T04:59:59.999Z');
                     await check('$19', '', '', '$69 once');
                     await advance('2026-12-25T05:00:00Z');
-                    await check('$12.73', ', 33% off, $12.73 until January 31',
-                        '33% off, $12.73 until January 31.',
-                        '33% off, $64.99 until January 31');
+                    await check('$12.73', ', 33% off, only $12.73 until January 31',
+                        '33% off, only $12.73 until January 31.',
+                        '33% off, only $64.99 until January 31');
                     await advance('2027-01-01T05:00:00Z');
-                    await check('$12.73', ', 33% off, $12.73 until January 31',
-                        '33% off, $12.73 until January 31.',
-                        '33% off, $64.99 until January 31');
+                    await check('$12.73', ', 33% off, only $12.73 until January 31',
+                        '33% off, only $12.73 until January 31.',
+                        '33% off, only $64.99 until January 31');
                     await advance('2027-02-01T04:59:58.999Z');
-                    await check('$12.73', ', 33% off, $12.73 until January 31',
-                        '33% off, $12.73 until January 31.',
-                        '33% off, $64.99 until January 31');
+                    await check('$12.73', ', 33% off, only $12.73 until January 31',
+                        '33% off, only $12.73 until January 31.',
+                        '33% off, only $64.99 until January 31');
                     await advance('2027-02-01T04:59:59Z');
                     await check('$19', '', '', '$69 once');
                     await advance('2027-02-01T04:59:59.999Z');
@@ -136,10 +136,10 @@ class PricingBuySaleOffer(unittest.TestCase):
                     const fallback = await browser.newPage({javaScriptEnabled: false, offline: true});
                     await fallback.route('**/*', route => route.abort());
                     await fallback.setContent(html);
-                    assert.equal(await fallback.locator('.lede [data-launch-price]').innerText(), '50% off, $9.50 until December 24, paid once.');
+                    assert.equal(await fallback.locator('.lede [data-launch-price]').innerText(), '50% off, only $9.50 until December 24, paid once.');
                     assert.equal(await fallback.locator('.pbox-price').innerText(), '$9.50 once');
-                    assert.equal(await fallback.locator('[data-bundle-price]').innerText(), '50% off, $48.50 until December 24');
-                    assert.equal(await fallback.locator('[data-track="pricing-page-buy"]').innerText(), 'Buy Crisp Pro, 50% off, $9.50 until December 24');
+                    assert.equal(await fallback.locator('[data-bundle-price]').innerText(), '50% off, only $48.50 until December 24');
+                    assert.equal(await fallback.locator('[data-track="pricing-page-buy"]').innerText(), 'Buy Crisp Pro, 50% off, only $9.50 until December 24');
                 } finally {
                     await browser.close();
                 }
@@ -155,7 +155,7 @@ class PricingBuySaleOffer(unittest.TestCase):
                 const assert = require('node:assert/strict');
                 const { offer, mount } = require('./sale-bar.js');
                 const time = Date.parse('2026-12-10T12:00:00Z');
-                assert.equal(offer(time, 'crisp'), '50% off, $9.50 until December 24');
+                assert.equal(offer(time, 'crisp'), '50% off, only $9.50 until December 24');
 
                 const span = { textContent: '', hidden: true };
                 Date.now = () => time;
@@ -176,7 +176,7 @@ class PricingBuySaleOffer(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(Document(label.replace(OFFER_SPAN, result.stdout)).root.text(),
-                         "Buy Crisp Pro, 50% off, $9.50 until December 24")
+                         "Buy Crisp Pro, 50% off, only $9.50 until December 24")
 
 
 if __name__ == "__main__":

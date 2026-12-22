@@ -124,8 +124,8 @@ class HomeHeroBuyButton(unittest.TestCase):
                         assert.equal(await page.locator('.lede-price [data-launch-price]').innerText(), copy ? copy.slice(0,-1) + ', paid once.' : price + ' once.');
                         assert.equal(await card.innerText(), price + ' once');
                         assert.equal(await page.locator('[data-bundle-price]').innerText(), {
-                            '$9.50': '50% off, $48.50 until December 24',
-                            '$12.73': '33% off, $64.99 until January 31',
+                            '$9.50': '50% off, only $48.50 until December 24',
+                            '$12.73': '33% off, only $64.99 until January 31',
                             '$19': '$69 once'
                         }[price]);
                         assert.equal(await note.count(), copy ? 1 : 0);
@@ -141,25 +141,25 @@ class HomeHeroBuyButton(unittest.TestCase):
                     for (const win of [false, true]) {
                         await page.evaluate(win => crispNextSteps(document.querySelector(
                             win ? '[data-track="hero-windows"]' : '[data-track="hero"]'), win), win);
-                        await check('$9.50', '50% off, $9.50 until December 24.',
-                            'Buy Crisp Pro, 50% off, $9.50 until December 24');
+                        await check('$9.50', '50% off, only $9.50 until December 24.',
+                            'Buy Crisp Pro, 50% off, only $9.50 until December 24');
                         assert.equal(await unlock.getAttribute('href'),
                             'https://crispvideo.app/buy/crisp?src=page-after-download' + (win ? '-win' : ''));
                     }
                     await page.locator('.kc-sale [aria-label="Hide the sale bar"]').click();
                     await advance(holiday.ends - 1);
-                    await check('$9.50', '50% off, $9.50 until December 24.',
-                        'Buy Crisp Pro, 50% off, $9.50 until December 24');
+                    await check('$9.50', '50% off, only $9.50 until December 24.',
+                        'Buy Crisp Pro, 50% off, only $9.50 until December 24');
                     await advance(holiday.ends);
                     await check('$19', '', 'Buy Crisp Pro, $19 once');
                     await advance(holiday.ends + 999);
                     await check('$19', '', 'Buy Crisp Pro, $19 once');
                     await advance(january.starts);
-                    await check('$12.73', '33% off, $12.73 until January 31.',
-                        'Buy Crisp Pro, 33% off, $12.73 until January 31');
+                    await check('$12.73', '33% off, only $12.73 until January 31.',
+                        'Buy Crisp Pro, 33% off, only $12.73 until January 31');
                     await advance(january.ends - 1);
-                    await check('$12.73', '33% off, $12.73 until January 31.',
-                        'Buy Crisp Pro, 33% off, $12.73 until January 31');
+                    await check('$12.73', '33% off, only $12.73 until January 31.',
+                        'Buy Crisp Pro, 33% off, only $12.73 until January 31');
                     await advance(january.ends);
                     await check('$19', '', 'Buy Crisp Pro, $19 once');
                     await advance(january.ends + 999);
@@ -180,8 +180,8 @@ class HomeHeroBuyButton(unittest.TestCase):
                 const assert = require('node:assert/strict');
                 const { offer } = require('./sale-bar.js');
                 const holiday = Date.UTC(2026, 11, 20);
-                assert.equal(offer(holiday, 'crisp'), '50% off, $9.50 until December 24');
-                assert.equal(offer(Date.UTC(2027, 0, 5), 'crisp'), '33% off, $12.73 until January 31');
+                assert.equal(offer(holiday, 'crisp'), '50% off, only $9.50 until December 24');
+                assert.equal(offer(Date.UTC(2027, 0, 5), 'crisp'), '33% off, only $12.73 until January 31');
                 assert.equal(offer(Date.UTC(2027, 1, 5), 'crisp'), '');
                 assert.equal(offer(Date.UTC(2026, 11, 5), 'crisp'), '');
                 assert.equal(offer(holiday, 'stitchograph'), '');
