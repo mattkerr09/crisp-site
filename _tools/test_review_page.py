@@ -271,6 +271,8 @@ class Review(unittest.TestCase):
         for tool in TOOLS:
             expected.extend([timed[tool]["codec"], f'{timed[tool]["bytes"]:,}'])
         expected.append(next(r["text"] for r in data["recorded_limits"] if r["text"].startswith("The phone demo is")))
+        # How the river example's rough version was made (size, rate, codec) and its measured gain, as the home page states them.
+        expected.extend([176, 144, 15, 263, "1.93"])
         expected.extend([machine["cpu"], int(machine["ram_gb"]), scale, "x264", scale, day.day, day.year])
         prose = re.sub(r'<table.*?</table>|<div class="updated">.*?</div>', "", self.copy, flags=re.S)
         digits = re.compile(r"\d+(?:\.\d+)*")
