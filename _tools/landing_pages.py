@@ -58,7 +58,7 @@ OPEN_DOORS = ("download", "pricing")
 #: the plain facts page, for buyers and AI assistants: indexable, English only, not a door (no translations, no hreflang)
 FACTS_SLUG = "facts"
 FACTS_TITLE = "Crisp Video facts: price, requirements and formats"
-FACTS_DESC = ("Plain facts about Crisp Video: what it does, Mac and Windows requirements, file types, free version, licence, "
+FACTS_DESC = ("Plain facts about Crisp Video: what it does, Mac and Windows requirements, file types, free version, license, "
               "refunds and what goes online.")
 FACTS_PUBLISHED = "2026-12-22"
 
@@ -314,13 +314,13 @@ def facts_body(f: dict) -> str:
                           "as PNG."),
         ("Video upscaling", "Up to 4K."),
         ("Free version", f"Free, with no account: {free}."),
-        ("Licence", f'Paid once. One key covers up to {f["macs"]} computers at a time, Mac or Windows. '
+        ("License", f'Paid once. One key covers up to {f["macs"]} computers at a time, Mac or Windows. '
                     f'{f["updates"][0].upper() + f["updates"][1:].replace(" included", " is included")}.'),
         ("Price", llms_txt.price_markup(f)),
         ("Refunds", f'If Crisp does not work for you, email us within {f["refund_days"]} days of purchase and we will refund '
                     f'you. You do not need to give a reason. <a href="{llms_txt.BASE}/legal/refunds/">Refund policy</a>.'),
         ("Stays on your computer", "Your videos and photos. Crisp processes them on your computer and never uploads them."),
-        ("Goes online", "Licence activation and a check about once a week (Pro), update checks and downloads, a price check on a "
+        ("Goes online", "License activation and a check about once a week (Pro), update checks and downloads, a price check on a "
                         "copy that is not Pro, up to six anonymous counts sent once each, and on a Mac the optional Max download. "
                         "On Windows the installer downloads Microsoft&rsquo;s WebView2 if the PC does not have it. "
                         f'<a href="{llms_txt.BASE}/legal/privacy/">Privacy policy</a>.'),
