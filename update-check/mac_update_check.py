@@ -20,6 +20,9 @@ def version(): return sh("defaults", "read", "/Applications/Crisp.app/Contents/I
 def pids(): return sh("pgrep", "-f", "/Applications/Crisp.app/Contents/MacOS/").stdout.split()
 def health():
     r = sh("curl", "-sS", "-m", "5", "-H", "Origin: tauri://localhost", "http://127.0.0.1:8799/health"); return r.stdout[:600]
+def cdhash(app):
+    m = re.search(r"^CDHash=(\w+)", sh("codesign", "-dvvv", app).stderr, re.M); return m and m[1]
+MARK = pathlib.Path.home() / "Library/Application Support/Crisp/update-check-marker.txt"
 out = {"before": version(), "steps": []}
 def done(result, why):
     shot("9-end"); out.update(result=result, why=why, after=version()); (OUT / "summary.json").write_text(json.dumps(out, indent=1)); print(json.dumps(out, indent=1)); sys.exit(result != "OK")
@@ -29,9 +32,19 @@ if not until(r"^AXButton\tSkip|\tUnlock Pro", 240, "1-open"): done("NOT PROVEN",
 shot("1-open"); out["old_pids"] = pids(); out["old_health"] = health()
 if re.search(r"^AXButton\tSkip", dump("1-open"), re.M): print(sh(AX, "click", APP, "Skip", timeout=120).stdout)
 if not until(r"^AXButton\tInstall", 120, "2-banner"): done("FAIL", "the released app did not offer the update")
-shot("2-banner"); r = sh(AX, "click", APP, "Install", timeout=120); print(r.stdout, r.stderr)
+shot("2-banner"); MARK.parent.mkdir(parents=True, exist_ok=True); MARK.write_text("kept by the update\n")
+# On a first start Crisp restores its sample, and rightly asks before an update stops it. Let it finish, as a person would.
+if not until(r"^AXWindow\tCrisp\t", 600, "2-idle"): done("NOT PROVEN", "the first-start sample never finished")
+time.sleep(5)
+for _ in range(3):
+    if not re.search(r"^AXButton\tClose preview", dump("2-idle"), re.M): break
+    print(sh(AX, "click", APP, "Close preview", timeout=120).stdout); out["steps"].append("closed the sample's result"); time.sleep(3)
+shot("2-idle"); r = sh(AX, "click", APP, "Install", timeout=120); print(r.stdout, r.stderr)
 if r.returncode: done("NOT PROVEN", "Install could not be pressed: " + r.stderr[-200:])
-time.sleep(2); shot("3-installing"); end = time.time() + 300
+out["steps"].append("pressed Install"); time.sleep(2); shot("3-installing")
+if re.search("render is still running", dump("3-installing")):
+    print(sh(AX, "click", APP, "Install anyway", timeout=120).stdout); out["steps"].append("Crisp asked about a running render; pressed Install anyway")
+end = time.time() + 300
 while time.time() < end and not (version() == NEW and pids() and not set(pids()) & set(out["old_pids"])): time.sleep(2)
 time.sleep(5); out["new_pids"] = pids()
 if version() != NEW: done("FAIL", "the app on disk did not become the new version")
@@ -41,5 +54,8 @@ shot("4-new"); out["new_health"] = health()
 v = sh("codesign", "--verify", "--deep", "--strict", "/Applications/Crisp.app"); g = sh("spctl", "-a", "-t", "exec", "-vv", "/Applications/Crisp.app")
 out["signature"] = [v.returncode, g.returncode, (g.stdout + g.stderr)[-200:]]
 if v.returncode or g.returncode: done("FAIL", "the updated app's signature is not accepted")
+out["cdhash"] = [cdhash("/Applications/Crisp.app"), cdhash(os.environ["RUNNER_TEMP"] + "/approved/Crisp.app")]
+if not out["cdhash"][0] or out["cdhash"][0] != out["cdhash"][1]: done("FAIL", "the updated app is not the approved one")
+if not MARK.is_file() or MARK.read_text() != "kept by the update\n": done("FAIL", "a file in Crisp's data folder was lost or changed")
 if NEW.split(".")[-1] not in out["new_health"]: done("NOT PROVEN", "the engine's build number could not be read")
 done("OK", f"{OLD} offered the update, installed it from its own button and opened again as {NEW}")
