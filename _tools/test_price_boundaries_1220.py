@@ -666,6 +666,11 @@ FOOTER_PAIR = re.compile(rf'<li><a href="{re.escape(ORIGIN)}(?:/pricing/|/de/pre
                          rf'(?=<li><a href="{re.escape(ORIGIN)}/support/">[^<]+</a></li></ul>)')
 
 
+#: The squirrel picture's credit (22 December 2026): CC BY 4.0 asks for the source and the licence. Exactly these two links, once.
+PICTURE_CREDIT = ('<a href="https://commons.wikimedia.org/wiki/File:Squirrel_eating_nut.webmhd.webm" rel="nofollow">Anton Porsche, Wikimedia Commons</a>, '
+                  '<a href="https://creativecommons.org/licenses/by/4.0/" rel="nofollow">CC BY 4.0</a>')
+
+
 def original_controls(pages):
     import sale_space
     import sitewide_chrome
@@ -691,6 +696,7 @@ def original_controls(pages):
         html = html.replace("\n  " + sitewide_chrome.LANG_ROW, "", 1)
         # the footer's own Pricing and Download links (2026-12-22): plain, side by side, once, at the end of the company list
         html = FOOTER_PAIR.sub("", html, count=1)
+        html = html.replace(PICTURE_CREDIT, "", 1)
         links = [version_free(n.attrs) for n in Document(html).elements("a")]
         # Links to pages added after the pin (the hubs list them) are not part of the original.
         return [a for a in links if not to_added(a)]
