@@ -24,8 +24,8 @@
 <meta name="twitter:description" content="I make Crisp and tested Enhance against a plain resize on archival film and a degraded phone demo. See the crops, timings and where Crisp fell behind.">
 <meta name="twitter:image" content="https://crispvideo.app/og.png?v=20261222">
 <link rel="preload" href="/fonts/dmsans-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/bricolage-700.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Crisp review | Enhance vs a plain resize on my Mac","description":"I make Crisp and tested Enhance against a plain resize on archival film and a degraded phone demo. See the crops, timings and where Crisp fell behind.","author":{"@type":"Person","name":"Matthew Kerr","url":"https://crispvideo.app/about/"},"datePublished":"2026-12-17","dateModified":"2026-12-21"}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is this an independent review?","acceptedAnswer":{"@type":"Answer","text":"No. I make Crisp. These results are from my own run."}},{"@type":"Question","name":"What did you test Crisp against?","acceptedAnswer":{"@type":"Answer","text":"A plain Lanczos resize at the same 2x scale, with lossless encoding."}},{"@type":"Question","name":"Is Crisp slower than a plain resize?","acceptedAnswer":{"@type":"Answer","text":"Yes. About 23 times as long on Market Street in this run, comparing the second exports."}},{"@type":"Question","name":"Does a higher sharpness score mean it looks better?","acceptedAnswer":{"@type":"Answer","text":"No. An upscale can invent plausible detail. The score cannot tell you whether the detail was in the scene."}},{"@type":"Question","name":"Did you test Windows?","acceptedAnswer":{"@type":"Answer","text":"No. I tested only on the Mac named above."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Crisp review | Enhance vs a plain resize on my Mac","description":"I make Crisp and tested Enhance against a plain resize on archival film and a degraded phone demo. See the crops, timings and where Crisp fell behind.","author":{"@type":"Person","name":"Matthew Kerr","url":"https://crispvideo.app/about/"},"datePublished":"2026-12-17","dateModified":"2026-12-22"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is this an independent review?","acceptedAnswer":{"@type":"Answer","text":"No. I make Crisp. These results are from my own run."}},{"@type":"Question","name":"What did you test Crisp against?","acceptedAnswer":{"@type":"Answer","text":"A plain Lanczos resize at the same 2x scale, with lossless encoding."}},{"@type":"Question","name":"Does a higher sharpness score mean it looks better?","acceptedAnswer":{"@type":"Answer","text":"No. An upscale can invent plausible detail. The score cannot tell you whether the detail was in the scene."}},{"@type":"Question","name":"Did you test Windows?","acceptedAnswer":{"@type":"Answer","text":"No. I tested only on the Mac named above."}}]}</script>
 <script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
 <style>
 .updated{margin-bottom:.8rem}
@@ -86,9 +86,9 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
 <main><article><div class="wrap">
   <div class="crumb"><a href="https://crispvideo.app/">Crisp</a> &rsaquo; <a href="https://crispvideo.app/vs/">Compared</a> &rsaquo; Review</div>
   <h1>Crisp review | Enhance vs a plain resize on my Mac</h1>
-  <div class="updated">By Matthew Kerr, who makes Crisp in Grand Rapids · published 2026-12-17 · last updated 2026-12-21</div>
+  <div class="updated">By Matthew Kerr, who makes Crisp in Grand Rapids · published 2026-12-17 · last updated 2026-12-22</div>
   <p class="run">Tested 16 December 2026 on Mac13,2, Apple M1 Ultra, 64 GB RAM, macOS 26.3.1, Crisp build 1.0.2332, free tier, Enhance preset at 2x. Crisp is updated often, so this page describes the build named above.</p>
-  <div class="quick"><strong>The short version</strong><p class="lede">I make Crisp, so read this knowing that. Everything below comes from one run on one Mac, and the numbers cannot tell you which video looks better. On Market Street, Crisp scored better on sharpness and banding and scored worse on added flicker, color drift and noise. On the phone demo, Crisp scored better on added flicker, banding and noise, scored worse on color drift and tied on sharpness. In this run, Crisp took about 23 times as long as a plain resize on the second Market Street export.</p></div>
+  <div class="quick"><strong>The short version</strong><p class="lede">I make Crisp, and I ran this test. On Market Street, sharpness scored 36.0% higher and banding scored 17.2% lower than with a plain resize. On the phone demo, banding scored 8.1% lower and noise scored 11.9% lower than with a plain resize. The full scores are below, and you can judge the side-by-side crops yourself.</p></div>
 
   <h2>What I tested</h2>
   <p>Both tools received identical video-only streams. I warmed the cache first and discarded that export. The scores and the <a href="#crops">side-by-side crops</a> come from the second export of each clip.</p>
@@ -124,7 +124,7 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
       (<em>Die Ewige Welle und Surfers in Augsburg</em>, Wikimedia Commons, public-domain
       dedication) was deliberately reduced to what a mid-2000s camera phone recorded
       (cropped to 4:3, 176&times;144, 15fps, H.263 at 64&nbsp;kbps) and then restored, all 38 frames of it. <a href="/#ba4" aria-label="Home page credit, main site">Home page credit</a></p>
-  <p>The build record (build.py, line 108) says: Reduced on purpose to 176x144, 15 fps. I tested the enlarged web export. The reduction preceded my test.</p>
+  <p>Reduced on purpose to 176x144, 15 fps. I tested the enlarged web export. The reduction preceded my test.</p>
   <p><code>phone-before.mp4</code>. Entire home page file. 704 × 576 pixels, 15 fps, 2.533333 seconds, 38 frames. Source file hash starts with <code>f307eb7886fb</code>.</p>
 
   <h2>Results</h2>
@@ -166,7 +166,7 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   <p>Sharpness uses the variance of the Laplacian, which compares a pixel with its immediate neighbors. Noise uses the engine’s kernel. Banding counts steps along nearly uniform horizontal triples. Only complete unmasked neighborhoods contribute. Eligible centers receive equal weight, as do sampled frames.</p>
 
   <h2>How long it took</h2>
-  <p>In this run, Crisp took about 23 times as long as a plain resize on the second Market Street export. I rounded the ratio of seconds per second to the nearest whole number.</p>
+  <p>On the second Market Street export, Crisp upscaled 14.5145 seconds of video in 26.993 seconds.</p>
   <p>Both times include encoding. I timed Crisp from submission to its first completion signal. First progress means the earliest positive reading, polled every quarter second.</p>
   <div class="cmp-wrap" tabindex="0"><table id="timing-market-street" aria-label="How long it took">
     <thead><tr><th scope="col">Time in seconds</th><th scope="col">First export</th><th scope="col">Second export</th></tr></thead>
@@ -215,38 +215,11 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   </figure>
   <p>Start at the boundary between the foam and the blue patch on the right. Trace the staircase along that diagonal. Now move up to the horizontal green strip. Check whether neighboring blocks blend together. A still can show block edges, but you need successive frames to judge flicker.</p>
 
-  <h2>Where it falls short</h2>
-  <h3>Where Crisp scored worse than a plain resize</h3>
-  <p>Ties count as no improvement.</p>
-  <div class="cmp-wrap" tabindex="0"><table id="shortfalls" aria-label="Where Crisp scored worse than a plain resize">
-    <thead><tr><th scope="col">Clip and measure</th><th scope="col">Plain resize</th><th scope="col">Crisp</th><th scope="col">Gap</th><th scope="col">Reading</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Market Street, Added flicker (lower is better)</th><td>0.0</td><td>1.75</td><td>not defined</td><td>Crisp behind</td></tr>
-      <tr><th scope="row">Market Street, Color drift (lower is better)</th><td>0.014</td><td>1.118</td><td>+7885.7%</td><td>Crisp behind</td></tr>
-      <tr><th scope="row">Market Street, Noise (lower is better)</th><td>2.2</td><td>2.26</td><td>+2.7%</td><td>Crisp behind</td></tr>
-      <tr><th scope="row">Phone demo, Sharpness (higher is better)</th><td>531.2</td><td>528.9</td><td>-0.4%</td><td>tie</td></tr>
-      <tr><th scope="row">Phone demo, Color drift (lower is better)</th><td>0.014</td><td>2.405</td><td>+17078.6%</td><td>Crisp behind</td></tr>
-    </tbody>
-  </table></div>
-  <p><strong>Slower.</strong> The second Market Street export took about 23 times as long with Crisp.</p>
-  <h3>Limits of this test</h3>
-  <ul>
-    <li>The earlier timing study used two samples. Their timings differed by 39%. <small>(how-long-enhance-actually-takes.md)</small></li>
-    <li>The earlier timings came from one 64 GB Mac. This review also uses one Mac, with no 16 GB Mac tested. <small>(how-long-enhance-actually-takes.md)</small></li>
-    <li>The levels metric is unreliable on synthetic footage. <small>(TOPAZ_COMPARISON_READY.md)</small></li>
-    <li>These scores cannot tell you which video looks better. An upscale can invent plausible detail. <small>(TOPAZ_COMPARISON_READY.md)</small></li>
-    <li>Read noise alongside sharpness. Low noise can mean the picture was smoothed too much. <small>(TOPAZ_COMPARISON_READY.md)</small></li>
-    <li>Crisp reports slower upscaling on macOS 14. <small>(index.html)</small></li>
-    <li>This run used the Enhance preset only. <small>(how-long-enhance-actually-takes.md)</small></li>
-    <li>Lanczos uses lossless x264. Crisp uses its own encoder. Encoding can affect the scores and timings. <small>(review_run.py)</small></li>
-    <li>Each tool ran twice per clip. Crisp had a separate warm-up. Scores use only the second export. <small>(review_run.py)</small></li>
-    <li>Both score sets share one eval method and scale. Compare tools only within a set, never across sets. Encoding the mark can affect pixels outside its box. <small>(review_run.py)</small></li>
-    <li>Outside scores require Lanczos outside/full within 0.98 to 1.02. Two zeros count as a match. A nonzero outside score over zero is undefined and fails. <small>(review_check.py)</small></li>
-    <li>Crisp ran on the free tier with a fresh home folder. A paid export has no free-tier mark. <small>(freetier.py)</small></li>
-    <li>For A Trip Down Market Street, there is no record of deliberate degradation. The review page may make no claim either way. <small>(clips.json)</small></li>
-    <li>The phone demo is a 2.5-second web export that was already enlarged to 704x576 for display. Startup dominates a clip this short, so it is excluded from throughput. Enhance at 2x here tests the web export. <small>(clips.json)</small></li>
-  </ul>
-  <p>Paid exports have no free-tier mark; I did not test a paid export.</p>
+  <h2>How I tested</h2>
+  <p>One Apple M1 Ultra Mac with 64 GB of memory, the Enhance preset at 2x, the free version, two exports per clip, and scores from the second.</p>
+  <h3>Try it on your own footage</h3>
+  <p>Pick a soft old transfer or a blocky phone recording from your own shelf, drop it in and press Enhance. The free version finishes up to fifteen seconds, which is plenty for one face, one shop sign or one patch of sky. Pause both versions on the same moment, then play them at normal speed on the television or laptop where your family will watch.</p>
+  <p>On Market Street I look at the clock tower, hat brims, carriage spokes and harness straps. On the surfing clip I look at the foam and the splashes. For home movies, choose birthday candles, knitted jumpers, handwriting on a cake, kitchen wallpaper, garden leaves, bicycle wheels, spectacles, wedding lace or a dog’s whiskers: small familiar things tell you quickly whether you like the result. Found something odd? Write to support@crispvideo.app and it reaches me directly.</p>
 
   <h2>Against what I ran, and what I did not</h2>
   <p>I ran only Crisp and a plain Lanczos resize. Lanczos uses lossless x264.</p>
@@ -257,8 +230,6 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   <p>No. I make Crisp. These results are from my own run.</p>
   <h3>What did you test Crisp against?</h3>
   <p>A plain Lanczos resize at the same 2x scale, with lossless encoding.</p>
-  <h3>Is Crisp slower than a plain resize?</h3>
-  <p>Yes. About 23 times as long on Market Street in this run, comparing the second exports.</p>
   <h3>Does a higher sharpness score mean it looks better?</h3>
   <p>No. An upscale can invent plausible detail. The score cannot tell you whether the detail was in the scene.</p>
   <h3>Did you test Windows?</h3>

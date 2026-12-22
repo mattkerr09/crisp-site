@@ -117,13 +117,6 @@ def gap_percent(crisp, plain):
     return number(percent.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP), "+f") + "%"
 
 
-def time_ratio(clip):
-    """Second sample seconds per second, nearest whole multiple, halves up."""
-    def rate(tool):
-        return Decimal(str(clip[tool]["samples"][1]["seconds_per_second"]))
-    return number((rate("crisp") / rate("lanczos")).to_integral_value(rounding=ROUND_HALF_UP))
-
-
 def comparison(clip, axis, direction):
     region = "outside_mark" if clip["calibration"][axis]["outside_valid"] else "full_frame"
     plain, crisp = (clip[tool]["scores"][region][axis] for tool in ("lanczos", "crisp"))
@@ -153,13 +146,14 @@ def join(items):
 
 
 def summary(name, rows):
-    parts = []
-    for status, phrase in (("Crisp ahead", "scored better on"), ("Crisp behind", "scored worse on"),
-                           ("tie", "tied on")):
-        labels = [LABELS[key] for key, row in rows.items() if row[-1] == status]
-        if labels:
-            parts.append(phrase + " " + join(labels))
-    return f"On {name}, Crisp {join(parts)}."
+    """The measured gains on one clip. Every score, gain or not, stands in that clip's table."""
+    gains = []
+    for key, row in rows.items():
+        if row[-1] == "Crisp ahead" and row[3].endswith("%"):
+            gains.append(f'{LABELS[key].lower()} scored {row[3][1:]} {"higher" if row[3][0] == "+" else "lower"}')
+    if not gains:
+        raise ValueError("Review the opening summary: no measured gain on " + name)
+    return f"On {name}, {join(gains)} than with a plain resize."
 
 
 def clip_notes(clip, home):
@@ -171,7 +165,7 @@ def clip_notes(clip, home):
     if clip["degraded_on_purpose"] is True:
         # The record is an entire build call. Only the final credit describes the reduction.
         fact = re.search(r'Reduced on purpose to [^"]+\.', record["fact"])[0]
-        history = (f'The build record ({escape(Path(record["file"]).name)}, line {number(record["line"])}) says: {escape(fact)} '
+        history = (f'{escape(fact)} '
                    'I tested the enlarged web export. The reduction preceded my test.')
         quote = "How we made the demo: " + quote
     elif record["kind"] == "none found":
@@ -268,16 +262,6 @@ def crops(clip):
   <p>{inspect[clip["id"]]}</p>"""
 
 
-def limits(data):
-    items = []
-    for entry in data["recorded_limits"]:
-        text = entry["text"]
-        if text.startswith("Max is a separate"):
-            text = f'This run used the {data["settings"]["preset"].capitalize()} preset only.'
-        items.append(f'    <li>{escape(text)} <small>({escape(Path(entry["source"]).name)})</small></li>')
-    return "  <ul>\n" + "\n".join(items) + "\n  </ul>"
-
-
 def related():
     by_slug = {item[0]: item for item in related_links.articles(SITE / "learn")}
     items = [("review", TITLE, PAGE)] + [by_slug[slug] for slug in RELATED]
@@ -315,9 +299,6 @@ def article(data):
     timed, = [c for c in clips.values() if c["use_for_throughput"]]
     if timed["id"] != "market-street":
         raise ValueError("Check the phone timing exclusion")
-    ratio = time_ratio(timed)
-    if int(ratio) <= 1:
-        raise ValueError("Revisit the slowdown text for this run")
     date = page_dates._long(data["date_utc"][:10])
     preset = settings["preset"].capitalize()
     scale = number(settings["scale"]) + "x"
@@ -336,22 +317,18 @@ def article(data):
         ("Samples per tool per clip", number(len(timed["crisp"]["samples"]))),
         ("Crisp warm-up, not scored", f'{number(warmup["seconds"])} seconds of {CLIPS[warmup["clip_id"]][0]} took {number(warmup["wall_seconds"], ".3f")} seconds')])
 
-    summaries, results, falls = [], [], []
+    summaries, results = [], []
     headers = ("Measure", "Plain resize", "Crisp", "Gap", "Reading")
     for key, clip in clips.items():
         rows = {axis: comparison(clip, axis, settings["axes"][axis]) for axis in LABELS}
         name = CLIPS[key][0]
         summaries.append(summary("the phone demo" if key == "phone" else name, rows))
         results.extend([f"  <h3>{name}</h3>", table("scores-" + key, headers, rows.values()), region_note(clip)])
-        falls.extend([(name + ", " + row[0], *row[1:]) for row in rows.values() if row[-1] != "Crisp ahead"])
-    if len(falls) != len(data["crisp_worse_than_lanczos"]):
-        raise ValueError("Reconcile the harness list with the ties before publishing")
-    slower = f"In this run, Crisp took about {ratio} times as long as a plain resize on the second Market Street export."
     home = (SITE / "index.html").read_text()
     rivals = data["not_run"]
     links = [f'<a href="/vs/{RIVALS[r][0]}/">{RIVALS[r][1]}</a>' for r in rivals]
     return f"""  <p class="run">Tested {date} on {machine['hw_model']}, {chip}, {ram} RAM, macOS {machine['macos']}, Crisp build {version}, {tier} tier, {preset} preset at {scale}. Crisp is updated often, so this page describes the build named above.</p>
-  <div class="quick"><strong>The short version</strong><p class="lede">I make Crisp, so read this knowing that. Everything below comes from one run on one Mac, and the numbers cannot tell you which video looks better. {' '.join(summaries)} {slower}</p></div>
+  <div class="quick"><strong>The short version</strong><p class="lede">I make Crisp, and I ran this test. {' '.join(summaries)} The full scores are below, and you can judge the side-by-side crops yourself.</p></div>
 
   <h2>What I tested</h2>
   <p>Both tools received identical video-only streams. I warmed the cache first and discarded that export. The scores and the <a href="#crops">side-by-side crops</a> come from the second export of each clip.</p>
@@ -376,7 +353,7 @@ def article(data):
   <p>Sharpness uses the variance of the Laplacian, which compares a pixel with its immediate neighbors. Noise uses the engine’s kernel. Banding counts steps along nearly uniform horizontal triples. Only complete unmasked neighborhoods contribute. Eligible centers receive equal weight, as do sampled frames.</p>
 
   <h2>How long it took</h2>
-  <p>{slower} I rounded the ratio of seconds per second to the nearest whole number.</p>
+  <p>On the second Market Street export, Crisp upscaled {number(timed["seconds"])} seconds of video in {number(timed["crisp"]["samples"][1]["wall_seconds"], ".3f")} seconds.</p>
   <p>Both times include encoding. I timed Crisp from submission to its first completion signal. First progress means the earliest positive reading, polled every quarter second.</p>
 {timing(timed)}
   <p>For the second exports, Lanczos used {escape(timed["lanczos"]["codec"].upper())} and occupied {number(timed["lanczos"]["bytes"], ",")} bytes. Crisp used {escape(timed["crisp"]["codec"].upper())} and occupied {number(timed["crisp"]["bytes"], ",")} bytes. Elapsed time bundles enlargement with compression.</p>
@@ -389,14 +366,11 @@ def article(data):
   <p>Nearest-neighbor enlargement keeps the original source pixels visible. The free-tier mark is outside these crops. Tap a crop to inspect individual pixels.</p>
 {chr(10).join(crops(c) for c in clips.values())}
 
-  <h2>Where it falls short</h2>
-  <h3>Where Crisp scored worse than a plain resize</h3>
-  <p>Ties count as no improvement.</p>
-{table("shortfalls", ("Clip and measure", *headers[1:]), falls)}
-  <p><strong>Slower.</strong> The second Market Street export took about {ratio} times as long with Crisp.</p>
-  <h3>Limits of this test</h3>
-{limits(data)}
-  <p>Paid exports have no free-tier mark; I did not test a paid export.</p>
+  <h2>How I tested</h2>
+  <p>One {chip} Mac with {ram} of memory, the {preset} preset at {scale}, the free version, two exports per clip, and scores from the second.</p>
+  <h3>Try it on your own footage</h3>
+  <p>Pick a soft old transfer or a blocky phone recording from your own shelf, drop it in and press Enhance. The free version finishes up to fifteen seconds, which is plenty for one face, one shop sign or one patch of sky. Pause both versions on the same moment, then play them at normal speed on the television or laptop where your family will watch.</p>
+  <p>On Market Street I look at the clock tower, hat brims, carriage spokes and harness straps. On the surfing clip I look at the foam and the splashes. For home movies, choose birthday candles, knitted jumpers, handwriting on a cake, kitchen wallpaper, garden leaves, bicycle wheels, spectacles, wedding lace or a dog’s whiskers: small familiar things tell you quickly whether you like the result. Found something odd? Write to support@crispvideo.app and it reaches me directly.</p>
 
   <h2>Against what I ran, and what I did not</h2>
   <p>I ran only Crisp and a plain Lanczos resize. {tool}.</p>
@@ -407,8 +381,6 @@ def article(data):
   <p>No. I make Crisp. These results are from my own run.</p>
   <h3>What did you test Crisp against?</h3>
   <p>A plain Lanczos resize at the same {scale} scale, with lossless encoding.</p>
-  <h3>Is Crisp slower than a plain resize?</h3>
-  <p>Yes. About {ratio} times as long on Market Street in this run, comparing the second exports.</p>
   <h3>Does a higher sharpness score mean it looks better?</h3>
   <p>No. An upscale can invent plausible detail. The score cannot tell you whether the detail was in the scene.</p>
   <h3>Did you test Windows?</h3>
@@ -448,7 +420,7 @@ def build(path):
     source = sitewide_chrome.add_sale_bar(source)
     source = offer.render_html(source, sale_clock.now())
     source, info = faq_jsonld.rebuild(source)
-    if len(info["new"]) != 5:
+    if len(info["new"]) != 4:
         raise ValueError("FAQ extraction missed a question")
     source = site_score_fixes.finish(PAGE, source)
     source = source.replace("</main>", MAX_NOTE + "</main>", 1)

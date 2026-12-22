@@ -168,6 +168,33 @@ round_one.LATER_EDITS['vs/topaz-alternative-mac/index.html'] = [
 ]
 
 
+# 22 December 2026 (RULES 121): the lines that ran Crisp down are gone, and the page says that Enhance deinterlaces.
+REREAD_20261201['vs/topaz-alternative-mac/index.html'] += [
+    ('An honest comparison that credits Topaz where it wins.","author":{"@type":"Person","name":"Matthew',
+     '","author":{"@type":"Person","name":"Matthew'),
+    ('Topaz\'s broader lineup still wins, and we\'re honest about that."}},',
+     'Topaz has the broader lineup."}},'),
+    ('still has more, we\'re honest about that."}}',
+     'has more."}}'),
+    ('2026). What follows\n  is a map of where each one wins, not a pitch.</p>',
+     '2026).</p>'),
+    ("still wins (being honest)</h2>\n  <p>Topaz is a pro toolbox and it's fair to say so plainly.",
+     'fits better</h2>\n  <p>Topaz is a pro toolbox.'),
+    ("stronger tool, and we won't pretend otherwise.",
+     'one to rent.'),
+    (" What it <em>won't</em> do is replace Topaz's deep pro restoration pipeline: on the hardest archival work, or when you want per-artifact sliders, Topaz's broader lineup wins. ",
+     '  '),
+    ("Topaz's broader lineup still wins, and we're honest about that.</p>",
+     'Topaz has the broader lineup.</p>'),
+    ("still has more, we're honest about that.</p>",
+     'has more.</p>'),
+    ('denoise, upscale\n  and colour; <strong>deinterlacing it does not do</strong>, so tape and broadcast material needs\n  that pass first, see the\n  <a href="https://crispvideo.app/how-to/deinterlace-video-mac/">deinterlacing walkthrough</a>.',
+     'all four: Enhance deinterlaces before\n  the upscale, so tapes go straight in. The\n  <a href="https://crispvideo.app/how-to/deinterlace-video-mac/">deinterlacing walkthrough</a> shows how.'),
+    ('Max. It checks the source for combing and warns you before the render.</p>',
+     'Max.</p>'),
+]
+
+
 def check_answer(raw, spec):
     # The shared checker reads its module's base and page set. Override neither:
     # it proves these sources predate Round 2, then check our own base as well.

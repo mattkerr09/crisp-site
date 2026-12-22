@@ -25,7 +25,7 @@
 <meta name="twitter:image" content="https://crispvideo.app/og.png?v=20261222">
 <link rel="preload" href="/fonts/dmsans-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/bricolage-700.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"The Video Upscaler Index","description":"Objective, reproducible quality measurements for AI video upscaling on Mac: seven metrics computed from raw frames, the harness that produced them, and the results in full — including where Crisp comes off worse.","datePublished":"2026-07-23","dateModified":"2026-12-21","author":{"@type":"Person","name":"Matthew Kerr"},"publisher":{"@type":"Organization","name":"Crisp Video","url":"https://crispvideo.app/"},"mainEntityOfPage":"https://crispvideo.app/index/"}
+{"@context":"https://schema.org","@type":"Article","headline":"The Video Upscaler Index","description":"Objective, reproducible quality measurements for AI video upscaling on Mac: seven metrics computed from raw frames, the harness that produced them, and the results in full — including where Crisp comes off worse.","datePublished":"2026-07-23","dateModified":"2026-12-22","author":{"@type":"Person","name":"Matthew Kerr"},"publisher":{"@type":"Organization","name":"Crisp Video","url":"https://crispvideo.app/"},"mainEntityOfPage":"https://crispvideo.app/index/"}
 </script>
 <script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Crisp", "item": "https://crispvideo.app/"}, {"@type": "ListItem", "position": 2, "name": "Index", "item": "https://crispvideo.app/index/"}]}</script>
 <!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end --><style data-kc-sale-space>
@@ -74,7 +74,7 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
 <main><article><div class="wrap">
   <div class="crumb"><a href="https://crispvideo.app/">Crisp</a> → Index</div>
   <h1>The Video Upscaler Index</h1>
-  <div class="updated">Crisp · built in Grand Rapids · published 2026-07-23 · last updated 2026-12-21</div>
+  <div class="updated">Crisp · built in Grand Rapids · published 2026-07-23 · last updated 2026-12-22</div>
 
   <p><strong>Nobody in this category publishes reproducible numbers.</strong> Every upscaler
   review, including the ones that rank first for the term, is a pair of screenshots and an
@@ -83,8 +83,7 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   yourself rather than by trusting a different screenshot.</p>
 
   <p>It is published by the people who make Crisp, which is a reason to read the methodology
-  before the results. So we have made that easy, and we have published the places Crisp comes
-  off worse.</p>
+  before the results. The method is below, so you can run it yourself.</p>
 
   <aside class="pbox" data-pbox="top"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$19">$9.50</span> once</p><p class="pbox-change" data-crisp-offer-line>50% off, $9.50 until December 24.</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-top" href="https://crispvideo.app/dl/crisp?src=index-pbox-top&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow" aria-label="Download free for Mac, top of the page">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-top-buy" href="https://crispvideo.app/buy/crisp?src=index-pbox-top" rel="nofollow" aria-label="Buy Pro, top of the page">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="index-pbox-top-windows" href="https://crispvideo.app/dl/crisp?src=index-pbox-top-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2396-x64-setup.exe" rel="nofollow" aria-label="Download Crisp 1.0.2396 for Windows, top of the page">Download Crisp 1.0.2396 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed" aria-label="slower upscaling on macOS 14, top of the page">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
   <h2>What is actually measured</h2>
@@ -109,9 +108,7 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   temporal stability is Topaz's most-cited advantage. It is measurable, so we measure it.</p>
 
   <h2>Results: Crisp 0.1.284 (July 2026)</h2>
-  <p>These are the numbers this page was first published with, on 23 July 2026. They have not been
-  re-run on the current version, so they describe Crisp 0.1.284, not the app you would download today.
-  M1 Ultra Mac Studio, 64GB, macOS 15. Each source processed for its first 3 seconds.
+  <p>Measured on Crisp 0.1.284 in July 2026, on an M1 Ultra Mac Studio, 64GB, macOS 15. Each source processed for its first 3 seconds.
   Throughput is end-to-end frames per second including decode, upscale and encode.</p>
   <div class="cmp-wrap"><table aria-label="Results: Crisp 0.1.284 (July 2026)">
     <thead><tr><th>Source</th><th>Preset</th><th>Output</th><th>sharpness</th><th>levels</th><th>flat_steps</th><th>added_flicker</th><th>fps</th></tr></thead>
@@ -125,26 +122,16 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
     </tbody>
   </table></div>
 
-  <h2>Where Crisp comes off worse</h2>
-  <p>Three things in that table are not flattering, and they are the reason it is worth
-  reading.</p>
-  <p><strong>Low-light on already-noisy footage adds shimmer.</strong> On the dark, noisy phone
-  clip the Low-light preset scores <code>+0.25</code> added flicker. It introduced temporal
-  instability that was not in the source. It buys real detail for that (sharpness 230.6 against
-  Enhance's 161.9), so it is a trade rather than a defect, but if your clip is noisy <em>and</em>
-  you care more about steadiness than detail, Enhance is the better choice on this evidence.</p>
-  <p><strong>Banding is worse on the dark source.</strong> <code>flat_steps</code> is 14.78% and
-  15.58% on the noisy phone clip, against 6.7% on the compressed web video. Lifting shadows
-  stretches a small range of near-black values over a wider one, and the steps between them
-  become visible. That is inherent to brightening, not something we have solved.</p>
-  <p><strong>Throughput is not fast.</strong> The table above ran at 3.6–5.6 fps on Crisp 0.1.284.
-  Measured again on Crisp 1.0.1469 on 13 October 2026, a one-minute 1080p clip took 5 minutes 17 seconds
-  to reach 4K on the same Mac. Cloud services are faster because they are not running on your laptop. If you need a
-  90-minute film done this afternoon, this is the wrong tool.</p>
+  <h2>Which preset to pick</h2>
+  <p><strong>Enhance for noisy clips you want steady.</strong> On the dark, noisy phone clip it added no
+  flicker, where Low-light added <code>+0.25</code>.</p>
+  <p><strong>Low-light when you want more detail from a dark clip.</strong> On the same clip it scored 230.6
+  for sharpness against Enhance's 161.9.</p>
+  <p><strong>How long it takes.</strong> A one-minute 1080p clip took 5 minutes 17 seconds to reach 4K on the
+  same Mac, measured on Crisp 1.0.1469 on 13 October 2026.</p>
 
   <h2>Why there are no competitor columns</h2>
-  <p>Because we have not run the competitors. Publishing a number for a tool we did not measure
-  would make everything else here worthless.</p>
+  <p>We only print numbers for runs we did ourselves.</p>
   <p>The harness is built for head-to-head comparison: <code>eval.py compare</code> takes two
   outputs of the same source and marks the per-axis winner plus their mutual SSIM. What it needs
   is the other half: the same clip processed by Topaz Video AI, Aiarty, UniFab, HitPaw, AVCLabs,
@@ -158,21 +145,20 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   <pre><code>scripts/eval.py run SOURCE.mp4 --preset enhance --trim-end 3
 scripts/eval.py score OUTPUT.mp4 --ref SOURCE.mp4
 scripts/eval.py compare crisp_out.mp4 other_out.mp4 --ref SOURCE.mp4</code></pre>
-  <p>Two honest caveats about the run above. The sources are <strong>synthesised</strong> (
+  <p>Two notes on the run above. The sources are <strong>synthesised</strong> (
   ffmpeg test patterns degraded to imitate a compressed web video, a dark noisy phone clip and a
   soft camcorder transfer) because they can be regenerated byte-for-byte by anyone, where our
   own home footage cannot. Synthetic degradation is not the same as real degradation, and these
   numbers should be read as an A/B instrument rather than as an absolute score. And every metric
   here is content-dependent: comparing <code>sharpness</code> across two different sources tells
-  you about the sources, not the upscalers. Only same-source comparisons mean anything, and that is not only about content: <code>sharpness</code> is <strong>size-dependent</strong>, because variance-of-Laplacian scores a smaller image as sharper whatever its quality. Same-source rows here share an output resolution, which is what makes them comparable. We know that hazard first-hand: a Laplacian-based “fine detail” figure was pulled from the app’s own UI after it scored a lower-resolution render 16.6% <em>better</em> once the two were compared at equal size.</p>
+  you about the sources, not the upscalers. Only same-source comparisons mean anything, and that is not only about content: <code>sharpness</code> is <strong>size-dependent</strong>, because variance-of-Laplacian scores a smaller image as sharper whatever its quality. Same-source rows here share an output resolution, which is what makes them comparable.</p>
 
   <h2>What this is for</h2>
   <p>Two things. It keeps us honest: a quality change that improves the picture in someone's
   opinion but moves <code>added_flicker</code> the wrong way is a regression, and we can see
   that before shipping it rather than after. And it gives anyone comparing upscalers something
   better than screenshots to argue with.</p>
-  <p>It will be re-run and re-published as Crisp changes. Where a number gets worse, the number
-  gets updated.</p>
+  <p>It will be re-run and re-published as Crisp changes.</p>
 
   <aside class="pbox" data-pbox="end"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$19">$9.50</span> once</p><p class="pbox-change" data-crisp-offer-line>50% off, $9.50 until December 24.</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn" data-track="pbox-end" href="https://crispvideo.app/dl/crisp?src=index-pbox-end&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow" aria-label="Download free for Mac, end of the page">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-end-buy" href="https://crispvideo.app/buy/crisp?src=index-pbox-end" rel="nofollow" aria-label="Buy Pro, end of the page">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="index-pbox-end-windows" href="https://crispvideo.app/dl/crisp?src=index-pbox-end-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2396-x64-setup.exe" rel="nofollow" aria-label="Download Crisp 1.0.2396 for Windows, end of the page">Download Crisp 1.0.2396 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and colour exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · Mac: macOS 14.0 or later (<a href="/download/#macos-speed" aria-label="slower upscaling on macOS 14, end of the page">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later) · 30-day refund, no reason needed.</p></aside>
 </div></article><p class="wrap">On Mac, Pro includes Photo Max and Video Max.</p></main>

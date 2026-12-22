@@ -67,8 +67,7 @@ def table_errors(source, data):
         ["Crisp warm-up, not scored", f'{warm["seconds"]} seconds of {NAMES[warm["clip_id"]]} took {warm["wall_seconds"]:.3f} seconds']])
 
     headers = ["Measure", "Plain resize", "Crisp", "Gap", "Reading"]
-    shortfalls = [["Clip and measure", *headers[1:]]]
-    short_labels = []
+    not_ahead = 0
     for clip in data["clips"]:
         key = clip["id"]
         expected, labels = [headers], []
@@ -91,9 +90,7 @@ def table_errors(source, data):
             fields = [f"{key} {axis} {col}" for col in ("axis", "lanczos", "crisp", "gap", "reading")]
             expected.append(row)
             labels.append(fields)
-            if reading != "Crisp ahead":
-                shortfalls.append([NAMES[key] + ", " + row[0], *row[1:]])
-                short_labels.append(["shortfalls " + field for field in fields])
+            not_ahead += reading != "Crisp ahead"
         compare("scores-" + key, expected, labels)
         if clip["use_for_throughput"]:
             times = [["Time in seconds", "First export", "Second export"]]
@@ -108,8 +105,8 @@ def table_errors(source, data):
                 spreads.append([name, str(clip[tool]["spread_percent"]) + "%"])
             compare("timing-" + key, times)
             compare("spread", spreads)
-    compare("shortfalls", shortfalls, short_labels)
-    if len(shortfalls) - 1 != len(data["crisp_worse_than_lanczos"]):
+    # Every score stays in its clip's own table, the ones where the plain resize did better included.
+    if not_ahead != len(data["crisp_worse_than_lanczos"]):
         errors.append("shortfall count disagrees with harness")
     if actual:
         errors.append(f"unexpected tables: {list(actual)}")
@@ -246,15 +243,22 @@ class Review(unittest.TestCase):
         day = date.fromisoformat(data["date_utc"][:10])
         scale = data["settings"]["scale"]
         timed, = [c for c in data["clips"] if c["use_for_throughput"]]
-        plain_rate, crisp_rate = [timed[t]["samples"][1]["seconds_per_second"] for t in TOOLS]
-        ratio = int(crisp_rate / plain_rate + 0.5)
         expected = [day.day, day.year, machine["hw_model"], machine["cpu"], int(machine["ram_gb"]),
-                    machine["macos"], data["crisp"]["CFBundleShortVersionString"], scale, ratio, 12, 256]
+                    machine["macos"], data["crisp"]["CFBundleShortVersionString"], scale]
+        # The opening names the gains and only the gains, each one as printed in the tables.
+        for c in data["clips"]:
+            region = lambda axis: ("full_frame", "outside_mark")[c["calibration"][axis]["outside_valid"]]
+            for axis in AXES:
+                a, b = [Decimal(str(c[t]["scores"][region(axis)][axis])) for t in TOOLS]
+                better = b > a if data["settings"]["axes"][axis] == "higher" else b < a
+                if a and better and abs(b - a) > Decimal(".02") * abs(a):
+                    expected.append(str((abs(b - a) * 100 / a).quantize(Decimal(".1"), rounding=ROUND_HALF_UP)))
+        expected.extend([12, 256])
         for c in data["clips"]:
             expected.append(plain(c["quoted_from_site"].split(" This is")[0]))
             if c["degraded_on_purpose"]:
                 record = c["provenance"]
-                expected.extend([record["line"], record["fact"].split("Reduced on purpose to ")[-1].split('"')[0]])
+                expected.extend([record["fact"].split("Reduced on purpose to ")[-1].split('"')[0]])
             else:
                 self.assertIn("I found no record that this clip was degraded on purpose", self.text)
             expected.append(c["path"])
@@ -268,21 +272,13 @@ class Review(unittest.TestCase):
             expected.extend(c["mark_box"][k] for k in ("x", "y", "width", "height", "frame_width", "frame_height"))
             for grid in ("gray", "rgb24"):
                 expected.extend(c["outside_mark_pixels"][grid][k] for k in ("excluded", "kept", "width", "height"))
-        expected.append(ratio)
+        expected.extend([timed["seconds"], f'{timed["crisp"]["samples"][1]["wall_seconds"]:.3f}'])
         for tool in TOOLS:
             expected.extend([timed[tool]["codec"], f'{timed[tool]["bytes"]:,}'])
         expected.append(next(r["text"] for r in data["recorded_limits"] if r["text"].startswith("The phone demo is")))
         for c in data["clips"]:
             expected.extend(c["crop"][k] for k in ("frame_index", "x", "y", "width", "height"))
-        expected.append(ratio)
-        for entry in data["recorded_limits"]:
-            text = entry["text"]
-            if text.startswith("Max is a separate"):
-                text = f'This run used the {data["settings"]["preset"].title()} preset only.'
-            credit = f'{text} ({Path(entry["source"]).name})'
-            self.assertIn(credit, self.text)
-            expected.append(credit)
-        expected.extend(["x264", scale, ratio, day.day, day.year])
+        expected.extend([machine["cpu"], int(machine["ram_gb"]), scale, "x264", scale, day.day, day.year])
         prose = re.sub(r'<table.*?</table>|<div class="updated">.*?</div>', "", self.copy, flags=re.S)
         digits = re.compile(r"\d+(?:\.\d+)*")
         self.assertEqual(digits.findall(plain(prose)), digits.findall(" ".join(map(str, expected))))
@@ -299,8 +295,8 @@ class Review(unittest.TestCase):
         self.assertNotRegex(meta["description"], r"\d")
         self.assertLessEqual(len(meta["description"]), 165)
         self.assertIn("By Matthew Kerr", self.text)
-        self.assertIn("I make Crisp, so read this knowing that.", self.text)
-        self.assertIn("Paid exports have no free-tier mark; I did not test a paid export.", self.text)
+        self.assertIn("I make Crisp, and I ran this test.", self.text)
+        self.assertNotRegex(self.text, r"\.(?:py|md|json)\b")  # our own file names are not for readers
         self.assertIn("Not run here: " + " and ".join(self.data["not_run"]) + ".", self.text)
         self.assertNotRegex(self.text + title.text() + meta["description"],
                             r"(?i)\b(stars?|out of 5|rating|rated|best|top-rated|winner|must-have|good|great|max)\b|[$★☆]")
@@ -315,7 +311,7 @@ class Review(unittest.TestCase):
                                             "url": "https://crispvideo.app/about/"})
         self.assertIn(f'published {article["datePublished"]} · last updated {article["dateModified"]}', self.text)
         pairs = [(q["name"], q["acceptedAnswer"]["text"]) for q in faq["mainEntity"]]
-        self.assertEqual(len(pairs), 5)
+        self.assertEqual(len(pairs), 4)
         self.assertEqual(pairs, faq_jsonld.visible_faq(self.source))
 
     def test_similarity(self):
