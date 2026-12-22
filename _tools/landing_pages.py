@@ -307,9 +307,7 @@ def pages() -> dict[Path, str]:
             f"{llms_txt.price_markup(f)} {f['updates'].replace(' included', ' is included').capitalize()}. "
             f'<a href="{BUNDLE_URL}?src=crisp-pricing" rel="nofollow" data-track="pricing-page-bundle">'
             f'{BUNDLE_LEAD}{bundle_price}{BUNDLE_ACTION}</a>',
-            "pricing-page", True, llms_txt.free_pro_html(f["cap"]) + "\n"
-            "  <p>“Sorry — we switched Video Max off by mistake on 9 December. "
-            "It's back on now. Thanks for sticking with Crisp.”</p>\n", show_maker=True),
+            "pricing-page", True, llms_txt.free_pro_html(f["cap"]) + "\n", show_maker=True),
         SITE / "download" / "index.html": page(
             "download", "Download Crisp for Mac and Windows",
             f"Download Crisp Video for Mac and Windows. Free to use: enhanced exports up to {f['cap']} seconds, everything else at full length.",

@@ -25,6 +25,9 @@ CHANGED_PAGES = [
     'pt-br/precos/index.html',
     # 22 December 2026: the Topaz page names Mac and Windows; UniFab's new price and tool counts; the Windows page's first sentence.
     'vs/dvdfab-enlarger-ai-alternative/index.html',
+    # 22 December 2026 (RULES 121): correction notes and lines that ran Crisp down came off these three, and the apology off /pricing/.
+    'vs/hitpaw-vikpea-alternative-mac/index.html',
+    'vs/index.html',
     'vs/switch-from-topaz-video-ai-to-crisp/index.html',
     'vs/topaz-alternative-mac/index.html',
     'vs/unifab-alternative-mac/index.html',

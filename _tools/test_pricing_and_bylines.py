@@ -24,13 +24,18 @@ assert not chrome.has_founding_markup('<meta http-equiv="refresh" content="0; ur
 assert chrome.has_founding_markup('<script src="/founding.js" defer></script>')
 """, str(offer.SITE / "_tools")], check=True)
 
-    def test_video_max_notice(self):
-        notice = ("Sorry — we switched Video Max off by mistake on 9 December. "
-                  "It's back on now. Thanks for sticking with Crisp.")
-        page = (offer.SITE / "pricing/index.html").read_text()
-        self.assertEqual(page.count(notice), 1)
-        self.assertIn('On Mac, Pro includes Photo Max and Video Max.</li>\n</ul></div>\n'
-                      f'  <p>“{notice}”</p>', page)
+    def test_no_page_apologises(self):
+        # RULES 121 (Matthew, 22 Dec 2026): nothing on a page may talk a buyer out of buying.
+        import re
+        said = re.compile(r"\bsorry\b|apologi[sz]e|by mistake", re.I)
+        self.assertTrue(said.search("Sorry — we switched Video Max off by mistake"))
+        pages = [p for p in offer.SITE.rglob("*") if p.suffix in (".html", ".txt", ".md")
+                 and not {"_tools", ".git", "node_modules"} & set(p.relative_to(offer.SITE).parts)]
+        self.assertGreater(len(pages), 200)
+        for p in pages:
+            self.assertIsNone(said.search(p.read_text(errors="replace")), p)
+        self.assertIn("On Mac, Pro includes Photo Max and Video Max.",
+                      (offer.SITE / "pricing/index.html").read_text())
 
     def test_checkout_clock(self):
         # Dodo 20 Dec 04:36Z and CEO handoff 22. The last discounted
