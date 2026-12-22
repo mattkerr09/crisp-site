@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2406",
-  "notes": "When you reach a limit of Free, Crisp now shows you Pro and its Buy button straight away, with a before and after of your own video one click behind it. And once you have Pro, the whole video takes the place of the 15-second one in your edit. On Pro, a shared before and after no longer says \"Restored with Crisp\" unless you turn it on.",
-  "pub_date": "2026-12-22T04:53:49Z",
+  "version": "1.0.2415",
+  "notes": "Buy opens the checkout on the first press, every time. And while the holiday sale is on, Crisp tells you the price and the last day when it opens.",
+  "pub_date": "2026-12-22T08:24:09Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUJhemxvMFJDeEhVM3lTVjB2UDRNMUM0Mit1WmpZYkxJaS9LSlNmSFROMlNVWGdIc2dHckkwUk5Xd2lXdHBrd2RUY08wVjUzb2Q5YndLMlVLY0oxZ2drPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTE1MjI5CWZpbGU6Q3Jpc3AtMS4wLjI0MDYteDY0LXNldHVwLmV4ZQpmdFJMNHpUYTBKOEhWS3Q5WUp0QUdzd3o5YVVmd2duS0EvSzhTV2diSFV2VlIwV2M3NWNlQnJiY3NRNGUySDVPbm9RcytKTGEwSytsZlRDYnp1YzJBdz09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2406-x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUt3Q080WHF0K0VYbWhMQXJaVXdET2lWSWNmZ2JxdjJMNXB4bzlxRGJiNTlyWmp4bGt2czFEL0dvVlVIRFRXZy92dmwySGFTN0w4TjYxblBqNkFITHc0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTI3ODQ4CWZpbGU6Q3Jpc3AtMS4wLjI0MTUteDY0LXNldHVwLmV4ZQpBRG54UFZRdmxMSERUL0FOK1phSWV4NWw0a1lRRWNtQnJCU1JydUdIcUEzaUs5YVN4N0k3Yjd6ZzViL2xmTktBK1QrMlR6MWV5SFFrQTRkR3hHMERBQT09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2415-x64-setup.exe"
     }
   }
 }
