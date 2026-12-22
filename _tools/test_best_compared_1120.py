@@ -93,8 +93,8 @@ YEAR = {'Aiarty Video Enhancer': Decimal('79'), 'AVCLabs Video Enhancer AI': Dec
         'UniFab Video Upscaler AI': Decimal('129.99'), 'DaVinci Resolve Studio': Decimal('295'),
         'Topaz Video': Decimal('299'), 'Permute 3': Decimal('4.99'), 'Apple Compressor': Decimal('49.99'),
         'ON1 Resize AI 2026': Decimal('49.99'), 'Pixelmator Pro': Decimal('49.99'),
-        'ON1 Photo RAW 2027': Decimal('59.99'), 'Luminar on Desktop': Decimal('99'),
-        'DxO PureRAW 6': Decimal('99.99'), 'Topaz Gigapixel': Decimal('16') * 12,
+        'ON1 Photo RAW 2027': Decimal('64.99'), 'Luminar on Desktop': Decimal('109.49'),
+        'DxO PureRAW 6': Decimal('99.99'), 'Topaz Gigapixel': Decimal('19') * 12,
         'Adobe Lightroom Classic and Camera Raw': Decimal('19.99') * 12,
         'Topaz Photo': Decimal('39') * 12}
 

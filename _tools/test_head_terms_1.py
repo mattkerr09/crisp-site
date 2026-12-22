@@ -63,8 +63,8 @@ REWRITE_1222_EDITS = {
     ],
 }
 PRICES = {
-    "Pixelmator Pro": {"49.99"}, "Topaz Gigapixel": {"29", "29.00"},
-    "Topaz Photo": {"39"}, "Picsart": {"15", "10.50"},
+    "Pixelmator Pro": {"49.99"}, "Topaz Gigapixel": {"29", "29.00", "19.00"},
+    "Topaz Photo": {"39"}, "Picsart": {"15", "10.50", "7.35"},
     "Upscayl": set(), "Apple Preview": set(), "MyHeritage": set(),
 }
 

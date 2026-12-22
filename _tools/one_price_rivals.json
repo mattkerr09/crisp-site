@@ -1,6 +1,12 @@
 [
   {
-    "pages": ["best/image-upscaler-mac/index.html", "best/photo-enhancer-mac/index.html"],
+    "pages": ["best/photo-enhancer-mac/index.html"],
+    "sentence": "$29.00 a month, or $19.00 a month with a 12-month commitment",
+    "count": 2,
+    "reason": "Topaz Gigapixel monthly plan, in its row and dated receipt, read 22 December 2026"
+  },
+  {
+    "pages": ["best/image-upscaler-mac/index.html"],
     "sentence": "Regular $29.00 a month; first-year sale $16.00 a month with 12-month commitment",
     "count": 2,
     "reason": "Topaz Gigapixel monthly plan, in its row and dated receipt"
