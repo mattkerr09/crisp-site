@@ -574,6 +574,46 @@ PICTURE_LINKS_GONE = {
 }
 
 
+# 22 December 2026: one plain sentence with one link each, so Google finds the pages closest to a sale.
+SEARCH_LINKS_ADDED = {
+    "best/ai-video-enhancer-mac/index.html": (
+        "/vs/nero-ai-video-upscaler-alternative/",
+        "/vs/dvdfab-enlarger-ai-alternative/",
+        "/vs/avclabs-video-enhancer-alternative-mac/",
+    ),
+    "best/free-video-upscaler-mac/index.html": (
+        "/how-to/restore-old-film-footage-mac/",
+        "/how-to/minidv-on-macos-tahoe/",
+        "/how-to/deinterlace-video-mac/",
+        "/vs/video2x-alternative-mac/",
+    ),
+    "how-to/upscale-a-photo-mac/index.html": (
+        "/how-to/restore-old-photos-mac/",
+        "/best/photo-enhancer-mac/",
+    ),
+    "how-to/upscale-video-on-mac/index.html": (
+        "/how-to/remove-noise-from-video-mac/",
+        "/how-to/upscale-a-finished-edit-to-4k-mac/",
+        "/learn/what-is-ai-video-upscaling/",
+        "/how-to/batch-upscale-videos-mac/",
+        "/how-to/convert-vhs-to-digital-mac/",
+    ),
+    "learn/is-topaz-video-ai-free/index.html": (
+        "/vs/topaz-alternative-windows/",
+        "/vs/hitpaw-vikpea-alternative-mac/",
+        "/vs/davinci-resolve-super-scale-vs-topaz/",
+        "/learn/is-it-safe-to-upload-family-videos-to-an-ai-upscaler/",
+    ),
+    "learn/why-video-looks-worse-after-uploading/index.html": (
+        "/how-to/fix-pixelated-video-mac/",
+    ),
+    "vs/topaz-alternative-mac/index.html": (
+        "/vs/topaz-alternative-windows/",
+        "/learn/film-grain-vs-digital-noise/",
+    ),
+}
+
+
 @lru_cache(None)
 def historical_head(name):
     head = Document(git("show", BASE + ":" + name).decode())
@@ -693,6 +733,8 @@ def original_controls(pages):
             for href in PICTURE_LINKS_GONE.get(name, ()):
                 expected.remove(next(a for a in expected if a.get("href") == href))
             now = anchors(src)
+            for href in SEARCH_LINKS_ADDED.get(name, ()):
+                now.remove({"href": href})  # exactly these, with no tracking or other attribute
             if name in SOURCES_REREAD:
                 sources = SOURCES_REREAD[name]
                 assert Counter(a.get("href") for a in now if a.get("href") in sources) == sources, name

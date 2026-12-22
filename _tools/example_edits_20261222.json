@@ -13,12 +13,40 @@
   [
    "</figure>\n",
    "</figure>\n  <p>On Crisp 1.0.1469, a 4.4-second clip (132 frames) took 29 seconds to reach 3840&times;2160 with Auto on an M1 Ultra. The free copy adds the small “crispvideo.app” mark.</p>\n"
+  ],
+  [
+   "  <p>On Crisp 1.0.1469, a 4.4-second clip (132 frames) took 29 seconds to reach 3840&times;2160 with Auto on an M1 Ultra. The free copy adds the small “crispvideo.app” mark.</p>\n",
+   "  <p>On Crisp 1.0.1469, a 4.4-second clip (132 frames) took 29 seconds to reach 3840&times;2160 with Auto on an M1 Ultra. The free copy adds the small “crispvideo.app” mark.</p>\n  <p>If the problem is grain rather than blur, read <a href=\"/how-to/remove-noise-from-video-mac/\">how to remove picture noise from a video on a Mac</a>.</p>\n"
+  ],
+  [
+   "  <p>Any Apple-Silicon Mac (M1 or newer) runs the fast tier. It takes a while: on an M1 Ultra, ten seconds of 1080p took about a minute to reach 4K (measured 13 October 2026), and a MacBook Air is slower. The optional generative <strong>Max quality</strong> lane, for badly damaged footage, needs a 48&nbsp;GB+ Mac on video (a single photo: 16&nbsp;GB) and is the slow, best-quality, overnight option. On Mac, Pro includes Photo Max and Video Max.</p>\n",
+   "  <p>Any Apple-Silicon Mac (M1 or newer) runs the fast tier. It takes a while: on an M1 Ultra, ten seconds of 1080p took about a minute to reach 4K (measured 13 October 2026), and a MacBook Air is slower. The optional generative <strong>Max quality</strong> lane, for badly damaged footage, needs a 48&nbsp;GB+ Mac on video (a single photo: 16&nbsp;GB) and is the slow, best-quality, overnight option. On Mac, Pro includes Photo Max and Video Max.</p>\n  <p>If you have already cut your video, see <a href=\"/how-to/upscale-a-finished-edit-to-4k-mac/\">how to upscale a finished edit to 4K</a>.</p>\n"
+  ],
+  [
+   "    <li><strong>No subscription.</strong> Free video exports carry a small mark; one payment removes it for good.</li>\n  </ul>\n",
+   "    <li><strong>No subscription.</strong> Free video exports carry a small mark; one payment removes it for good.</li>\n  </ul>\n  <p>New to this? Read <a href=\"/learn/what-is-ai-video-upscaling/\">what AI video upscaling is</a>.</p>\n"
+  ],
+  [
+   "  <h2>Upscaling questions</h2>\n",
+   "  <h2>Upscaling questions</h2>\n  <p>With more than one clip, read <a href=\"/how-to/batch-upscale-videos-mac/\">how to batch upscale videos on a Mac</a>.</p>\n  <p>If your footage is still on tape, start with <a href=\"/how-to/convert-vhs-to-digital-mac/\">how to get VHS tapes onto your Mac</a>.</p>\n"
   ]
  ],
  "best/free-video-upscaler-mac/index.html": [
   [
    "<h1>Free AI video upscalers for Mac compared</h1>\n",
    "<h1>Free AI video upscalers for Mac compared</h1>\n<p>A free video enhancer for Mac is an app or web tool that can restore or enlarge a clip. This comparison focuses on upscaling. Use the table to compare AI upscaling with plain resizing, check free export limits and see which tools require an upload.</p>\n"
+  ],
+  [
+   "<p>Crisp restores and upscales old video offline on Mac and Windows, free and with no account. Enhanced videos stop at 15 seconds and carry a small mark. Pro, paid once, removes both. No upload, no subscription. Crisp's free version works offline, with no account, and includes the full editor and preview. AI exports for upscale, restore and colour stop at 15 seconds per export. Free video and GIF exports carry a small \"crispvideo.app\" mark. All other exports run at full length. Upscaling a whole tape needs Pro, which removes the limit and mark.</p>\n",
+   "<p>Crisp restores and upscales old video offline on Mac and Windows, free and with no account. Enhanced videos stop at 15 seconds and carry a small mark. Pro, paid once, removes both. No upload, no subscription. Crisp's free version works offline, with no account, and includes the full editor and preview. AI exports for upscale, restore and colour stop at 15 seconds per export. Free video and GIF exports carry a small \"crispvideo.app\" mark. All other exports run at full length. Upscaling a whole tape needs Pro, which removes the limit and mark.</p>\n  <p>For footage that came from film, see <a href=\"/how-to/restore-old-film-footage-mac/\">how to restore old film footage on a Mac</a>.</p>\n  <p>Still capturing MiniDV tapes? Check <a href=\"/how-to/minidv-on-macos-tahoe/\">MiniDV on macOS Tahoe</a> first.</p>\n"
+  ],
+  [
+   "<p class=\"claims-checked muted\">Checked on <a href=\"https://github.com/xinntao/Real-ESRGAN\" rel=\"nofollow\">Real-ESRGAN's own page</a>, 20 November 2026. Other pages: <a href=\"https://raw.githubusercontent.com/xinntao/Real-ESRGAN-ncnn-vulkan/master/README.md\" rel=\"nofollow\">ncnn README</a>.</p>\n",
+   "<p class=\"claims-checked muted\">Checked on <a href=\"https://github.com/xinntao/Real-ESRGAN\" rel=\"nofollow\">Real-ESRGAN's own page</a>, 20 November 2026. Other pages: <a href=\"https://raw.githubusercontent.com/xinntao/Real-ESRGAN-ncnn-vulkan/master/README.md\" rel=\"nofollow\">ncnn README</a>.</p>\n  <p>If your source has comb lines on movement, <a href=\"/how-to/deinterlace-video-mac/\">deinterlace it on your Mac</a> before you upscale.</p>\n"
+  ],
+  [
+   "  <p>This is our existing disk-space measurement, recorded on this page before this comparison was updated on 20 November 2026. Its original text did not give a separate test date. The frame times are samples, not a test of every free tool. The <a href=\"/learn/why-4k-exports-take-so-long/\">4K timing guide</a> explains the related frame workflow; the 7 GB estimate above is calculated, not a measured long render.</p>\n",
+   "  <p>This is our existing disk-space measurement, recorded on this page before this comparison was updated on 20 November 2026. Its original text did not give a separate test date. The frame times are samples, not a test of every free tool. The <a href=\"/learn/why-4k-exports-take-so-long/\">4K timing guide</a> explains the related frame workflow; the 7 GB estimate above is calculated, not a measured long render.</p>\n  <p>If you were looking at Video2X, see <a href=\"/vs/video2x-alternative-mac/\">a Video2X alternative for Mac</a>.</p>\n"
   ]
  ],
  "how-to/fix-pixelated-video-mac/index.html": [
@@ -57,6 +85,14 @@
   [
    "  <h2>The short version</h2>\n",
    "  <figure>\n<picture><source media=\"(max-width: 600px)\" srcset=\"/photo-max-cat-tall.jpg\" width=\"720\" height=\"1300\"><img src=\"/photo-max-cat.jpg\" width=\"1280\" height=\"612\" decoding=\"async\" alt=\"The same close-up of a tabby cat, twice. Before: a small, squeezed photo, soft and blocky. Photo Max: separate hairs, clean whiskers and clear eyes.\"></picture>\n<figcaption>A photo shrunk to 240&times;180 and squeezed hard, before and after Photo Max, the generative photo restore in Pro on Mac. Photo: Erik-Jan Leusink, Wikimedia Commons, CC0.</figcaption>\n</figure>\n\n  <h2>The short version</h2>\n"
+  ],
+  [
+   "  <p>I checked it on the installed app with four files: a tiled HEIC, the same stored sideways with a rotation the way a portrait photo is, a 12-megapixel one at iPhone size (4032&times;3024), and a single-tile HEIC and a JPG as controls. All came out upright at the right size with a thumbnail in the media panel, and the 12-megapixel one took 17.4 seconds. The result is a lossless PNG next to the original, because Crisp cannot write HEIC. The files were written by my Mac's own converter, not taken from a phone's camera, so try one of yours and tell me if it misbehaves.</p>\n",
+   "  <p>I checked it on the installed app with four files: a tiled HEIC, the same stored sideways with a rotation the way a portrait photo is, a 12-megapixel one at iPhone size (4032&times;3024), and a single-tile HEIC and a JPG as controls. All came out upright at the right size with a thumbnail in the media panel, and the 12-megapixel one took 17.4 seconds. The result is a lossless PNG next to the original, because Crisp cannot write HEIC. The files were written by my Mac's own converter, not taken from a phone's camera, so try one of yours and tell me if it misbehaves.</p>\n  <p>Working from a scanned print? Read <a href=\"/how-to/restore-old-photos-mac/\">how to restore old photos on a Mac</a>.</p>\n"
+  ],
+  [
+   "  <p>Does it stay private? The photo never leaves your Mac. <a href=\"https://crispvideo.app/learn/what-is-offline-video-editing/\">The offline editing page</a> measured ten real jobs with no connection outside the machine.</p>\n",
+   "  <p>Does it stay private? The photo never leaves your Mac. <a href=\"https://crispvideo.app/learn/what-is-offline-video-editing/\">The offline editing page</a> measured ten real jobs with no connection outside the machine.</p>\n  <p>To compare tools before you pick one, see <a href=\"/best/photo-enhancer-mac/\">photo enhancers for Mac</a>.</p>\n"
   ]
  ],
  "vs/topaz-alternative-mac/index.html": [
@@ -67,6 +103,14 @@
   [
    "  <p>For most upscale/restore/smooth-motion jobs, yes. For a large catalogue of specialised pro models (Topaz Video lists more than 20, read 30 November 2026) and plugin pipelines, Topaz has more.</p>\n",
    "  <p>For most upscale/restore/smooth-motion jobs, yes. Topaz Video lists more than 20 specialised models (read 30 November 2026) and charges by the year. Crisp covers the jobs most people open an upscaler for, with one payment.</p>\n"
+  ],
+  [
+   " If you <em>do</em> need the model zoo, keep Topaz, and we'll say exactly when below.</p>\n",
+   "</p>\n  <p>Editing on a Windows PC instead? See <a href=\"/vs/topaz-alternative-windows/\">a Topaz alternative for Windows</a>.</p>\n"
+  ],
+  [
+   "  <p>Being concrete about the enhancement side, since it's the fair comparison to Topaz: Crisp's standard upscaler is <strong>Real-ESRGAN</strong>, run on Apple&rsquo;s Core ML (the GPU) when the Mac has macOS 15 or newer installed, and on macOS 14 as the ncnn/Vulkan build <a href=\"https://github.com/xinntao/Real-ESRGAN\" rel=\"nofollow\">Real-ESRGAN&rsquo;s own README</a> points to (read 3 December 2026), running <strong>2×–16×</strong> on-device, with the large steps reserved for small sources. Under the hood there are a few purpose-built models, the General detail model (RealESRGAN_General_x4_v3), the General clean model (it removes noise; RealESRGAN_General_WDN_x4_v3), the Animation model (realesr-animevideov3), and the Fast 2× model (2x-ParimgCompact) for clean HD→4K passes. You never pick them by hand: <strong>Auto</strong> detects the source (resolution, brightness) and routes to the right one. On Mac, Pro includes Photo Max and Video Max. For badly degraded footage, the separate <strong>Max quality</strong> lane uses a generative, one-step diffusion model that runs fully offline. It is Crisp's answer to Topaz's Starlight, minus the cloud: Topaz&rsquo;s own <a href=\"https://www.topazlabs.com/topaz-video\" rel=\"nofollow\">Topaz Video page</a> says its Starlight Sharp, HQ and Fast models are not supported locally on a Mac. It's slow, Mac only, and works on video and single photos, best left running a while, but it rebuilds detail: on the demo clips on our home page it held 1.2 to 1.9 times the fine detail of a plain resize, and like any AI restore that detail is plausible rather than recovered. Honest limits: this is one upscaler with a handful of models, not Topaz's catalogue of more than 20, and it enhances and restores footage you already have. It won't generate or remove objects, swap faces or replace backgrounds, and it tells you so rather than faking it.</p>\n",
+   "  <p>Being concrete about the enhancement side, since it's the fair comparison to Topaz: Crisp's standard upscaler is <strong>Real-ESRGAN</strong>, run on Apple&rsquo;s Core ML (the GPU) when the Mac has macOS 15 or newer installed, and on macOS 14 as the ncnn/Vulkan build <a href=\"https://github.com/xinntao/Real-ESRGAN\" rel=\"nofollow\">Real-ESRGAN&rsquo;s own README</a> points to (read 3 December 2026), running <strong>2×–16×</strong> on-device, with the large steps reserved for small sources. Under the hood there are a few purpose-built models, the General detail model (RealESRGAN_General_x4_v3), the General clean model (it removes noise; RealESRGAN_General_WDN_x4_v3), the Animation model (realesr-animevideov3), and the Fast 2× model (2x-ParimgCompact) for clean HD→4K passes. You never pick them by hand: <strong>Auto</strong> detects the source (resolution, brightness) and routes to the right one. On Mac, Pro includes Photo Max and Video Max. For badly degraded footage, the separate <strong>Max quality</strong> lane uses a generative, one-step diffusion model that runs fully offline. It is Crisp's answer to Topaz's Starlight, minus the cloud: Topaz&rsquo;s own <a href=\"https://www.topazlabs.com/topaz-video\" rel=\"nofollow\">Topaz Video page</a> says its Starlight Sharp, HQ and Fast models are not supported locally on a Mac. It's slow, Mac only, and works on video and single photos, best left running a while, but it rebuilds detail: on the demo clips on our home page it held 1.2 to 1.9 times the fine detail of a plain resize, and like any AI restore that detail is plausible rather than recovered. Honest limits: this is one upscaler with a handful of models, not Topaz's catalogue of more than 20, and it enhances and restores footage you already have. It won't generate or remove objects, swap faces or replace backgrounds, and it tells you so rather than faking it.</p>\n  <p>Old film needs care here: read <a href=\"/learn/film-grain-vs-digital-noise/\">film grain or digital noise</a> before you denoise.</p>\n"
   ]
  ]
 }

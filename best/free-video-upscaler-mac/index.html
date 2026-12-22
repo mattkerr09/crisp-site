@@ -112,6 +112,8 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
 <p class="claims-checked muted">Checked on <a href="https://www.capcut.com/tools/desktop-video-editor" rel="nofollow">CapCut desktop's own page</a>, 20 November 2026. Other pages: <a href="https://www.capcut.com/tools/ai-video-upscaler" rel="nofollow">upscaler page</a>, <a href="https://www.capcut.com/tools/ai-video-enhancer" rel="nofollow">enhancer page</a>, <a href="https://www.capcut.com/pricing" rel="nofollow">pricing page</a>.</p>
 <h2>Crisp: short AI exports and a full editor</h2>
 <p>Crisp restores and upscales old video offline on Mac and Windows, free and with no account. Enhanced videos stop at 15 seconds and carry a small mark. Pro, paid once, removes both. No upload, no subscription. Crisp's free version works offline, with no account, and includes the full editor and preview. AI exports for upscale, restore and colour stop at 15 seconds per export. Free video and GIF exports carry a small "crispvideo.app" mark. All other exports run at full length. Upscaling a whole tape needs Pro, which removes the limit and mark.</p>
+  <p>For footage that came from film, see <a href="/how-to/restore-old-film-footage-mac/">how to restore old film footage on a Mac</a>.</p>
+  <p>Still capturing MiniDV tapes? Check <a href="/how-to/minidv-on-macos-tahoe/">MiniDV on macOS Tahoe</a> first.</p>
 
 <h2>FFmpeg: changing dimensions without AI</h2>
 <p>A scale filter makes a larger frame from the existing picture. That is a different task from generating new texture. Compare at the delivery size before spending time on AI processing.</p>
@@ -125,6 +127,7 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
 <h2>Real-ESRGAN: the frame workflow</h2>
 <p>The portable macOS route processes images. Video needs a separate split, upscale and re-encode sequence, including putting the audio back. Its main project and the ncnn implementation have different licences: BSD-3-Clause and MIT.</p>
 <p class="claims-checked muted">Checked on <a href="https://github.com/xinntao/Real-ESRGAN" rel="nofollow">Real-ESRGAN's own page</a>, 20 November 2026. Other pages: <a href="https://raw.githubusercontent.com/xinntao/Real-ESRGAN-ncnn-vulkan/master/README.md" rel="nofollow">ncnn README</a>.</p>
+  <p>If your source has comb lines on movement, <a href="/how-to/deinterlace-video-mac/">deinterlace it on your Mac</a> before you upscale.</p>
 <h2>What the free command-line route costs, measured</h2>
 
   <p>The free frame route needs still images first. We measured what that means for disk space by upscaling real 1080p frames 2× with
@@ -148,6 +151,7 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   not measured on a long render.</p>
 
   <p>This is our existing disk-space measurement, recorded on this page before this comparison was updated on 20 November 2026. Its original text did not give a separate test date. The frame times are samples, not a test of every free tool. The <a href="/learn/why-4k-exports-take-so-long/">4K timing guide</a> explains the related frame workflow; the 7 GB estimate above is calculated, not a measured long render.</p>
+  <p>If you were looking at Video2X, see <a href="/vs/video2x-alternative-mac/">a Video2X alternative for Mac</a>.</p>
 
 <h2>Video2X: container context for Mac readers</h2>
 <p>The project lists Windows and Linux support. It offers containers for macOS, rather than a native Mac installer. Check that route and its Vulkan and AVX2 hardware needs before treating it as a Mac app.</p>
