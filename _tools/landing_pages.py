@@ -405,11 +405,11 @@ def pages() -> dict[Path, str]:
     bundle = bundle_facts()
     founding_bundle = llms_txt.founding_live(bundle)
     bundle_price = llms_txt.price_markup(bundle) if founding_bundle else BUNDLE_PRICE
-    download_intro = f'The current release, notarized by Apple: {f["os"]}, {f["chip"]}.'
+    download_intro = f'The current release, notarized by Apple: {f["os"]}, {f["chip"]}, {llms_txt.DISK_FREE}.'
     speed = macos_speed_section(f["os"])
     if llms_txt.windows():
         download_intro = (f'<span class="mac-only">{download_intro}</span> '
-                          f'<span class="win-only">{llms_txt.WIN_REQ}. {llms_txt.WIN_AI}.</span>')
+                          f'<span class="win-only">{llms_txt.WIN_REQ}, {llms_txt.DISK_FREE}. {llms_txt.WIN_AI}.</span>')
         if speed:
             speed = f'<div class="mac-only">\n{speed}</div>\n'
     import site_score_fixes

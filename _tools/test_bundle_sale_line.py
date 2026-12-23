@@ -42,7 +42,9 @@ FAQ_REWORDED = (  # 2026-12-21: three home FAQ answers were reworded (the key em
      "minute to reach 4K, and ten seconds of 480p about 23 seconds: roughly 6× and 2× the clip’s own length. A MacBook Air is "
      "slower, and we have not timed one yet. Crisp shows progress and the time left while a clip renders.",
      "and Crisp shows the time left while it works. On an M1 Ultra, ten seconds of 1080p took about a minute to reach 4K, and "
-     "ten seconds of 480p about 23 seconds. A MacBook Air takes longer."),
+     "ten seconds of 480p about 23 seconds. A MacBook Air takes longer. Crisp needs macOS 14 or later, or Windows 10 or 11, "
+     "64-bit, and about 12 GB free disk space (more for long videos). On a PC, AI upscaling needs graphics that support Vulkan; "
+     "other PCs get a standard upscale, not AI."),  # the needs: CEO, 2026-12-22
     ("That is roughly 3 hours for five seconds of 1080p, 18 hours for thirty seconds, and three days for two minutes. Enhance "
      "is the lane for whole clips.",
      "Max is for a few seconds that matter; plan on about 3 hours for five seconds of 1080p. Enhance is for whole clips."),

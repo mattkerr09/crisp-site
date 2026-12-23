@@ -21,6 +21,7 @@ CHANGED_PAGES = [
     'de/anleitung/video-hochskalieren-mac/index.html',
     'de/index.html',
     'de/vhs-digitalisieren-und-verbessern/index.html',
+    'download/index.html',
     'es/guia/mejorar-calidad-de-foto-mac/index.html',
     'es/guia/mejorar-calidad-de-video-gratis/index.html',
     'es/guia/mejorar-calidad-de-video-mac/index.html',
