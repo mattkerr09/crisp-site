@@ -56,13 +56,13 @@ REREAD_20261201 = {
         (': Sale $236.00 one-time, regular $295; ', ': $295 one-time; '),
     ),
 }
-# CEO order 18 December 2026: the free version's limits lead the free-upscaler answer, so the reviewed sentence about "no time limit" is replaced.
-FREE_LINE_20261218 = {
+# CEO, 23 December 2026: what Crisp does free at any length comes first, then the 15-second limit in one plain line (was limits first, 18 December).
+FREE_LINE_20261223 = {
     'best/free-video-upscaler-mac/index.html': (
-        ("Crisp's free version works offline, with no account or time limit, and includes the full editor and preview.",
-         "Crisp restores and upscales old video offline on Mac and Windows, free and with no account. Enhanced videos stop at 15 seconds and carry a small mark. "
-         "Pro, paid once, removes both. No upload, no subscription. "
-         "Crisp's free version works offline, with no account, and includes the full editor and preview."),
+        ("Crisp's free version works offline, with no account or time limit, and includes the full editor and preview. "
+         "AI exports for upscale, restore and colour stop at 15 seconds per export. Free video and GIF exports carry a small \"crispvideo.app\" mark. "
+         "All other exports run at full length. ",
+         'Crisp\'s free version works offline, with no account, and includes the full editor and preview. Trimming, compressing and converting have no time limit: those exports run at full length. AI exports for upscale, restore and color stop at 15 seconds per export. Free video and GIF exports carry a small "crispvideo.app" mark. Pro, paid once, removes both. No upload, no subscription. '),
     ),
 }
 # Order 2 (CEO, 19 December 2026): a quotable four-step answer and the blurry-video heading under the Quick answer, and the
@@ -78,13 +78,12 @@ ANSWER_STEPS_20261219 = {
 RETITLED_20261219 = {
     "best/free-video-upscaler-mac/index.html": ("Free video upscalers for Mac compared", "Free AI video upscalers for Mac compared"),
 }
-# CEO, 22 December 2026: the description says what Crisp is and names it, for people who ask a chatbot.
+# CEO, 22 December 2026: the description says what Crisp is and names it, for people who ask a chatbot. 23 December: free at any length first, then the limit.
 REDESCRIBED_20261222 = {
     "best/free-video-upscaler-mac/index.html": (
         "Free video enlargement routes for Mac, their limits, local and web processing, and paid alternatives. "
         "Vendor facts checked 20 November 2026.",
-        "Crisp is a free AI video upscaler for Mac that works offline, with no account; free clips stop at 15 seconds. "
-        "Compared with the other free ones, with their limits."),
+        'Crisp is a free video app for Mac, offline with no account: trim, compress and convert at any length. Free AI upscales run up to 15 seconds. See the others too.'),
 }
 # Reviewed first paragraphs from 8 December 2026.
 CRISP_CASE_20261208 = {
@@ -505,7 +504,7 @@ class MeasuredAnswers(unittest.TestCase):
                     self.assertEqual(dated["datePublished"], original["datePublished"])
                 # e56761a8 and 5614d4cf rewrote the upscale guide titles;
                 # 15c8ef19 includes the subsequent shared page updates.
-                edits = REREAD_20261201.get(name, ()) + FREE_LINE_20261218.get(name, ()) + ANSWER_STEPS_20261219.get(name, ())
+                edits = REREAD_20261201.get(name, ()) + FREE_LINE_20261223.get(name, ()) + ANSWER_STEPS_20261219.get(name, ())
                 if name in CRISP_CASE_20261208:
                     quick = '<div class="quick">'
                     edits += ((quick, CRISP_CASE_20261208[name] + '\n' + quick),)
