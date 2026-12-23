@@ -134,6 +134,10 @@ def static_checks(site, sale, before, when):
         text = COMMENT.sub("", path.read_text(encoding="utf-8"))
         # The countdown's own exact script (offer.py) hides itself outside a sale: test_sale_countdown.py.
         text = text.replace(prices.LEFT_LINE, "")
+        # Nor is its table of both sales' price box lines: only the quoted table entries, never the line a visitor reads.
+        for lang in ("en", *prices.WORDS):
+            for t in prices.TIMES[1:]:
+                text = text.replace(f'"{prices.line(t, lang)}"', '""')
         if path.suffix == ".html":
             assert not sitewide_chrome.has_founding_markup(text), f"{relative} still carries founding markup"
             doc = Document(text)

@@ -17,19 +17,19 @@ NEW_YEAR = "33% off, only $12.73 until January 31"
 
 CASES = {
     "2026-12-06T08:16:43Z": "",
-    "2026-12-10T12:00:00Z": HOLIDAY + ".",
-    "2026-12-25T04:59:58Z": HOLIDAY + ".",
-    "2026-12-25T04:59:58.999Z": HOLIDAY + ".",
+    "2026-12-10T12:00:00Z": HOLIDAY + ". Then $12.73.",
+    "2026-12-25T04:59:58Z": HOLIDAY + ". Then $12.73.",
+    "2026-12-25T04:59:58.999Z": HOLIDAY + ". Then $12.73.",
     "2026-12-25T04:59:59Z": "",
     "2026-12-25T04:59:59.999Z": "",
-    "2026-12-25T05:00:00Z": NEW_YEAR + ".",
-    "2027-01-01T04:59:59.999Z": NEW_YEAR + ".",
-    "2027-01-01T05:00:00Z": NEW_YEAR + ".",
-    "2027-02-01T04:59:58Z": NEW_YEAR + ".",
-    "2027-02-01T04:59:58.999Z": NEW_YEAR + ".",
+    "2026-12-25T05:00:00Z": NEW_YEAR + ". Then $19.",
+    "2027-01-01T04:59:59.999Z": NEW_YEAR + ". Then $19.",
+    "2027-01-01T05:00:00Z": NEW_YEAR + ". Then $19.",
+    "2027-02-01T04:59:58Z": NEW_YEAR + ". Then $19.",
+    "2027-02-01T04:59:58.999Z": NEW_YEAR + ". Then $19.",
     "2027-02-01T04:59:59Z": "",
     "2027-02-01T04:59:59.999Z": "",
-    "2027-01-15T12:00:00Z": NEW_YEAR + ".",
+    "2027-01-15T12:00:00Z": NEW_YEAR + ". Then $19.",
     "2027-02-01T05:00:00Z": "",
 }
 
@@ -87,7 +87,7 @@ for (const {path, script, nodes, amountIndex, noteIndex, checkout, amountSelecto
     let proSaid = '';
     if (expected) {
       const said = words.length ? words[0].textContent.replace(/\s+/g, ' ').replace(/^[\s,]+/, '').trim()
-        : note.textContent.replace(/\s+/g, ' ').replace(/\.$/, '').trim();
+        : note.textContent.replace(/\. Then \$[\d.]+\.$/, '');  // the button and this note keep the sale alone, not the price after it
       assert.equal(buy.textContent, 'Buy Crisp Pro, ' + said, where);
       proSaid = said;
       assert(buy.textContent.includes(expectedPrice) && /^Buy Crisp Pro, \d+% off, /.test(buy.textContent), where + ': ' + buy.textContent);

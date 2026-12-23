@@ -525,6 +525,12 @@ def inspect_page(name, source, amounts, sale, counts, book, known):
                 assert not text
                 continue
             terms(text, sale, lang)
+            if kind == "crisp-offer-line":
+                # Since 23 December (owner: "Yes, on every app") the line ends with what checkout asks a minute after this sale, and nothing else.
+                later = [book.sale_price("crisp", s) for s in book.active_discounts(sale.ends_at + timedelta(minutes=1))]
+                following = min([price for price in later if price is not None] or [book.prices["crisp"]])
+                text, after = re.fullmatch(r"(.+?[.。]) ?((?:Then|Danach|Después,|Depois,|その後は) ?.+)", text).groups()
+                assert currency(after) == [following], (name, after, following)
         else:
             assert "hidden" not in attrs, (name, text)
         expected = amounts["crisp"]
@@ -985,9 +991,14 @@ def snapshots(pages, reader, book, now):
             js = js.replace(new, old)
         return js
     live = (OPS / "kit/sale-bar/sale-bar.js").read_bytes()
-    assert ours(shared) == ours(live)
+    # Ops 23dd589ba4 (owner, 23 Dec: "Yes, on every app") only adds after(), the price that follows a sale. The kit up to that commit is
+    # the one held above; from it on, that commit's own bytes. This site says the same line from offer.py (test_offer.py compares them).
+    before_next, with_next = (subprocess.check_output(["git", "-C", str(OPS), "show", c + ":kit/sale-bar/sale-bar.js"])
+                              for c in ("23dd589ba4^", "23dd589ba4"))
+    assert ours(shared) == ours(before_next)
+    assert ours(with_next) == ours(live)
     for old, new in ((b'["Crisp Pro", 1900]', b'["Crisp Pro", 1800]'), (b"s.ends;", b"s.ends + 1;"), (b"bp: 3300", b"bp: 3000")):
-        assert live.count(old) == 1 and ours(live.replace(old, new)) != ours(shared), "the kit comparison lost its teeth"
+        assert live.count(old) == 1 and ours(live.replace(old, new)) != ours(with_next), "the kit comparison lost its teeth"
     # Astra 5f1d86a9 sections 1 and 5. Only wording and wake-up may differ.
     expected = shared.replace(b's.name + ": " + pct + " off " + a[0] + ", "', b'pct + " off, "')
     expected = expected.replace(b'st.pct + " off " + st.app + ", " + st.price + " until " + (st.endsShort || st.endsText)', b'offerText(st)')
