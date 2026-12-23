@@ -413,7 +413,7 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls
     boxes = content_hash.WINDOWS_BUTTON.findall(source)
     for button in boxes:
         test.assertIn(button.strip(), product_box.box("top", "/" + name.removesuffix("index.html")) + product_box.box("end", "/" + name.removesuffix("index.html")))
-    source = content_hash.WINDOWS_BUTTON.sub("", source)
+    source = content_hash.without_windows_box(source)
     source = site_score_fixes.finish(site_score_fixes.SITE / name, product_box.STRIP.sub("", source))
     if current_urls:
         for old, new in EXAMPLE_EDITS.get(name, ()):

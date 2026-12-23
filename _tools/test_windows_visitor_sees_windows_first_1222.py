@@ -3,12 +3,15 @@
 
 Opens every page that has a Crisp installer link in a hidden browser, once as Windows and once as a Mac. A download row is the
 paragraph or button group around a visible installer link. As Windows: no row may hold only Mac links, and in the button rows (boxes,
-strips, the home hero, download step and last button) the Windows installer comes first. As a Mac: the first button is the Mac one.
+strips, the home hero, download step, Free card and last button) the Windows installer comes first, by where it stands on the screen.
+As a Mac: the first button is the Mac one. And each box with a Windows button says what that visitor's machine needs, and only that.
 Run: python3 -B _tools/test_windows_visitor_sees_windows_first_1222.py
 """
 from pathlib import Path
 import json
 import subprocess
+
+import content_hash
 
 SITE = Path(__file__).resolve().parents[1]
 SCRIPT = r"""
@@ -41,11 +44,20 @@ try {
         for (const a of document.querySelectorAll('a[href*="/dl/crisp"]')) {
           if (!shown(a)) continue;
           const row = a.closest('.pbox,.first-buy,.cta,.step,.tier-dl,p,li,td,div');
-          groups.set(row, [...(groups.get(row) || []), kind(a)]);
+          groups.set(row, [...(groups.get(row) || []), a]);
         }
         const out = [];
-        for (const [row, kinds] of groups) {
-          const lead = row.matches('.pbox,.first-buy,.cta,.step');
+        for (const box of document.querySelectorAll('.pbox:has(.pbox-actions .win-btn)')) {
+          if (!shown(box)) continue;                 // a tool page keeps one inside its result panel until there is a result
+          const fine = [...box.querySelectorAll('.pbox-fine')].filter(shown).map(p => p.innerText).join(' '), all = box.innerText;
+          const pc = t => /Windows 10 or 11/.test(t) && /Vulkan/.test(t), mac = t => /Apple Silicon/.test(t);
+          const ok = system === 'windows' ? pc(all) && !mac(all) : mac(fine) && !pc(fine);
+          out.push([ok, 'needs', system, fine.slice(0, 160)]);
+        }
+        const place = a => { const r = a.getBoundingClientRect(); return [Math.round(r.top), r.left]; };
+        for (const [row, links] of groups) {
+          const kinds = links.sort((a, b) => place(a)[0] - place(b)[0] || place(a)[1] - place(b)[1]).map(kind);
+          const lead = row.matches('.pbox,.first-buy,.cta,.step,.tier-dl');
           const ok = system === 'windows' ? kinds.includes('windows') && (!lead || kinds[0] === 'windows') : !lead || kinds[0] === 'mac';
           out.push([ok, row.className || row.tagName, kinds.join('+'), row.innerText.slice(0, 70).replace(/\s+/g, ' ')]);
         }
@@ -62,6 +74,7 @@ if (bad || !rows) process.exit(1);
 """
 #: Pages for Windows buyers lead with Windows for everyone, by order of 22 November; pages in another language have their own boxes.
 WINDOWS_PAGES = ("windows", "vs/topaz-alternative-windows", "how-to/restore-vhs-tapes-with-ai-windows")
+LANDING = ("/pricing/", "/download/", "/facts/", "/restored/", "/w/")  # their boxes write the two sets of needs as two lines (landing_pages.box)
 OTHER_LANGUAGES = ("de", "es", "pt-br", "ja")
 
 
@@ -86,5 +99,8 @@ if __name__ == "__main__":
     print(real.stdout, real.stderr, sep="")
     assert real.returncode == 0, "a Windows visitor is offered the Mac file first, or alone"
     planted = run(["/", "/best/free-video-upscaler-mac/"], broken=True)
+    needs = [n for n in names if content_hash.WINDOWS_BUTTON.search((SITE / n.strip("/") / "index.html").read_text())
+             and not content_hash.WINDOWS_FINE.search((SITE / n.strip("/") / "index.html").read_text()) and n not in LANDING]
+    assert not needs, f"content_hash.WINDOWS_NEEDS is not what the boxes say: {needs[:5]}"
     assert planted.returncode == 1 and "FAIL windows /best/free-video-upscaler-mac/" in planted.stdout and "FAIL windows / " in planted.stdout, planted.stdout + planted.stderr
     print("Windows visitors see the Windows download first; a page that forgets is caught")

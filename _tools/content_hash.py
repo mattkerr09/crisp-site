@@ -75,7 +75,19 @@ TITLE = re.compile(r'<title\b[^>]*>(.*?)</title>', re.S | re.I)
 # The Windows installer button product_box.py puts first in each box for a Windows visitor (2026-12-22). It repeats the Windows link
 # the box already carried and is hidden from everyone else, so adding it to 150 pages is not an edit of 150 articles.
 WINDOWS_BUTTON = re.compile(r'<a class="btn win-btn" data-track="pbox-(?:top|end)-windows"[^>]*>[^<]*</a>\s*')
+#: What a PC needs, which each of those boxes shows a PC visitor in place of the Mac's needs (Merge Desk, 2026-12-22). The generated
+#: words exactly; test_windows_visitor_sees_windows_first_1222.py fails if the boxes ever say something else.
+WINDOWS_NEEDS = ("Windows 10 or 11, 64-bit. AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); "
+                 "on other PCs Crisp makes a standard upscale, not AI")
+WINDOWS_FINE = re.compile(r'<span class="mac-only">(Mac: (?:(?!</span>).)*)</span><span class="win-only">' + re.escape(WINDOWS_NEEDS) + '</span>')
 TAGS = re.compile(r'<[^>]+>')
+
+
+def without_windows_box(html: str) -> str:
+    """The page as it reads without what product_box.py puts in each box for Windows visitors only."""
+    return WINDOWS_FINE.sub(r"\1", WINDOWS_BUTTON.sub("", html))
+
+
 # Schema that restates the article (see the docstring): a whole FAQPage block, a headline, a HowTo's own name.
 FAQ_BLOCK = re.compile(r'^\s*\{[^{]*?"@type"\s*:\s*"FAQPage"', re.S)
 HEADLINE = re.compile(r'"headline"\s*:\s*"(?:[^"\\]|\\.)*"')
@@ -123,7 +135,7 @@ def content_of(html: str) -> str:
         related = find_block(html)
         if related:
             text = html[body.start(1):related.start()] + html[related.end():body.end(1)]
-        text = BODY_UPDATED.sub(" ", BYLINE.sub(" ", WINDOWS_BUTTON.sub("", text)))     # the byline is INSIDE the article
+        text = BODY_UPDATED.sub(" ", BYLINE.sub(" ", without_windows_box(text)))     # the byline is INSIDE the article
         parts.append(TAGS.sub(" ", text))
 
     return re.sub(r"\s+", " ", " ".join(parts)).strip()

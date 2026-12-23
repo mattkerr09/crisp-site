@@ -845,8 +845,8 @@ def original_controls(pages):
                 after = without_offer_code(src)
                 import content_hash
                 import landing_pages
-                # The box's Windows button and the script that shows it (22 December 2026) are page furniture, not legal words.
-                after = content_hash.WINDOWS_BUTTON.sub("", after)
+                # The box's Windows button, its PC needs and the script that shows them (22 December 2026) are page furniture, not legal words.
+                after = content_hash.without_windows_box(after)
                 if landing_pages.WINDOWS_HEAD not in before:
                     after = after.replace(landing_pages.WINDOWS_HEAD + "\n", "", 1)
                 if name.startswith("de/"):

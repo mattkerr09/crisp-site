@@ -147,6 +147,10 @@ def box(where: str, page: str = "") -> str:
                 'Download free for Windows</a> ' if llms_txt.windows() else "")
         lead += f'<a class="btn" data-track="pbox-{where}" href="{llms_txt.dl_url(src)}" rel="nofollow">Download free for Mac</a> '
         second = llms_txt.windows_line(src)
+    # Each visitor reads what their own machine needs. A phone, and a page with scripts off, reads the Mac's, as before.
+    needs = f'Mac: {f["os"]}{llms_txt.speed_note(f["os"])} · {f["chip"]}'
+    if not win and llms_txt.windows():
+        needs = f'<span class="mac-only">{needs}</span><span class="win-only">{llms_txt.WIN_REQ}. {llms_txt.WIN_AI}</span>'
     import site_score_fixes
     return site_score_fixes.label_box(f'<aside class="pbox" data-pbox="{where}">'
             f'<p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p>'
@@ -164,8 +168,8 @@ def box(where: str, page: str = "") -> str:
             f'{second}'
             # Generate only the control. track.js handles Send on home and product box pages.
             f'<p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p>'
-            f'<p class="pbox-fine">Free to use: {llms_txt.free_tier(f["cap"], "&ldquo;", "&rdquo;")} · Mac: {f["os"]}{llms_txt.speed_note(f["os"])} · '
-            f'{f["chip"]} · {f["refund_days"]}-day refund, no reason needed.</p>'
+            f'<p class="pbox-fine">Free to use: {llms_txt.free_tier(f["cap"], "&ldquo;", "&rdquo;")} · {needs} · '
+            f'{f["refund_days"]}-day refund, no reason needed.</p>'
             f'</aside>\n', where)
 
 
