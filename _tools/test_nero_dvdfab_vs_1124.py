@@ -20,7 +20,7 @@ PAGES = {
             'https://pcai.nero.com/video-upscaler',
             'https://store.nero.com/order/checkout.php?PRODS=51479181',
         },
-        'prices': {'84.95', '195.00'},
+        'prices': {'84.95', '195.00', '63.71'},
     },
     'dvdfab-enlarger-ai-alternative': {
         'sources': {
@@ -120,7 +120,7 @@ class NeroDvdfabComparisonTests(unittest.TestCase):
         for slug, source in self.pages.items():
             with self.subTest(page=slug):
                 header = re.search(r'<thead>(.*?)</thead>', source, re.S)[1]
-                day = {'dvdfab-enlarger-ai-alternative': '23 December 2026'}.get(slug, '24 November 2026')
+                day = {'dvdfab-enlarger-ai-alternative': '23 December 2026', 'nero-ai-video-upscaler-alternative': '23 December 2026'}.get(slug, '24 November 2026')
                 self.assertIn('Read on ' + day, header)
                 receipt = re.search(r'<p class="price-receipts">(.*?)</p>', source, re.S)[1]
                 self.assertIn('read on ' + day, receipt)
@@ -132,7 +132,7 @@ class NeroDvdfabComparisonTests(unittest.TestCase):
         page = self.pages['nero-ai-video-upscaler-alternative']
         shown = visible(page)
         for phrase in ('windows-only', 'us$84.95 a year', 'us$195.00', '1 pc', 'renews automatically',
-                       'where nero wins', '120 fps', 'face enhancement', '7-day free trial', 'saved presets',
+                       'what nero adds', '120 fps', 'face enhancement', '7-day free trial', 'saved presets',
                        'so 30 fps reaches 120', 'make it 120 fps'):
             self.assertIn(phrase, shown)
 
