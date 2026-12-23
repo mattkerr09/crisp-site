@@ -71,7 +71,7 @@ HOWTOS = [
     "/how-to/check-small-text-after-ai-upscaling/",
     "/how-to/inspect-film-frame-rate-after-smoothing/",
 ]
-BEST = ["/best/ai-video-enhancer-mac/", "/best/image-upscaler-mac/", "/best/photo-enhancer-mac/"]
+BEST = ["/best/ai-video-enhancer-mac/", "/best/video-upscaler-for-windows/", "/best/image-upscaler-mac/", "/best/photo-enhancer-mac/"]
 TOOLS = ["/tools/fit-video-to-size/"]
 if (SITE / "tools/background-remover/index.html").is_file():
     TOOLS.append("/tools/background-remover/")
