@@ -43,6 +43,41 @@ class Offer(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 offer.parse_master(src.replace(name, 'broken', 1))
 
+    def test_the_price_box_line_names_the_next_price(self):
+        """Matthew, 23 December 2026: "Yes, on every app". The next price is worked out from the sale dates, and only the price boxes say it."""
+        want = {I1: [""] * 5, I2: [
+            "50% off, only $9.50 until December 24. Then $12.73.",
+            "50\xa0% Rabatt, 9,50\xa0$ bis 24. Dezember, einmalig. Danach 12,73\xa0$.",
+            "50 % de descuento, 9,50 US$ hasta el 24 de diciembre, en un solo pago. Después, 12,73 US$.",
+            "50% de desconto, US$ 9,50 até 24 de dezembro, em pagamento único. Depois, US$ 12,73.",
+            "50%オフ、12月24日まで$9.50の買い切りです。その後は$12.73です。"], I4: [
+            "33% off, only $12.73 until January 31. Then $19.",
+            "33\xa0% Rabatt, 12,73\xa0$ bis 31. Januar, einmalig. Danach 19\xa0$.",
+            "33 % de descuento, 12,73 US$ hasta el 31 de enero, en un solo pago. Después, 19 US$.",
+            "33% de desconto, US$ 12,73 até 31 de janeiro, em pagamento único. Depois, US$ 19.",
+            "33%オフ、1月31日まで$12.73の買い切りです。その後は$19.00です。"], G2: [""] * 5, I5: [""] * 5}
+        plain = lambda text: text.replace("\xa0", " ")
+        for now, lines in want.items():
+            for lang, text in zip(("en", "de", "es", "pt-br", "ja"), lines):
+                with self.subTest(now=now, lang=lang):
+                    self.assertEqual(plain(offer.line(now, lang)), plain(text))
+                    self.assertEqual(offer.line(now, lang).startswith(offer.terms(now, lang)), True)
+                    node = offer.pro({"@type": "Offer", "name": "Pro"}, now, lang)
+                    self.assertEqual(node.get("description", ""), offer.terms(now, lang))
+        for page in ("index.html", "pricing/index.html", "download/index.html"):
+            source = offer.render_html((offer.SITE / page).read_text(encoding="utf-8"), I2)
+            self.assertEqual(offer.BLOCKS.sub("", source).count("Then $12.73"), source.count("data-crisp-offer-line>"), page)
+
+    def test_the_next_price_is_the_kits(self):
+        kit = Path("/Users/matthewkerr/ops/kit/sale-bar/sale-bar.js")
+        if not kit.is_file():
+            self.skipTest("the shared kit is on Matthew's Mac only")
+        times = sorted({offer.millis(t) for t in INSTANTS} | {edge + d for edge in offer.edges() for d in (-1, 0, 1)})
+        script = """const m=require(process.argv[1]); console.log(JSON.stringify(JSON.parse(process.argv[2]).map(t =>
+          ["crisp","outlier","checkengine"].map(app=>m.after(t,app)))));"""
+        rows = json.loads(subprocess.check_output(["node", "-e", script, str(kit), json.dumps(times)]))
+        self.assertEqual(rows, [[offer.after(t, app=app) for app in ("crisp", "outlier", "checkengine")] for t in times])
+
     def test_words(self):
         with tempfile.TemporaryDirectory() as directory:
             site = Path(directory)

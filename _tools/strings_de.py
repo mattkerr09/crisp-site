@@ -34,6 +34,7 @@ KONTAKT_H = "Kontakt"
 BOX = {
     "name": "<strong>Crisp Video</strong> stellt Videos wieder her, entfernt Rauschen und skaliert sie bis auf 4K hoch, offline auf Ihrem Mac oder PC.",
     "offer": "{pct} % Rabatt, {price} bis {day}. {month}, einmalig.",
+    "then": "Danach {price}.",
     "once": "einmalig",
     # {now}, {price} are money(); {code} the founding code; {ends} the last day of the offer, e.g. "30. November"
     "found": 'Black Friday Angebot: {now} einmalig bis {ends}. Danach {price}. Der Kauf-Button wendet den Aktionspreis an.',

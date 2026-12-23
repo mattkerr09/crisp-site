@@ -132,10 +132,28 @@ def sentence(now, lang='en', *, total=None):
                                  month=w.MONTHS[list(calendar.month_name).index(month) - 1], day=day)
 
 
-def line(now, lang='en'):
+def terms(now, lang='en'):
+    """The sale in one sentence, for structured data: its text stays as it was when the price boxes began to name the next price."""
     if not offer_text('crisp', now):
         return ''
     return sentence(now, lang) if lang in WORDS else offer_text('crisp', now) + '.'
+
+
+def after(now, lang='en', app='crisp'):
+    """What the app costs the moment this sale ends: the next sale's price if one starts within a day, else full price (as the kit's after())."""
+    s = window(now)
+    if not s or app in NOT_ON_SALE:
+        return ''
+    end = WINDOWS[SALES.index(s)][1]
+    following = next((t for t in SALES if 0 <= t['starts'] - end < 86400000), None)
+    price = money(amount(following['starts'], app) if following else Decimal(APPS[app][1]) / 100, lang)
+    return WORDS[lang].BOX['then'].format(price=price) if lang in WORDS else f'Then {price}.'
+
+
+def line(now, lang='en'):
+    """The price boxes' line (Matthew, 2026-12-23): "50% off, only $9.50 until December 24. Then $12.73." """
+    text = terms(now, lang)
+    return text and text + ('' if lang == 'ja' else ' ') + after(now, lang)
 
 
 def once(now):
@@ -214,7 +232,7 @@ def pro(node, now, lang='en'):
     node.pop('priceValidUntil', None)
     node.pop('description', None)
     if s:
-        node.update(priceValidUntil=day(s['ends']), description=line(now, lang))
+        node.update(priceValidUntil=day(s['ends']), description=terms(now, lang))
     elif 'availability' in node:
         node['description'] = 'One-time purchase. No subscription, no recurring fee.'
     return node
@@ -476,7 +494,7 @@ def inline_script(source, now, lang=None):
 
 def copies(text, now, lang):
     for t in TIMES:
-        for fn in (sentence, line):
+        for fn in (sentence, terms):
             old = fn(t, lang)
             if old and old in text:
                 text = text.replace(old, fn(now, lang))

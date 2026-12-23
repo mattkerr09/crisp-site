@@ -73,6 +73,10 @@ class LegalAssetStamps(unittest.TestCase):
                              sale_space.TAG.sub("", chrome.TRACK_RE.sub("", generated)), name)
             # offer.py binds the shared clock only after the new bar is stamped.
             pages[name] = offer.render_html(generated, SNAPSHOT)
+            # Since 23 December the price box's line ends with the next price (Matthew: "Yes, on every app"); the reviewed copy predates it.
+            old_line, new_line = f"data-crisp-offer-line>{offer.terms(SNAPSHOT)}<", f"data-crisp-offer-line>{offer.line(SNAPSHOT)}<"
+            self.assertEqual(generated.count(old_line), pages[name].count(new_line), name)
+            generated = generated.replace(old_line, new_line)
             old_script, = boundary.scripts(generated)
             new_script, = boundary.scripts(pages[name])
             self.assertEqual(generated.replace(old_script, new_script, 1), pages[name], name)

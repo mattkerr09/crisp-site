@@ -43,6 +43,7 @@ INLINE_STYLE = ("body{overflow-wrap:anywhere;}"
 BOX = {
     "name": "<strong>Crisp Video</strong>は動画を修復し、ノイズ除去と4Kまでのアップスケールを行います。MacやPC上で、オフラインのまま処理します。",
     "offer": "{pct}%オフ、{month}{day}日まで{price}の買い切りです。",
+    "then": "その後は{price}です。",
     "once": "買い切り",
     "found": 'Black Friday セール：{now}の買い切り。{ends}まで。その後は{price}です。 購入ボタンでセール価格が適用されます。',
     "buy": "Crisp Proを購入",

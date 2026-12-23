@@ -59,6 +59,7 @@ BUNDLE_FULL_PRICE = "Os três apps: Crisp, Check Engine SEO e Outlier. {price}, 
 BOX = {
     "name": "<strong>Crisp Video</strong> restaura vídeos, remove ruído e aumenta a resolução até 4K no seu Mac ou PC, offline.",
     "offer": "{pct}% de desconto, {price} até {day} de {month}, em pagamento único.",
+    "then": "Depois, {price}.",
     "once": "em pagamento único",
     "found": 'Promoção Black Friday: {now} em pagamento único até {ends}. Depois, {price}. O botão de compra aplica o preço da promoção.',
     "buy": "Comprar Crisp Pro",

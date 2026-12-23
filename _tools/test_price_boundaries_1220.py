@@ -872,6 +872,11 @@ def original_controls(pages):
                 after = without_offer_code(src)
                 import content_hash
                 import landing_pages
+                import offer
+                # 2026-12-23 (Matthew: "Yes, on every app"): the price box's line ends with the next price. Only that exact sentence, in that line.
+                for t in offer.TIMES[1:]:
+                    lang = offer.language(src)
+                    after = after.replace(f"data-crisp-offer-line>{offer.line(t, lang)}<", f"data-crisp-offer-line>{offer.terms(t, lang)}<")
                 # The box's Windows button, its PC needs and the script that shows them (22 December 2026) are page furniture, not legal words.
                 after = content_hash.without_windows_box(after)
                 if landing_pages.WINDOWS_HEAD not in before:

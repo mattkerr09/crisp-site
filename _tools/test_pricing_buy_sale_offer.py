@@ -86,12 +86,12 @@ class PricingBuySaleOffer(unittest.TestCase):
                     await page.evaluate(() => crispNextSteps(document.querySelector('[data-track="pricing-page"]'), false));
                     const unlock = 'https://crispvideo.app/buy/crisp?src=pricing-after-download';
                     async function check(amount, label, note, total) {
-                        assert.equal(await page.locator('.lede [data-launch-price]').innerText(), note ? note.slice(0,-1) + ', paid once.' : amount + ' once.');
+                        assert.equal(await page.locator('.lede [data-launch-price]').innerText(), note ? note.split('. Then ')[0] + ', paid once.' : amount + ' once.');
                         assert.equal(await page.locator('.pbox-price').innerText(), amount + ' once');
                         assert.equal(await buy.innerText(), 'Buy Crisp Pro' + label);
                         assert.deepEqual(await page.locator('.pbox-change:not([hidden])').allInnerTexts(), note ? [note] : []);
                         assert.equal(await bundle.locator('[data-bundle-price]').innerText(), total);
-                        assert.equal(await page.locator('.crisp-next-pro').innerText(), 'Free exports carry a small mark. Pro removes it' + (note ? ': ' + note.slice(0, -1) : '') + '.');
+                        assert.equal(await page.locator('.crisp-next-pro').innerText(), 'Free exports carry a small mark. Pro removes it' + (note ? ': ' + note.split('. Then ')[0] : '') + '.');
                         assert.equal(await page.locator('.crisp-next-buy').innerText(), 'Buy Crisp Pro' + (label || ', ' + amount + ' once'));
                         assert.deepEqual((await links()).sort(), [...original, unlock].sort());
                         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -102,13 +102,13 @@ class PricingBuySaleOffer(unittest.TestCase):
                         await page.clock.fastForward(30000);
                     }
                     await check('$9.50', ', 50% off, only $9.50 until December 24',
-                        '50% off, only $9.50 until December 24.',
+                        '50% off, only $9.50 until December 24. Then $12.73.',
                         '50% off, only $48.50 until December 24');
                     await page.locator('.kc-sale [aria-label="Hide the sale bar"]').click();
                     await page.setViewportSize({width: 1280, height: 720});
                     await advance('2026-12-25T04:59:58.999Z');
                     await check('$9.50', ', 50% off, only $9.50 until December 24',
-                        '50% off, only $9.50 until December 24.',
+                        '50% off, only $9.50 until December 24. Then $12.73.',
                         '50% off, only $48.50 until December 24');
                     await advance('2026-12-25T04:59:59Z');
                     await check('$19', '', '', '$69 once');
@@ -116,15 +116,15 @@ class PricingBuySaleOffer(unittest.TestCase):
                     await check('$19', '', '', '$69 once');
                     await advance('2026-12-25T05:00:00Z');
                     await check('$12.73', ', 33% off, only $12.73 until January 31',
-                        '33% off, only $12.73 until January 31.',
+                        '33% off, only $12.73 until January 31. Then $19.',
                         '33% off, only $64.99 until January 31');
                     await advance('2027-01-01T05:00:00Z');
                     await check('$12.73', ', 33% off, only $12.73 until January 31',
-                        '33% off, only $12.73 until January 31.',
+                        '33% off, only $12.73 until January 31. Then $19.',
                         '33% off, only $64.99 until January 31');
                     await advance('2027-02-01T04:59:58.999Z');
                     await check('$12.73', ', 33% off, only $12.73 until January 31',
-                        '33% off, only $12.73 until January 31.',
+                        '33% off, only $12.73 until January 31. Then $19.',
                         '33% off, only $64.99 until January 31');
                     await advance('2027-02-01T04:59:59Z');
                     await check('$19', '', '', '$69 once');

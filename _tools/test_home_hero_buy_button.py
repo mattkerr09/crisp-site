@@ -129,7 +129,7 @@ class HomeHeroBuyButton(unittest.TestCase):
                             '$19': '$69 once'
                         }[price]);
                         assert.equal(await note.count(), copy ? 1 : 0);
-                        if (copy) assert.equal(await note.innerText(), copy);
+                        if (copy) assert.equal(await note.innerText(), copy + ' Then ' + {'$9.50': '$12.73', '$12.73': '$19'}[price] + '.');
                         assert.equal(await confirmation.textContent(), 'Free exports carry a small mark. Pro removes it' + (copy ? ': ' + copy.slice(0, -1) : '') + '.');
                         assert.equal(await unlock.innerText(), 'Buy Crisp Pro, ' + (copy ? copy.slice(0, -1) : price + ' once'));
                     };
