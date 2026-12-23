@@ -14,9 +14,7 @@ import sale_clock
 from test_end_sale import site_at
 
 
-# CEO, 2026-12-21: the home description opens with what Crisp does and where it runs, then names the free limit.
-HOME_DESCRIPTION = ("Crisp is an offline AI video upscaler and enhancer for Mac and Windows. Free, no account; "
-                    "enhanced clips stop at {cap} seconds. Pro is one payment, no subscription.")
+# The home description is offer.py's: test_home_description_price.py holds its price to the page's own (CEO, 2026-12-23).
 PRICING_DESCRIPTION = ("Upscale, restore and denoise video offline on Mac and Windows. Crisp Pro is a one-time purchase: "
                        "no subscription, 30-day refund. Download it free.")
 
@@ -42,7 +40,7 @@ def main() -> None:
                 assert set(descriptions) == {PRICING_DESCRIPTION}, "the pricing description is not the agreed line"
                 assert f"{cap} seconds" in source and "carry a small" in source, "the price page must state the free limits"
             elif source is home:
-                assert set(descriptions) == {HOME_DESCRIPTION.format(cap=cap)}, "the home description is not the agreed line"
+                assert set(descriptions) == {offer.home_description(sale_clock.now())}, "the home description is not the agreed line"
             else:
                 assert all(f"stop at {cap} seconds and carry a small mark" in html.unescape(value) for value in descriptions)
         assert landing_pages.home(home) == home, "home block differs from its generator"

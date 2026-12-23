@@ -86,8 +86,14 @@ try {
         assert.equal(await line(page).textContent(), '', `${name}: a line without the sale file`);
         await page.close();
         for (const [width, height] of [[390, 844], [1440, 900]]) {
+            // A slow page is painted before the script at its end has run: Buy must already stand where it will stay.
+            page = await open(html.replace(/<script data-crisp-offer>[\s\S]*?<\/script>/, ''), during, {width, height});
+            const before = await top(page, buy);
+            assert.equal(await line(page).textContent(), '');
+            await page.close();
             page = await open(html, during, {width, height});
             const shown = await top(page, buy);
+            assert.ok(Math.abs(shown - before) < 0.5, `${name} at ${width}: Buy jumped ${shown - before} px when the line came`);
             await page.evaluate(() => { document.querySelector("[data-sale-countdown]").style.display = "none"; });
             const added = shown - await top(page, buy);
             assert.ok(added > 0 && added <= 40, `${name} at ${width}: Buy moved ${added} px`);

@@ -177,6 +177,24 @@ def bundle_text(now, lang='en'):
     return sale_terms(s, price) if s else f"{price} once"
 
 
+# The home page's description names the live price and its last day (CEO, 2026-12-23): Google, Bing and ChatGPT quote it. Every build writes
+# it from the sale dates, so the 25 December, 1 January and 1 February builds in pages.yml turn it. test_home_description_price.py holds it.
+HOME_LEAD = 'Crisp is an offline AI video upscaler and enhancer for Mac and Windows. Free to try, no account. '
+HOME_META = re.compile(r'(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")'
+                       + re.escape(HOME_LEAD) + r'[^"]*(">)')
+
+
+def home_description(now):
+    s = window(now) if 'crisp' not in NOT_ON_SALE else None
+    price = money(amount(now))
+    return HOME_LEAD + (f"Pro is {(s['bp'] + 50) // 100}% off, only {price} once until {s['endsShort']}." if s else f'Pro is {price} once.')
+
+
+def home_descriptions():
+    """Every wording the home description may carry, one per window: the price gates allow these lines, on that page, and no other."""
+    return tuple(home_description(t) for t in TIMES)
+
+
 def sale_line(now):
     """llms.txt's line: this sale and every later one, with years, because a reader may keep it past the switch."""
     s = window(now)
@@ -289,6 +307,16 @@ def stale_guard(now):
             ')document.documentElement.classList.add("crisp-stale")})(Date.now())</script>\n')
 
 
+def room_guard():
+    """Holds one empty line for "Sale ends in ..." while the page is still arriving, so Buy never moves under a thumb when the words
+    come. Only while the line will show, and only with scripts on; countdown() takes the class away in the same step that writes it."""
+    ends = json.dumps([w[1] for w in WINDOWS], separators=(',', ':'))
+    return ('<style data-crisp-offer-stale>html.crisp-room [data-sale-countdown][hidden]{display:block!important;visibility:hidden;margin-inline-start:0}'
+            'html.crisp-room [data-sale-countdown][hidden]::before{content:"\\a0"}</style>\n'
+            '<script data-crisp-offer-stale>(function(t){if(' + ends + '.some(function(e){return t<e&&e-t<=' + str(COUNTDOWN_DAYS * 86400000) +
+            '}))document.documentElement.classList.add("crisp-room")})(Date.now())</script>\n')
+
+
 INLINE = r'''<script data-crisp-offer>
 (function(){
   var windows=WINDOWS, rows=ROWS, nodes=document.querySelectorAll("SELECTOR");
@@ -349,6 +377,7 @@ LEFT_LINE = '''var lines=document.querySelectorAll("[data-sale-countdown]"), min
       if(el.textContent!==text)el.textContent=text;
       if(el.hidden===!!text)el.hidden=!text;
     });
+    document.documentElement.classList.remove("crisp-room");
     clearTimeout(minute);
     if(left>0)minute=setTimeout(function(){countdown(Date.now(),current)},left%60000+1);
   }'''.replace('SPAN', str(COUNTDOWN_DAYS * 86400000))
@@ -483,6 +512,7 @@ def render_html(source, now, lang=None):
     lang = lang or language(source)
     i = index(now)
     clean = BLOCKS.sub('', source)
+    clean = HOME_META.sub(lambda m: m[1] + home_description(now) + m[2], clean)
     clean = LD.sub(lambda m: schema(m, TIMES[i], lang), clean)
     if not MARK.search(clean):
         return clean
@@ -490,7 +520,8 @@ def render_html(source, now, lang=None):
     if '</body>' not in clean:
         return clean
     script = inline_script(clean, now, lang)
-    clean = CHARSET.sub(lambda m: m[0] + '\n' + stale_guard(now).rstrip(), clean, count=1)
+    guard = stale_guard(now) + (room_guard() if 'data-sale-countdown' in clean else '')
+    clean = CHARSET.sub(lambda m: m[0] + '\n' + guard.rstrip(), clean, count=1)
     return clean.replace('</body>', script + '</body>', 1)
 
 
@@ -526,6 +557,7 @@ def mask(source):
     if re.search(r'src="/sale-bar\.js\?v=(?:94927211|8ff8d38e)"', source):
         source = source.replace('data-bundle-price data-full-price="$79 once"',
                                 f'data-bundle-price data-full-price="{bundle_text(TIMES[0])}"')
+    source = HOME_META.sub(lambda m: m[1] + home_description(TIMES[0]) + m[2], source)
     source = BLOCKS.sub('', source)
     source = re.sub(r"<script>\(function\(\)\{var n=Date.now\(\);document.querySelectorAll\('\[data-price-ends\]'\).*?</script>", "", source)
     if 'data-' not in source and '$' not in source and '"Offer"' not in source:

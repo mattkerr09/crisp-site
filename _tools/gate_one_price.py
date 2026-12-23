@@ -35,6 +35,9 @@ def tokens(text):
 def unmarked(name, source):
     body = SKIP.sub(' ', source)
     for m in META.finditer(body):
+        # offer.py writes the home page's description at every build (CEO, 2026-12-23); main() below compares the page with that render.
+        if name == 'index.html' and any(f'content="{line}">' in m[0] for line in offer.home_descriptions()):
+            continue
         for token in tokens(unescape(m[0])):
             yield 'meta: ' + token
     stripped = offer.MARK.sub(' ', body)
