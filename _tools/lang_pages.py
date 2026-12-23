@@ -215,11 +215,20 @@ class LanguagePages:
         found = (f'<p class="pbox-found" data-until="{f["ends"]}">{self.words.BOX["found"].format(**v)}</p>'
                  if llms_txt.founding_live(f) else "")
         win = llms_txt.windows()
-        # This is the only EXE in a localized box, even with cached English styles.
-        windows = (f'<p class="windows-download">{self.words.BOX["windows_q"]} '
+        # A Windows visitor gets the Windows button first and what a PC needs; everyone else keeps the Mac button and the line that
+        # names Windows (CEO, 2026-12-22, as on the English pages). style.css shows one or the other from html.win.
+        windows = (f'<p class="windows-download"><span class="mac-only">{self.words.BOX["windows_q"]} '
                    f'<a data-track="{src}-windows" href="{llms_txt.dl_win_url(src + "-windows")}" rel="nofollow">'
-                   f'{self.words.BOX["windows_dl"].format(win_version=win["version"])}</a> '
+                   f'{self.words.BOX["windows_dl"].format(win_version=win["version"])}</a> </span>'
                    f'<span class="win-gpu">{self.words.BOX["windows_gpu"]}</span></p>') if win else ""
+        fine = self.words.BOX["fine"]
+        if win:
+            dl = (f'<a class="btn win-btn" data-track="{src}-windows" href="{llms_txt.dl_win_url(src + "-windows")}" rel="nofollow">'
+                  f'{self.windows_label()}</a> ') + dl
+            needs = "{os} · {chip}"
+            assert fine.count(needs) == 1, f"{self.lang}: the box no longer names the Mac's needs as {needs!r}"
+            pc = re.search(r"Windows 10[^?を]*", self.words.BOX["windows_q"]).group(0)
+            fine = fine.replace(needs, f'<span class="mac-only">{needs}</span><span class="win-only">{pc}</span>')
         split = (f'<span class="pbox-split"> · {self.words.SPLIT.format(amount=self.words.money(llms_txt.quarter(amount)))}</span>'
                  if llms_txt.bnpl_on(f, amount) else "")
         note = f'<p><small>{self.price_copy(f)}</small></p>' if change else ""
@@ -230,8 +239,14 @@ class LanguagePages:
                 f'<p class="pbox-price">{price_span} {self.words.BOX["once"]}{split}</p>'
                 f'{note}{found}<p class="pbox-cur">{self.words.CURRENCY}</p>'
                 f'<p class="pbox-actions">{buy + " " + dl if buy_first else dl + " " + buy}</p>{windows}'
-                f'<p class="pbox-fine">{self.words.BOX["fine"].format(**v)}</p></aside>'
+                f'<p class="pbox-fine">{fine.format(**v)}</p></aside>'
                 f'{PRICE_SCRIPT if live else ""}{EXPIRY_SCRIPT}<!-- {self.lang}-box:end -->')
+
+    def windows_label(self) -> str:
+        """"Download free for Windows", from the same words as the Mac button."""
+        label = re.sub(r"(?:den )?Mac", "Windows", self.words.BOX["download_mac"])
+        assert label.count("Windows") == 1 and "Mac" not in label, label
+        return label
 
     def speed_section(self, f: dict) -> str:
         if not landing.macos_speed_section(f["os"]):
@@ -326,6 +341,8 @@ class LanguagePages:
         want = {self.SITE / name: self.page(slug, f) for name, slug in zip(self.FULL_PAGES, (self.download_slug, self.pricing_slug))}
         for name in self.OTHER_PAGES:
             source = self.refresh_boxes((self.SITE / name).read_text(encoding="utf-8"), name, f)
+            if llms_txt.windows() and "win-btn" in source and landing.WINDOWS_HEAD not in source:
+                source = source.replace('<meta name="viewport"', landing.WINDOWS_HEAD + '\n<meta name="viewport"', 1)
             if name == self.folder + "/index.html":
                 source = llms_txt.home_offer_schema(source, f, self.price_copy(f))
             source = re.sub(r'(<footer>.*?<a href="' + re.escape(llms_txt.BASE) + r'/about/">)[^<]*(</a>)',

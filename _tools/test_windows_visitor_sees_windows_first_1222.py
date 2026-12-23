@@ -50,7 +50,7 @@ try {
         for (const box of document.querySelectorAll('.pbox:has(.pbox-actions .win-btn)')) {
           if (!shown(box)) continue;                 // a tool page keeps one inside its result panel until there is a result
           const fine = [...box.querySelectorAll('.pbox-fine')].filter(shown).map(p => p.innerText).join(' '), all = box.innerText;
-          const pc = t => /Windows 10 or 11/.test(t) && /Vulkan/.test(t), mac = t => /Apple Silicon/.test(t);
+          const pc = t => /Windows 10(?:\/| or | oder | ou | u )11/.test(t) && /Vulkan/.test(t), mac = t => /Apple Silicon/.test(t);
           const ok = system === 'windows' ? pc(all) && !mac(all) : mac(fine) && !pc(fine);
           out.push([ok, 'needs', system, fine.slice(0, 160)]);
         }
@@ -72,7 +72,7 @@ try {
 console.log(`${opened} page views, ${rows} download rows, ${bad} wrong`);
 if (bad || !rows) process.exit(1);
 """
-#: Pages for Windows buyers lead with Windows for everyone, by order of 22 November; pages in another language have their own boxes.
+#: Pages for Windows buyers lead with Windows for everyone, by order of 22 November.
 WINDOWS_PAGES = ("windows", "vs/topaz-alternative-windows", "how-to/restore-vhs-tapes-with-ai-windows")
 LANDING = ("/pricing/", "/download/", "/facts/", "/restored/", "/w/")  # their boxes write the two sets of needs as two lines (landing_pages.box)
 OTHER_LANGUAGES = ("de", "es", "pt-br", "ja")
@@ -82,7 +82,7 @@ def pages():
     out = []
     for path in sorted(SITE.rglob("index.html")):
         name = path.parent.relative_to(SITE).as_posix()
-        if name.split("/")[0] in (*OTHER_LANGUAGES, "_tools", ".git") or name in WINDOWS_PAGES or "/dl/crisp" not in path.read_text():
+        if name.split("/")[0] in ("_tools", ".git") or name in WINDOWS_PAGES or "/dl/crisp" not in path.read_text():
             continue
         out.append("/" if name == "." else f"/{name}/")
     return out
@@ -94,13 +94,14 @@ def run(names, broken=False):
 
 if __name__ == "__main__":
     names = pages()
-    assert "/" in names and "/best/free-video-upscaler-mac/" in names and len(names) > 140, names
+    assert "/" in names and "/best/free-video-upscaler-mac/" in names and len(names) > 185, names
+    assert all(any(n.startswith(f"/{l}/") for n in names) for l in OTHER_LANGUAGES), "a language has no page here"
     real = run(names)
     print(real.stdout, real.stderr, sep="")
     assert real.returncode == 0, "a Windows visitor is offered the Mac file first, or alone"
-    planted = run(["/", "/best/free-video-upscaler-mac/"], broken=True)
+    planted = run(["/", "/best/free-video-upscaler-mac/", "/es/"], broken=True)
     needs = [n for n in names if content_hash.WINDOWS_BUTTON.search((SITE / n.strip("/") / "index.html").read_text())
-             and not content_hash.WINDOWS_FINE.search((SITE / n.strip("/") / "index.html").read_text()) and n not in LANDING]
+             and n.split("/")[1] not in OTHER_LANGUAGES and not content_hash.WINDOWS_FINE.search((SITE / n.strip("/") / "index.html").read_text()) and n not in LANDING]
     assert not needs, f"content_hash.WINDOWS_NEEDS is not what the boxes say: {needs[:5]}"
-    assert planted.returncode == 1 and "FAIL windows /best/free-video-upscaler-mac/" in planted.stdout and "FAIL windows / " in planted.stdout, planted.stdout + planted.stderr
+    assert planted.returncode == 1 and "FAIL windows /best/free-video-upscaler-mac/" in planted.stdout and "FAIL windows / " in planted.stdout and "FAIL windows /es/ " in planted.stdout, planted.stdout + planted.stderr
     print("Windows visitors see the Windows download first; a page that forgets is caught")

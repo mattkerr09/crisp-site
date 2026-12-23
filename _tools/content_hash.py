@@ -80,12 +80,17 @@ WINDOWS_BUTTON = re.compile(r'<a class="btn win-btn" data-track="pbox-(?:top|end
 WINDOWS_NEEDS = ("Windows 10 or 11, 64-bit. AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); "
                  "on other PCs Crisp makes a standard upscale, not AI")
 WINDOWS_FINE = re.compile(r'<span class="mac-only">(Mac: (?:(?!</span>).)*)</span><span class="win-only">' + re.escape(WINDOWS_NEEDS) + '</span>')
+#: The same on the pages in another language (lang_pages.py, 2026-12-23): their button, and the PC's needs beside the Mac's.
+WINDOWS_BUTTON_LANG = re.compile(r'<a class="btn win-btn" data-track="(?:de|es|ja|pt-br)-[^"]*-windows"[^>]*>[^<]*</a>\s*')
+WINDOWS_FINE_LANG = re.compile(r'<span class="mac-only">(macOS (?:(?!</span>).)*)</span><span class="win-only">Windows 10[^<]*</span>')
+WINDOWS_LINE_LANG = re.compile(r'(<p class="windows-download">)<span class="mac-only">((?:(?!</span>).)*)</span>')
 TAGS = re.compile(r'<[^>]+>')
 
 
 def without_windows_box(html: str) -> str:
     """The page as it reads without what product_box.py puts in each box for Windows visitors only."""
-    return WINDOWS_FINE.sub(r"\1", WINDOWS_BUTTON.sub("", html))
+    html = WINDOWS_FINE.sub(r"\1", WINDOWS_BUTTON.sub("", html))
+    return WINDOWS_LINE_LANG.sub(r"\1\2", WINDOWS_FINE_LANG.sub(r"\1", WINDOWS_BUTTON_LANG.sub("", html)))
 
 
 # Schema that restates the article (see the docstring): a whole FAQPage block, a headline, a HowTo's own name.
@@ -138,7 +143,8 @@ def content_of(html: str) -> str:
         text = BODY_UPDATED.sub(" ", BYLINE.sub(" ", without_windows_box(text)))     # the byline is INSIDE the article
         parts.append(TAGS.sub(" ", text))
 
-    return re.sub(r"\s+", " ", " ".join(parts)).strip()
+    # "colour exports" became "color exports" in every download box on 2026-12-23: the same words, so no page is dated by it.
+    return re.sub(r"\s+", " ", " ".join(parts)).strip().replace("colour exports", "color exports")
 
 
 def hash_of(html: str) -> str:

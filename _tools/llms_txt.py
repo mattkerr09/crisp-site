@@ -189,7 +189,7 @@ def read_founding_mount(home: str, site: Path, engine: str | None = None) -> str
 #: holds the two together): the AI enhancement work Pro is sold for stops at the cap; every utility tool (Convert, Mute, Compress, Loop,
 #: Rotate, Split, GIF ...) runs its full length, still with the mark. ONE sentence, read by the product box, the pricing and download
 #: pages, the new-page template and llms.txt, so no page can claim the cap covers a tool it does not.
-CAPPED_LANES = "upscaling, restoring and colour exports"
+CAPPED_LANES = "upscaling, restoring and color exports"
 MAX_STATUS = "On Mac, Pro includes Photo Max and Video Max."
 MAX_PRO_STATUS = MAX_STATUS
 
@@ -234,7 +234,7 @@ def free_faq(cap: int) -> str:
     return ("Crisp restores and upscales old video offline on Mac and Windows, free and with no account. "
             f"Enhanced videos stop at {cap} seconds and carry a small mark. Pro, paid once, removes both. No upload, no subscription. "
             "The free version includes the full editor and preview. "
-            "Enhanced videos are upscale, restore and colour exports. Every other video and GIF export runs at full length, still with the small "
+            "Enhanced videos are upscale, restore and color exports. Every other video and GIF export runs at full length, still with the small "
             '"crispvideo.app" mark, and photo upscales on a Mac are unmarked, one photo at a time. '
             "Pro adds full-length enhanced exports, no mark and batch processing for one payment. "
             + MAX_PRO_STATUS)
