@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2477",
-  "notes": "Upscaled videos no longer come out darker than the original on a Mac. Enlarged iPhone photos keep their strong colors.",
-  "pub_date": "2026-12-22T23:44:47Z",
+  "version": "1.0.2506",
+  "notes": "Videos recorded in Chrome come out at their true frame rate and length. A free export now shows how long the work took.",
+  "pub_date": "2026-12-23T17:08:20Z",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUwxMDNEMlZJbWpkUDViSVZNT0JoYnJubjZNbk8vNEFsc2U4aDQ5Z2JKUC9QSm83aHIwekxVWW1JU1FQN2YxdkJmWk1YWk1nMVJJaXlSUzRibmZEQ0EwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTgxNjQ5CWZpbGU6Q3Jpc3AuYXBwLnRhci5negp3aWF3Yjg2UlJZd1QrbElVejFoUnVzQzFPN0ltRUdoMUxSNENjV1BHdC9vc29nTXc3NFIvdW5OQTRaRzRTaFNvSHJIVS8rVjk3OWlPQjROV01vUFJDdz09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2477.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYU9nckNDRGhURjBuMjM2Um9rSmJKK0MzRmRzYVVXVFI3TVpOR1FTME0zc2Q2UkVNdDIwbjdySS9YTElSSGxpTEE0UjBZQzk0OHV4U1RuYjBuZlNBS3d3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MDM5MjI2CWZpbGU6Q3Jpc3AuYXBwLnRhci5negpHeW5lNkdwWTRXUnlTZCtqWU45TUE0NEhoTFBaU3BxWXNkNlptL2FWNDhSeElaemd6NVNOcjFhdmQ2UnQ1ZG9KTElqcndNL3VtRmgvRUFYbFJNWk5CZz09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2506.app.tar.gz"
     }
   }
 }
