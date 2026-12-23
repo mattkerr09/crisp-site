@@ -16,8 +16,6 @@ from pathlib import Path
 import re
 import tempfile
 
-import offer
-
 SITE = Path(__file__).resolve().parent.parent
 # File, exact sentence after HTML decoding and whitespace folding, reason.
 RIVAL_QUOTES = (
@@ -278,7 +276,8 @@ def problems(site: Path, allowlist=RIVAL_QUOTES, *, sale_active=True) -> list[st
             if file == name:
                 assert reason.strip() and sentence == normal(sentence)
                 text = text.replace(sentence, '')
-        if name == 'index.html':
+        if name == 'index.html' and ' Pro is ' in text:
+            import offer                                 # here, not above: tools that copy this file alone don't need it
             for line in offer.home_descriptions():       # the description's own sentence, whole (test_home_description_price.py)
                 text = text.replace(normal(line), '')
         text = without_sale_quotes(text)

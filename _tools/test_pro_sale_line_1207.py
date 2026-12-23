@@ -64,7 +64,7 @@ for (const {path, script, nodes, amountIndex, noteIndex, checkout, amountSelecto
       head: new Element('head'),
       getElementById: () => null,
       createElement: tag => new Element(tag),
-      querySelectorAll: selector => selector === '[data-sale-offer]' ? elements.filter(el => el.saleOffer) : elements,
+      querySelectorAll: selector => selector === '[data-sale-countdown]' ? [] : selector === '[data-sale-offer]' ? elements.filter(el => el.saleOffer) : elements,
       querySelector(selector) {
         if (selector === amountSelector) return elements[amountIndex];
         if (selector === noteSelector) return elements[noteIndex];
@@ -123,7 +123,7 @@ def page(path, price_selector, amount_selector, note_selector):
             assert price.text() == amount + " once" and amount == offer.money(offer.amount(sale_clock.now()))
             assert note.tag == "p" and note.attrs["class"] == note_selector.split(".")[-1]
             assert note.text() == expected and ("hidden" in note.attrs) == (not expected)
-            assert re.search(r'</span> (?:<small>once</small></div>|once</p>)<p class="' +
+            assert re.search(r'</span> (?:<small>once</small></div>|once</p>)(?:<div data-sale-countdown hidden [^>]*></div>)?<p class="' +
                              re.escape(note.attrs["class"]) + '" data-crisp-offer-line', page), path
     checkout = next(el.attrs["href"] for el in root.walk()
                     if "//crispvideo.app/buy/crisp" in el.attrs.get("href", ""))

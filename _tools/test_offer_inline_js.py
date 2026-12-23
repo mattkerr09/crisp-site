@@ -22,14 +22,16 @@ for(const {name, samples, script} of pages){
       const scripts=a.schema.map(textContent=>({type:"application/ld+json",textContent}));
       const document={scripts,
         documentElement:{classList:{add:k=>stale.add(k),remove:k=>stale.delete(k)}},
-        querySelectorAll:q=>{assert.equal(q,selector);return nodes},
+        querySelectorAll:q=>{if(q==='[data-sale-countdown]')return [];assert.equal(q,selector);return nodes},
         querySelector:()=>null,
         createElement:tag=>({tag,setAttribute(k,v){this[k]=v}})
       };
       const context=vm.createContext({document, URL, Date:{now:()=>t},
         window:{addEventListener(k,f,capture){if(k==='click')assert.equal(capture,true);listeners[k]=f}},
-        setTimeout(f,ms){timer=f;delay=ms;return 1},clearTimeout(){delay=timer=undefined}});
+        // The countdown's own once-a-minute timer is test_sale_countdown.py's; this file follows the price switch.
+        setTimeout(f,ms){if(/^function\(\)\{countdown\(/.test(f))return 2;timer=f;delay=ms;return 1},clearTimeout(id){if(id!==2)delay=timer=undefined}});
       guard.runInContext(context);
+      if(a.room)vm.runInContext(a.room,context);     // its class must be gone too: verify() wants none left
       assert.equal(stale.has('crisp-stale'),a.index!==b.index,name);
       code.runInContext(context);
       const verify=s=>{
@@ -78,10 +80,11 @@ def main():
         samples = []
         for t in times:
             html = offer.render_html(src, t)
-            guard, = re.findall('<script data-crisp-offer-stale>(.*?)</script>', html, re.S)
+            guard, *room = re.findall('<script data-crisp-offer-stale>(.*?)</script>', html, re.S)
+            assert (offer.room_guard() in html) == bool(room) == ('data-sale-countdown' in offer.BLOCKS.sub('', html)) and len(room) < 2, p
             nodes = [(m[4], ' hidden' in m[2], m[3]=='sale-bar') for m in offer.MARK.finditer(html)]
             schema = [block.split('>', 1)[1].rsplit('<', 1)[0] for block in offer.LD.findall(html)]
-            samples.append(dict(t=t, schema=schema, guard=guard, nodes=nodes, index=offer.index(t)))
+            samples.append(dict(t=t, schema=schema, guard=guard, room=''.join(room), nodes=nodes, index=offer.index(t)))
         pages.append(dict(name=str(p.relative_to(offer.SITE)), samples=samples, script=script))
     assert pages
     subprocess.run(['node', '-e', PROBE], input=json.dumps(dict(pages=pages, edges=offer.edges(), selector=offer.SELECTOR)),
