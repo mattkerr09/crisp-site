@@ -277,6 +277,11 @@ def main():
                 added = re.findall(rb'<a [^>]*data-track="' + key.encode() + rb'"[^>]*>(?:(?!</a>).)*</a>\s*', current)
                 assert len(added) == 1 and b"-x64-setup.exe" in added[0] and b" win-btn" in added[0], key
                 current = current.replace(added[0], b"", 1)
+        if path == "index.html":
+            # 2026-12-23 (CEO): home's guide list links the page on enhancing without uploading. That one link comes off once.
+            guide = b'<a href="/best/ai-video-enhancer-without-uploading/">Enhancing video without uploading it</a>'
+            assert current.count(guide) == 1, "home links the no-upload page once"
+            current = current.replace(guide, b"", 1)
         expected = links(approved, tag)[0]
         if path == "pricing/index.html":
             # 2026-12-22: Crisp's own Buy box comes before the bundle link on this page. Only that one link moves,
