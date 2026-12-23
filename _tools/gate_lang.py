@@ -862,7 +862,9 @@ class LanguageGate:
             for value in (self.words.money(changed["price"]), self.words.money(changed["now"]), self.generator.last_day(changed["ends"]), changed["ends"], win["version"], win["url"], self.words.fact(changed["os"])):
                 assert value in page, f"{self.words.LANGUAGE_NAME} page did not update {value}"
             assert 'id="macos-speed"' not in page, "speed section must follow the English macOS floor"
-            assert self.words.BOX["fine"].format(**self.generator.values(changed)) in page
+            # the Mac's needs and the PC's sit in their own spans (2026-12-23); a Mac visitor reads the sentence as written
+            mac_page = re.sub(r'<span class="mac-only">([^<]*)</span><span class="win-only">[^<]*</span>', r"\1", page)
+            assert self.words.BOX["fine"].format(**self.generator.values(changed)) in mac_page
             for name in self.generator.OTHER_PAGES:
                 before = (self.ROOT / name).read_text()
                 after = self.generator.refresh_boxes(before, name, changed)

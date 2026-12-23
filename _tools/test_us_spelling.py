@@ -278,6 +278,7 @@ def sale_order(folder, before, applied, env, pool=None):
         runner = folder / f"sale-runner-{site.name}"
         runner.mkdir()
         copy_fixture(site / "_tools", runner / "_tools")
+        shutil.copy2(site / "sale-bar.js", runner)  # offer.py reads it beside _tools
         args = ("--apply", "--site", site, "--today", later)
         return args, run(site, env, "end_sale.py", *args, runner=runner)
 
@@ -486,7 +487,7 @@ def main():
         heading = f"Translated generator changes ({len(translated)})"
         for output in (out, applied):
             assert heading + "\n" in output, output
-            assert output.split(heading + "\n", 1)[1].split("\nUpdated ", 1)[0].rstrip("\n") == listing, output
+            assert ("\n" + output.split(heading + "\n", 1)[1]).split("\nUpdated ", 1)[0].strip("\n") == listing, output
         print(heading)
         if listing:
             print(listing, flush=True)

@@ -100,8 +100,9 @@ def platforms(pages):
             if "data-landing-box" in box.attrs:
                 localized += 1
                 exe = [n for n in box.walk() if n.tag == "a" and n.attrs["href"].endswith(".exe")]
-                assert len(exe) == 1 and version in exe[0].text(), name
-                assert "Windows" in exe[0].text() and "Vulkan" in box.text(), name
+                # the Windows visitor's first button (2026-12-23), then the line that names the version
+                assert len(exe) == 2 and windows_first(exe[0].attrs) and version in exe[1].text(), name
+                assert all("Windows" in n.text() for n in exe) and "Vulkan" in box.text(), name
     assert localized >= 76
     for lang, routes in {"de": ("download", "preise"), "es": ("descargar", "precios"),
                          "pt-br": ("download", "precos"), "ja": ("download", "pricing"),
@@ -128,7 +129,9 @@ def platforms(pages):
                 assert all("hidden" not in n.attrs for n in box.walk() if n.tag in ("a", "p")), path
                 if lang in ("de", "es", "pt-br"):
                     checked += 1
-                    assert links.index(exe[0]) > next(i for i, n in enumerate(links) if "/buy/" in n.attrs["href"])
+                    # the Windows visitor's button comes right before the Mac's (2026-12-23); the line naming the version still follows Buy
+                    buy, mac = (next(i for i, n in enumerate(links) if part in n.attrs["href"]) for part in ("/buy/", "Crisp.dmg"))
+                    assert links.index(exe[0]) == mac - 1 and windows_first(exe[0].attrs) and links.index(exe[1]) > buy, path
                 selector = ".win .pbox[data-landing-box] .win-link"
                 if (len(exe) == 1 and selector + "{display:none" in css and selector + "{display:block" not in source
                         and any(n.attrs.get("class") == "win-link" for n in box.walk())):
@@ -137,7 +140,7 @@ def platforms(pages):
     assert ".win .pbox[data-landing-box] .win-link{display:none" not in css
     assert not re.search(r"[^{}]*\.windows-download[^{}]*\{[^}]*display:\s*none", css)
     assert sum(s.count('class="windows-download"') for s in pages.values()) == localized
-    print("Windows source: 12 sole installers on 9 pages, EN and JA controls, Mac, unknown and static choices")
+    print("Windows source: 12 boxes on 9 pages lead with the installer for a PC, EN and JA controls, Mac, unknown and static choices")
 
 
 PLATFORM_JS = r"""
@@ -569,7 +572,12 @@ REREAD_HEAD = {"vs/unifab-alternative-mac/index.html": {
     "vs/davinci-resolve-super-scale-vs-topaz/index.html": {
     "Super Scale comes with DaVinci Resolve Studio ($295). Topaz Video is $299 a year. What each does, and a third option for Mac and Windows that I timed on a Mac."},
     "vs/switch-from-topaz-video-ai-to-crisp/index.html": {
-    "Topaz went subscription-only in October 2025; Topaz Video costs $299/yr. Fully offline on Mac and Windows. Crisp is one payment, no subscription."}}
+    "Topaz went subscription-only in October 2025; Topaz Video costs $299/yr. Fully offline on Mac and Windows. Crisp is one payment, no subscription."},
+    # "licence" became "license", 23 December 2026; the makers' prices are as they were.
+    "vs/avclabs-video-enhancer-alternative-mac/index.html": {
+    "AVCLabs lists a $299.90 perpetual license ($149.90 when last checked) or about $120/year. No uploads. Crisp is one payment, no subscription."},
+    "vs/hitpaw-vikpea-alternative-mac/index.html": {
+    "HitPaw VikPea is a video upscaler; its Mac perpetual license lists at $437.99. Includes an editor. Crisp is one payment, no subscription."}}
 
 #: The home page's first screen (CEO, 22 December 2026) has three short lines where the fine print stood. The fine print's
 #: links went with it: the macOS 14 speed note, a second Buy for Mac and for Windows beside the big Buy button, and the
@@ -703,6 +711,8 @@ PICTURE_CREDIT = ('<a href="https://commons.wikimedia.org/wiki/File:Squirrel_eat
 #: The buttons that give a Windows visitor the Windows installer first (CEO, 22 December 2026), and the one worded link beside them.
 #: They are hidden from everyone else; test_windows_visitor_sees_windows_first_1222.py checks them in a browser on every page.
 WINDOWS_FIRST_TRACKS = {"pbox-top-windows", "pbox-end-windows", "cta-windows", "final-windows", "download-section-windows"}
+#: The same button in every German, Spanish, Portuguese and Japanese box (2026-12-23), named after the Mac button it sits beside.
+LANG_WINDOWS_TRACK = re.compile(r"(?:de|es|pt-br|ja)-[a-z0-9-]+-windows")
 TOPAZ_WINDOWS_LINK = "/dl/crisp?src=vs-topaz-alternative-mac-windows&to="
 
 
@@ -710,7 +720,8 @@ def windows_first(a):
     href = a.get("href", "")
     if TOPAZ_WINDOWS_LINK in href and set(a) == {"href", "rel"}:
         return True
-    if a.get("data-track") not in WINDOWS_FIRST_TRACKS or "win-btn" not in a.get("class", "").split():
+    track = a.get("data-track") or ""
+    if not (track in WINDOWS_FIRST_TRACKS or LANG_WINDOWS_TRACK.fullmatch(track)) or "win-btn" not in a.get("class", "").split():
         return False
     assert href.startswith(ORIGIN + "/dl/crisp?src=") and "-windows&to=" in href and href.endswith("-x64-setup.exe"), href
     return True
@@ -724,9 +735,14 @@ def windows_buttons(pages, added):
     macs = Counter(a.attrs.get("data-track") for name, src in pages.items() if name not in added
                    for a in Document(src).elements("a") if a.attrs.get("data-track") in ("pbox-top", "pbox-end")
                    and a.attrs.get("href", "").endswith("Crisp.dmg"))
+    lang = Counter({t: tracks.pop(t) for t in list(tracks) if t and LANG_WINDOWS_TRACK.fullmatch(t)})
+    boxes = Counter(a.attrs.get("data-track", "") + "-windows" for name, src in pages.items() if name not in added
+                    for box in Document(src).elements("aside") if "data-landing-box" in box.attrs and name.split("/")[0] in ("de", "es", "pt-br", "ja")
+                    for a in box.walk() if a.tag == "a" and a.attrs.get("href", "").endswith("Crisp.dmg"))
+    assert lang == boxes and sum(lang.values()) >= 76, (lang - boxes, boxes - lang)
     assert tracks == {"pbox-top-windows": macs["pbox-top"], "pbox-end-windows": macs["pbox-end"], "cta-windows": 7,
                       "final-windows": 1, "download-section-windows": 1, None: 1}, (tracks, macs)
-    return sum(tracks.values())
+    return sum(tracks.values()) + sum(lang.values())
 
 
 def original_controls(pages):
@@ -871,6 +887,8 @@ def original_controls(pages):
                 before = re.sub(r"og\.png\?v=\d{8}(?!\d)", OG_PICTURE, before)
                 # The sale line says "only $9.50" since 22 December 2026; the pin's own line gets that one word.
                 before = re.sub(r"\b((?:50|33)% off), (\$[\d.]+ until )", r"\1, only \2", before)
+                # 2026-12-23: US spelling, that phrase only; test_legal_asset_stamps hands this older copies of the page too
+                before, after = (part.replace("colour exports", "color exports") for part in (before, after))
                 before = with_support_link(before, german=name.startswith("de/"))  # every other word of the legal pages still has to match
                 assert version_free_text(after) == version_free_text(without_offer_code(before)), name
     assert proc.returncode == 0

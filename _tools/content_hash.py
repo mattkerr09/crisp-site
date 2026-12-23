@@ -143,8 +143,7 @@ def content_of(html: str) -> str:
         text = BODY_UPDATED.sub(" ", BYLINE.sub(" ", without_windows_box(text)))     # the byline is INSIDE the article
         parts.append(TAGS.sub(" ", text))
 
-    # "colour exports" became "color exports" in every download box on 2026-12-23: the same words, so no page is dated by it.
-    return re.sub(r"\s+", " ", " ".join(parts)).strip().replace("colour exports", "color exports")
+    return re.sub(r"\s+", " ", " ".join(parts)).strip()
 
 
 def hash_of(html: str) -> str:

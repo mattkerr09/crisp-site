@@ -20,8 +20,8 @@ SITE = Path(__file__).resolve().parent.parent
 # File, exact sentence after HTML decoding and whitespace folding, reason.
 RIVAL_QUOTES = (
     ("vs/avclabs-video-enhancer-alternative-mac/index.html",
-     'AVCLabs lists the perpetual licence at $299.90 and was selling it for $149.90 when checked: “SAVE $150”, under a “Limited Time” notice with no end date.',
-     "AVCLabs' own perpetual licence promotion, quoted from its purchase page."),
+     'AVCLabs lists the perpetual license at $299.90 and was selling it for $149.90 when checked: “SAVE $150”, under a “Limited Time” notice with no end date.',
+     "AVCLabs' own perpetual license promotion, quoted from its purchase page."),
     ("vs/avclabs-video-enhancer-alternative-mac/index.html",
      'The 1-year plan lists at $119.95 and was $95.96 (20% off), and there is a 1-month plan at $39.95.',
      "AVCLabs' own subscription promotion, quoted from its purchase page."),

@@ -482,6 +482,10 @@ def render_text(source, now):
 
 
 def mask(source):
+    # US spelling, 2026-12-23: the same words, so neither a page's date nor its reviewed copy moves with them.
+    # Only these phrases, and only in comparisons: nothing masked is ever published.
+    for old, new in (('colour exports', 'color exports'), ('perpetual licence', 'perpetual license'), ('one-time licence', 'one-time license')):
+        source = source.replace(old, new)
     # The pre-cutoff snapshots are still read by the content-date walker.
     # Normalize only their exact old offer, never a stray date in current copy.
     if 'src="/sale-bar.js?v=94927211"' in source:
