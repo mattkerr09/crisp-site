@@ -105,7 +105,8 @@ def test_door_hreflang_and_indexing(route):
     expected = ([(tag, "https://crispvideo.app/" + path) for tag, path in zip(tags, (*DOWNLOADS, DOWNLOADS[0]))]
                 if route in DOWNLOADS else [])
     assert re.findall(r'<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">', source) == expected
-    assert source.count('hreflang=') == len(expected)
+    # Only the head's link tags: the footer's language row (22 December) also carries hreflang, on its visible links.
+    assert len(re.findall(r'<link\b[^>]*\bhreflang=', source)) == len(expected)
     hidden = route in PRICING and route != "pricing/"
     assert re.findall(r'<meta name="robots" content="([^"]*)"', source) == (["noindex, follow"] if hidden else [])
 
