@@ -46,12 +46,12 @@ class BlindFixes(unittest.TestCase):
                          "and Video Max.")
         self.assertIn('<a href="/legal/terms/">the licence terms</a>', intro[1])
 
-    def test_refund_opens_the_shared_pricing_fine_print(self):
-        pro = self.pricing.split('<div class="tier pro ', 1)[1].split('</ul>', 1)[1]
-        self.assertRegex(pro, r'^\s*<a class="btn btn-primary" [^>]*data-track="pricing"[^>]*>'
-                         r'Buy Crisp Pro</a>\s*</div>\s*</div>\s*'
-                         r'<p class="pricing-fine">30-day refund on Pro\. '
-                         r'<span class="mac-only req-desk">')
+    def test_refund_stands_under_buy_in_the_price_box(self):
+        # Since 2026-12-23 (CEO) the refund stands under the price box's own Buy, which sits right below the price.
+        pro = self.pricing.split('<div class="tier pro ', 1)[1]
+        self.assertRegex(pro, r'data-crisp-offer-line>[^<]*</p>\s*<a class="btn btn-primary" [^>]*data-track="pricing"[^>]*>'
+                         r'Buy Crisp Pro</a>\s*<p class="tier-refund">30-day refund on Pro\.</p>\s*<p class="blurb">')
+        self.assertRegex(pro, r'<p class="pricing-fine"><span class="mac-only req-desk">')
         self.assertEqual(self.pricing.count('30-day refund'), 1)
 
     def test_llms_lists_both_model_guides(self):

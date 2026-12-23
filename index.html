@@ -398,6 +398,11 @@ td.n{color:var(--grey-dim);}
 .tier-dl .btn{margin-top:0;}
 .win .tier-dl a[href$="-setup.exe"]{order:-1;}
 .tier-refund{margin:.45rem 0 0;color:var(--grey-dim);font-size:.88rem;text-align:center;}
+.tier.pro>.btn{margin-top:.35rem;}.tier.pro>.tier-refund{margin-bottom:1.4rem;color:var(--grey);}.tier.pro>ul{margin-bottom:1.3rem;}.tier.pro>.founding-note{margin:0;}
+.pro-adds{display:none;}
+@media (min-width:861px){:root:not(.handheld) .pro-adds{display:block;margin-top:1.5rem;padding-top:1.3rem;border-top:1px solid var(--hair);}}
+.pro-adds p{margin:0 0 .6rem;font-weight:700;color:var(--white);}
+.pro-adds ul{margin:0;padding-left:1.2rem;display:grid;gap:.4rem;font-size:.98rem;line-height:1.5;color:var(--grey);}
 .pricing-fine{max-width:840px;margin:1rem auto 0;color:var(--grey-dim);font-size:.88rem;text-align:center;}
 
 .faq{max-width:780px;margin:0 auto;display:grid;gap:.65rem;}
@@ -741,6 +746,14 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
     <p class="buy-note">Pro removes the 15-second limit and the small mark. 30-day refund.</p>
     <p class="hero-req"><span class="mac-only req-desk">Works on Macs with an M1 chip or later, macOS 14 or later.</span><span class="win-only">Works on Windows 10 and 11. Most PCs from 2016 on can run the AI.</span><span class="req-phone">Works on Macs with an M1 chip or later, macOS 14 or later, and on Windows 10 and 11.</span></p>
     <!-- windows-download:begin --><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="home-hero-windows" href="https://crispvideo.app/dl/crisp?src=home-hero-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2458-x64-setup.exe" rel="nofollow" aria-label="Download Crisp 1.0.2458 for Windows, main section">Download Crisp 1.0.2458 for Windows</a></p><!-- windows-download:end -->
+    <div class="pro-adds"><p>Pro adds</p>
+      <ul>
+        <li>Upscaled, restored and color exports at full length.</li>
+        <li>Videos without the small mark.</li>
+        <li>Batch processing to queue a whole folder.</li>
+        <li class="mac-only">On Mac: Photo Max and Video Max.</li>
+      </ul>
+    </div>
     <p class="phone-link">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p>
       </div>
     </div>
@@ -829,7 +842,8 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
       </div>
       <div class="tier pro rv d2">
         <div class="name">Crisp Pro</div><div class="price grad-price"><span data-launch-price data-full-price="$19">$9.50</span> <small>once</small></div><p class="price-change" data-crisp-offer-line>50% off, only $9.50 until December 24.</p>
-        <p class="founding-note"><a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=crisp-home" rel="nofollow" data-track="pricing-bundle">Or all three apps, Crisp, Check Engine SEO and Outlier, <span data-bundle-price data-full-price="$69 once">50% off, only $48.50 until December 24</span>. Get the bundle.</a></p>
+        <a class="btn btn-primary" data-crisp-checkout data-track="pricing" href="https://crispvideo.app/buy/crisp?src=home-pricing" rel="nofollow">Buy Crisp Pro</a>
+        <p class="tier-refund">30-day refund on Pro.</p>
         <p class="blurb">Everything in Free, without the mark or the 15-second limit, plus batch. On Mac, Pro includes Photo Max and Video Max.</p>
         <ul>
           <!-- pro-list:begin -->
@@ -840,10 +854,10 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
           <!-- pro-list:end -->
           <li>Pay once. Every 1.x update is included.</li>
         </ul>
-        <a class="btn btn-primary" data-crisp-checkout data-track="pricing" href="https://crispvideo.app/buy/crisp?src=home-pricing" rel="nofollow">Buy Crisp Pro</a>
+        <p class="founding-note"><a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=crisp-home" rel="nofollow" data-track="pricing-bundle">Or all three apps, Crisp, Check Engine SEO and Outlier, <span data-bundle-price data-full-price="$69 once">50% off, only $48.50 until December 24</span>. Get the bundle.</a></p>
       </div>
     </div>
-    <p class="pricing-fine">30-day refund on Pro. <span class="mac-only req-desk">Needs a Mac with an M1 chip or later, macOS 14 or later and about 12 GB free disk space (more for long videos).</span><span class="win-only">Needs Windows 10 or 11, 64-bit, and about 12 GB free disk space (more for long videos). AI upscaling needs graphics that support Vulkan; other PCs get a standard upscale, not AI.</span><span class="req-phone">Runs on a Mac with Apple silicon and macOS 14 or later, or on Windows 10 or 11, 64-bit, with about 12 GB free disk space (more for long videos). AI upscaling on Windows needs graphics that support Vulkan; other PCs get a standard upscale, not AI.</span></p>
+    <p class="pricing-fine"><span class="mac-only req-desk">Needs a Mac with an M1 chip or later, macOS 14 or later and about 12 GB free disk space (more for long videos).</span><span class="win-only">Needs Windows 10 or 11, 64-bit, and about 12 GB free disk space (more for long videos). AI upscaling needs graphics that support Vulkan; other PCs get a standard upscale, not AI.</span><span class="req-phone">Runs on a Mac with Apple silicon and macOS 14 or later, or on Windows 10 or 11, 64-bit, with about 12 GB free disk space (more for long videos). AI upscaling on Windows needs graphics that support Vulkan; other PCs get a standard upscale, not AI.</span></p>
   </div>
 </section>
 

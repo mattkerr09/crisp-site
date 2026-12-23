@@ -832,6 +832,12 @@ def original_controls(pages):
                 for href in HOME_LINKS_GONE:
                     # the first one is the hero's; the same speed note further down the page stays
                     expected.remove(next(a for a in expected if a.get("href") == href))
+            if name == "index.html":
+                # 2026-12-23: in the price box Buy comes right under the price and the bundle link last. Only that one link moves,
+                # to just after the box's own Buy; its address and attributes stay the pinned ones.
+                bundle, = [a for a in expected if "/buy/bundle?src=crisp-home" in a.get("href", "")]
+                expected.remove(bundle)
+                expected.insert([a.get("href") for a in expected].index(ORIGIN + "/buy/crisp?src=home-pricing") + 1, bundle)
             if name == "review/index.html":
                 # Market Street left the home page on 22 December 2026, and its credit link with it.
                 expected.remove(next(a for a in expected if a.get("href") == "/#ba3"))

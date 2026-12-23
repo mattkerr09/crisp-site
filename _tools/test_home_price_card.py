@@ -76,6 +76,10 @@ FULL_NEEDS = ('<span class="mac-only req-desk">Needs a Mac with an M1 chip or la
     '<span class="req-phone">Runs on a Mac with Apple silicon and macOS 14 or later, or on Windows 10 or 11, 64-bit, with about 12 GB free disk space (more for long videos).</span>')
 
 
+PRO_ADDS = [("Upscaled, restored and color exports at full length.", False), ("Videos without the small mark.", False),
+            ("Batch processing to queue a whole folder.", False), ("On Mac: Photo Max and Video Max.", True)]
+
+
 def check_card(source, base, cap):
     for route in (BUY, DOWNLOAD):
         base = base.replace(f'href="{HUB}{route}?', f'href="{ORIGIN}{route}?')
@@ -88,7 +92,14 @@ def check_card(source, base, cap):
     card, base_card = pricing(doc), pricing(original)
     assert card.tag == "section" and siblings[siblings.index(hero) + 1] is card, \
         "pricing must be the first section after the hero"
-    assert not any(node.tag in {"ul", "ol"} for node in hero.walk()), "a list returned to the hero"
+    # One short list, "Pro adds", beside the picture on computers only (CEO, 2026-12-23: the space was empty). It repeats no line of the
+    # price box word for word, names no price, and says the Max line is for Macs; a PC does not see that line.
+    adds = one((node for node in hero.walk() if has_class(node, "pro-adds")), "hero Pro adds list")
+    assert [node for node in hero.walk() if node.tag in {"ul", "ol"}] == [one((n for n in adds.children if n.tag == "ul"), "Pro adds ul")], \
+        "only the Pro adds list belongs in the hero"
+    assert [(node.text(), has_class(node, "mac-only")) for node in adds.walk() if node.tag == "li"] == PRO_ADDS
+    assert not re.search(r"[$%]|sale|until", adds.text()), "no price in the Pro adds list"
+    assert ".pro-adds{display:none;}\n" in source and "@media (min-width:861px){:root:not(.handheld) .pro-adds{display:block;" in source
     for cls in ("fine", "fine-win"):
         assert not any(has_class(node, cls) for node in hero.walk()), f"hero .{cls} came back to the first screen"
 
@@ -109,8 +120,11 @@ def check_card(source, base, cap):
         else:
             button = one(buttons, f"{title} button")
             base_label = button.text()
-            assert button is [node for node in column.children if node.tag != "#text"][-1], \
-                "Buy Crisp Pro must be the last element in the Pro card"
+            order = [node for node in column.children if node.tag != "#text"]
+            assert ["btn" if node is button else node.tag if node.tag == "ul" else node.attrs["class"].split()[0] for node in order] == \
+                ["name", "price", "price-change", "btn", "tier-refund", "blurb", "ul", "founding-note"], \
+                "the Pro box reads: name, price, offer, Buy, refund, blurb, list, and the bundle last (CEO, 2026-12-23)"
+            assert order[4].text() == "30-day refund on Pro." and ".tier.pro>.btn{margin-top:.35rem;}" in source
         base_button = one((node for node in base_card.walk() if node.tag == "a" and has_class(node, "btn")
                            and node.text() == base_label), f"base {title} button")
         assert all(button.attrs.get(attr, "") == base_button.attrs.get(attr, "") for attr in LINK_ATTRS), \
@@ -122,7 +136,7 @@ def check_card(source, base, cap):
             one((node for node in doc.elements("li") if node.text() == item), f"list point {item!r}")
     figure = one((node for node in columns[0].children if has_class(node, "price")), "Free price")
     assert figure.text() == "Free"
-    assert not any(has_class(node, "tier-refund") for node in card.walk()), "refund returned to a card"
+    assert not any(has_class(node, "tier-refund") for node in columns[0].walk()), "the refund is Pro's"
 
     wrap = one((node for node in card.children if has_class(node, "wrap")), "pricing wrapper")
     content = [node for node in wrap.children if node.tag != "#text"]
@@ -135,8 +149,8 @@ def check_card(source, base, cap):
     assert source[req.open_end:req.close_start] == HERO_LINE, "the hero requirements are not the approved short lines"
     needs = FULL_NEEDS
     graphics = " AI upscaling on Windows needs graphics that support Vulkan; other PCs get a standard upscale, not AI."
-    assert source[fine.open_end:fine.close_start] == "30-day refund on Pro. " + needs[:-len("</span>")] + graphics + "</span>", \
-        "pricing fine print must open with the Pro refund, copy all three sets of requirements and give phones the graphics note"
+    assert source[fine.open_end:fine.close_start] == needs[:-len("</span>")] + graphics + "</span>", \
+        "pricing fine print must copy all three sets of requirements and give phones the graphics note"
     return base_card
 
 

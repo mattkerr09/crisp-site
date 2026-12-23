@@ -285,6 +285,13 @@ def main():
             expected.remove(bundle)
             following, = [i for i, link in enumerate(expected) if b'href="https://crispvideo.app/#buy"' in link]
             expected.insert(following, bundle)
+        if path == "index.html":
+            # 2026-12-23 (CEO): Buy comes right under the price and the bundle link last. Only that one link moves, to just after the
+            # box's own Buy.
+            bundle, = [link for link in expected if tag in link.partition(b">")[0]]
+            expected.remove(bundle)
+            own, = [i for i, link in enumerate(expected) if b'buy/crisp?src=home-pricing"' in link]
+            expected.insert(own + 1, bundle)
         assert links(current, tag)[0] == expected, f"{path}: link markup changed"
         if path == "index.html":
             for old, new in FAQ_REWORDED:
