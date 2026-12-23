@@ -71,7 +71,7 @@ HOWTOS = [
     "/how-to/check-small-text-after-ai-upscaling/",
     "/how-to/inspect-film-frame-rate-after-smoothing/",
 ]
-BEST = ["/best/ai-video-enhancer-mac/", "/best/video-upscaler-for-windows/", "/best/image-upscaler-mac/", "/best/photo-enhancer-mac/"]
+BEST = ["/best/ai-video-enhancer-mac/", "/best/video-enhancer-one-time-purchase/", "/best/video-upscaler-for-windows/", "/best/image-upscaler-mac/", "/best/photo-enhancer-mac/"]
 TOOLS = ["/tools/fit-video-to-size/"]
 if (SITE / "tools/background-remover/index.html").is_file():
     TOOLS.append("/tools/background-remover/")
@@ -79,6 +79,7 @@ COMPARISONS = ["/vs/topaz-alternative-mac/", "/vs/switch-from-topaz-video-ai-to-
                "/vs/topaz-alternative-windows/",
                "/vs/aiarty-video-enhancer-alternative-mac/",
                "/vs/davinci-resolve-super-scale-vs-topaz/",   # autocomplete 2026-11-02: "davinci resolve super scale vs topaz"
+               "/vs/framescale-alternative/",
                "/vs/video2x-alternative-mac/",                # autocomplete 2026-11-02: "video2x for mac", "video2x mac m1"
                "/vs/nero-ai-video-upscaler-alternative/",     # SaaSHub lists Crisp as a verified Nero rival (2026-11-24)
                "/vs/dvdfab-enlarger-ai-alternative/",         # SaaSHub lists Crisp as a verified DVDFab Enlarger AI rival (2026-11-24)

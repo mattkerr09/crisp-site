@@ -41,6 +41,7 @@ Crisp Pro sale: 50% off, only $9.50 until December 24, 2026. Then 33% off, only 
 - [Topaz Video AI alternative for Windows: offline, one-time](https://crispvideo.app/vs/topaz-alternative-windows/): Crisp upscales and restores video offline on a Windows PC with a one-time Pro licence.
 - [Aiarty Video Enhancer alternative for Mac and Windows](https://crispvideo.app/vs/aiarty-video-enhancer-alternative-mac/): Aiarty is $149 lifetime for 3 computers. 50% off, only $9.50 until December 24, paid once.
 - [DaVinci Resolve Super Scale vs Topaz Video on Mac (2026)](https://crispvideo.app/vs/davinci-resolve-super-scale-vs-topaz/): Super Scale comes with DaVinci Resolve Studio ($295).
+- [FrameScale AI alternative for Mac and Windows](https://crispvideo.app/vs/framescale-alternative/): FrameScale AI is free and open source.
 - [Video2X for Mac (2026): no Mac build, and what to use](https://crispvideo.app/vs/video2x-alternative-mac/): Video2X ships for Windows and Linux only, built for x86 chips with AVX2.
 - [Nero AI Video Upscaler alternative: Mac and Windows](https://crispvideo.app/vs/nero-ai-video-upscaler-alternative/): Crisp runs on Mac and Windows with one payment, three computers and a timeline.
 - [DVDFab Enlarger AI alternative for Mac and Windows](https://crispvideo.app/vs/dvdfab-enlarger-ai-alternative/): DVDFab Enlarger AI now redirects to UniFab.
@@ -52,6 +53,7 @@ Crisp Pro sale: 50% off, only $9.50 until December 24, 2026. Then 33% off, only 
 - [30 fps vs 60 fps: what is the difference?](https://crispvideo.app/vs/30fps-vs-60fps/): 30 fps and 60 fps count frames per second.
 - [AV1 vs H.264: what is the difference?](https://crispvideo.app/vs/av1-vs-h264/): AV1 and H.264 are video codecs from different standards bodies.
 - [AI video enhancers for Mac compared](https://crispvideo.app/best/ai-video-enhancer-mac/): Compare Mac AI video enhancement tools, free limits, billing terms, model restrictions and uploads, with sources read on 20 November 2026.
+- [Video enhancers with a one-time purchase, not a subscription](https://crispvideo.app/best/video-enhancer-one-time-purchase/): Crisp is a video enhancer for Mac and Windows that you buy once.
 - [Best video upscaler for Windows without a subscription](https://crispvideo.app/best/video-upscaler-for-windows/): Crisp is a video upscaler for Mac and Windows with one payment, no subscription.
 - [Image upscalers for Mac compared](https://crispvideo.app/best/image-upscaler-mac/): Mac image enlargement tools compared by price, free limits, system support and uploads, with prices read on 22 December 2026 and our own photo timings.
 - [Photo enhancers for Mac compared](https://crispvideo.app/best/photo-enhancer-mac/): Photo enhancers for Mac compared by grain cleanup, enlargement, free limits, prices and uploads.

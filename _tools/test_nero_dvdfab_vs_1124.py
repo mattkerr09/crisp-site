@@ -105,7 +105,7 @@ class NeroDvdfabComparisonTests(unittest.TestCase):
         items = schema['itemListElement']
         self.assertEqual(schema['numberOfItems'], len(items))
         self.assertEqual([item['position'] for item in items], list(range(1, len(items) + 1)))
-        self.assertIn('Twenty-six comparisons', self.hub)
+        self.assertIn('Twenty-seven comparisons', self.hub)
         namespace = {'sm': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
         sitemap_urls = [node.text for node in ET.parse(SITE / 'sitemap.xml').findall('sm:url/sm:loc', namespace)]
         for slug in PAGES:
