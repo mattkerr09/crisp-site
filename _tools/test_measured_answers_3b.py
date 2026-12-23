@@ -175,6 +175,12 @@ round_one.LATER_EDITS['vs/topaz-alternative-mac/index.html'] = [
 
 
 # 22 December 2026 (CEO): the montage line says what the montage does today.
+# 23 December 2026: the app's editor has a Denoise menu (Medium 0.6, Strong 0.9), so the line that said it has none is corrected.
+REREAD_20261201.setdefault('learn/what-is-ai-video-upscaling/index.html', [])
+REREAD_20261201['learn/what-is-ai-video-upscaling/index.html'] += [
+    ('  <p>You can, with one setting, though not from the app\'s editor, which has no Denoise control. The command-line tool takes it: <span class="prompt">crisp upscale photo.jpg --preset enhance --scale 2 --denoise 0.5</span>, run from the <span class="prompt">crisp</span> program inside Crisp.app. In the app, asking Crisp to remove the noise sets 0.6, which also gets you the General clean model (it removes noise) at 2× but adds the noise pre-pass described below. At exactly <strong>Denoise 0.50</strong> a 2×',
+     '  <p>You can. In the app, set Denoise to Medium (0.6) or Strong (0.9), or ask Crisp to remove the noise: both use the General clean model (it removes noise) at 2× and add the noise pre-pass described below. To get the model without the pre-pass, set 0.5 with the command-line tool: <span class="prompt">crisp upscale photo.jpg --preset enhance --scale 2 --denoise 0.5</span>, run from the <span class="prompt">crisp</span> program inside Crisp.app. At exactly <strong>Denoise 0.50</strong> a 2×'),
+]
 REREAD_20261201['vs/topaz-alternative-mac/index.html'] += [
     ('condense out the dead air, or cut to the beat of a song, on-device.</li>',
      'condense out the dead air, or make a montage set to a song, on-device.</li>'),

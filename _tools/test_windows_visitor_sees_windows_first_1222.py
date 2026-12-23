@@ -73,7 +73,7 @@ console.log(`${opened} page views, ${rows} download rows, ${bad} wrong`);
 if (bad || !rows) process.exit(1);
 """
 #: Pages for Windows buyers lead with Windows for everyone, by order of 22 November.
-WINDOWS_PAGES = ("windows", "vs/topaz-alternative-windows", "how-to/restore-vhs-tapes-with-ai-windows")
+WINDOWS_PAGES = ("windows", "vs/topaz-alternative-windows", "how-to/restore-vhs-tapes-with-ai-windows", "best/video-upscaler-for-windows")
 LANDING = ("/pricing/", "/download/", "/facts/", "/restored/", "/w/")  # their boxes write the two sets of needs as two lines (landing_pages.box)
 OTHER_LANGUAGES = ("de", "es", "pt-br", "ja")
 
