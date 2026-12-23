@@ -564,7 +564,7 @@ REREAD_HEAD = {"vs/unifab-alternative-mac/index.html": {
     "(US$319.99 standard), 23 tools, 5 computers."},
     # Aiarty's order page, read 22 December 2026.
     "vs/aiarty-video-enhancer-alternative-mac/index.html": {
-    "Aiarty Video Enhancer is $149 lifetime for 3 machines. Both offline on Mac. What the difference buys. Crisp is one payment, no subscription."},
+    "Aiarty is $149 lifetime for 3 computers. Crisp upscales and edits on Mac and Windows. Crisp is one payment, no subscription."},
     # Topaz's pricing page, read 22 December 2026.
     "learn/is-topaz-video-ai-free/index.html": {
     "No. Topaz Video is $299.00 a year or $59.00 a month, read 22 December 2026. Free ways to upscale video, compared."},
