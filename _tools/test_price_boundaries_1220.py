@@ -28,6 +28,7 @@ ADDED_SLUGS = (
     "learn/what-is-bit-depth", "learn/what-is-dv-and-minidv-video", "learn/what-is-av1", "learn/what-is-apple-prores",
     "learn/what-is-4k-uhd", "learn/what-is-webp", "vs/30fps-vs-60fps", "vs/av1-vs-h264",
     "for/tape-digitizing-shops",
+    "best/video-upscaler-for-windows", "best/video-enhancer-one-time-purchase", "vs/framescale-alternative",
 )
 OG_PICTURE = "og.png?v=20261224"
 # Pages rewritten on 22 December 2026 whose body links were cut or reordered on purpose; original_controls

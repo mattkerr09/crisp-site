@@ -1,5 +1,9 @@
 {
   "hand_written_blocks": [
+    "best/video-enhancer-one-time-purchase/index.html",
+    "best/video-upscaler-for-windows/index.html",
+    "vs/framescale-alternative/index.html",
+    "vs/topaz-alternative-windows/index.html",
     "how-to/check-hdr10-mastering-tags-on-mac/index.html",
     "how-to/check-small-text-after-ai-upscaling/index.html",
     "how-to/inspect-film-frame-rate-after-smoothing/index.html",
@@ -87,6 +91,10 @@
     ]
   },
   "keep_pages": {
+    "best/video-enhancer-one-time-purchase/index.html": "hand-written related section",
+    "best/video-upscaler-for-windows/index.html": "hand-written related section",
+    "vs/framescale-alternative/index.html": "hand-written related section",
+    "vs/topaz-alternative-windows/index.html": "hand-written related section",
     "how-to/check-hdr10-mastering-tags-on-mac/index.html": "Measured article with topic-specific related links.",
     "how-to/check-small-text-after-ai-upscaling/index.html": "Measured article with topic-specific related links.",
     "how-to/inspect-film-frame-rate-after-smoothing/index.html": "Measured article with topic-specific related links.",

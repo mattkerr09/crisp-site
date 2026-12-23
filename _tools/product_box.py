@@ -56,6 +56,7 @@ WINDOWS_FIRST_PAGES = (
     "windows",
     "vs/topaz-alternative-windows",
     "how-to/restore-vhs-tapes-with-ai-windows",
+    "best/video-upscaler-for-windows",
 )
 
 # The pages ChatGPT answers link to (research/ai-visibility, fix lines C1-C9, and the learn page it sends people to): the strip goes here.
@@ -68,6 +69,7 @@ FIRST_SCREEN_PAGES = (
     "best/ai-video-enhancer-mac",
     "how-to/restore-vhs-tapes-with-ai-windows",
     "vs/topaz-alternative-windows",
+    "best/video-upscaler-for-windows",
     "for/family-archivists",
 )
 # On a phone the lines between the heading and the strip pushed Buy off the first screen of this page (990 px of 664, buying-path

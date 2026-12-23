@@ -46,6 +46,9 @@ NOT_OUR_SALE = {
     # 22 December 2026: the Lightroom plan ($11.99) now leads the Adobe cell; the Photography plan follows it.
     "best/image-upscaler-mac/index.html": ("Photography plan $19.99 a month",),
     "best/photo-enhancer-mac/index.html": ("Photography plan $19.99 a month, annual plan billed monthly",),
+    # HitPaw's own prices in the dated receipts line, read 23 December 2026.
+    "best/video-enhancer-one-time-purchase/index.html": ("(US$350.39 and US$437.99). Sale prices can change.",),
+    "best/video-upscaler-for-windows/index.html": ("(US$350.39, US$437.99 and US$99.99). Sale prices can change.",),
     "how-to/add-captions-to-video-mac/index.html": ("add a caption that says Sale ends Friday",),
     "how-to/add-watermark-to-video-mac/index.html": ("Free; Pro $19.99/mo",),
     "how-to/convert-vhs-to-digital-mac/index.html": ("$19.99 per tape in SD, $29.99 in Full HD, $39.99 in 4K, any length",),
