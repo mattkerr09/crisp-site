@@ -203,7 +203,7 @@ const states={};
 for(const t of cases){
  const nodes=rows.map(([textContent,bar])=>({textContent,hasAttribute:k=>k==='data-sale-bar'&&bar,
    set innerHTML(_){throw Error('use textContent')}}));
- const document={querySelectorAll:()=>nodes,querySelector:()=>null,documentElement:{classList:{remove(){}}}};
+ const document={querySelectorAll:q=>q==='[data-sale-countdown]'?[]:nodes,querySelector:()=>null,documentElement:{classList:{remove(){}}}};
  vm.runInNewContext(script,{document,Date:{now:()=>Date.parse(t)},window:{addEventListener(){}},
    setTimeout(){},clearTimeout(){}},{timeout:1000});
  states[t]=nodes.map(n=>[n.textContent,n.hidden]);

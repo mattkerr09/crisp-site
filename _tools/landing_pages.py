@@ -143,10 +143,13 @@ def box(src: str, buy_first: bool, platform_swap: bool = False, *, sale_offer: b
     change = f'<p class="pbox-change">{note}</p>' if note else ""
     if not live and not note and not f.get("change"):
         change = offer.paragraph(sale_clock.now())
+    # "Sale ends in 1 day 16 hours", right under the price (CEO, 2026-12-23). offer.py's script fills it; without the script it is not there.
+    left = ('<div data-sale-countdown hidden style="margin:.1rem 0 .3rem;font-size:.9rem;font-weight:600;color:var(--white)"></div>'
+            if src == "pricing-page" else "")
     return (f'<aside class="pbox" data-landing-box>'
             f'<p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p>'
             f'<p class="pbox-price">{price_span} once{split}</p>'
-            f'{change}{found}'
+            f'{left}{change}{found}'
             f'<p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p>'
             f'<p class="pbox-actions">{win_dl}{buy + " " + dl if buy_first else dl + " " + buy}</p>'
             f'{windows_line(src)}'

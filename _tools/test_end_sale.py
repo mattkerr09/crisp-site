@@ -132,6 +132,8 @@ def static_checks(site, sale, before, when):
     for path in public_paths(site):
         relative = path.relative_to(site)
         text = COMMENT.sub("", path.read_text(encoding="utf-8"))
+        # The countdown's own exact script (offer.py) hides itself outside a sale: test_sale_countdown.py.
+        text = text.replace(prices.LEFT_LINE, "")
         if path.suffix == ".html":
             assert not sitewide_chrome.has_founding_markup(text), f"{relative} still carries founding markup"
             doc = Document(text)

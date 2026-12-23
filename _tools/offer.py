@@ -298,6 +298,7 @@ INLINE = r'''<script data-crisp-offer>
     return link&&/^https:\/\/(crispvideo\.app\/buy\/crisp|kerr-affiliate-hub\.kerrco\.workers\.dev\/(buy\/(bundle|docket|outlier)|owner\/go))([?#]|$)/.test(link.href);
   }
   OWNER_EXPIRY
+  LEFT_LINE
   function update(STAMP){
     var now=CLOCK, i=windows.findIndex(function(w){return now>=w[0]&&now<w[1]})+1;
     SYNC_BAR
@@ -308,6 +309,7 @@ INLINE = r'''<script data-crisp-offer>
       el.hidden=el.hasAttribute("data-sale-bar")?!!i:!text;
     });
     SYNC_OWNER
+    COUNT_DOWN
     var next=document.querySelector(".crisp-next-buy");
     if(next&&typeof crispNextBuyLabel==="function")next.textContent=crispNextBuyLabel();
     document.documentElement.classList.remove("crisp-stale");
@@ -329,6 +331,27 @@ INLINE = r'''<script data-crisp-offer>
 })();
 </script>
 '''
+
+
+# "Sale ends in 1 day 16 hours" (CEO, 2026-12-23; the line of 20 November to 3 December). It is written before the first paint, so nothing
+# jumps; its end is the window sale-bar.js holds, its words are the bar's own count. It shows for a sale's last 14 days, and never beside a
+# bar whose file did not arrive.
+COUNTDOWN_DAYS = 14
+LEFT_LINE = '''var lines=document.querySelectorAll("[data-sale-countdown]"), minute;
+  function countdown(now,i){
+    var left=i?windows[i-1][1]-now:0, text="";
+    if(left>0&&left<=SPAN&&(document.readyState!=="complete"||window.crispRenderSale)){
+      var mins=Math.floor(left/60000), d=Math.floor(mins/1440), h=Math.floor(mins%1440/60), m=mins%60;
+      var part=function(n,word){return n+" "+word+(n===1?"":"s")};
+      text="Sale ends in "+(d?part(d,"day")+" "+part(h,"hour"):h?part(h,"hour")+" "+part(m,"minute"):part(Math.max(m,1),"minute"));
+    }
+    lines.forEach(function(el){
+      if(el.textContent!==text)el.textContent=text;
+      if(el.hidden===!!text)el.hidden=!text;
+    });
+    clearTimeout(minute);
+    if(left>0)minute=setTimeout(function(){countdown(Date.now(),current)},left%60000+1);
+  }'''.replace('SPAN', str(COUNTDOWN_DAYS * 86400000))
 
 
 # Only emit fields that change, so an open tab's JSON-LD follows the same
@@ -412,6 +435,9 @@ def inline_script(source, now, lang=None):
       expiry=window.crispOwnerOffer.expiresAt;
       window.crispOwnerOffer.render(i,now);
     }''')
+    count = 'data-sale-countdown' in source
+    script = optional(script, 'LEFT_LINE', count and LEFT_LINE)
+    script = optional(script, 'COUNT_DOWN', count and 'countdown(now,i);')
     return (script.replace('WINDOWS', encode(WINDOWS))
             .replace('    SCHEMA_UPDATE\n', '    ' + update + '\n' if update else '')
             .replace('var current, timer;', 'var schemaSlot, current, timer;' if fields else 'var current, timer;')

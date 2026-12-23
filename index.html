@@ -1720,6 +1720,21 @@ var CRISP_BUY_VIA = "https://crispvideo.app/buy/crisp";
     var link=e.target&&e.target.closest&&e.target.closest("a[href]");
     return link&&/^https:\/\/(crispvideo\.app\/buy\/crisp|kerr-affiliate-hub\.kerrco\.workers\.dev\/(buy\/(bundle|docket|outlier)|owner\/go))([?#]|$)/.test(link.href);
   }
+  var lines=document.querySelectorAll("[data-sale-countdown]"), minute;
+  function countdown(now,i){
+    var left=i?windows[i-1][1]-now:0, text="";
+    if(left>0&&left<=1209600000&&(document.readyState!=="complete"||window.crispRenderSale)){
+      var mins=Math.floor(left/60000), d=Math.floor(mins/1440), h=Math.floor(mins%1440/60), m=mins%60;
+      var part=function(n,word){return n+" "+word+(n===1?"":"s")};
+      text="Sale ends in "+(d?part(d,"day")+" "+part(h,"hour"):h?part(h,"hour")+" "+part(m,"minute"):part(Math.max(m,1),"minute"));
+    }
+    lines.forEach(function(el){
+      if(el.textContent!==text)el.textContent=text;
+      if(el.hidden===!!text)el.hidden=!text;
+    });
+    clearTimeout(minute);
+    if(left>0)minute=setTimeout(function(){countdown(Date.now(),current)},left%60000+1);
+  }
   function update(stamp){
     var now=typeof stamp==="number"?stamp:Date.now(), i=windows.findIndex(function(w){return now>=w[0]&&now<w[1]})+1;
     if(current!==i&&typeof stamp!=="number"&&window.crispRenderSale)window.crispRenderSale(now);
@@ -1729,6 +1744,7 @@ var CRISP_BUY_VIA = "https://crispvideo.app/buy/crisp";
       if(el.textContent!==text)el.textContent=text;
       el.hidden=el.hasAttribute("data-sale-bar")?!!i:!text;
     });
+    countdown(now,i);
     var next=document.querySelector(".crisp-next-buy");
     if(next&&typeof crispNextBuyLabel==="function")next.textContent=crispNextBuyLabel();
     document.documentElement.classList.remove("crisp-stale");
