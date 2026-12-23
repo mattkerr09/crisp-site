@@ -120,9 +120,10 @@ class NeroDvdfabComparisonTests(unittest.TestCase):
         for slug, source in self.pages.items():
             with self.subTest(page=slug):
                 header = re.search(r'<thead>(.*?)</thead>', source, re.S)[1]
-                self.assertIn('Read on 24 November 2026', header)
+                day = {'dvdfab-enlarger-ai-alternative': '23 December 2026'}.get(slug, '24 November 2026')
+                self.assertIn('Read on ' + day, header)
                 receipt = re.search(r'<p class="price-receipts">(.*?)</p>', source, re.S)[1]
-                self.assertIn('read on 24 November 2026', receipt)
+                self.assertIn('read on ' + day, receipt)
                 for url in PAGES[slug]['sources']:
                     self.assertIn('href="' + url + '"', header)
                     self.assertIn('href="' + url + '"', receipt)
@@ -140,7 +141,7 @@ class NeroDvdfabComparisonTests(unittest.TestCase):
         answer = text_of(re.search(r'<p class="lede">(.*?)</p>', page, re.S)[1])
         self.assertRegex(answer, r"DVDFab's Enlarger AI page now redirects to UniFab's online AI video enhancer")
         shown = visible(page)
-        for phrase in ('now sends enlarger ai visitors to unifab', 'where unifab wins', '16k', '30-day trial',
+        for phrase in ('now sends enlarger ai visitors to unifab', 'what unifab adds', '16k', '30-day trial',
                        'three trials per feature', '5 computers', 'files deleted within 3 days',
                        'your own gpu or unifab cloud', 'fabcloud credits'):
             self.assertIn(phrase, shown)
