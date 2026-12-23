@@ -39,8 +39,9 @@ jobs:
           set -euo pipefail
           exe=$(find t/app -name upscayl-bin.exe | head -1); models=$(dirname "$(find t/app -name '2x-ParimgCompact.param' | head -1)")
           cp "$(find t/vk -name vulkan-1.dll | grep -i x64 | head -1)" "$(dirname "$exe")/"
-          VK_DRIVER_FILES=$(cygpath -w "$PWD/$(find t/mesa -path '*x64*' -name 'lvp_icd*.json' | head -1)"); export VK_DRIVER_FILES
-          echo "driver $VK_DRIVER_FILES"
+          # The loader ignores VK_DRIVER_FILES in an administrator's process, which every hosted job is, so the driver is registered.
+          icd=$(cygpath -w "$PWD/$(find t/mesa -path '*x64*' -name 'lvp_icd*.json' | head -1)"); echo "driver $icd"
+          MSYS2_ARG_CONV_EXCL='*' reg add 'HKLM\SOFTWARE\Khronos\Vulkan\Drivers' /v "$icd" /t REG_DWORD /d 0 /f
           for m in 2x-ParimgCompact:2 RealESRGAN_General_x4_v3:4; do
             n=${m%:*}; mkdir -p "out/$n"
             "$exe" -i in -o "out/$n" -s 2 -z "${m#*:}" -m "$models" -n "$n" -f png -t 200 2>&1 | grep -v '%' | tail -15
