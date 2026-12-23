@@ -268,6 +268,13 @@ def main():
             current = current[:faq[0].start()] + current[faq[0].end():]
         for lever in HERO_LEVERS:
             current, approved = lever.sub(b"", current), lever.sub(b"", approved)
+        if path == "index.html":
+            # 2026-12-22 (CEO): the download step and the last button offer Windows visitors the Windows installer first. Those two
+            # links are the hero's own button with their own place in it; each comes off once.
+            for key in ("download-section-windows", "final-windows"):
+                added = re.findall(rb'<a [^>]*data-track="' + key.encode() + rb'"[^>]*>(?:(?!</a>).)*</a>\s*', current)
+                assert len(added) == 1 and b"-x64-setup.exe" in added[0] and b" win-btn" in added[0], key
+                current = current.replace(added[0], b"", 1)
         expected = links(approved, tag)[0]
         if path == "pricing/index.html":
             # 2026-12-22: Crisp's own Buy box comes before the bundle link on this page. Only that one link moves,

@@ -92,6 +92,7 @@ CHANGED_PAGES = [
     'vs/dvdfab-enlarger-ai-alternative/index.html',
     'vs/hitpaw-vikpea-alternative-mac/index.html',
     'vs/index.html',
+    'vs/inshot-alternative-mac/index.html',
     'vs/nero-ai-video-upscaler-alternative/index.html',
     'vs/real-esrgan-alternative-mac/index.html',
     'vs/switch-from-topaz-video-ai-to-crisp/index.html',

@@ -15,6 +15,7 @@ import unittest
 from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 
+import content_hash
 from end_sale import Rewrite, Sale
 import landing_pages
 import llms_txt
@@ -302,6 +303,32 @@ def reviewed_december_edits(test, name, approved, source=None, reprice=lambda te
 
 #: Edits to words that the December replay rewrites itself, so they can only be pinned after it: page -> [(old, new)].
 LATER_EDITS = {}
+
+
+def windows_end_edits(slug):
+    """What a hand-written end section gained for Windows visitors on 22 December 2026 (CEO): their installer first, their own needs."""
+    mac = f'<a class="btn" data-track="cta" href="{llms_txt.dl_url(slug + "-cta")}"'
+    return [
+        (mac, f'<a class="btn win-btn" data-track="cta-windows" href="{llms_txt.dl_win_url(slug + "-cta-windows")}" rel="nofollow">'
+              'Download Crisp for Windows</a> ' + mac),
+        ('margin-bottom:0">Apple Silicon · macOS 14+ · Notarized ·',
+         'margin-bottom:0"><span class="mac-only">Apple Silicon · macOS 14+ · Notarized</span>'
+         '<span class="win-only">Windows 10 or 11, 64-bit</span> ·'),
+    ]
+
+
+#: Those end sections, checked against the page as it stands, so they go in after every other edit.
+WINDOWS_ENDS = {
+    'how-to/upscale-video-on-mac/index.html': lambda: windows_end_edits('how-to-upscale-video-on-mac') + [
+        ('<p>Free to use on your Mac. Own it once,',
+         '<p>Free to use on your <span class="mac-only">Mac</span><span class="win-only">PC</span>. Own it once,')],
+    'vs/topaz-alternative-mac/index.html': lambda: windows_end_edits('vs-topaz-alternative-mac') + [
+        # two links on this page carry the same words, so the button says where it is
+        ('rel="nofollow">Download Crisp for Windows</a>', 'rel="nofollow" aria-label="Download Crisp for Windows, end of the page">Download Crisp for Windows</a>'),
+        ('on an Apple Silicon Mac.\n', 'on an Apple Silicon Mac, or Windows 10 or 11, 64-bit.\n'),
+        ('Download it free for Mac</a>.\n', 'Download it free for Mac</a> or <a href="'
+         + llms_txt.dl_win_url('vs-topaz-alternative-mac-windows') + '" rel="nofollow">download Crisp for Windows</a>.\n')],
+}
 # Example pictures changed on 22 December 2026 (owner: every example must show a plain difference on a phone), written out
 # in full in their own file. Each old text must be on the reviewed page exactly once; everything else still has to match.
 EXAMPLE_EDITS = json.loads((Path(__file__).with_name('example_edits_20261222.json')).read_text(encoding='utf-8'))
@@ -382,11 +409,20 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls
     approved = site_score_fixes.finish(site_score_fixes.SITE / name, approved)
     if current_urls:
         approved = sitewide_chrome.max_offer(approved)
+    # The Windows installer button each box shows a Windows visitor first (CEO, 2026-12-22): exactly the generator's two, no other link.
+    boxes = content_hash.WINDOWS_BUTTON.findall(source)
+    for button in boxes:
+        test.assertIn(button.strip(), product_box.box("top", "/" + name.removesuffix("index.html")) + product_box.box("end", "/" + name.removesuffix("index.html")))
+    source = content_hash.WINDOWS_BUTTON.sub("", source)
     source = site_score_fixes.finish(site_score_fixes.SITE / name, product_box.STRIP.sub("", source))
     if current_urls:
         for old, new in EXAMPLE_EDITS.get(name, ()):
             test.assertEqual(approved.count(old), 1, f"{name}: example edit does not land once: {old[:60]!r}")
             approved = approved.replace(old, new)
+        for old, new in WINDOWS_ENDS.get(name, list)():
+            test.assertEqual(approved.count(old), 1, f"{name}: Windows edit does not land once: {old[:60]!r}")
+            approved = approved.replace(old, new)
+        approved = site_score_fixes.finish(site_score_fixes.SITE / name, approved)     # two links to one file: each says where it is
     test.assertEqual(without_update_dates(offer.mask(approved)), without_update_dates(offer.mask(source)),
                      f"{name}: copy differs from reviewed page")
     return approved

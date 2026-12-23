@@ -377,7 +377,7 @@ def interactions(pages, reader, book, now):
     counts = Counter(urlsplit(a["href"]).path for name, item in inputs.items() if name not in added for a in item["links"])
     # /facts/ (2026-12-22) added one Buy link and three Download links.
     assert counts == {"/buy/crisp": 393 + 1, "/buy/bundle": 6, "/buy/outlier": 1,
-                      "/buy/docket": 1, "/dl/crisp": 788 + 3}, counts
+                      "/buy/docket": 1, "/dl/crisp": 788 + 3 + windows_buttons(pages, added)}, counts
     for p, item in inputs.items():
         if item["links"]:
             assert item["code"], p
@@ -697,6 +697,35 @@ PICTURE_CREDIT = ('<a href="https://commons.wikimedia.org/wiki/File:Squirrel_eat
                   '<a href="https://creativecommons.org/licenses/by/4.0/" rel="nofollow">CC BY 4.0</a>')
 
 
+#: The buttons that give a Windows visitor the Windows installer first (CEO, 22 December 2026), and the one worded link beside them.
+#: They are hidden from everyone else; test_windows_visitor_sees_windows_first_1222.py checks them in a browser on every page.
+WINDOWS_FIRST_TRACKS = {"pbox-top-windows", "pbox-end-windows", "cta-windows", "final-windows", "download-section-windows"}
+TOPAZ_WINDOWS_LINK = "/dl/crisp?src=vs-topaz-alternative-mac-windows&to="
+
+
+def windows_first(a):
+    href = a.get("href", "")
+    if TOPAZ_WINDOWS_LINK in href and set(a) == {"href", "rel"}:
+        return True
+    if a.get("data-track") not in WINDOWS_FIRST_TRACKS or "win-btn" not in a.get("class", "").split():
+        return False
+    assert href.startswith(ORIGIN + "/dl/crisp?src=") and "-windows&to=" in href and href.endswith("-x64-setup.exe"), href
+    return True
+
+
+def windows_buttons(pages, added):
+    """How many Windows-first links the pages carry: one beside each box's Mac button, one in each of the seven hand-written end
+    sections, two on the home page and the worded one on the Topaz page."""
+    tracks = Counter(a.attrs.get("data-track") for name, src in pages.items() if name not in added
+                     for a in Document(src).elements("a") if windows_first(a.attrs))
+    macs = Counter(a.attrs.get("data-track") for name, src in pages.items() if name not in added
+                   for a in Document(src).elements("a") if a.attrs.get("data-track") in ("pbox-top", "pbox-end")
+                   and a.attrs.get("href", "").endswith("Crisp.dmg"))
+    assert tracks == {"pbox-top-windows": macs["pbox-top"], "pbox-end-windows": macs["pbox-end"], "cta-windows": 7,
+                      "final-windows": 1, "download-section-windows": 1, None: 1}, (tracks, macs)
+    return sum(tracks.values())
+
+
 def original_controls(pages):
     import sale_space
     import sitewide_chrome
@@ -725,7 +754,7 @@ def original_controls(pages):
         html = html.replace(PICTURE_CREDIT, "", 1)
         links = [version_free(n.attrs) for n in Document(html).elements("a")]
         # Links to pages added after the pin (the hubs list them) are not part of the original.
-        return [a for a in links if not to_added(a)]
+        return [a for a in links if not to_added(a) and not windows_first(a)]
     def to_added(a):
         # the footer and Pricing/Download links to /support/ (2026-12-21) and the footer link to /facts/ (2026-12-22) are new too
         return a.get("href") in (f"{ORIGIN}/support/", f"{ORIGIN}/facts/") or any(f"/{slug}/" in a.get("href", "") for slug in ADDED_SLUGS)
@@ -814,6 +843,12 @@ def original_controls(pages):
                 expected = now
             if name.startswith("legal/") or name == "de/datenschutz/index.html":
                 after = without_offer_code(src)
+                import content_hash
+                import landing_pages
+                # The box's Windows button and the script that shows it (22 December 2026) are page furniture, not legal words.
+                after = content_hash.WINDOWS_BUTTON.sub("", after)
+                if landing_pages.WINDOWS_HEAD not in before:
+                    after = after.replace(landing_pages.WINDOWS_HEAD + "\n", "", 1)
                 if name.startswith("de/"):
                     after = after.replace('class="windows-download"', 'class="win-link"')
                     # 1131, f838c652 and bdf5b56c: enforce the exact Mac line

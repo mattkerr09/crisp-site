@@ -413,7 +413,7 @@ def build(path):
     source, info = faq_jsonld.rebuild(source)
     if len(info["new"]) != 4:
         raise ValueError("FAQ extraction missed a question")
-    source = site_score_fixes.finish(PAGE, source)
+    source = site_score_fixes.finish(PAGE, product_box.place_switch(source, "/review/"))
     source = source.replace("</main>", MAX_NOTE + "</main>", 1)
     changed = utc_today_iso()
     if previous and content_hash.hash_of(previous) == content_hash.hash_of(source):

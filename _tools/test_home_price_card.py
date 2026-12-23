@@ -68,6 +68,14 @@ def check_links(site, base_card):
     assert {"index.html", "llms.txt"} <= found, "the home nav or llms.txt lost its pricing link"
 
 
+HERO_LINE = ('<span class="mac-only req-desk">Works on Macs with an M1 chip or later, macOS 14 or later.</span>'
+    '<span class="win-only">Works on Windows 10 and 11. Most PCs from 2016 on can run the AI.</span>'
+    '<span class="req-phone">Works on Macs with an M1 chip or later, macOS 14 or later, and on Windows 10 and 11.</span>')
+FULL_NEEDS = ('<span class="mac-only req-desk">Needs a Mac with an M1 chip or later, macOS 14 or later and about 12 GB free disk space (more for long videos).</span>'
+    '<span class="win-only">Needs Windows 10 or 11, 64-bit, and about 12 GB free disk space (more for long videos). AI upscaling needs graphics that support Vulkan; other PCs get a standard upscale, not AI.</span>'
+    '<span class="req-phone">Runs on a Mac with Apple silicon and macOS 14 or later, or on Windows 10 or 11, 64-bit, with about 12 GB free disk space (more for long videos).</span>')
+
+
 def check_card(source, base, cap):
     for route in (BUY, DOWNLOAD):
         base = base.replace(f'href="{HUB}{route}?', f'href="{ORIGIN}{route}?')
@@ -122,8 +130,10 @@ def check_card(source, base, cap):
     assert fine.tag == "p" and content[-2:] == [grid, fine], "fine print must sit directly under the columns"
     assert one((node for node in card.walk() if has_class(node, "pricing-fine")), "shared fine print") is fine
     req = one((node for node in hero.walk() if has_class(node, "hero-req")), "hero requirements")
-    needs = source[req.open_end:req.close_start]
-    assert needs.endswith("(more for long videos).</span>"), "the hero requirements end with the phone line"
+    # The hero carries the short line for the visitor's own system (CEO, 2026-12-22); every need stays here, in the download step,
+    # on /download/ and in the FAQ.
+    assert source[req.open_end:req.close_start] == HERO_LINE, "the hero requirements are not the approved short lines"
+    needs = FULL_NEEDS
     graphics = " AI upscaling on Windows needs graphics that support Vulkan; other PCs get a standard upscale, not AI."
     assert source[fine.open_end:fine.close_start] == "30-day refund on Pro. " + needs[:-len("</span>")] + graphics + "</span>", \
         "pricing fine print must open with the Pro refund, copy all three sets of requirements and give phones the graphics note"

@@ -25,7 +25,7 @@ const controls = {
         Download: {Mac: '[data-track="hero"]', Windows: '[data-track="hero-windows"]'}},
     '/about/': {Buy: '[data-track="pbox-top-buy"]', Send: '[data-pbox="top"] [data-send-mac-link]',
         'Download Page': '[data-track="nav-download"]',
-        Download: {Mac: '[data-track="pbox-top"]', Windows: '[data-track="about-pbox-top-windows"]'}},
+        Download: {Mac: '[data-track="pbox-top"]', Windows: '[data-track="pbox-top-windows"]'}},
 };
 const phases = ['window capture', 'document capture', 'target', 'document bubble',
     'earlier window bubble', 'target stop and cancel', 'target stop only'];

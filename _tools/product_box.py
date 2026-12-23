@@ -141,7 +141,11 @@ def box(where: str, page: str = "") -> str:
         second = (f'<p class="win-link">Needs {llms_txt.WIN_REQ}. {llms_txt.WIN_AI}. On a Mac? '
                   f'<a data-track="{src}-mac" href="{llms_txt.dl_url(src + "-mac")}" rel="nofollow">Download Crisp for Mac</a></p>')
     else:
-        lead = f'<a class="btn" data-track="pbox-{where}" href="{llms_txt.dl_url(src)}" rel="nofollow">Download free for Mac</a> '
+        # A Windows visitor's first button is the Windows installer here too (CEO, 2026-12-22), as in the strip and on /download/. The
+        # button is hidden until place_switch's script marks the page .win; the line under the buttons then gives way to it (style.css).
+        lead = (f'<a class="btn win-btn" data-track="pbox-{where}-windows" href="{llms_txt.dl_win_url(src + "-windows")}" rel="nofollow">'
+                'Download free for Windows</a> ' if llms_txt.windows() else "")
+        lead += f'<a class="btn" data-track="pbox-{where}" href="{llms_txt.dl_url(src)}" rel="nofollow">Download free for Mac</a> '
         second = llms_txt.windows_line(src)
     import site_score_fixes
     return site_score_fixes.label_box(f'<aside class="pbox" data-pbox="{where}">'
@@ -232,11 +236,11 @@ def place_box(s: str, page: str) -> str:
 
 
 def place_switch(s: str, page: str) -> str:
-    """The strip carries both installers and hides the Windows one until the page knows the platform. Only the home, price and
-    download pages ran that switch, so a Windows visitor saw a Mac download on every strip (audit of 2026-12-22)."""
+    """The boxes and the strip carry both installers and hide the Windows one until the page knows the platform. Only the home, price
+    and download pages ran that switch, so a Windows visitor's first button was the Mac download on every guide (audit of 2026-12-22)."""
     import landing_pages
     s = s.replace(landing_pages.WINDOWS_HEAD + "\n", "")
-    if page.strip("/") not in FIRST_SCREEN_PAGES or page.strip("/") in WINDOWS_FIRST_PAGES or not llms_txt.windows():
+    if page.strip("/") in WINDOWS_FIRST_PAGES or not llms_txt.windows():
         return s
     return s.replace('<meta name="viewport"', landing_pages.WINDOWS_HEAD + '\n<meta name="viewport"', 1)
 

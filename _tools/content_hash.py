@@ -72,6 +72,9 @@ DATEFIELD = re.compile(r'"date(?:Modified|Published)"\s*:\s*"[^"]*"', re.I)
 AUTHORFIELD = re.compile(r'"author"\s*:\s*(?:\{[^{}]*\}|"[^"]*")\s*,?', re.I)
 ARTICLE = re.compile(r'<article\b[^>]*>(.*?)</article>', re.S | re.I)
 TITLE = re.compile(r'<title\b[^>]*>(.*?)</title>', re.S | re.I)
+# The Windows installer button product_box.py puts first in each box for a Windows visitor (2026-12-22). It repeats the Windows link
+# the box already carried and is hidden from everyone else, so adding it to 150 pages is not an edit of 150 articles.
+WINDOWS_BUTTON = re.compile(r'<a class="btn win-btn" data-track="pbox-(?:top|end)-windows"[^>]*>[^<]*</a>\s*')
 TAGS = re.compile(r'<[^>]+>')
 # Schema that restates the article (see the docstring): a whole FAQPage block, a headline, a HowTo's own name.
 FAQ_BLOCK = re.compile(r'^\s*\{[^{]*?"@type"\s*:\s*"FAQPage"', re.S)
@@ -120,7 +123,7 @@ def content_of(html: str) -> str:
         related = find_block(html)
         if related:
             text = html[body.start(1):related.start()] + html[related.end():body.end(1)]
-        text = BODY_UPDATED.sub(" ", BYLINE.sub(" ", text))     # the byline is INSIDE the article
+        text = BODY_UPDATED.sub(" ", BYLINE.sub(" ", WINDOWS_BUTTON.sub("", text)))     # the byline is INSIDE the article
         parts.append(TAGS.sub(" ", text))
 
     return re.sub(r"\s+", " ", " ".join(parts)).strip()
