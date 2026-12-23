@@ -1,5 +1,6 @@
 {
   "hand_written_blocks": [
+    "best/way-to-restore-old-home-videos/index.html",
     "best/video-enhancer-one-time-purchase/index.html",
     "best/video-upscaler-for-windows/index.html",
     "vs/framescale-alternative/index.html",
@@ -91,6 +92,7 @@
     ]
   },
   "keep_pages": {
+    "best/way-to-restore-old-home-videos/index.html": "keeps its reviewed related links",
     "best/video-enhancer-one-time-purchase/index.html": "hand-written related section",
     "best/video-upscaler-for-windows/index.html": "hand-written related section",
     "vs/framescale-alternative/index.html": "hand-written related section",
@@ -112,6 +114,7 @@
     "learn/market-street-colorization-neutral-control/index.html": "Measured exhibit with topic-specific related links.",
     "learn/san-pietro-repair-and-restore-exports/index.html": "Measured exhibit with topic-specific related links.",
     "learn/sdr-hdr-phone-chroma-subsampling-round-trip/index.html": "Measured exhibit with topic-specific related links.",
+    "best/ai-video-enhancer-without-uploading/index.html": "hand-written related section",
     "best/ai-video-enhancer-mac/index.html": "no safe place",
     "best/free-video-upscaler-mac/index.html": "reviewed copy pinned by test_measured_answers.py",
     "best/image-upscaler-mac/index.html": "no safe place",
