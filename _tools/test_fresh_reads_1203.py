@@ -39,8 +39,8 @@ class FreshReads(unittest.TestCase):
 
     def test_real_esrgan_sources(self):
         receipts = {
-            "real-esrgan-alternative-mac": (r"its github repository, read " + FRESH,
-                                          r"read on its github page " + FRESH),
+            "real-esrgan-alternative-mac": (r"its github repository, read 23 december 2026",
+                                          r"read on its github page 23 december 2026"),
             "topaz-alternative-mac": (r"real-esrgan's own readme points to \(read " + FRESH,),
             "video2x-alternative-mac": (r"real-esrgan's own[^.!?]+release page[^.!?]+\(read 8 december 2026\)",),
         }
