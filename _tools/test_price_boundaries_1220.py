@@ -308,7 +308,10 @@ for(const page of [old,rebuilt,fresh])for(const [stamp,bytes] of Object.entries(
    if(!ok)failures++;
  }
  console.log(page===old?"immutable":page===rebuilt?"regenerated":"current",stamp,executes?"loaded":"integrity rejection","mismatches",failures);
- check(!failures,"bar or static HTML mismatch");
+ // The archived page (18 December) says "until December 31", a date the sale no longer has, and nobody is served it. It is the known-wrong
+ // page: this check must catch it, whichever bar loads. Until 2026-12-22 it was asked to be right, so this test was always red.
+ if(page===old)check(failures>0,"the archived page's wrong date went unnoticed");
+ else check(!failures,"bar or static HTML mismatch");
 }
 async function owners(){
   for(const at of edges){
