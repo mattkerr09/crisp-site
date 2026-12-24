@@ -9,8 +9,8 @@ permissions:
   contents: read
 env:
   CRISP_NO_COUNTS: "1"
-  OLD: "1.0.2477"
-  NEW: "1.0.2506"
+  OLD: "1.0.2506"
+  NEW: "1.0.2515"
 jobs:
   mac:
     strategy:
@@ -28,11 +28,11 @@ jobs:
           T="$RUNNER_TEMP"; B=https://github.com/mattkerr09/crisp-site/releases/download/v1
           echo "OUT=$T/out" >> "$GITHUB_ENV"; mkdir -p "$T/out" "$T/new"
           curl -fsSL -o "$T/old.tar.gz" "$B/Crisp-$OLD.app.tar.gz"
-          echo "9324bf9eb35eb3516e15043f25123536cf149318a2746175f7c06fd5d9013cf1  $T/old.tar.gz" | shasum -a 256 -c -
+          echo "3229fcf208565d9d57a06f37a4c15d521031b3c4260752109f33914f11e7f547  $T/old.tar.gz" | shasum -a 256 -c -
           tar -xzf "$T/old.tar.gz" -C /Applications; codesign --verify --deep --strict /Applications/Crisp.app
           curl -fsSL -o "$T/new/Crisp-$NEW.app.tar.gz" "$B/Crisp-$NEW.app.tar.gz"
           curl -fsSL -o "$T/new/Crisp-$NEW.app.tar.gz.sig" "$B/Crisp-$NEW.app.tar.gz.sig"
-          echo "3229fcf208565d9d57a06f37a4c15d521031b3c4260752109f33914f11e7f547  $T/new/Crisp-$NEW.app.tar.gz" | shasum -a 256 -c -
+          echo "6202340b2db89b3fcd5b4c0b63a9524f5437e4e18bbb5bbf60996e041201fc87  $T/new/Crisp-$NEW.app.tar.gz" | shasum -a 256 -c -
           mkdir -p "$T/approved"; tar -xzf "$T/new/Crisp-$NEW.app.tar.gz" -C "$T/approved"
           sh update-check/update_cert.sh "$T/cert" 2> /dev/null
           sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain "$T/cert/ca.pem"

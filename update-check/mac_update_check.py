@@ -22,6 +22,18 @@ def health():
     r = sh("curl", "-sS", "-m", "5", "-H", "Origin: tauri://localhost", "http://127.0.0.1:8799/health"); return r.stdout[:600]
 def cdhash(app):
     m = re.search(r"^CDHash=(\w+)", sh("codesign", "-dvvv", app).stderr, re.M); return m and m[1]
+def paid():
+    r = sh("curl", "-sS", "-m", "5", "-H", "Origin: tauri://localhost", "http://127.0.0.1:8799/entitlement")
+    try: return json.loads(r.stdout).get("paid")
+    except ValueError: return "unread: " + (r.stdout + r.stderr)[:200]
+def saved():
+    """What the window has saved for itself (sizes only for long values), read while it is open."""
+    got = {}
+    for f in (pathlib.Path.home() / "Library/WebKit").rglob("localstorage.sqlite3"):
+        if APP not in str(f): continue
+        for l in sh("sqlite3", "-readonly", str(f), "select key || char(9) || hex(value) from ItemTable").stdout.splitlines():
+            k, _, v = l.partition("\t"); got[k] = bytes.fromhex(v).decode("utf-16-le", "replace")
+    return got
 MARK = pathlib.Path.home() / "Library/Application Support/Crisp/update-check-marker.txt"
 out = {"before": version(), "steps": []}
 def done(result, why):
@@ -39,7 +51,7 @@ time.sleep(5)
 for _ in range(3):
     if not re.search(r"^AXButton\tClose preview", dump("2-idle"), re.M): break
     print(sh(AX, "click", APP, "Close preview", timeout=120).stdout); out["steps"].append("closed the sample's result"); time.sleep(3)
-shot("2-idle"); r = sh(AX, "click", APP, "Install", timeout=120); print(r.stdout, r.stderr)
+shot("2-idle"); out["old_paid"] = paid(); kept = saved(); out["old_saved"] = {k: v[:200] for k, v in kept.items()}; r = sh(AX, "click", APP, "Install", timeout=120); print(r.stdout, r.stderr)
 if r.returncode: done("NOT PROVEN", "Install could not be pressed: " + r.stderr[-200:])
 out["steps"].append("pressed Install"); time.sleep(2); shot("3-installing")
 if re.search("render is still running", dump("3-installing")):
@@ -51,6 +63,10 @@ if version() != NEW: done("FAIL", "the app on disk did not become the new versio
 if not pids() or set(pids()) & set(out["old_pids"]): done("FAIL", "the app did not open again by itself")
 if not until(r"\tUnlock Pro", 240, "4-new"): done("FAIL", "the new version opened no usable window")
 shot("4-new"); out["new_health"] = health()
+time.sleep(5); out["new_paid"] = paid(); now = saved(); out["new_saved"] = {k: v[:200] for k, v in now.items()}; out["lost"] = sorted(set(kept) - set(now))
+if (out["old_paid"], out["new_paid"]) != (False, False): done("FAIL", "a free copy is not free before and after")
+if not kept: done("NOT PROVEN", "nothing saved could be read before the update")
+if out["lost"]: done("FAIL", "something the window had saved is gone: " + ", ".join(out["lost"]))
 v = sh("codesign", "--verify", "--deep", "--strict", "/Applications/Crisp.app"); g = sh("spctl", "-a", "-t", "exec", "-vv", "/Applications/Crisp.app")
 out["signature"] = [v.returncode, g.returncode, (g.stdout + g.stderr)[-200:]]
 if v.returncode or g.returncode: done("FAIL", "the updated app's signature is not accepted")
