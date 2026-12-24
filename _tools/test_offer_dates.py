@@ -71,6 +71,7 @@ CHANGED_PAGES = [
     'index.html',
     'ja/index.html',
     'learn/archive-upscale-blind-sample-selection/index.html',
+    'learn/email-size-limits-for-video/index.html',
     'learn/index.html',
     'learn/is-topaz-video-ai-free/index.html',
     'learn/iss-night-city-16x-still-pair/index.html',
