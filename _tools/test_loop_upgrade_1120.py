@@ -36,7 +36,7 @@ KEPT_HREFS = {
     "https://support.apple.com/guide/imovie/welcome/mac",
     "https://support.apple.com/guide/quicktime-player/open-and-play-a-file-qtp6cee0761b/mac",
 }
-OLD_CHECKED_FRAGMENT = ("Checked 11 November 2026 on Apple\u2019s <a href=\"https://support.apple.com/guide/"
+OLD_CHECKED_FRAGMENT = ("Checked 24 December 2026 on Apple\u2019s <a href=\"https://support.apple.com/guide/"
                         "quicktime-player/open-and-play-a-file-qtp6cee0761b/mac\" rel=\"nofollow\">QuickTime playback guide</a>")
 APPLE = "https://support.apple.com/guide/quicktime-player/open-and-play-a-file-qtp6cee0761b/mac"
 
@@ -75,7 +75,7 @@ class LoopUpgrade(unittest.TestCase):
         shown = text(lede)
         for phrase in ("QuickTime Player", "View > Loop", "looped file",
                        "exact repeat count", "2 to 20", "offline", "no upload",
-                       "20 November 2026"):
+                       "24 December 2026"):
             self.assertIn(phrase, shown)
         self.assertIn(f'href="{APPLE}"', lede)
         self.assertLess(self.page.index(lede), self.page.index("<h2>"))
@@ -86,7 +86,7 @@ class LoopUpgrade(unittest.TestCase):
         for phrase in ("Open your video file in QuickTime Player", "View > Loop",
                        "checkmark", "Click Play", "again to stop looping",
                        "does not describe saving a looped file",
-                       "Checked 20 November 2026 on Apple's QuickTime Player guide"):
+                       "Checked 24 December 2026 on Apple's QuickTime Player guide"):
             self.assertIn(phrase, shown)
         self.assertEqual(shown.count("View > Loop"), 2)
         self.assertIn(f'href="{APPLE}"', section)

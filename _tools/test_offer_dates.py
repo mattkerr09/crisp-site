@@ -9,7 +9,7 @@ from test_offer import I2, I4, I5
 # The live page set of 22 December 2026, 05:54 UTC. A page whose reader text changes after it is named here.
 BASE = '69a2a4ec'
 # The app version in the download strip and the share picture's own version move without a word of the page changing.
-VERSION = re.compile(r'(?<!\d)1\.0\.\d{4}(?!\d)|(?<=og\.png\?v=)\d{8}')
+VERSION = re.compile(r'(?<!\d)1\.0\.\d{4}(?!\d)')
 CHANGED_PAGES = [
     'about/index.html',
     'best/ai-video-enhancer-mac/index.html',
@@ -22,6 +22,12 @@ CHANGED_PAGES = [
     'de/index.html',
     'de/vhs-digitalisieren-und-verbessern/index.html',
     'download/index.html',
+    'es/guia/comprimir-video-mac/index.html',
+    'es/guia/convertir-mkv-a-mp4-mac/index.html',
+    'es/guia/convertir-mov-a-mp4-mac/index.html',
+    'es/guia/convertir-video-a-gif-mac/index.html',
+    'es/guia/convertir-video-a-mp3-mac/index.html',
+    'es/guia/cortar-video-mac/index.html',
     'es/guia/mejorar-calidad-de-foto-mac/index.html',
     'es/guia/mejorar-calidad-de-video-gratis/index.html',
     'es/guia/mejorar-calidad-de-video-mac/index.html',
@@ -41,6 +47,7 @@ CHANGED_PAGES = [
     'how-to/color-grade-video-mac/index.html',
     'how-to/compress-video-for-discord/index.html',
     'how-to/compress-video-on-mac/index.html',
+    'how-to/convert-mkv-to-mp4-mac/index.html',
     'how-to/convert-mov-to-mp4-mac/index.html',
     'how-to/convert-vhs-to-digital-mac/index.html',
     'how-to/deinterlace-video-mac/index.html',
@@ -83,9 +90,16 @@ CHANGED_PAGES = [
     'learn/why-4k-exports-take-so-long/index.html',
     'learn/why-video-looks-worse-after-uploading/index.html',
     'pricing/index.html',
+    'pt-br/guia/comprimir-video-mac/index.html',
+    'pt-br/guia/converter-mkv-para-mp4-mac/index.html',
+    'pt-br/guia/converter-mov-para-mp4-mac/index.html',
+    'pt-br/guia/converter-video-mac/index.html',
+    'pt-br/guia/cortar-video-mac/index.html',
+    'pt-br/guia/extrair-audio-de-video-mac/index.html',
     'pt-br/guia/melhorar-qualidade-da-foto-mac/index.html',
     'pt-br/guia/melhorar-qualidade-de-video-gratis/index.html',
     'pt-br/guia/melhorar-qualidade-de-video-mac/index.html',
+    'pt-br/guia/remover-audio-de-video-mac/index.html',
     'pt-br/index.html',
     'review/index.html',
     'tools/background-remover/index.html',

@@ -30,6 +30,7 @@ if __name__ == "__main__":
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import offer
+import picture_address  # noqa: E402
 import faq_jsonld  # noqa: E402  (the FAQ schema is built from the FAQ the page shows, by the tool the gate trusts)
 from utc_date import utc_today_iso  # noqa: E402
 
@@ -76,13 +77,13 @@ HEAD = """<!DOCTYPE html>
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{site}/{slug}/">
 <meta property="og:site_name" content="Crisp">
-<meta property="og:image" content="{site}/og.png?v=20261224">
+<meta property="og:image" content="{site}/{og}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{ogtitle}">
 <meta name="twitter:description" content="{desc}">
-<meta name="twitter:image" content="{site}/og.png?v=20261224">
+<meta name="twitter:image" content="{site}/{og}">
 <link rel="stylesheet" href="/style.css">
 <script type="application/ld+json">{article_ld}</script>
 <script type="application/ld+json">{faq_ld}</script>
@@ -137,7 +138,7 @@ def build(page):
     # A placeholder only: faq_jsonld.rebuild() below replaces mainEntity with the questions and answers the page SHOWS,
     # so the schema can never be a second, drifting copy of the FAQ (166 of 346 schema questions had drifted).
     faq_ld = '{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[]}'
-    html = HEAD.format(site=SITE, price=PRICE_USD, price_copy=llms_txt.price_markup(llms_txt.facts()), cap=FREE_EXPORT_CAP_SECONDS, slug=page["slug"], title=page["title"], desc=esc(page["desc"]),
+    html = HEAD.format(site=SITE, og=picture_address.address("og.png"), price=PRICE_USD, price_copy=llms_txt.price_markup(llms_txt.facts()), cap=FREE_EXPORT_CAP_SECONDS, slug=page["slug"], title=page["title"], desc=esc(page["desc"]),
                        ogtitle=esc(page["h1"]), crumb=page["crumb"], h1=page["h1"],
                        section=page.get("section", "Learn"),
                        body=page["body"], faq_heading=page["faq_heading"], faq_html=faq_html,

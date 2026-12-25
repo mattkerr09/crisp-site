@@ -10,6 +10,7 @@ import subprocess
 from gate_price_words import Document, without_code_discounts
 import llms_txt
 import offer
+import picture_address
 import sitewide_chrome
 from test_price_boundaries_1220 import with_support_link
 from test_bundle_sale_line import run_script
@@ -85,7 +86,7 @@ def main():
     shipped = with_support_link(sitewide_chrome.NAV_QUERY.sub(r"\1\2", shipped.decode())).encode()
     base_before, _, base_after = (TRACK.sub(b'src="/track.js"', part) if i != 1 else part
                                   for i, part in enumerate(BLOCK.split(shipped)))
-    base_before = re.sub(rb"og\.png\?v=\d{8}(?!\d)", b"og.png?v=20261224", base_before)
+    base_before = re.sub(rb"og\.png\?v=\d{8}(?!\d)", picture_address.address("og.png").encode(), base_before)
     # f838c652, bdf5b56c: both Pro restore modes on Mac, including after purchase.
     assert base_after.count(b"</main>") == 1
     base_after = base_after.replace(b"</main>", b'<p class="wrap">On Mac, Pro includes Photo Max and Video Max.</p></main>')

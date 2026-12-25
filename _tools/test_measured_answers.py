@@ -20,6 +20,7 @@ from end_sale import Rewrite, Sale
 import landing_pages
 import llms_txt
 import offer
+import picture_address
 import product_box
 import sale_clock
 import site_score_fixes
@@ -371,7 +372,7 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls
             return text
         approved = reviewed_december_edits(test, name, approved, source, reprice)
         approved = approved.replace('"https://crispvideo.app/og.png?v=20261102"',
-                                    '"https://crispvideo.app/og.png?v=20261224"')
+                                    '"https://crispvideo.app/' + picture_address.address('og.png') + '"')
         for route in (BUY, DOWNLOAD):
             approved = approved.replace(f'href="{HUB}{route}?', f'href="{ORIGIN}{route}?')
     if current_urls:

@@ -550,16 +550,16 @@ def check() -> int:
     adobe_tables = (
         ('how-to/mute-video-mac', 'Premiere', 'Not checked',
          ('Mute a clip (drop the audio)', 'Keeps the video lossless (no re-compress)'),
-         'Read 11 November 2026', 'Adjust audio gain in Premiere'),
+         'Read 24 December 2026', 'Adjust audio gain in Premiere'),
         ('pt-br/guia/remover-audio-de-video-mac', 'Premiere', 'Não verificado',
          ('Remover a faixa de áudio', 'Imagem sem recompressão'),
-         'Verificado em 11 de novembro de 2026', 'Adjust audio gain in Premiere'),
+         'Verificado em 24 de dezembro de 2026', 'Adjust audio gain in Premiere'),
         ('how-to/make-a-gif-on-mac', 'Photoshop', 'Not checked',
          ('Optimised palette (sharp, small)', 'Boomerang built-in'),
-         'Read 11 November 2026', 'Create frame-based animations in Photoshop'),
+         'Read 24 December 2026', 'Create frame-based animations in Photoshop'),
         ('es/guia/convertir-video-a-gif-mac', 'Photoshop', 'No comprobado',
          ('Paleta optimizada', 'Boomerang integrado'),
-         'Comprobado el 11 de noviembre de 2026', 'Create frame-based animations in Photoshop'),
+         'Comprobado el 24 de diciembre de 2026', 'Create frame-based animations in Photoshop'),
     )
     for path, vendor, unchecked, labels, date, help_page in adobe_tables:
         doc = Document((ROOT / path / 'index.html').read_text())

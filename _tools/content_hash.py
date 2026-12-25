@@ -85,6 +85,8 @@ WINDOWS_BUTTON_LANG = re.compile(r'<a class="btn win-btn" data-track="(?:de|es|j
 WINDOWS_FINE_LANG = re.compile(r'<span class="mac-only">(macOS (?:(?!</span>).)*)</span><span class="win-only">Windows 10[^<]*</span>')
 WINDOWS_LINE_LANG = re.compile(r'(<p class="windows-download">)<span class="mac-only">((?:(?!</span>).)*)</span>')
 TAGS = re.compile(r'<[^>]+>')
+#: The ?v= after a picture's name in the page's schema: it moves with the file, not with what the page says (24 December 2026).
+PICTURE_NUMBER = re.compile(r'(\.(?:png|jpe?g|webp|avif))\?v=[0-9a-f]+')
 
 
 def without_windows_box(html: str) -> str:
@@ -119,7 +121,7 @@ def _restated_removed(block: str) -> str | None:
 def content_of(html: str) -> str:
     """The reader-visible substance of a page, normalised. Chrome removed, dates removed."""
     import offer
-    html = offer.mask(html)
+    html = PICTURE_NUMBER.sub(r"\1", offer.mask(html))
     parts: list[str] = []
 
     m = TITLE.search(html)

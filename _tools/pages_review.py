@@ -24,6 +24,7 @@ import llms_txt
 import new_pages
 import offer
 import page_dates
+from picture_address import address
 import product_box
 import related_links
 import sale_clock
@@ -240,8 +241,8 @@ def check_crop(clip):
         raise ValueError(f'{clip["id"]} crop overlaps the mark')
 
 
-EXAMPLE = ('<figure class="example"><picture><source media="(max-width: 600px)" srcset="/river-crisp-max-tall.jpg" width="720" height="1000">'
-           '<img src="/river-crisp-max.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="The same frame of a river between houses, '
+EXAMPLE = ('<figure class="example"><picture><source media="(max-width: 600px)" srcset="/' + address('river-crisp-max-tall.jpg') + '" width="720" height="1000">'
+           '<img src="/' + address('river-crisp-max.jpg') + '" width="1280" height="720" loading="lazy" decoding="async" alt="The same frame of a river between houses, '
            'twice. Before: an old phone-quality clip, blurred into blocks. Crisp Max: clear windows, leaves and brickwork."></picture>'
            '<figcaption>One frame of a clip cut down to old phone quality, before and after Crisp Max. '
            'Footage: Wikimedia Commons, public domain.</figcaption></figure>'

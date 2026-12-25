@@ -16,6 +16,7 @@ from urllib.parse import parse_qs, urlsplit
 from zoneinfo import ZoneInfo
 
 import offer
+import picture_address
 import sale_clock
 from gate_lang import Document
 
@@ -31,7 +32,7 @@ ADDED_SLUGS = (
     "best/video-upscaler-for-windows", "best/video-enhancer-one-time-purchase", "vs/framescale-alternative",
     "best/ai-video-enhancer-without-uploading",
 )
-OG_PICTURE = "og.png?v=20261224"
+OG_PICTURE = picture_address.address("og.png")
 # Pages rewritten on 22 December 2026 whose body links were cut or reordered on purpose; original_controls
 # still holds their Buy and Download links to the pin.
 REWRITTEN_1222 = ("best/photo-enhancer-mac/index.html", "how-to/convert-vhs-to-digital-mac/index.html",

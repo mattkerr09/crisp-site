@@ -14,6 +14,7 @@ import unittest
 
 import faq_jsonld
 from gate_lang import Document
+from picture_address import address
 import seo_audit
 
 SITE = Path(__file__).resolve().parents[1]
@@ -219,7 +220,7 @@ class Review(unittest.TestCase):
         self.assertNotIn("/Users" + "/", RUN.read_text() + self.source)
         # The three-way crops left the page on 22 December 2026: at phone size nobody could tell them apart.
         image, = self.doc.elements("img")
-        self.assertEqual(image.attrs["src"], "/river-crisp-max.jpg")
+        self.assertEqual(image.attrs["src"], "/" + address("river-crisp-max.jpg"))
         self.assertIn("before and after Crisp Max", self.text)
         for clip in self.data["clips"]:
             self.assertFalse(overlaps(clip))
