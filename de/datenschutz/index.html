@@ -236,7 +236,8 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   <h2>Was auf Ihrem Computer gespeichert wird</h2>
   <p>Ihr Lizenzschlüssel und Ihr Aktivierungseintrag werden im Ordner <code>.crisp</code> in Ihrem Benutzerordner gespeichert, auf einem Mac wie auf einem PC, damit
   Sie sie nicht erneut eingeben müssen. Ihre Projekte, Medienpfade und Einstellungen bleiben auf Ihrem Computer, im Anwendungsordner von Crisp (<code>Library/Application Support/Crisp</code> in Ihrem Benutzerordner auf einem Mac, der Ordner <code>Crisp</code> in <code>%APPDATA%</code> auf einem PC). Eine kleine Datei dort, <code>counts.json</code>, merkt sich, welche der anonymen Zählungen bereits gesendet wurden.
-  Wenn Sie Ihre Lizenz in der App deaktivieren, wird der gespeicherte Lizenzeintrag entfernt.</p>
+  Wenn Sie Ihre Lizenz in der App freigeben, wird der gespeicherte Lizenzeintrag entfernt, sobald der Lizenzserver die Freigabe bestätigt. Kann er sie nicht bestätigen, bleibt eine Kopie im Ordner <code>.crisp</code>, damit der Platz noch freigegeben werden kann.
+  Ab Version 1.0.2529 bleibt eine Kopie auch dann, wenn der Eintrag beschädigt ist oder einen Platz nennt, der zu einem anderen Computer gehören kann.</p>
 
   <h2>Zahlungen</h2>
   <p>Käufe werden von einem Merchant of Record abgewickelt, und Crisp sieht oder speichert Ihre Kartendaten

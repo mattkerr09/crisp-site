@@ -234,7 +234,8 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   <h2>What is stored on your computer</h2>
   <p>Your licence key and activation record are stored in the <code>.crisp</code> folder in your home folder, on a Mac or a PC, so
   you do not have to re-enter them. Your projects, media paths and preferences stay on your computer, in Crisp's application-support folder (<code>Library/Application Support/Crisp</code> in your home folder on a Mac, the <code>Crisp</code> folder in <code>%APPDATA%</code> on a PC). A small file there, <code>counts.json</code>, remembers which of the anonymous counts were already sent.
-  Deactivating your licence in the app removes the stored licence record.</p>
+  Releasing your licence in the app removes the stored licence record once the licence server confirms the release. If it can't confirm it, a copy stays in the <code>.crisp</code> folder so the seat can still be freed.
+  From version 1.0.2529 a copy also stays if the record is damaged or names a seat that may belong to another computer.</p>
 
   <h2>Payments</h2>
   <p>Purchases are handled by a merchant of record, and Crisp never sees or stores your card
