@@ -50,11 +50,11 @@ BOX = {
 }
 
 DOWNLOAD = {
-    "title": "Crisp für den Mac herunterladen",
-    "meta": ("Crisp Video für den Mac: {os}, {chip}. Kostenlos nutzbar: KI-Exporte bis {cap} Sekunden, alles andere in "
-             "voller Länge."),
-    "h1": "Crisp für den Mac herunterladen",
-    "lede": ("Die aktuelle Version, von Apple geprüft (notarisiert): {os}, {chip}. Kostenlos nutzbar: KI-Exporte (Hochskalieren, "
+    "title": "Crisp für Mac und Windows herunterladen",
+    "meta": ("Crisp Video für Mac ({os}, {chip}) und Windows 10 und 11 mit 64 Bit. Kostenlos nutzbar, KI-Exporte bis "
+             "{cap} Sekunden."),
+    "h1": "Crisp für Mac und Windows herunterladen",
+    "lede": ("Für den Mac, von Apple geprüft (notarisiert): {os}, {chip}. Für Windows 10 und 11 mit 64 Bit. Kostenlos nutzbar: KI-Exporte (Hochskalieren, "
              "Wiederherstellen, Farblooks) bis {cap} Sekunden, alles andere in voller Länge, Video- und GIF-Exporte mit einem kleinen "
              "&bdquo;crispvideo.app&ldquo;-Wasserzeichen. Pro entfernt das Wasserzeichen und die Grenze."),
     "speed_h": "Wie schnell Crisp auf Ihrer macOS-Version läuft",

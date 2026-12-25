@@ -254,7 +254,11 @@ def hosts_in(path: Path) -> set[tuple[str, str, str]]:
         if h:
             found.add((h, "css url()", up))
 
-    if path.suffix == ".js":
+    if path.suffix == ".css":
+        for m in re.finditer(r"@import\s+[\"'](https?://[^\"']+)", text, re.I):
+            found.add((host(m.group(1)), "css @import", urlpath(m.group(1))))
+
+    if path.suffix in {".js", ".mjs"}:
         for m in re.finditer(r"[\"'](https?://[^\"'\s]+)[\"']", text):
             h, up = host(m.group(1)), urlpath(m.group(1))
             if h:
@@ -292,9 +296,14 @@ def hosts_in(path: Path) -> set[tuple[str, str, str]]:
     return found
 
 
+PEOPLE_LIBRARY = ROOT / "tools/background-remover/vendor/mediapipe/vision_bundle.mjs"
+PEOPLE_WORKER = ROOT / "tools/background-remover/worker.js"
+PEOPLE_GUARD = "if (address.origin !== self.location.origin) return Promise.reject("
+
+
 def main() -> int:
     files = [p for p in ROOT.rglob("*")
-             if p.suffix in {".html", ".js"} and "_tools" not in p.parts and "node_modules" not in p.parts]
+             if p.suffix in {".html", ".js", ".mjs", ".css"} and "_tools" not in p.parts and "node_modules" not in p.parts]
     if not files:
         print("FAIL: no files scanned — a gate that cannot see its subject must not pass.")
         return 1
@@ -306,6 +315,9 @@ def main() -> int:
 
     for f in sorted(files):
         for h, why, upath in sorted(hosts_in(f)):
+            # The people library runs in one worker, and that worker refuses every other site before the library is loaded.
+            if f == PEOPLE_LIBRARY and PEOPLE_GUARD in PEOPLE_WORKER.read_text(encoding="utf-8").split("import(")[0]:
+                continue
             # EXACT (host, path) first: narrower than ALLOWED_ON_LOAD, and the
             # only thing that lets a host serve one file without serving all.
             if (h, upath) in ALLOWED_ON_LOAD_EXACT:

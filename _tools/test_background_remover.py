@@ -176,6 +176,26 @@ async function run(action,id,soften){
  console.log('PASS: worker applies softness on photo, People and Reset, keeps strip edges aligned, and reports no person');
 })().catch(e=>{console.error(e);process.exit(1)});
 """)
+    # The people library reports its use to Google once a minute. The page says nothing leaves the device but the site's own files.
+    node(r"""
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const asked=[];
+const self={location:{href:'https://crispvideo.app/tools/background-remover/worker.js',origin:'https://crispvideo.app'},
+  fetch:async url=>{asked.push(String(url));return {ok:true};}};
+const context={BGCore:{},BGResources:{},importScripts(){},self,URL,Promise,Error};
+vm.createContext(context);
+vm.runInContext(fs.readFileSync('./tools/background-remover/worker.js','utf8'),context);
+(async()=>{
+ const library=fs.readFileSync('./tools/background-remover/vendor/mediapipe/vision_bundle.mjs','utf8');
+ const reports=[...library.matchAll(/https:\/\/[\w.-]*googleapis\.com[\w./-]*/g)].map(m=>m[0]);
+ assert.ok(reports.length,'the library no longer reports: this wrap can go');
+ for(const url of [...reports,'//example.com/x']) await assert.rejects(self.fetch(url,{method:'POST'}),/own site/);
+ assert.equal(asked.length,0);
+ for(const url of ['/tools/background-remover/models/manifest.json','blob:https://crispvideo.app/1']) await self.fetch(url);
+ assert.equal(asked.length,2);
+ console.log('PASS: the worker asks this site only; the library\'s usage reports go nowhere');
+})().catch(e=>{console.error(e);process.exit(1)});
+""")
     node(r"""
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const core=require('./tools/background-remover/core.js');

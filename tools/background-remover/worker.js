@@ -1,6 +1,12 @@
 'use strict';
 importScripts('/tools/background-remover/resources.js', '/tools/background-remover/core.js', '/tools/background-remover/loader.js');
 const {RUNTIME_URLS} = BGResources;
+const siteFetch = self.fetch;
+self.fetch = (input, init) => {
+  const address = new URL(input instanceof URL || typeof input === 'string' ? input : input.url, self.location.href);
+  if (address.origin !== self.location.origin) return Promise.reject(Error('This page only talks to its own site.'));
+  return siteFetch.call(self, input, init);
+};
 let pixels, width, height, work, segmenter, mask;
 function send(id, type, extra = {}) { self.postMessage({id, type, ...extra}); }
 async function loadSegmenter(id) {

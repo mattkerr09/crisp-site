@@ -105,7 +105,16 @@ def stage(root, out):
         if source.resolve() != source or not source.is_file():
             raise ValueError(f"expected a regular file without symlinks: {name}")
 
+    import offer
+    import sale_clock
     if out is None:
+        # The prices are filled in on the copy, so a bad price mark must stop the push and not the publish after it.
+        with tempfile.TemporaryDirectory() as scratch:
+            for name in serve:
+                if name.endswith((".html", ".js", ".txt")):
+                    (Path(scratch) / name).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(root / name, Path(scratch) / name)
+            offer.render_site(Path(scratch), sale_clock.now())
         print(f"would stage {len(serve)} files, skip {skipped}")
         return 0
 
@@ -114,8 +123,6 @@ def stage(root, out):
         target = out / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(root / name, target)
-    import offer
-    import sale_clock
     offer.render_site(out, sale_clock.now())
     print(f"staged {len(serve)} files, skipped {skipped}")
     return 0
@@ -138,7 +145,8 @@ def selftest():
         "tools/background-remover/vendor/LICENSE-x.md",
     }
     with tempfile.TemporaryDirectory() as directory:
-        root = Path(directory) / "source"
+        directory = Path(directory).resolve()
+        root = directory / "source"
         out = Path(directory) / "public"
         for name in served | skipped:
             path = root / name
@@ -168,15 +176,20 @@ def selftest():
                 raise ValueError(f"selftest changed file bytes: {name}")
 
         import sale_clock
-        fixture = '<meta charset="utf-8"><body><span data-launch-price data-full-price="$29">$29</span></body>'
+        fixture = '<meta charset="utf-8"><body><span data-launch-price data-full-price="$19">$19</span></body>'
         (root / "index.html").write_text(fixture)
-        for when, price in (("2026-12-15T12:00:00Z", "$14.50"), ("2026-12-25T05:00:00Z", "$21.17")):
+        for when, price in (("2026-12-15T12:00:00Z", "$9.50"), ("2026-12-25T05:00:00Z", "$13.87")):
             shutil.rmtree(out)
             with sale_clock.at(sale_clock.parse(when)):
                 assert stage(root, out) == 0
             assert f">{price}</span>" in (out / "index.html").read_text()
             assert (root / "index.html").read_text() == fixture
         shutil.rmtree(out)
+        (root / "index.html").write_text(fixture.replace('data-full-price="$19"', 'data-full-price="$18"'))
+        result = subprocess.run(check_command, capture_output=True, text=True)
+        if result.returncode != 1 or "unknown price template" not in result.stderr:
+            raise ValueError("selftest: a price mark that stops the publish passed the check before the push")
+        (root / "index.html").write_text(fixture)
         out.mkdir()
         for name in ("data.json", "notes.txt", "secrets.env", "tools/x.sh", "a.xyz",
                      "tools/a/x.json", "tools/a/x.wasm", "tools/a/LICENSE",

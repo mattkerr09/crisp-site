@@ -35,7 +35,7 @@ RIVAL_QUOTES = (
 # 2026-11-20: Matthew removed all former-price comparisons, including "% off"
 # and "November price". Only the exact plain sale lines below may ship.
 BANNED = re.compile(
-    r"\bBlack[ -]Friday\b|\bhalf[ -]price\b|\bhalf\s+off\b|%\s*off\b|\bsave\s*\$|\bwas\s*\$\s*(?:14\.50|49\.50|29|39|79)(?!\d|[.,]\d)"
+    r"\bBlack[ -]Friday\b|\bhalf[ -]price\b|\bhalf\s+off\b|%\s*off\b|\bsave\s*\$|\bwas\s*\$\s*(?:9\.50|13\.87|14\.50|19\.50|48\.50|49\.50|19|29|39|69|79)(?!\d|[.,]\d)"
     r"|\bNovember\s+price\b|Novemberpreis|11月の価格|preço de novembro|precio de noviembre"
     r"|%\s*(?:Rabatt|オフ|de descuento|de desconto)|\bonly \d+ (?:seconds|minutes|hours) left\b",
     re.I,
