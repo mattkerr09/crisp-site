@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2515",
-  "notes": "If Crisp Pro is already on, Buy says so and does not open checkout again. The Buy box also names the price that comes after the sale.",
-  "pub_date": "2026-12-25T05:47:34Z",
+  "version": "1.0.2530",
+  "notes": "Unlock Pro while a video is being made, and one click exports the whole length. License keys can be pasted straight from your receipt email.",
+  "pub_date": "2026-12-25T14:02:18Z",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYVB4SmxwQWdLWW8yb2ZaRVRsblZvbTdMRGlCUkZYVUE4R3V3WmZSMWZ3ZEltaTdjUDNTcU1lS1lqYTNOSmpvS0VDWFU3TGs4MUM5NXRKWkxlYXVBYWdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MDkwMjk5CWZpbGU6Q3Jpc3AuYXBwLnRhci5negpWL3R3YUFBWkdQWmRzcGlFbWoxa0lvQ2RraTRraHpCUjVxZGNMb0l5eCszMHlpeVh4aktSL2hQWTVLQzh6K3JPM3h6VThmalBKcW5aUGdQWUtSNW9CUT09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2515.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUc2dXphcXZBWWxKc2xpSUNteXJ6UmRKVW5QTFlZT1lERDlZOWY3T1M1UVZ5clIxVkFwdlZBU1BYaG01T2ZCOHRQZTQ3QXhUb0xJVytpelBYbFRIb3dnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MjAwMzIxCWZpbGU6Q3Jpc3AuYXBwLnRhci5negpyRkVhV2h6NkYrWXB1WHdZcm13ZDlGVWFzNkJwNEM2UVNLdWkzZElBSFlJODlidHpDVDlHczEzR3dKU1hYcFV5VC96cWxxWWkzTnhMOGYzWjliekZDUT09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2530.app.tar.gz"
     }
   }
 }
