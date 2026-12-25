@@ -809,7 +809,7 @@ def original_controls(pages):
                    for g in gone), "a link lost that is not a related guide link"
         return len(gone)
     def without_offer_code(html):
-        return re.sub(r'<(script|style) (?:data-kc-sale-space|data-crisp-offer(?:-stale)?)>.*?</\1>',
+        return re.sub(r'<(script|style) (?:data-kc-sale-space|data-crisp-offer(?:-stale)?)>.*?</\1>\n?',
                       '', html, flags=re.S)
     with subprocess.Popen(["git", "cat-file", "--batch"], cwd=SITE, stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE) as proc:
@@ -917,6 +917,9 @@ def original_controls(pages):
                 # 2026-12-23: US spelling, that phrase only; test_legal_asset_stamps hands this older copies of the page too
                 before, after = (part.replace("colour exports", "color exports") for part in (before, after))
                 before = with_support_link(before, german=name.startswith("de/"))  # every other word of the legal pages still has to match
+                # The pin was priced in December. offer.py prices it for today, as every publish does; no other word may differ.
+                before = without_offer_code(offer.render_html(before, sale_clock.now(), offer.language(src)))
+                after = without_offer_code(offer.render_html(after, sale_clock.now(), offer.language(src)))
                 assert version_free_text(after) == version_free_text(without_offer_code(before)), name
     assert proc.returncode == 0
     routes = Counter()

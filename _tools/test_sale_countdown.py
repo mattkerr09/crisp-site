@@ -124,12 +124,14 @@ class SaleCountdown(unittest.TestCase):
             (second[1] - 14 * day + minute // 2, "Sale ends in 13 days 23 hours"), (second[1] - 3 * day - minute // 2, "Sale ends in 3 days 0 hours"),
             (second[1], ""),
         ]
+        during = first[1] - 40 * hour - minute // 2
         pages = []
         for name, buy in PAGES.items():
             source = (SITE / name).read_text(encoding="utf-8")
             self.assertEqual(len(re.findall(r"<[a-z]+[^>]* data-sale-countdown[^>]* hidden[^>]*></", source)), 1, name)
+            # The page as it is published while that countdown shows: its own prices, not the next sale's longer or shorter line.
+            source = offer.render_html(source, sale_clock.parse("1970-01-01T00:00:00Z") + timedelta(milliseconds=during))
             pages.append(dict(name=name, html=source, buy=buy, times=[dict(at=at, text=text) for at, text in times]))
-        during = first[1] - 40 * hour - minute // 2
         result = subprocess.run(["node", "--input-type=module", "-e", NODE], cwd=SITE, text=True, capture_output=True, timeout=280,
                                 input=json.dumps(dict(pages=pages, end=ends[0], during=during, words="Sale ends in 1 day 16 hours")))
         self.assertEqual(result.returncode, 0, result.stderr[-2500:])

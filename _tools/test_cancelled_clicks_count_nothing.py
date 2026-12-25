@@ -308,7 +308,10 @@ async function scenario(platform, path) {
         await label(releaseBuy ? 'Buy navigation' : 'Buy navigation when stats never answer', async () => {
             const {page, close, navigations} = await openFixture(platform, path, {commitBuy: true});
             try {
-                const href = await prepare(page, Buy, {releaseBuy});
+                // While the page says 27% off, Buy tells checkout so (test_sale_mark_on_buy.py holds that rule). At any other time the address is untouched.
+                const plain = new URL(await prepare(page, Buy, {releaseBuy}));
+                if (/27% off, only \$/.test(await page.locator('body').innerText())) plain.searchParams.set('sb', '27');
+                const href = plain.href;
                 await activate(page, Buy, releaseBuy ? 'Enter' : 'script');
                 await page.waitForURL(href);
                 assert.deepEqual(navigations, [href], 'checkout must navigate once to the same href');
