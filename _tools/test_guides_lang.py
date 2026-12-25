@@ -19,6 +19,7 @@ from urllib.parse import urljoin, urlsplit
 import xml.etree.ElementTree as ET
 
 from gate_lang import Document, normal
+from gate_read_dates import READ
 from lang_pages import LanguagePages, alternate_routes
 from sitewide_chrome import KCO
 from test_measured_answers import DATE_NS, lastmod_problem
@@ -447,7 +448,8 @@ def check() -> int:
         allowed = numbers(normal(translated_from.elements('body')[0].text()), 'en')
         generated_box = generator.box('test')
         allowed |= numbers(normal(Document(generated_box).root.text()), lang)
-        added = numbers(visible, lang) - allowed
+        # The day a source was read ("Verificado em 24 de dezembro de 2026") is the page's own date, which gate_read_dates checks.
+        added = numbers(READ.sub('', visible), lang) - allowed
         if added:
             fail(path, 'NUMBER PARITY: new visible numbers ' + ', '.join(sorted(added)))
         dropped = measurements(prose(translated_from.elements('article')[0])) - numbers(texts[path], lang)

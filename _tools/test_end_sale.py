@@ -269,6 +269,32 @@ def bar_checks(site, sale):
         assert not update.unknown, update.unknown
 
 
+def open_sale_line_checks(sale):
+    """A page's own current sale line is not leftover copy, and only that: whole, exact, and only while that sale runs."""
+    crisp, bundle = "27% off, only $13.87 until January 31. Then $19.", "only $64.99 until January 31. Then $69"
+
+    de = ("Alle drei Apps, Crisp, Check Engine SEO und Outlier. 64,99 $ einmalig bis 31. Januar. Danach 69 $.",
+          "Alle drei Apps, Crisp, Check Engine SEO und Outlier. 69 $ einmalig.")
+
+    def flagged(text, when, lang="en"):
+        if lang == "de":     # the price page's bundle link, whose whole text the shared script writes
+            text = f'<a href="/buy/bundle?src=de-preise" data-launch-price data-full-price="{de[1]}">{text}</a>'
+        with sale_clock.at(sale_clock.parse(when)):
+            update = Rewrite(sale, Path("pricing/index.html"), f'<html lang="{lang}"><body><p>{text}</p></body></html>')
+            update.run()
+            return bool(update.unknown)
+    for when in ("2026-12-25T05:00:00Z", "2027-02-01T04:59:58Z"):
+        assert not flagged(crisp, when) and not flagged(bundle, when), when
+        for wrong in (crisp.replace("13.87", "12.73"), crisp.replace("27%", "33%"), crisp.replace("January 31", "February 28"), "Now " + crisp,
+                      crisp + " Hurry.", "Then $19.", bundle.replace("64.99", "48.50")):
+            assert flagged(wrong, when), (wrong, when)
+        assert not flagged(de[0], when, "de"), when
+        for wrong in (de[0].replace("64,99", "48,50"), de[0].replace("31. Januar", "28. Februar"), de[0] + " Nur jetzt."):
+            assert flagged(wrong, when, "de"), (wrong, when)
+    for when in ("2026-12-24T12:00:00Z", "2026-12-25T04:59:59Z", "2027-02-01T04:59:59Z"):
+        assert flagged(crisp, when) and flagged(bundle, when) and flagged(de[0], when, "de"), when
+
+
 def main():
     source_sale = Sale(SITE)
     end = source_sale.end
@@ -286,6 +312,7 @@ def main():
         family_before = (site / FAMILY_PAGE).read_text(encoding="utf-8")
         split_checks(sale)
         bar_checks(site, sale)
+        open_sale_line_checks(sale)
         before_hash = {path: content_hash.hash_of(path.read_text(encoding="utf-8"))
                        for path in public_paths(site) if path.name == "index.html"}
         original = hashes(site)

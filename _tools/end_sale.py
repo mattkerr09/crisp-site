@@ -19,7 +19,7 @@ from gate_lang import BLOCKS, COPY_ATTRS, Document
 from lang_pages import LanguagePages
 import landing_pages
 import llms_txt
-from offer import LEFT_LINE, TIMES, allthree, bundle_text, line
+from offer import LEFT_LINE, TIMES, allthree, bundle_text, line, window
 import page_dates
 import sale_clock
 import sale_space
@@ -278,6 +278,8 @@ class Rewrite:
         return result
 
     def mounted(self, node, raw):
+        if unescape(raw).strip() in self.open_sale_lines():
+            return None
         attrs = node.attrs
         if set(attrs) & {"data-launch-price", "data-regular-price"}:
             lang = self.lang
@@ -300,6 +302,11 @@ class Rewrite:
                 return full
             self.flag(raw, node.open_end)
         return None
+
+    def open_sale_lines(self):
+        """The running sale's own two lines, whole and exact ("27% off, only $13.87 until January 31. Then $19."). None once it has ended."""
+        now = sale_clock.now()
+        return {line(now, self.lang), bundle_text(now, self.lang)} if window(now) else set()
 
     def html(self):
         doc = Document(self.source)
@@ -338,6 +345,8 @@ class Rewrite:
             if node.tag == "style":
                 return
             if node.tag == "#text":
+                if unescape(node.raw).strip() in self.open_sale_lines():
+                    return
                 fixed = self.copy(node.raw, "head copy" if in_head else "page copy")
                 self.check(fixed, node.start)
                 self.add(node.start, node.end, fixed)
