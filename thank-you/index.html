@@ -223,7 +223,11 @@
   var status = (ret.status || '').toLowerCase();
   var key = (ret.license_key || '').trim();
 
-  var failed = status && status !== 'succeeded';
+  var failed = /^(failed|cancelled|canceled|requires_payment_method)$/.test(status);
+  if (status && !failed && status !== 'succeeded') {
+    document.getElementById('eyebrow').textContent = 'Payment processing';
+    document.getElementById('headline').textContent = 'Your payment is being processed.';
+  }
   if (failed) {
     document.getElementById('eyebrow').textContent = 'Payment not completed';
     document.getElementById('headline').textContent = 'That payment did not go through.';

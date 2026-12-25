@@ -90,6 +90,15 @@ def main():
     # f838c652, bdf5b56c: both Pro restore modes on Mac, including after purchase.
     assert base_after.count(b"</main>") == 1
     base_after = base_after.replace(b"</main>", b'<p class="wrap">On Mac, Pro includes Photo Max and Video Max.</p></main>')
+    # A payment still being checked (3-D Secure, a bank that takes a minute) is not a failed one.
+    old_status = b"  var failed = status && status !== 'succeeded';\n"
+    assert base_after.count(old_status) == 1
+    base_after = base_after.replace(old_status, b"""  var failed = /^(failed|cancelled|canceled|requires_payment_method)$/.test(status);
+  if (status && !failed && status !== 'succeeded') {
+    document.getElementById('eyebrow').textContent = 'Payment processing';
+    document.getElementById('headline').textContent = 'Your payment is being processed.';
+  }
+""")
     price = llms_txt.facts()["price"]
     base_after = (base_after.replace(b"purchase(19)", f"purchase({price})".encode())
                   .replace(b"amt <= 19 ? amt : 19);   ", f"amt <= {price} ? amt : {price});".encode()))
