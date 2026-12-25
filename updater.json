@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2530",
-  "notes": "Unlock Pro while a video is being made, and one click exports the whole length. License keys can be pasted straight from your receipt email.",
-  "pub_date": "2026-12-25T14:02:18Z",
+  "version": "1.0.2542",
+  "notes": "Quitting from the Dock, logging out or restarting your Mac now asks first while a video is being made. After you unlock Pro and export the whole length, the finished message opens the full file.",
+  "pub_date": "2026-12-25T17:55:26Z",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUc2dXphcXZBWWxKc2xpSUNteXJ6UmRKVW5QTFlZT1lERDlZOWY3T1M1UVZ5clIxVkFwdlZBU1BYaG01T2ZCOHRQZTQ3QXhUb0xJVytpelBYbFRIb3dnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MjAwMzIxCWZpbGU6Q3Jpc3AuYXBwLnRhci5negpyRkVhV2h6NkYrWXB1WHdZcm13ZDlGVWFzNkJwNEM2UVNLdWkzZElBSFlJODlidHpDVDlHczEzR3dKU1hYcFV5VC96cWxxWWkzTnhMOGYzWjliekZDUT09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2530.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYURwVHNHUUNnUGt2eE5lTndHUXptSHVZUWRLR0dQOUlGTkpWOEt2VUZwY3Rod0J6K0VqK3lVbGY2cmNHVDNkUjFuNVFDdWJIdldXa3M1S3VlUVpSdFFvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MjE4NTQzCWZpbGU6Q3Jpc3AuYXBwLnRhci5nego1UEE2bkkyZGthaldMdjFPTEFuS2h5YnFpL0NMNmRXc0dZSFk1M1lpY0JMcnFaRGpkaGlpMTNyUDMwNVk2VU51WkloOUVWTVlibWZkaTRiaUxUeHpEZz09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2542.app.tar.gz"
     }
   }
 }
