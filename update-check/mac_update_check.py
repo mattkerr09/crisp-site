@@ -1,5 +1,5 @@
 """The released Crisp.app finds a newer build, installs it and opens again, by its own Install button. GitHub Mac only."""
-import json, os, pathlib, re, subprocess, sys, time
+import hashlib, json, os, pathlib, re, subprocess, sys, time
 if os.environ.get("GITHUB_ACTIONS") != "true": sys.exit("refused: opens real windows, GitHub Mac runner only")
 OUT = pathlib.Path(os.environ["OUT"]); OUT.mkdir(parents=True, exist_ok=True)
 AX = os.environ["RUNNER_TEMP"] + "/ax"; APP = "host.crisp.desktop"; OLD, NEW = os.environ["OLD"], os.environ["NEW"]
@@ -35,6 +35,12 @@ def saved():
             k, _, v = l.partition("\t"); got[k] = bytes.fromhex(v).decode("utf-16-le", "replace")
     return got
 MARK = pathlib.Path.home() / "Library/Application Support/Crisp/update-check-marker.txt"
+# Crisp's .crisp folder, whole: names, permissions and contents, compared before and after. Only names are printed, never contents.
+DOT = pathlib.Path.home() / ".crisp"; MARK2 = DOT / "update-check-marker.txt"; MADE_UP = "made-up text for this test, kept by the update\n"
+OWN = ("temps.txt", "logs", "logs/")   # written by the app at every start: its list of temporary files, and its logs
+def folder():
+    return {str(f.relative_to(DOT)): (oct(f.lstat().st_mode & 0o7777), "folder" if f.is_dir() else hashlib.sha256(f.read_bytes()).hexdigest()) for f in sorted(DOT.rglob("*"))} | {".": (oct(DOT.stat().st_mode & 0o7777), "folder")}
+def moved(a, b): return {n: "new" if n not in a else "gone" if n not in b else "permissions" if a[n][1] == b[n][1] else "contents" for n in sorted(set(a) | set(b)) if a.get(n) != b.get(n)}
 out = {"before": version(), "steps": []}
 def done(result, why):
     shot("9-end"); out.update(result=result, why=why, after=version()); (OUT / "summary.json").write_text(json.dumps(out, indent=1)); print(json.dumps(out, indent=1)); sys.exit(result != "OK")
@@ -45,6 +51,7 @@ shot("1-open"); out["old_pids"] = pids(); out["old_health"] = health()
 if re.search(r"^AXButton\tSkip", dump("1-open"), re.M): print(sh(AX, "click", APP, "Skip", timeout=120).stdout)
 if not until(r"^AXButton\tInstall", 120, "2-banner"): done("FAIL", "the released app did not offer the update")
 shot("2-banner"); MARK.parent.mkdir(parents=True, exist_ok=True); MARK.write_text("kept by the update\n")
+DOT.mkdir(exist_ok=True); MARK2.write_text(MADE_UP); MARK2.chmod(0o600)
 # On a first start Crisp restores its sample, and rightly asks before an update stops it. Let it finish, as a person would.
 if not until(r"^AXWindow\tCrisp\t", 600, "2-idle"): done("NOT PROVEN", "the first-start sample never finished")
 time.sleep(5)
@@ -63,7 +70,7 @@ while seen < 2:
         if blank == 4:
             shot("2-blank"); print(sh(AX, "escape", APP, timeout=120).stdout); out["steps"].append("window unreadable with the sample's result open: pressed Escape"); blank = 0
     time.sleep(3)
-shot("2-idle"); out["old_paid"] = paid(); kept = saved(); out["old_saved"] = {k: v[:200] for k, v in kept.items()}; r = sh(AX, "click", APP, "Install", timeout=120); print(r.stdout, r.stderr)
+shot("2-idle"); out["old_paid"] = paid(); kept = saved(); out["old_saved"] = {k: v[:200] for k, v in kept.items()}; dot = folder(); out["dot_crisp"] = sorted(dot); r = sh(AX, "click", APP, "Install", timeout=120); print(r.stdout, r.stderr)
 if r.returncode: done("NOT PROVEN", "Install could not be pressed: " + r.stderr[-200:])
 out["steps"].append("pressed Install"); time.sleep(2); shot("3-installing")
 if re.search("render is still running", dump("3-installing")):
@@ -85,5 +92,8 @@ if v.returncode or g.returncode: done("FAIL", "the updated app's signature is no
 out["cdhash"] = [cdhash("/Applications/Crisp.app"), cdhash(os.environ["RUNNER_TEMP"] + "/approved/Crisp.app")]
 if not out["cdhash"][0] or out["cdhash"][0] != out["cdhash"][1]: done("FAIL", "the updated app is not the approved one")
 if not MARK.is_file() or MARK.read_text() != "kept by the update\n": done("FAIL", "a file in Crisp's data folder was lost or changed")
+time.sleep(20); out["dot_crisp_changed"] = moved(dot, folder())
+odd = [n for n in out["dot_crisp_changed"] if n not in OWN[:2] and not n.startswith(OWN[2])]
+if odd or not MARK2.is_file() or MARK2.read_text() != MADE_UP: done("FAIL", "changed in the .crisp folder: " + ", ".join(odd or ["the marker"]))
 if NEW.split(".")[-1] not in out["new_health"]: done("NOT PROVEN", "the engine's build number could not be read")
 done("OK", f"{OLD} offered the update, installed it from its own button and opened again as {NEW}")
