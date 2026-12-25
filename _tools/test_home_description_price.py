@@ -15,8 +15,8 @@ SITE = Path(__file__).resolve().parents[1]
 META = re.compile(r'<meta (?:name="description"|property="og:description"|name="twitter:description") content="([^"]*)">')
 FIRST = "Crisp is an offline AI video upscaler and enhancer for Mac and Windows."
 MOMENTS = {"2026-12-24T04:59:00Z": ("$9.50", "December 24"), "2026-12-25T04:59:00Z": ("$9.50", "December 24"),
-           "2026-12-25T05:00:00Z": ("$12.73", "January 31"), "2027-01-31T12:00:00Z": ("$12.73", "January 31"),
-           "2027-02-01T04:58:00Z": ("$12.73", "January 31"), "2027-02-01T05:00:00Z": ("$19", None)}
+           "2026-12-25T05:00:00Z": ("$13.87", "January 31"), "2027-01-31T12:00:00Z": ("$13.87", "January 31"),
+           "2027-02-01T04:58:00Z": ("$13.87", "January 31"), "2027-02-01T05:00:00Z": ("$19", None)}
 
 
 def problems(page, price, last_day):

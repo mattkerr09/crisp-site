@@ -13,7 +13,7 @@ EDGES = ["2026-12-06T08:16:44Z", "2026-12-25T04:59:59Z",
 
 SETUP = r"""
 const apps=["docket","outlier"];
-const amounts=["$29.25","$19.50","$29.25","$26.13","$29.25"];
+const amounts=["$29.25","$19.50","$29.25","$28.47","$29.25"];
 async function fixture(at,reverse,blocked=false,price=29.25,expiry={expires_at:"2027-03-01T04:59:00.000Z"},quotedByHub=false){
   const s=load(pages.ty,at-1,false,true,blocked);
   const mount=new Element({hidden:""}), rows={};
@@ -194,7 +194,7 @@ for(const reverse of [true,false]){
       open.timeouts.delete(id);
       now+=d;open.set(now);f();
     }
-    open.verify(edge===end?"$39":edge===edges[2]?"$26.13":"$29.25","timer only");
+    open.verify(edge===end?"$39":edge===edges[2]?"$28.47":"$29.25","timer only");
   }
   assert.equal(open.timeouts.size,0);
   for(const event of ["resume","visibilitychange","pageshow"]){
@@ -300,7 +300,7 @@ for(const app of apps)for(const reverse of [true,false]){
 """
 
 BANNER = r"""
-const hero=["$19","$9.50","$19","$12.73","$19"];
+const hero=["$19","$9.50","$19","$13.87","$19"];
 for(const [i,at] of edges.entries())for(const compact of [false,true])for(const reverse of [false,true]){
   const s=load(fresh,at-1,compact);
   vm.runInContext(bars.current,s.ctx);

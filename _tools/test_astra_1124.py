@@ -13,7 +13,7 @@ import test_price_boundaries_1220 as boundary
 # 04:36Z Dodo amounts recorded in 5f1d86a9:CHECK-VERDICT.md section 1.
 PRICES = [
     dict(crisp="$19", bundle="$69", docket="$39", outlier="$39"),
-    dict(crisp="$12.73", bundle="$64.99", docket="$26.13", outlier="$26.13"),
+    dict(crisp="$13.87", bundle="$64.99", docket="$28.47", outlier="$28.47"),
     dict(crisp="$19", bundle="$69", docket="$39", outlier="$39"),
 ]
 
@@ -82,7 +82,7 @@ for(const compact of [false,true])for(const [i,at] of edges.entries()){
     vm.runInContext(bars[currentBar],s.ctx);
     s.fire("DOMContentLoaded");
     const lead=()=>s.body.querySelector(".kc-sale")?.children[0].textContent||"";
-    const offers=["50% off, only $9.50 until December 24","","33% off, only $12.73 until January 31",""];
+    const offers=["50% off, only $9.50 until December 24","","27% off, only $13.87 until January 31",""];
     check(offers[i]?lead().includes(offers[i]):!lead(),"bad lead "+lead());
     s.set(at+offset);s.fire(event);
     const next=i===0&&offset===10000?offers[2]:offers[i+1];
@@ -128,7 +128,7 @@ class Astra(unittest.TestCase):
 
     def test_sale_words(self):
         for i, (percent, price, sister, date) in enumerate([
-            (50, "48.50", "19.50", "December 24"), (33, "64.99", "26.13", "January 31")
+            (50, "48.50", "19.50", "December 24"), (33, "64.99", "28.47", "January 31")
         ], 1):
             counts = Counter()
             for name, src in self.pages.items():

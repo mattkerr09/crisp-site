@@ -102,29 +102,29 @@ class PricingBuySaleOffer(unittest.TestCase):
                         await page.clock.fastForward(30000);
                     }
                     await check('$9.50', ', 50% off, only $9.50 until December 24',
-                        '50% off, only $9.50 until December 24. Then $12.73.',
+                        '50% off, only $9.50 until December 24. Then $13.87.',
                         '50% off, only $48.50 until December 24');
                     await page.locator('.kc-sale [aria-label="Hide the sale bar"]').click();
                     await page.setViewportSize({width: 1280, height: 720});
                     await advance('2026-12-25T04:59:58.999Z');
                     await check('$9.50', ', 50% off, only $9.50 until December 24',
-                        '50% off, only $9.50 until December 24. Then $12.73.',
+                        '50% off, only $9.50 until December 24. Then $13.87.',
                         '50% off, only $48.50 until December 24');
                     await advance('2026-12-25T04:59:59Z');
                     await check('$19', '', '', '$69 once');
                     await advance('2026-12-25T04:59:59.999Z');
                     await check('$19', '', '', '$69 once');
                     await advance('2026-12-25T05:00:00Z');
-                    await check('$12.73', ', 33% off, only $12.73 until January 31',
-                        '33% off, only $12.73 until January 31. Then $19.',
+                    await check('$13.87', ', 27% off, only $13.87 until January 31',
+                        '27% off, only $13.87 until January 31. Then $19.',
                         '33% off, only $64.99 until January 31');
                     await advance('2027-01-01T05:00:00Z');
-                    await check('$12.73', ', 33% off, only $12.73 until January 31',
-                        '33% off, only $12.73 until January 31. Then $19.',
+                    await check('$13.87', ', 27% off, only $13.87 until January 31',
+                        '27% off, only $13.87 until January 31. Then $19.',
                         '33% off, only $64.99 until January 31');
                     await advance('2027-02-01T04:59:58.999Z');
-                    await check('$12.73', ', 33% off, only $12.73 until January 31',
-                        '33% off, only $12.73 until January 31. Then $19.',
+                    await check('$13.87', ', 27% off, only $13.87 until January 31',
+                        '27% off, only $13.87 until January 31. Then $19.',
                         '33% off, only $64.99 until January 31');
                     await advance('2027-02-01T04:59:59Z');
                     await check('$19', '', '', '$69 once');

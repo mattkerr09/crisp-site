@@ -14,7 +14,7 @@ const source = fs.readFileSync(process.argv[1], 'utf8');
 const SALE = 'Crisp: 50% off, only $9.50 until December 24.', FULL = 'Crisp: $19 once.', DETAIL = '3 computers per licence.';
 const END = 1798174799000;
 
-function page({reply, facts, links = [], phone = false, price = '$12.73'}) {
+function page({reply, facts, links = [], phone = false, price = '$13.87'}) {
   let now = END - 60000, timers = [], calls = [], heroCallback = null, hero = {top: 0, bottom: 800};
   const node = tag => ({tag, style: {}, hidden: false, listeners: {}, children: [], textContent: '', value: '',
     setAttribute() {}, focus() {}, addEventListener(n, f) { (this.listeners[n] ||= []).push(f); },
@@ -69,7 +69,7 @@ function page({reply, facts, links = [], phone = false, price = '$12.73'}) {
 
   for (const facts of [new Error('offline'), {}, {quote: SALE, validUntil: END}]) {
     p = page({reply, facts}); await p.ask('Price?'); await p.advance(END + 1);
-    assert.equal(p.last(), 'Crisp Pro is $12.73, paid once.\n' + DETAIL, 'the price on the page when the refresh fails, never the ended one');
+    assert.equal(p.last(), 'Crisp Pro is $13.87, paid once.\n' + DETAIL, 'the price on the page when the refresh fails, never the ended one');
     for (const price of [null, 'soon']) {
       p = page({reply, facts, price}); await p.ask('Price?'); await p.advance(END + 1);
       assert.equal(p.last(), 'The Buy button shows today’s price.\n' + DETAIL, 'no price is made up when the page has none');

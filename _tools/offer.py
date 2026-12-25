@@ -119,10 +119,10 @@ def offer_text(app, now):
     return sale_terms(s, f'${amount(now, app):.2f}')
 
 
-def sentence(now, lang='en', *, total=None):
+def sentence(now, lang='en', *, total=None, sale=None):
     w = WORDS.get(lang)
     price = money(amount(now) if total is None else total, lang)
-    s = window(now)
+    s = sale or window(now)
     if not s or 'crisp' in NOT_ON_SALE:
         return (w.PRICE_ONCE if w else '{price} once.').format(price=price)
     if not w:
@@ -151,7 +151,7 @@ def after(now, lang='en', app='crisp'):
 
 
 def line(now, lang='en'):
-    """The price boxes' line (Matthew, 2026-12-23): "50% off, only $9.50 until December 24. Then $12.73." """
+    """The price boxes' line (Matthew, 2026-12-23): "50% off, only $9.50 until December 24. Then $13.87." """
     text = terms(now, lang)
     return text and text + ('' if lang == 'ja' else ' ') + after(now, lang)
 
@@ -172,6 +172,14 @@ def paragraph(now, lang='en', cls='pbox-change'):
 # ALLTHREE is a standing discount on the three list prices. The seasonal
 # discounts instead apply to each app separately, with per-app rounding.
 ALLTHREE_CENTS_OFF = 2800
+# The three-app bundle keeps the New Year rate it had when Matthew made each app's own sale 27% (2026-12-25): 33%, $64.99, which is
+# what its checkout charges. Every other sale takes the shared rate.
+BUNDLE_BP = {'NEWYEAR27': 3300}
+
+
+def bundle_sale(now):
+    s = window(now)
+    return s and dict(s, bp=BUNDLE_BP.get(s['code'], s['bp']))
 
 
 def allthree(total):
@@ -179,19 +187,22 @@ def allthree(total):
 
 
 def bundle_amount(now):
-    total = sum(amount(now, app) for app in ('crisp', 'checkengine', 'outlier'))
-    return total if window(now) else allthree(total)
+    s = bundle_sale(now)
+    prices = [APPS[app][1] for app in ('crisp', 'checkengine', 'outlier')]
+    if not s:
+        return allthree(Decimal(sum(prices)) / 100)
+    return Decimal(sum(p - (p * s['bp'] + 5000) // 10000 for p in prices)) / 100
 
 
 def bundle_text(now, lang='en'):
     total = bundle_amount(now)
     price = money(total, lang)
-    s = window(now)
+    s = bundle_sale(now)
     if lang in WORDS:
         w = WORDS[lang]
         prefix = w.BUNDLE_FULL_PRICE.removesuffix(w.PRICE_ONCE)
         assert prefix != w.BUNDLE_FULL_PRICE
-        return prefix + sentence(now, lang, total=total)
+        return prefix + sentence(now, lang, total=total, sale=s)
     return sale_terms(s, price) if s else f"{price} once"
 
 

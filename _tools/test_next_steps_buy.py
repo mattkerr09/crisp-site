@@ -75,7 +75,7 @@ checkLine({}, false, sale, '/', 'Buy Crisp Pro' + saleWords, 'home-after-downloa
 checkLine({}, true, sale, '/download/', 'Buy Crisp Pro' + saleWords, 'download-after-download-win');
 checkLine({}, false, sale, '/pricing/', 'Buy Crisp Pro' + saleWords, 'pricing-after-download');
 checkLine({}, false, sale, '/vs/topaz-alternative-mac/', 'Buy Crisp Pro' + saleWords, 'page-after-download');
-checkLine({}, false, [{textContent: ', 33% off, only $19.43 until January 31', hidden: true}].concat(sale), '/',
+checkLine({}, false, [{textContent: ', 27% off, only $21.17 until January 31', hidden: true}].concat(sale), '/',
   'Buy Crisp Pro' + saleWords, 'home-after-download');
 const note = '50% off, only $14.50 until December 24.';
 checkLine({'.pbox-amt[data-launch-price]': '$14.50', '.pbox-change': note}, false, [], '/download/',

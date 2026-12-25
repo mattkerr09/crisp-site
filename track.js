@@ -1,6 +1,6 @@
 window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
 (function () {
-  var checkoutTable = {"windows":[[1796545004000,1798174799000],[1798174800000,1801457999000]],"cents":{"crisp":[1900,950,1273],"docket":[3900,1950,2613],"outlier":[3900,1950,2613],"bundle":[6900,4850,6499]}};
+  var checkoutTable = {"windows":[[1796545004000,1798174799000],[1798174800000,1801457999000]],"cents":{"crisp":[1900,950,1387],"docket":[3900,1950,2847],"outlier":[3900,1950,2847],"bundle":[6900,4850,6499]}};
   function checkoutQuote(product, url, ownerBuy) {
     var now = Date.now();
     var slot = checkoutTable.windows.findIndex(function (w) { return now >= w[0] && now < w[1]; }) + 1;
@@ -18,6 +18,15 @@ window.plausible = window.plausible || function () { (window.plausible.q = windo
       url = target.href;
     }
     return { cents: cents, url: url };
+  }
+
+  // New Year is 27% off on this site; copies of the app already out say 33% and keep that price. The checkout takes the 27% code only
+  // when this mark is on the press, so it goes on only while the page itself says "27% off". The bundle has its own price.
+  function marked(url) {
+    if (!/\/buy\/(crisp|docket|outlier)(?:[?#]|$)/.test(url) || !/27\s?% (?:off|Rabatt|de descuento|de desconto)|27%オフ/.test(document.body.innerText)) return url;
+    var target = new URL(url);
+    target.searchParams.set("sb", "27");
+    return target.href;
   }
 
   function statsArriving() {
@@ -70,7 +79,7 @@ window.plausible = window.plausible || function () { (window.plausible.q = windo
       var owner = ownerBuy && /^ty-crisp-owner-(docket|outlier)$/.exec(tracked);
       var product = owner ? owner[1] : purchase && purchase[1];
       countBuy(name);
-      window.location.href = product ? checkoutQuote(product, url, ownerBuy).url : url;
+      window.location.href = product ? marked(checkoutQuote(product, url, ownerBuy).url) : url;
       return;
     }
     if (goal === "Download") {

@@ -46,16 +46,16 @@ class Offer(unittest.TestCase):
     def test_the_price_box_line_names_the_next_price(self):
         """Matthew, 23 December 2026: "Yes, on every app". The next price is worked out from the sale dates, and only the price boxes say it."""
         want = {I1: [""] * 5, I2: [
-            "50% off, only $9.50 until December 24. Then $12.73.",
-            "50\xa0% Rabatt, 9,50\xa0$ bis 24. Dezember, einmalig. Danach 12,73\xa0$.",
-            "50 % de descuento, 9,50 US$ hasta el 24 de diciembre, en un solo pago. Después, 12,73 US$.",
-            "50% de desconto, US$ 9,50 até 24 de dezembro, em pagamento único. Depois, US$ 12,73.",
-            "50%オフ、12月24日まで$9.50の買い切りです。その後は$12.73です。"], I4: [
-            "33% off, only $12.73 until January 31. Then $19.",
-            "33\xa0% Rabatt, 12,73\xa0$ bis 31. Januar, einmalig. Danach 19\xa0$.",
-            "33 % de descuento, 12,73 US$ hasta el 31 de enero, en un solo pago. Después, 19 US$.",
-            "33% de desconto, US$ 12,73 até 31 de janeiro, em pagamento único. Depois, US$ 19.",
-            "33%オフ、1月31日まで$12.73の買い切りです。その後は$19.00です。"], G2: [""] * 5, I5: [""] * 5}
+            "50% off, only $9.50 until December 24. Then $13.87.",
+            "50\xa0% Rabatt, 9,50\xa0$ bis 24. Dezember, einmalig. Danach 13,87\xa0$.",
+            "50 % de descuento, 9,50 US$ hasta el 24 de diciembre, en un solo pago. Después, 13,87 US$.",
+            "50% de desconto, US$ 9,50 até 24 de dezembro, em pagamento único. Depois, US$ 13,87.",
+            "50%オフ、12月24日まで$9.50の買い切りです。その後は$13.87です。"], I4: [
+            "27% off, only $13.87 until January 31. Then $19.",
+            "33\xa0% Rabatt, 13,87\xa0$ bis 31. Januar, einmalig. Danach 19\xa0$.",
+            "27 % de descuento, 13,87 US$ hasta el 31 de enero, en un solo pago. Después, 19 US$.",
+            "27% de desconto, US$ 13,87 até 31 de janeiro, em pagamento único. Depois, US$ 19.",
+            "27%オフ、1月31日まで$13.87の買い切りです。その後は$19.00です。"], G2: [""] * 5, I5: [""] * 5}
         plain = lambda text: text.replace("\xa0", " ")
         for now, lines in want.items():
             for lang, text in zip(("en", "de", "es", "pt-br", "ja"), lines):
@@ -66,7 +66,7 @@ class Offer(unittest.TestCase):
                     self.assertEqual(node.get("description", ""), offer.terms(now, lang))
         for page in ("index.html", "pricing/index.html", "download/index.html"):
             source = offer.render_html((offer.SITE / page).read_text(encoding="utf-8"), I2)
-            self.assertEqual(offer.BLOCKS.sub("", source).count("Then $12.73"), source.count("data-crisp-offer-line>"), page)
+            self.assertEqual(offer.BLOCKS.sub("", source).count("Then $13.87"), source.count("data-crisp-offer-line>"), page)
 
     def test_the_next_price_is_the_kits(self):
         kit = Path("/Users/matthewkerr/ops/kit/sale-bar/sale-bar.js")
@@ -94,7 +94,7 @@ class Offer(unittest.TestCase):
                         self.assertEqual(words.problems(site, allowlist=()), [])
 
     def test_the_llms_line_names_this_sale_and_the_next(self):
-        new_year = "33% off, only $12.73 until January 31, 2027."
+        new_year = "27% off, only $13.87 until January 31, 2027."
         holiday = "Crisp Pro sale: 50% off, only $9.50 until December 24, 2026. Then " + new_year
         first, second = offer.WINDOWS
         self.assertEqual(offer.sale_line(first[1] - 1), holiday + " Code HOLIDAY is applied when you press Buy.")

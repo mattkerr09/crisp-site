@@ -45,19 +45,19 @@ CODE_DISCOUNT = re.compile(
 )
 OFFER_LINES = (
     "50% off, only $9.50 until December 24",
-    "33% off, only $12.73 until January 31",
+    "27% off, only $13.87 until January 31",
     "50 % Rabatt, 9,50 $ bis 24. Dezember",
-    "33 % Rabatt, 12,73 $ bis 31. Januar",
+    "27 % Rabatt, 13,87 $ bis 31. Januar",
     "50 % de descuento, 9,50 US$ hasta el 24 de diciembre",
-    "33 % de descuento, 12,73 US$ hasta el 31 de enero",
+    "27 % de descuento, 13,87 US$ hasta el 31 de enero",
     "50% de desconto, US$ 9,50 até 24 de dezembro",
-    "33% de desconto, US$ 12,73 até 31 de janeiro",
+    "27% de desconto, US$ 13,87 até 31 de janeiro",
     # RULES 101, 5f1d86a9 section 1 (20 Dec 04:36Z Dodo snapshot).
     # Bundles and both sister apps must include amount and end date too.
     "50% off, only $48.50 until December 24",
     "33% off, only $64.99 until January 31",
     "50% off, only $19.50 until December 24",
-    "33% off, only $26.13 until January 31",
+    "27% off, only $28.47 until January 31",
     "50 % Rabatt, 48,50 $ bis 24. Dezember",
     "33 % Rabatt, 64,99 $ bis 31. Januar",
     "50 % de descuento, 48,50 US$ hasta el 24 de diciembre",
@@ -67,7 +67,7 @@ OFFER_LINES = (
 )
 OFFER_LINES_JA = (
     "50%オフ、12月24日まで$9.50",
-    "33%オフ、1月31日まで$12.73",
+    "27%オフ、1月31日まで$13.87",
     "50%オフ、12月24日まで$48.50",
     "33%オフ、1月31日まで$64.99",
 )
@@ -314,7 +314,7 @@ def selftest() -> None:
         '50% off with code\nHOLIDAY', '33% off\nwith code NEWYEAR',
         '<p>50% off</p><img alt="with code HOLIDAY">',
         '50% off, only $29 until December 24', '50% off, only $14.50 until January 31',
-        '33% off, only $14.50 until December 24', '33% off, only $19.43 until December 24',
+        '33% off, only $14.50 until December 24', '27% off, only $21.17 until December 24',
         '50% off, only $14.50 until December 30', '50% off, only $14.50 until Dec 31',
         '20% off, $14.50 until December 24', '150% off, only $14.50 until December 24',
         '50% off, only $14.50 until December 24 and save $5', '50% off, only $14.50 until December 24. Was $29.',

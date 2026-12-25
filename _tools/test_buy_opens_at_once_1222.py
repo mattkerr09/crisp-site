@@ -120,7 +120,7 @@ async function press(page, how, selector = CRISP) {
   return page.mouse.click(x, y);
 }
 
-const edges = [[Date.parse('2026-12-25T05:00:00Z'), '$9.50', '$12.73'], [Date.parse('2027-02-01T04:59:59Z'), '$12.73', '$19']];
+const edges = [[Date.parse('2026-12-25T05:00:00Z'), '$9.50', '$13.87'], [Date.parse('2027-02-01T04:59:59Z'), '$13.87', '$19']];
 const report = [];
 for (const name of ['chromium', 'webkit']) {
   const browser = await quiet[name].launch({headless: true, proxy: {server: 'http://127.0.0.1:' + proxyPort},

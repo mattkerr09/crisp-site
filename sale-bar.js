@@ -9,7 +9,7 @@
     { name: "Holiday sale", code: "HOLIDAY", bp: 5000,
       starts: Date.UTC(2026, 11, 6, 8, 16, 44), ends: Date.UTC(2026, 11, 25, 4, 59, 59),
       endsText: "December 24 at midnight Eastern", endsShort: "December 24" },
-    { name: "New Year sale", code: "NEWYEAR", bp: 3300,
+    { name: "New Year sale", code: "NEWYEAR27", bp: 2700,
       starts: Date.UTC(2026, 11, 25, 5, 0, 0), ends: Date.UTC(2027, 1, 1, 4, 59, 59),
       endsText: "January 31 at midnight Eastern", endsShort: "January 31" }
   ];
