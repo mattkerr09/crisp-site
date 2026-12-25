@@ -41,8 +41,8 @@ DESCRIPTION = ("I make Crisp and tested Enhance against a plain resize on archiv
                "and a degraded phone demo. See every score, the timings and a real before and after.")
 LABELS = {"sharpness": "sharpness", "added_flicker": "added flicker",
           "flat_steps_pct": "banding", "color_drift": "color drift", "noise": "noise"}
-# Market Street left the home page on 22 December 2026, so its credit stands here without a link.
-CLIPS = {"market-street": ("Market Street", None), "phone": ("Phone demo", "ba4")}
+# Market Street left the home page on 22 December 2026, so its credit stands here without a link. The phone demo left it too, so its credit links the footage.
+CLIPS = {"market-street": ("Market Street", None), "phone": ("Phone demo", "https://commons.wikimedia.org/wiki/File:Die_Ewige_Welle_und_Surfers_in_Augsburg.ogv")}
 VIEWS = {"source": "Source", "lanczos": "Plain resize", "crisp": "Crisp"}
 RIVALS = {"Topaz Video AI": ("topaz-alternative-mac", "the Topaz page"),
           "DaVinci Resolve Studio Super Scale": ("davinci-resolve-super-scale-vs-topaz", "the Resolve page")}
@@ -161,8 +161,9 @@ def summary(name, rows):
 def clip_notes(clip, home):
     name, anchor = CLIPS[clip["id"]]
     quote = clip["quoted_from_site"]
-    if anchor and (quote not in home or f'id="{anchor}"' not in home):
-        raise ValueError("Home page footage credit moved")
+    # Neither tested clip plays on the home page now; a credit link must go to the footage's own page.
+    if anchor and (quote in home or not anchor.startswith("https://commons.wikimedia.org/wiki/File:")):
+        raise ValueError("The phone demo is back on the home page, or its credit does not link the footage")
     record = clip["provenance"]
     if clip["degraded_on_purpose"] is True:
         # The record is an entire build call. Only the final credit describes the reduction.
@@ -179,8 +180,8 @@ def clip_notes(clip, home):
     fps = clip["fps"].removesuffix("/1")
     filename = escape(clip["path"])
     cut = (f'Stream copy requested at {number(clip["cut_start_seconds"])} seconds.'
-           if not clip["web_demo_cut"] else 'Entire home page file.')
-    credit = (f' <a href="/#{anchor}">Home page credit</a>' if anchor else
+           if not clip["web_demo_cut"] else 'Entire file, as the home page played it when I ran the test.')
+    credit = (f' <a href="{anchor}" rel="nofollow">Footage page</a>' if anchor else
               " Busy sidewalks, wagon wheels and shop lettering fill nearly every frame, so softened edges are easy to spot.")
     return f"""  <h3>{name}</h3>
   <p>{quote}{credit}</p>
@@ -241,17 +242,17 @@ def check_crop(clip):
         raise ValueError(f'{clip["id"]} crop overlaps the mark')
 
 
-EXAMPLE = ('<figure class="example"><picture><source media="(max-width: 600px)" srcset="/' + address('river-crisp-max-tall.jpg') + '" width="720" height="1000">'
-           '<img src="/' + address('river-crisp-max.jpg') + '" width="1280" height="720" loading="lazy" decoding="async" alt="The same frame of a river between houses, '
-           'twice. Before: an old phone-quality clip, blurred into blocks. Crisp Max: clear windows, leaves and brickwork."></picture>'
-           '<figcaption>One frame of a clip cut down to old phone quality, before and after Crisp Max. '
-           'Footage: Wikimedia Commons, public domain.</figcaption></figure>'
-           '<p>Start with the narrow windows in the tall grey wall. Before, they are smudges; after, each has a frame. '
-           'Then find the leaves hanging over the water, the stone parapet, the orange building behind the bridge and the person wading by the wall. '
-           'The restore draws that detail from what it has learned, which suits holiday films, old phones and family tapes you want to enjoy watching again. '
+EXAMPLE = ('<figure class="example"><picture><source media="(max-width: 600px)" srcset="/' + address('asters-crisp-max-tall.jpg') + '" width="720" height="1000">'
+           '<img src="/' + address('asters-crisp-max.jpg') + '" width="1280" height="720" loading="lazy" decoding="async" alt="One frame of a flower, '
+           'twice. Before: a small web-quality clip, soft and blocky. Crisp Max: separate petals and a clear center."></picture>'
+           '<figcaption>One frame of a clip cut down to early web quality, before and after Crisp Max in Crisp 1.0.2515. '
+           'Footage: <a href="https://commons.wikimedia.org/wiki/File:Bees_on_flowers.webm" rel="nofollow">J. M. Pearson, Wikimedia Commons</a>, CC0, cropped.</figcaption></figure>'
+           '<p>Start with the petals. Before, they run into each other; after, each has its own edge, down to the ragged tip on the right. '
+           'Then look at the yellow middle, where the tiny pollen-covered points stand apart, at the wilted bloom above it, and at the green stalks behind. '
+           'The restore draws that detail from what it has learned, which suits holiday films and family tapes you want to enjoy watching again. '
            'Everything happens on your own computer, so a christening, a school concert or a grandparent’s voice never leaves the house. '
-           'I made the rough version myself: surfers filmed on a canal in Augsburg, cropped, shrunk to 176×144 pixels, cut to 15 frames a second and squeezed with H.263, a format early camera phones recorded in. '
-           'Against a plain upscale to the same size, the restored version holds 1.93 times the fine detail. Begin with the few moments you care about most.</p>')
+           'I made the rough version myself: a sharp garden clip, cropped, shrunk to 240×180 pixels, cut to 12 frames a second and heavily compressed, the way early web video was. '
+           'Begin with the few moments you care about most.</p>')
 
 
 def related():

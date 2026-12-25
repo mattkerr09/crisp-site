@@ -220,7 +220,7 @@ class Review(unittest.TestCase):
         self.assertNotIn("/Users" + "/", RUN.read_text() + self.source)
         # The three-way crops left the page on 22 December 2026: at phone size nobody could tell them apart.
         image, = self.doc.elements("img")
-        self.assertEqual(image.attrs["src"], "/" + address("river-crisp-max.jpg"))
+        self.assertEqual(image.attrs["src"], "/" + address("asters-crisp-max.jpg"))
         self.assertIn("before and after Crisp Max", self.text)
         for clip in self.data["clips"]:
             self.assertFalse(overlaps(clip))
@@ -272,8 +272,8 @@ class Review(unittest.TestCase):
         for tool in TOOLS:
             expected.extend([timed[tool]["codec"], f'{timed[tool]["bytes"]:,}'])
         expected.append(next(r["text"] for r in data["recorded_limits"] if r["text"].startswith("The phone demo is")))
-        # How the river example's rough version was made (size, rate, codec) and its measured gain, as the home page states them.
-        expected.extend([176, 144, 15, 263, "1.93"])
+        # How the flower example's rough version was made (size and rate), as the home page states them.
+        expected.extend(["1.0.2515", 0, 240, 180, 12])  # the 0 is in the footage license, CC0
         expected.extend([machine["cpu"], int(machine["ram_gb"]), scale, "x264", scale, day.day, day.year])
         prose = re.sub(r'<table.*?</table>|<div class="updated">.*?</div>', "", self.copy, flags=re.S)
         digits = re.compile(r"\d+(?:\.\d+)*")

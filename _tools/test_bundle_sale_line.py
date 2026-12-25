@@ -26,7 +26,9 @@ BASE = "b213e217"
 MASTER = Path("/Users/matthewkerr/ops/kit/sale-bar/sale-bar.js")
 PAGES = {"index.html": "crisp-home", "pricing/index.html": "crisp-pricing"}
 LINK = re.compile(rb"<a\b[^>]*>.*?</a>|<link\b[^>]*>", re.I | re.S)
+FOOTAGE = rb'<a href="https://commons\.wikimedia\.org/wiki/File:Bees_on_flowers\.webm" rel="nofollow">[^<]*</a>'
 HERO_LEVERS = (  # the 2026-12-16 home levers: the two job buttons are new and the phone-clip link left the first button row; no other link may change
+    re.compile(FOOTAGE),  # 2026-12-24: the flower clip's footage credit
     re.compile(rb'<a class="btn btn-ghost" data-job="(?:family|phone)" href="[^"]*">[^<]*</a>\s*'),
     re.compile(rb'<a class="btn btn-ghost" href="#ba4">See a phone clip restored</a>\s*'),
     re.compile(rb'<a href="#restore">Both, measured &rarr;</a>'),  # left with the 1950s newsreel, 2026-12-22 (owner: every example must show a plain difference)

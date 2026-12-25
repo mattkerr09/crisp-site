@@ -361,7 +361,7 @@ class ComparedPages(unittest.TestCase):
                                       'blurry and blocky. Photo Max: separate hairs, clean whiskers and a clear eye."', added[1])
                     pinned = added + pinned
                 if name == 'best/free-video-upscaler-mac/index.html':
-                    river = [m for m in media(raw) if '/river-crisp-max' in m]
+                    river = [m for m in media(raw) if '/asters-crisp-max' in m]
                     self.assertEqual(len(river), 2)
                     pinned = river + pinned
                 self.assertEqual(media(raw), pinned)

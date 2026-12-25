@@ -613,6 +613,17 @@ PICTURE_LINKS_GONE = {
 
 
 # 22 December 2026: one plain sentence with one link each, so Google finds the pages closest to a sale.
+# 24 December 2026: the river clip was not made with the app's own settings, so the flower clip took its place, with its footage credit linked.
+FLOWER = "https://commons.wikimedia.org/wiki/File:Bees_on_flowers.webm"
+FOOTAGE_LINKS = ("index.html", "review/index.html", "best/free-video-upscaler-mac/index.html", "how-to/upscale-video-on-mac/index.html",
+                 "es/guia/mejorar-calidad-de-video-gratis/index.html", "es/guia/mejorar-calidad-de-video-mac/index.html",
+                 "pt-br/guia/melhorar-qualidade-de-video-gratis/index.html", "pt-br/guia/melhorar-qualidade-de-video-mac/index.html",
+                 "de/anleitung/video-hochskalieren-mac/index.html")
+CLIP_LINK_MOVED = {
+    "best/ai-video-enhancer-mac/index.html": ("/#restore", {"href": "/#ba4"}),
+    "for/family-archivists/index.html": ("/#restore", {"href": "/#ba4"}),
+    "review/index.html": ("/#ba4", {"href": "https://commons.wikimedia.org/wiki/File:Die_Ewige_Welle_und_Surfers_in_Augsburg.ogv", "rel": "nofollow"}),
+}
 SEARCH_LINKS_ADDED = {
     "best/ai-video-enhancer-mac/index.html": (
         "/vs/nero-ai-video-upscaler-alternative/",
@@ -863,6 +874,13 @@ def original_controls(pages):
             for href in PICTURE_LINKS_GONE.get(name, ()):
                 expected.remove(next(a for a in expected if a.get("href") == href))
             now = anchors(src)
+            if name in FOOTAGE_LINKS:
+                now.remove({"href": FLOWER, "rel": "nofollow"})
+            if name in CLIP_LINK_MOVED:
+                was, new = CLIP_LINK_MOVED[name]
+                link, = (a for a in expected if a.get("href") == was)
+                link.clear()
+                link.update(new)
             for href in SEARCH_LINKS_ADDED.get(name, ()):
                 now.remove({"href": href})  # exactly these, with no tracking or other attribute
             if name in SOURCES_REREAD:

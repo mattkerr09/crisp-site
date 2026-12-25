@@ -448,6 +448,10 @@ def check() -> int:
         allowed = numbers(normal(translated_from.elements('body')[0].text()), 'en')
         generated_box = generator.box('test')
         allowed |= numbers(normal(Document(generated_box).root.text()), lang)
+        if path in ('/es/guia/mejorar-calidad-de-video-gratis/', '/pt-br/guia/melhorar-qualidade-de-video-gratis/'):
+            # 24 December 2026: the flower picture's caption names the version that made it, as the current English page does.
+            assert 'Crisp 1.0.2515' in (ROOT / 'best/free-video-upscaler-mac/index.html').read_text()
+            allowed |= numbers('1.0.2515', lang)
         # The day a source was read ("Verificado em 24 de dezembro de 2026") is the page's own date, which gate_read_dates checks.
         added = numbers(READ.sub('', visible), lang) - allowed
         if added:

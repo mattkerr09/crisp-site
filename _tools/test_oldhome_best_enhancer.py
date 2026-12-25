@@ -119,7 +119,7 @@ class OldHomeAndEnhancer(unittest.TestCase):
             self.assertIn('before and after Crisp Max, the generative restore in Pro on Mac', text_of(source))
             # The 1936 newsreel's score left the home page on 22 December 2026, so neither page may quote it from there.
             self.assertNotIn('1.50', text_of(source))
-            self.assertIn('The home page plays an old phone clip beside its Crisp Max version.', text_of(source))
+            self.assertIn('The home page plays a small, blocky web clip beside its Crisp Max version.', text_of(source))
             self.assertGreaterEqual(sum(n.attrs.get('class') == 'ba' for n in nodes(self.home, 'div')), 1)
             self.assertIn('Max results on selected clips', text_of(source))
 

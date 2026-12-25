@@ -140,7 +140,7 @@ class FreeUpscalerAnswer(unittest.TestCase):
         self.assertIn("src=best-free-video-upscaler-mac-pbox-top&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg", self.source)
         media = lambda s: re.findall(r'<(?:img|video|source)\b[^>]*>', s)
         # 22 December 2026 (owner: every example shows a plain difference): one before/after picture was added. Nothing else moved.
-        river = [m for m in media(self.source) if '/river-crisp-max' in m]
+        river = [m for m in media(self.source) if '/asters-crisp-max' in m]
         self.assertEqual(len(river), 2)
         self.assertEqual(media(self.source), river + media(self.base))
 

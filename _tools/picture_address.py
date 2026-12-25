@@ -9,7 +9,7 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parents[1]
 #: The share picture and every before-and-after pair, with whatever number the address carries.
-ADDRESS = re.compile(r'((?:(?:cat-before-after|river-crisp-max|squirrel-crisp-max|interlaced-tram-close)[\w-]*|(?<![\w-])og)\.(?:jpe?g|png|webp|avif))(\?[^"\'\s,)<>]*)?')
+ADDRESS = re.compile(r'((?:(?:cat-before-after|asters-crisp-max|river-crisp-max|squirrel-crisp-max|interlaced-tram-close)[\w-]*|(?<![\w-])og)\.(?:jpe?g|png|webp|avif))(\?[^"\'\s,)<>]*)?')
 
 
 def digest(name):

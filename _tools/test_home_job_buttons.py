@@ -16,7 +16,7 @@ MOVED = ("Your license key arrives by email right after you pay and works on up 
          "Its thank-you page shows an owner code for your second, good for 60 days. "
          "During a sale you pay whichever price is lower.")
 JOBS = (("family", "/how-to/restore-old-home-videos-mac/", "Old family videos"),
-        ("phone", "#ba4", "Phone clips"))
+        ("phone", "#ba4", "Small, blurry clips"))
 HARNESS = r"""
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
