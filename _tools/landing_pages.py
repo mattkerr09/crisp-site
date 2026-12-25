@@ -547,6 +547,8 @@ def home_price_change(source: str, f: dict) -> str:
 
 def home(s: str) -> str:
     import offer
+    # The two Windows buttons outside the marked blocks are typed, so a Windows release left them on the old installer (2026-12-25).
+    s = llms_txt.current_windows(s)
     for rx, name in ((WIN_HOME, "windows-download"), (WIN_HERO, "windows-hero"), (WIN_STEP, "windows-step")):
         assert rx.search(s), f"index.html: the {name} markers are gone"
     src = "home-pricing-free"

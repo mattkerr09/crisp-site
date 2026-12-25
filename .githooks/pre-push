@@ -137,6 +137,8 @@ run_gate "third-party-hosts" python3 "$(dirname "$0")/../_tools/gate_thirdparty.
 
 # GitHub Pages serves tracked files because this site uses .nojekyll.
 # Check for internal files before they reach the site.
+# A page left on an older installer after a release (home's two Windows buttons, 2026-12-25).
+run_gate "installer-links" python3 "$(dirname "$0")/../_tools/test_every_installer_link_is_current.py"
 run_gate "public-files" python3 "$(dirname "$0")/../_tools/gate_public_files.py"
 run_gate "public-files-selftest" python3 "$(dirname "$0")/../_tools/gate_public_files.py" --selftest
 # The deploy runs the stager. Stop the push here if the stager finds an unknown file kind.
