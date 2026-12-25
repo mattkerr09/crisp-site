@@ -10,7 +10,7 @@ permissions:
 env:
   CRISP_NO_COUNTS: "1"
   OLD: "1.0.2515"
-  NEW: "1.0.2529"
+  NEW: "1.0.2530"
 jobs:
   mac:
     strategy:
@@ -32,7 +32,7 @@ jobs:
           tar -xzf "$T/old.tar.gz" -C /Applications; codesign --verify --deep --strict /Applications/Crisp.app
           curl -fsSL -o "$T/new/Crisp-$NEW.app.tar.gz" "$B/Crisp-$NEW.app.tar.gz"
           curl -fsSL -o "$T/new/Crisp-$NEW.app.tar.gz.sig" "$B/Crisp-$NEW.app.tar.gz.sig"
-          echo "0a859b43a1f626751535059f201e04fdfb1422a08cc93310471f0202d47898ac  $T/new/Crisp-$NEW.app.tar.gz" | shasum -a 256 -c -
+          echo "334412cca7bc5cc31e091ce1289a0e522b947b8217ca2888ab3f84b1cedd8121  $T/new/Crisp-$NEW.app.tar.gz" | shasum -a 256 -c -
           mkdir -p "$T/approved"; tar -xzf "$T/new/Crisp-$NEW.app.tar.gz" -C "$T/approved"
           sh update-check/update_cert.sh "$T/cert" 2> /dev/null
           sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain "$T/cert/ca.pem"
