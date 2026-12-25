@@ -20,7 +20,7 @@ PAGES = {
             'https://pcai.nero.com/video-upscaler',
             'https://store.nero.com/order/checkout.php?PRODS=51479181',
         },
-        'prices': {'84.95', '195.00', '63.71'},
+        'prices': {'84.95', '195.00', '63.71', '9.99', '19.99', '99.99'},     # the Mac App Store app, read 24 December 2026
     },
     'dvdfab-enlarger-ai-alternative': {
         'sources': {
@@ -131,7 +131,7 @@ class NeroDvdfabComparisonTests(unittest.TestCase):
     def test_nero_platform_prices_and_wins(self):
         page = self.pages['nero-ai-video-upscaler-alternative']
         shown = visible(page)
-        for phrase in ('windows-only', 'us$84.95 a year', 'us$195.00', '1 pc', 'renews automatically',
+        for phrase in ('windows 10/11, 64-bit', 'mac app store app', 'us$84.95 a year', 'us$195.00', '1 pc', 'renews automatically',
                        'what nero adds', '120 fps', 'face enhancement', '7-day free trial', 'saved presets',
                        'so 30 fps reaches 120', 'make it 120 fps'):
             self.assertIn(phrase, shown)

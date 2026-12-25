@@ -265,6 +265,8 @@ class ComparedPages(unittest.TestCase):
                 for claim in gate_read_dates.page_claims(raw, name):
                     self.assertIsNotNone(claim.covered, claim.text)
                     read = ('2026-11-20', '2026-12-22') if name == IMAGE else ('2026-11-20',)
+                    if name != IMAGE and 'Topaz' in str(claim):     # Topaz's rows were read again on 24 December 2026
+                        read += ('2026-12-24',)
                     self.assertIn(claim.covered.isoformat(), read, claim.text)
                 measured.check_page_dates(self, ROOT, name, raw, "2026-11-20")
 
@@ -369,7 +371,7 @@ class ComparedPages(unittest.TestCase):
                     self.assertIn('muted', video)
                     self.assertNotIn('autoplay', video)
         enhancer = self.pages['best/ai-video-enhancer-mac/index.html']
-        self.assertIn('Starlight Sharp, HQ and Fast cannot run locally on Mac', prose(enhancer))
+        self.assertIn('Starlight Sharp and HQ cannot run locally on Mac; Fast 3 can, read 24 December 2026', prose(enhancer))
         free = self.pages[PAGES[1]]
         self.assertIn('macOS only through containers, not a native Mac app', prose(free))
         # 22 Dec 2026 rewrite: the photo enhancer page no longer lists photo repairs. Both pages keep "Mac only".

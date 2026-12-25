@@ -9,14 +9,14 @@
   else if (/Windows NT/.test(u)) document.documentElement.classList.add('win'); })(navigator);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
-<title>The Video Upscaler Index: reproducible upscaling benchmarks</title>
+<title>The Video Upscaler Index: measured upscaling benchmarks</title>
 <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="description" content="Objective, reproducible quality measurements for AI video upscaling on Mac: seven metrics computed from raw frames, the harness that produced them.">
+<meta name="description" content="Quality measurements for AI video upscaling on Mac: seven metrics computed from raw frames, and the method behind them.">
 <meta name="theme-color" content="#060810">
 <link rel="canonical" href="https://crispvideo.app/index/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="The Video Upscaler Index">
-<meta property="og:description" content="Objective, reproducible quality measurements for AI video upscaling on Mac: seven metrics computed from raw frames, the harness that produced them.">
+<meta property="og:description" content="Quality measurements for AI video upscaling on Mac: seven metrics computed from raw frames, and the method behind them.">
 <meta property="og:url" content="https://crispvideo.app/index/">
 <meta property="og:site_name" content="Crisp">
 <meta property="og:image" content="https://crispvideo.app/og.png?v=6d9bb0e7">
@@ -24,11 +24,11 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The Video Upscaler Index">
-<meta name="twitter:description" content="Objective, reproducible quality measurements for AI video upscaling on Mac: seven metrics computed from raw frames, the harness that produced them.">
+<meta name="twitter:description" content="Quality measurements for AI video upscaling on Mac: seven metrics computed from raw frames, and the method behind them.">
 <meta name="twitter:image" content="https://crispvideo.app/og.png?v=6d9bb0e7">
 <link rel="preload" href="/fonts/dmsans-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/bricolage-700.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"The Video Upscaler Index","description":"Objective, reproducible quality measurements for AI video upscaling on Mac: seven metrics computed from raw frames, the harness that produced them, and the results in full — including where Crisp comes off worse.","datePublished":"2026-07-23","dateModified":"2026-12-22","author":{"@type":"Person","name":"Matthew Kerr"},"publisher":{"@type":"Organization","name":"Crisp Video","url":"https://crispvideo.app/"},"mainEntityOfPage":"https://crispvideo.app/index/"}
+{"@context":"https://schema.org","@type":"Article","headline":"The Video Upscaler Index","description":"Quality measurements for AI video upscaling on Mac: seven metrics computed from raw frames, and the method behind them, and the results in full — including where Crisp comes off worse.","datePublished":"2026-07-23","dateModified":"2026-12-25","author":{"@type":"Person","name":"Matthew Kerr"},"publisher":{"@type":"Organization","name":"Crisp Video","url":"https://crispvideo.app/"},"mainEntityOfPage":"https://crispvideo.app/index/"}
 </script>
 <script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Crisp", "item": "https://crispvideo.app/"}, {"@type": "ListItem", "position": 2, "name": "Index", "item": "https://crispvideo.app/index/"}]}</script>
 <!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end --><style data-kc-sale-space>
@@ -77,16 +77,14 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
 <main><article><div class="wrap">
   <div class="crumb"><a href="https://crispvideo.app/">Crisp</a> → Index</div>
   <h1>The Video Upscaler Index</h1>
-  <div class="updated">Crisp · built in Grand Rapids · published 2026-07-23 · last updated 2026-12-22</div>
+  <div class="updated">Crisp · built in Grand Rapids · published 2026-07-23 · last updated 2026-12-25</div>
 
-  <p><strong>Nobody in this category publishes reproducible numbers.</strong> Every upscaler
-  review, including the ones that rank first for the term, is a pair of screenshots and an
-  opinion. This page is the opposite: a fixed set of measurements, the exact harness that
-  produced them, and the sources they ran on, so you can disagree with us by running it
-  yourself rather than by trusting a different screenshot.</p>
+  <p><strong>This page puts numbers on upscaling.</strong> A pair of screenshots can show you
+  what a reviewer liked. Here you get a fixed set of measurements, the method behind them,
+  and the sources they ran on, so you can see where each number comes from.</p>
 
   <p>It is published by the people who make Crisp, which is a reason to read the methodology
-  before the results. The method is below, so you can run it yourself.</p>
+  before the results. The method is below.</p>
 
   <aside class="pbox" data-pbox="top"><p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p><p class="pbox-price"><span class="pbox-amt" data-launch-price data-full-price="$19">$13.87</span> once</p><p class="pbox-change" data-crisp-offer-line>27% off, only $13.87 until January 31. Then $19.</p><p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p><p class="pbox-actions"><a class="btn win-btn" data-track="pbox-top-windows" href="https://crispvideo.app/dl/crisp?src=index-pbox-top-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2458-x64-setup.exe" rel="nofollow" aria-label="Download free for Windows, top of the page">Download free for Windows</a> <a class="btn" data-track="pbox-top" href="https://crispvideo.app/dl/crisp?src=index-pbox-top&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow" aria-label="Download free for Mac, top of the page">Download free for Mac</a> <a class="btn btn-ghost" data-track="pbox-top-buy" href="https://crispvideo.app/buy/crisp?src=index-pbox-top" rel="nofollow" aria-label="Buy Pro, top of the page">Buy Pro</a></p><p class="win-link">On Windows 10 or 11, 64-bit? <a data-track="index-pbox-top-windows" href="https://crispvideo.app/dl/crisp?src=index-pbox-top-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2458-x64-setup.exe" rel="nofollow" aria-label="Download Crisp 1.0.2458 for Windows, top of the page">Download Crisp 1.0.2458 for Windows</a> <span class="win-gpu">AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI.</span></p><p class="phone-link pbox-phone">On your phone? <button type="button" data-send-mac-link>Send yourself the link</button></p><p class="pbox-fine">Free to use: upscaling, restoring and color exports up to 15 seconds, everything else at full length, video and GIF exports with a small &ldquo;crispvideo.app&rdquo; mark · <span class="mac-only">Mac: macOS 14.0 or later (<a href="/download/#macos-speed" aria-label="slower upscaling on macOS 14, top of the page">slower upscaling on macOS 14</a>) · Apple Silicon (M1 or later)</span><span class="win-only">Windows 10 or 11, 64-bit. AI upscaling needs graphics that support Vulkan (most PCs from 2016 on have them); on other PCs Crisp makes a standard upscale, not AI</span> · 30-day refund, no reason needed.</p></aside>
   <h2>What is actually measured</h2>
@@ -135,22 +133,17 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
 
   <h2>Why there are no competitor columns</h2>
   <p>We only print numbers for runs we did ourselves.</p>
-  <p>The harness is built for head-to-head comparison: <code>eval.py compare</code> takes two
+  <p>Our test is built for head-to-head comparison: it takes two
   outputs of the same source and marks the per-axis winner plus their mutual SSIM. What it needs
   is the other half: the same clip processed by Topaz Video AI, Aiarty, UniFab, HitPaw, AVCLabs,
   or plain ffmpeg Lanczos. If you have a licence for one of those and are willing to run one
   clip through it, send us the output and the source, and the result goes up here unchanged,
-  including if it beats Crisp. That is the whole point of keeping the method public.</p>
+  including if it beats Crisp.</p>
 
-  <h2>Reproducing this</h2>
-  <p>The harness is <code>scripts/eval.py</code> in the Crisp repository. It depends on ffmpeg
-  and the Python standard library, nothing else.</p>
-  <pre><code>scripts/eval.py run SOURCE.mp4 --preset enhance --trim-end 3
-scripts/eval.py score OUTPUT.mp4 --ref SOURCE.mp4
-scripts/eval.py compare crisp_out.mp4 other_out.mp4 --ref SOURCE.mp4</code></pre>
+  <h2>About the test clips</h2>
   <p>Two notes on the run above. The sources are <strong>synthesised</strong> (
   ffmpeg test patterns degraded to imitate a compressed web video, a dark noisy phone clip and a
-  soft camcorder transfer) because they can be regenerated byte-for-byte by anyone, where our
+  soft camcorder transfer) because they can be made again exactly the same, where our
   own home footage cannot. Synthetic degradation is not the same as real degradation, and these
   numbers should be read as an A/B instrument rather than as an absolute score. And every metric
   here is content-dependent: comparing <code>sharpness</code> across two different sources tells
