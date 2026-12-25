@@ -165,7 +165,7 @@ def master_amounts(generator) -> tuple[Decimal, Decimal]:
     crisp = facts["price"]
     if not generator.llms_txt.change_live(facts) and facts["price"] * 100 == offer.APPS["crisp"][1]:
         crisp = offer.amount(now)
-    total = sum(offer.amount(now, app) for app in ("crisp", "checkengine", "outlier")) if offer.window(now) else bundle["price"]
+    total = offer.bundle_amount(now) if offer.window(now) else bundle["price"]  # the bundle has its own sale, not the sum of the three apps' sales
     return crisp, total
 
 
