@@ -209,7 +209,7 @@ REREAD_20261201['vs/topaz-alternative-mac/index.html'] += [
 # The home page's cat, before and after, under the first price box (CEO, 2026-12-23): that exact figure, in that one place.
 REREAD_20261201['vs/topaz-alternative-mac/index.html'] += [
     ('\n  <p><strong>What has changed lately.</strong> Ad',
-     '  <figure>\n    <img src="/cat-before-after.jpg?v=9adc1c25" width="1280" height="720" loading="lazy" decoding="async"\n         alt="A close-up of a cat’s eye, shown twice. On the left the small photo is blurry and full of blocks. On the right, after Photo Max in Crisp, the eye is clear and every hair stands out.">\n    <figcaption>Shrunk to 80 pixels at low quality. After: Photo Max (Pro on Mac).</figcaption>\n  </figure>\n\n  <p><strong>What has changed lately.</strong> Ad'),
+     '  <figure>\n    <img src="/cat-before-after.jpg?v=9adc1c25" width="1280" height="720" loading="lazy" decoding="async"\n         alt="A cat’s eye, nose and whiskers, shown twice. On the left the small photo is blurry and full of blocks. On the right, after Photo Max in Crisp, the eye and fur look clear.">\n    <figcaption>Shrunk to 80 pixels at low quality. After: Photo Max (Pro on Mac).</figcaption>\n  </figure>\n\n  <p><strong>What has changed lately.</strong> Ad'),
 ]
 
 
