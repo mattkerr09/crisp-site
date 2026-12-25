@@ -601,7 +601,7 @@ def check() -> int:
                 if 'iMovie' in headers:
                     wrapper = next(node for node in doc.root.walk() if table in node.children)
                     source_line = wrapper.children[wrapper.children.index(table) + 1:]
-                    if 'Checked 11 November 2026' not in normal(' '.join(n.text() for n in source_line)):
+                    if 'Checked 24 December 2026' not in normal(' '.join(n.text() for n in source_line)):
                         fail(path, 'comparison needs its vendor read date below the table')
 
     for name in ('es/index.html', 'es/gratis-o-pro/index.html', 'es/descargar/index.html', 'es/precios/index.html'):

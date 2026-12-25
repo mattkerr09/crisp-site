@@ -32,7 +32,6 @@ ADDED_SLUGS = (
     "best/video-upscaler-for-windows", "best/video-enhancer-one-time-purchase", "vs/framescale-alternative",
     "best/ai-video-enhancer-without-uploading",
 )
-OG_PICTURE = picture_address.address("og.png")
 # Pages rewritten on 22 December 2026 whose body links were cut or reordered on purpose; original_controls
 # still holds their Buy and Download links to the pin.
 REWRITTEN_1222 = ("best/photo-enhancer-mac/index.html", "how-to/convert-vhs-to-digital-mac/index.html",
@@ -912,7 +911,7 @@ def original_controls(pages):
                 old_bar, = sale_space.TAG.findall(before)
                 before = before.replace(old_bar, current_bar)
                 # The share picture changed on 22 December 2026; only its version number may differ from the pin.
-                before = re.sub(r"og\.png\?v=\d{8}(?!\d)", OG_PICTURE, before)
+                before = re.sub(r"og\.png\?v=\d{8}(?!\d)", picture_address.address("og.png"), before)
                 # The sale line says "only $9.50" since 22 December 2026; the pin's own line gets that one word.
                 before = re.sub(r"\b((?:50|33)% off), (\$[\d.]+ until )", r"\1, only \2", before)
                 # 2026-12-23: US spelling, that phrase only; test_legal_asset_stamps hands this older copies of the page too

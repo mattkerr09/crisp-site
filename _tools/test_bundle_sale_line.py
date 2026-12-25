@@ -56,6 +56,7 @@ VERSION = re.compile(rb'("softwareVersion"\s*:\s*")[^"]*(")')  # every release r
 PER_RELEASE = (  # a ship or any page edit rewrites these too (the DMG size, the day the page was last changed); the bundle commit never touches them
     re.compile(rb'("fileSize"\s*:\s*")[^"]*(")'),
     re.compile(rb'("dateModified"\s*:\s*")[^"]*(")'),
+    re.compile(rb'("screenshot"\s*:\s*"https://crispvideo\.app/og\.png)[^"]*(")'),  # its ?v= is the picture's own hash (24 December 2026)
 )
 WINDOWS_VERSION = re.compile(rb"(Crisp[- ])1\.0\.\d+(-x64-setup\.exe| for Windows)")  # every Windows release rewrites the installer link and its label; the bundle commit never touches them
 MAX_HOLD_SENTENCES = (

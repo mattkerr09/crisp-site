@@ -371,8 +371,6 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls
                 text = text.replace(form.format(reviewed_price), form.format(current_price))
             return text
         approved = reviewed_december_edits(test, name, approved, source, reprice)
-        approved = approved.replace('"https://crispvideo.app/og.png?v=20261102"',
-                                    '"https://crispvideo.app/' + picture_address.address('og.png') + '"')
         for route in (BUY, DOWNLOAD):
             approved = approved.replace(f'href="{HUB}{route}?', f'href="{ORIGIN}{route}?')
     if current_urls:
@@ -422,6 +420,7 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls
         for old, new in WINDOWS_ENDS.get(name, list)():
             test.assertEqual(approved.count(old), 1, f"{name}: Windows edit does not land once: {old[:60]!r}")
             approved = approved.replace(old, new)
+        approved = picture_address.numbered(approved)     # each picture's address carries its own file's number (24 December 2026)
         approved = site_score_fixes.finish(site_score_fixes.SITE / name, approved)     # two links to one file: each says where it is
     test.assertEqual(without_update_dates(offer.mask(approved)), without_update_dates(offer.mask(source)),
                      f"{name}: copy differs from reviewed page")

@@ -3,14 +3,12 @@
 Cloudflare and a visitor's own browser keep a picture for up to 4 hours at one address, so a new
 picture behind an old address shows the old copy (24 December 2026). A new hash is a new address.
 """
-import re
 import sys
 from pathlib import Path
 
-from picture_address import digest
+from picture_address import ADDRESS, digest
 
 SITE = Path(__file__).resolve().parents[1]
-ADDRESS = re.compile(r'((?:(?:cat-before-after|river-crisp-max|squirrel-crisp-max|interlaced-tram-close)[\w-]*|(?<![\w-])og)\.(?:jpe?g|png|webp|avif))(\?[^"\'\s,)<>]*)?')
 
 
 def problems(text, digest):

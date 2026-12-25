@@ -401,7 +401,7 @@ def build(path):
     before, rest = new_pages.HEAD.split("{body}")
     template = before + "{body}</div></article>" + rest.split("</div></article>")[1]
     source = template.format(
-        title=TITLE, h1=TITLE, ogtitle=TITLE, desc=escape(DESCRIPTION), site=new_pages.SITE,
+        title=TITLE, h1=TITLE, ogtitle=TITLE, desc=escape(DESCRIPTION), site=new_pages.SITE, og=address("og.png"),
         slug="review", section='<a href="https://crispvideo.app/vs/">Compared</a>', crumb="Review",
         article_ld=json.dumps(schema, separators=(",", ":")),
         faq_ld='{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[]}',

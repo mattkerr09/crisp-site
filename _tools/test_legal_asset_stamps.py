@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import patch
 
 import offer
+import picture_address
 import sale_clock
 import sale_space
 import sitewide_chrome as chrome
@@ -23,7 +24,7 @@ def reviewed_page(name):
     reviewed = boundary.git("show", boundary.TERMS_REVIEWED + ":" + name).decode()
     reviewed = chrome.NAV_QUERY.sub(r"\1\2", reviewed)
     reviewed = re.sub(r"(\d% off, )(?=\$\d+\.\d\d until [A-Z])", r"\1only ", reviewed)
-    return boundary.with_support_link(re.sub(r"og\.png\?v=\d{8}(?!\d)", boundary.OG_PICTURE, reviewed))
+    return boundary.with_support_link(re.sub(r"og\.png\?v=\d{8}(?!\d)", picture_address.address("og.png"), reviewed))
 
 
 class LegalAssetStamps(unittest.TestCase):

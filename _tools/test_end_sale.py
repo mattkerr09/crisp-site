@@ -58,7 +58,7 @@ def copy_site(source, target):
             continue
         vendor_licence = relative.parent.parent.name == "vendor" and path.name in VENDOR_LICENCES
         if parts[0] not in {"_tools", ".githooks"} and (
-                parts[0].startswith(".") or (path.suffix not in TEXT_SUFFIXES and not vendor_licence)):
+                parts[0].startswith(".") or (path.suffix not in TEXT_SUFFIXES and not vendor_licence and str(relative) != "og.png")):
             continue
         out = target / relative
         out.parent.mkdir(parents=True, exist_ok=True)
