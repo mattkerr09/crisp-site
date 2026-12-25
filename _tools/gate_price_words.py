@@ -41,7 +41,7 @@ BANNED = re.compile(
     re.I,
 )
 CODE_DISCOUNT = re.compile(
-    r"(?<![\w.,+%-])(?:50% off(?: Crisp Pro)? with code HOLIDAY|33% off(?: Crisp Pro)? with code NEWYEAR)(?![\w-])"
+    r"(?<![\w.,+%-])(?:50% off(?: Crisp Pro)? with code HOLIDAY|27% off(?: Crisp Pro)? with code NEWYEAR27)(?![\w-])"
 )
 OFFER_LINES = (
     "50% off, only $9.50 until December 24",
@@ -308,10 +308,11 @@ def selftest() -> None:
         'Black-Friday-Preis: 14,50 $',
         '<script type="application/ld+json">{"@type":"Offer","price":"14.50","priceSpecification":{"price":"29"}}</script>',
         '<script type="application/ld+json">{"@type":"Offer","price":"14.50","listPrice":"29"}</script>',
-        '50% off with code NEWYEAR', '33% off with code HOLIDAY',
+        '50% off with code NEWYEAR27', '27% off with code HOLIDAY',
+        '33% off with code NEWYEAR', '33% off, only $12.73 until January 31',
         '50% off with code HOLIDAY-OTHER', '20% off with code HOLIDAY',
         '150% off with code HOLIDAY', '12.50% off with code HOLIDAY',
-        '50% off with code\nHOLIDAY', '33% off\nwith code NEWYEAR',
+        '50% off with code\nHOLIDAY', '27% off\nwith code NEWYEAR27',
         '<p>50% off</p><img alt="with code HOLIDAY">',
         '50% off, only $29 until December 24', '50% off, only $14.50 until January 31',
         '33% off, only $14.50 until December 24', '27% off, only $21.17 until December 24',
@@ -333,8 +334,8 @@ def selftest() -> None:
             assert problems(site), f'missed {form}'
         page.write_text('<p>Launch price: $14.50 once, through November 30. From December 1: $19. 100% offline.</p>')
         assert not problems(site)
-        for wording in ('50% off with code HOLIDAY', '33% off with code NEWYEAR',
-                        '50% off Crisp Pro with code HOLIDAY', '33% off Crisp Pro with code NEWYEAR'):
+        for wording in ('50% off with code HOLIDAY', '27% off with code NEWYEAR27',
+                        '50% off Crisp Pro with code HOLIDAY', '27% off Crisp Pro with code NEWYEAR27'):
             page.write_text(f'<p>{wording}, applied at checkout.</p>')
             assert not problems(site), f'approved coupon words rejected: {wording}'
             page.write_text(f'<p>{wording}. Save $5. Was $29 yesterday. 20% off.</p>')

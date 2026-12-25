@@ -39,15 +39,15 @@ assert chrome.has_founding_markup('<script src="/founding.js" defer></script>')
 
     def test_checkout_clock(self):
         # Dodo 20 Dec 04:36Z and CEO handoff 22. The last discounted
-        # millisecond precedes the code's expiry, including for NEWYEAR.
+        # millisecond precedes the code's expiry, including for NEWYEAR27.
         for instant, code, cents in (
             ("2026-12-06T08:16:44Z", "HOLIDAY", 950),
             ("2026-12-25T04:59:58.999Z", "HOLIDAY", 950),
             ("2026-12-25T04:59:59Z", None, 1900),
-            ("2026-12-25T05:00:00Z", "NEWYEAR", 1273),
-            ("2027-01-01T04:59:59.999Z", "NEWYEAR", 1273),
-            ("2027-01-01T05:00:00Z", "NEWYEAR", 1273),
-            ("2027-02-01T04:59:58.999Z", "NEWYEAR", 1273),
+            ("2026-12-25T05:00:00Z", "NEWYEAR27", 1387),
+            ("2027-01-01T04:59:59.999Z", "NEWYEAR27", 1387),
+            ("2027-01-01T05:00:00Z", "NEWYEAR27", 1387),
+            ("2027-02-01T04:59:58.999Z", "NEWYEAR27", 1387),
             ("2027-02-01T04:59:59Z", None, 1900),
         ):
             with self.subTest(instant=instant):

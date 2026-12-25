@@ -102,7 +102,7 @@ for(const blocked of [false,true])for(const reverse of [false,true]){
   s.fire(down,a);s.set(at);
   if(key)s.fire("pageshow");else s.fire("pointerup",a);
   click(a);
-  opened(s,blocked?a.href:quote(s,app,[1950,2925,2613,2925][i]),
+  opened(s,blocked?a.href:quote(s,app,[1950,2925,2847,2925][i]),
          "crossed press "+i+" "+app+" key="+key+" blocked="+blocked,blocked?0:1);
   s.verify(amounts[i+1],"after the click "+i);
 }

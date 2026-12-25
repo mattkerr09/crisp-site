@@ -46,7 +46,7 @@ EDGES = [sale_clock.parse(stamp) for stamp in (
 # the stale resume. Retain the prior site bytes in the cache replay too.
 # 66af6c32 section 1 and test_astra_1143.test_banner_after_each_task:
 # 08f22424 can still display the expired discount after the hero changes.
-CURRENT_BAR = "9eb49826"
+CURRENT_BAR = "a5e0556a"
 
 
 def instants(now):
@@ -349,6 +349,10 @@ owners().then(()=>{
 }).catch(e=>{console.error(e);process.exitCode=1});
 """
 
+def bundle_sale(sale):
+    return sale._replace(bp=3300) if sale.code == "NEWYEAR27" else sale
+
+
 def quote(book, reader, t):
     active = [s for s in book.discounts if set(s.products).intersection(PRODUCTS)
               and reader.is_active(s, t)]
@@ -358,7 +362,8 @@ def quote(book, reader, t):
     if sale:
         assert set(PRODUCTS) <= set(sale.products) and sale.ends_at
         lines = {p: reader.discounted_price(c, sale.bp) for p, c in lines.items()}
-        total = sum(lines.values())
+        # The bundle keeps the 33% it had: the hub gives its unmarked press the older code (Matthew, 2026-12-25, launch/ORG/NEW-YEAR-27.md).
+        total = sum(reader.discounted_price(book.prices[p], bundle_sale(sale).bp) for p in PRODUCTS)
     else:
         assert book.bundle_code and reader.is_active(book.bundle_code, t), "missing ALLTHREE"
         total = sum(lines.values()) - book.bundle_code.cents_off
@@ -400,6 +405,7 @@ def interactions(pages, reader, book, now):
             "57b729d6": git("show", "93ec779429:sale-bar.js").decode(),
             "08f22424": git("show", "49363e3b:sale-bar.js").decode(),
             "b92b8871": git("show", "7c9d2ea3:sale-bar.js").decode(),  # before the line said "only"
+            "9eb49826": git("show", "e57859e6b:sale-bar.js").decode(),  # before New Year was 27%
             CURRENT_BAR: (SITE / "sale-bar.js").read_text()}
     assert "94927211" in old["tag"][0]
     clocks = []
@@ -423,13 +429,13 @@ def load_book():
     assert book.bundle_code and sum(book.prices[p] for p in PRODUCTS) > book.bundle_code.cents_off > 0
     assert sum(book.prices[p] for p in PRODUCTS) == book.prices["bundle"] == 9700
     assert book.prices["crisp"] == 1900 and book.bundle_code.cents_off == 2800
-    for t, expected in zip([EDGES[0] - timedelta(days=5), *EDGES], ["HOLIDAY", None, "NEWYEAR", None]):
+    for t, expected in zip([EDGES[0] - timedelta(days=5), *EDGES], ["HOLIDAY", None, "NEWYEAR27", None]):
         _, sale = quote(book, reader, t)
         assert (sale.code if sale else None) == expected, "incomplete or conflicting windows"
         if sale:
-            assert sale.bp == {"HOLIDAY": 5000, "NEWYEAR": 3300}[expected]
+            assert sale.bp == {"HOLIDAY": 5000, "NEWYEAR27": 2700}[expected]
             assert sale.ends_at == EDGES[0 if expected == "HOLIDAY" else 2]
-            if expected == "NEWYEAR":
+            if expected == "NEWYEAR27":
                 assert sale.starts_at == EDGES[1]
     return reader, book
 
@@ -446,7 +452,7 @@ def currency(text):
 def terms(text, sale, lang):
     assert "December 31" not in text and not re.search(r"December 2(?!\d)", text), text[:140]
     if not sale:
-        assert not re.search(r"(?:50|33)\s*%|HOLIDAY|NEWYEAR", text), text[:140]
+        assert not re.search(r"(?:50|33|27)\s*%|HOLIDAY|NEWYEAR", text), text[:140]
         return
     assert re.search(str(sale.bp // 100) + r"\s*%", text), text[:140]
     d = sale.ends_at.astimezone(EASTERN)
@@ -479,7 +485,7 @@ def inspect_page(name, source, amounts, sale, counts, book, known):
             # Competitor quotes in comparison headlines must stay verbatim.
             if currency(text) and any(v != amounts["crisp"] for v in currency(text)):
                 assert text in historical_head(name), (name, text)
-            if re.search(r"(?:50|33)\s*%|HOLIDAY|NEWYEAR", text):
+            if re.search(r"(?:50|33|27)\s*%|HOLIDAY|NEWYEAR", text):
                 terms(text, sale, lang)
         if node.tag == "script" and attrs.get("type") == "application/ld+json":
             counts["schema"] += 1
@@ -492,7 +498,7 @@ def inspect_page(name, source, amounts, sale, counts, book, known):
                     if obj.get("name") == "Pro":
                         counts["Pro"] += 1
                         assert cents == amounts["crisp"] and obj["priceCurrency"] == "USD", (name, cents)
-                        start = "2026-12-25" if sale and sale.code == "NEWYEAR" else "2026-12-06"
+                        start = "2026-12-25" if sale and sale.code == "NEWYEAR27" else "2026-12-06"
                         assert obj.get("validFrom") == start, name
                         until = sale.ends_at.astimezone(EASTERN).date().isoformat() if sale else None
                         assert obj.get("priceValidUntil") == until, (name, obj)
@@ -539,9 +545,9 @@ def inspect_page(name, source, amounts, sale, counts, book, known):
             expected = amounts["bundle"]
             assert currency(attrs["data-full-price"]) == [book.prices["bundle"] - book.bundle_code.cents_off]
             if sale:
-                terms(text, sale, lang)
+                terms(text, bundle_sale(sale), lang)
                 if lang == "en":
-                    assert text == f"{sale.bp // 100}% off, only {usd(expected)} until {end_day(sale)}"
+                    assert text == f"{bundle_sale(sale).bp // 100}% off, only {usd(expected)} until {end_day(sale)}"
         elif kind == "xsell-cents":
             product = attrs["data-product"]
             expected = amounts[product]
@@ -996,8 +1002,13 @@ def snapshots(pages, reader, book, now):
     before_next, with_next = (subprocess.check_output(["git", "-C", str(OPS), "show", c + ":kit/sale-bar/sale-bar.js"])
                               for c in ("23dd589ba4^", "23dd589ba4"))
     assert ours(shared) == ours(before_next)
+    # Ops 0669c88170 (owner, 25 Dec: "make the New Year's discount 27%"): the code and the rate of that one sale.
+    old_sale, new_sale = b'code: "NEWYEAR", bp: 3300,', b'code: "NEWYEAR27", bp: 2700,'
+    assert with_next.count(old_sale) == 1
+    with_next = with_next.replace(old_sale, new_sale)
+    assert with_next == subprocess.check_output(["git", "-C", str(OPS), "show", "0669c88170:kit/sale-bar/sale-bar.js"])
     assert ours(with_next) == ours(live)
-    for old, new in ((b'["Crisp Pro", 1900]', b'["Crisp Pro", 1800]'), (b"s.ends;", b"s.ends + 1;"), (b"bp: 3300", b"bp: 3000")):
+    for old, new in ((b'["Crisp Pro", 1900]', b'["Crisp Pro", 1800]'), (b"s.ends;", b"s.ends + 1;"), (b"bp: 2700", b"bp: 3000")):
         assert live.count(old) == 1 and ours(live.replace(old, new)) != ours(with_next), "the kit comparison lost its teeth"
     # Astra 5f1d86a9 sections 1 and 5. Only wording and wake-up may differ.
     expected = shared.replace(b's.name + ": " + pct + " off " + a[0] + ", "', b'pct + " off, "')
@@ -1025,6 +1036,8 @@ def snapshots(pages, reader, book, now):
     for old, new in ((b'pct + " off, " + price', b'pct + " off, only " + price'), (b'st.pct + " off, " + st.price', b'st.pct + " off, only " + st.price')):
         assert expected.count(old) == 1, old
         expected = expected.replace(old, new)
+    assert expected.count(old_sale) == 1
+    expected = expected.replace(old_sale, new_sale)
     assert bar == expected
     assert sitewide_chrome.SALE_CUTOFF == EDGES[-1]
     states = json.loads(subprocess.check_output(["node", "-e", """

@@ -114,7 +114,7 @@ class Astra(unittest.TestCase):
 
     def test_tracker_generation(self):
         source = (offer.SITE / "track.js").read_text()
-        edited = source.replace("[1900,950,1273]", "[1900,801,1273]")
+        edited = source.replace("[1900,950,1387]", "[1900,801,1387]")
         self.assertNotEqual(edited, source)
         self.assertEqual(offer.render_tracker(edited), source)
         with self.assertRaises(ValueError):
@@ -127,8 +127,9 @@ class Astra(unittest.TestCase):
         self.replay(BAR)
 
     def test_sale_words(self):
-        for i, (percent, price, sister, date) in enumerate([
-            (50, "48.50", "19.50", "December 24"), (33, "64.99", "28.47", "January 31")
+        # The bundle keeps 33% and $64.99 in the New Year sale; each app on its own is 27% (Matthew, 2026-12-25).
+        for i, (percent, price, own, sister, date) in enumerate([
+            (50, "48.50", 50, "19.50", "December 24"), (33, "64.99", 27, "28.47", "January 31")
         ], 1):
             counts = Counter()
             for name, src in self.pages.items():
@@ -140,14 +141,14 @@ class Astra(unittest.TestCase):
                     if kind == "xsell-cents":
                         counts["sister"] += 1
                         with self.subTest(page=name, offer=text):
-                            self.assertIn(f"{percent}% off, only ${sister} until {date}", text)
+                            self.assertIn(f"{own}% off, only ${sister} until {date}", text)
                     elif kind == "bundle-price" or "/buy/bundle?" in attrs:
                         counts[lang] += 1
                         with self.subTest(page=name, offer=text):
                             if lang == "en":
                                 self.assertEqual(text, f"{percent}% off, only ${price} until {date}")
                             else:
-                                expected = offer.sentence(offer.TIMES[i], lang).replace(
+                                expected = offer.sentence(offer.TIMES[i], lang, sale=dict(offer.window(offer.TIMES[i]), bp=percent * 100)).replace(
                                     offer.money(offer.amount(offer.TIMES[i]), lang),
                                     offer.money(Decimal(price), lang))
                                 self.assertIn(expected, text)

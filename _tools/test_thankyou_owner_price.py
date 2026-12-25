@@ -383,10 +383,10 @@ def main():
     quotes = {at: {app: offer.cents(OFFER_APP[app], int(datetime.fromisoformat(at.replace("Z", "+00:00")).timestamp() * 1000))
                    for app in OFFER_APP} for at in sale_times}
     assert quotes["2026-12-06T08:16:43.999Z"]["docket"] == 3900 and quotes["2026-12-20T12:00:00Z"]["docket"] == 1950
-    assert quotes["2027-01-20T12:00:00Z"]["outlier"] == 2613 and quotes[NO_SALE]["outlier"] == 3900
+    assert quotes["2027-01-20T12:00:00Z"]["outlier"] == 2847 and quotes[NO_SALE]["outlier"] == 3900
     for at in ("2026-12-25T05:00:00Z", "2027-01-01T04:59:59.999Z"):
-        assert quotes[at] == {"docket": 2613, "outlier": 2613}
-    for date, discounted in (("2026-12-25", 1950), ("2027-02-01", 2613)):
+        assert quotes[at] == {"docket": 2847, "outlier": 2847}
+    for date, discounted in (("2026-12-25", 1950), ("2027-02-01", 2847)):
         for app in OFFER_APP:
             assert quotes[date + "T04:59:58.999Z"][app] == discounted
             assert quotes[date + "T04:59:59Z"][app] == 3900

@@ -52,7 +52,7 @@ class Offer(unittest.TestCase):
             "50% de desconto, US$ 9,50 até 24 de dezembro, em pagamento único. Depois, US$ 13,87.",
             "50%オフ、12月24日まで$9.50の買い切りです。その後は$13.87です。"], I4: [
             "27% off, only $13.87 until January 31. Then $19.",
-            "33\xa0% Rabatt, 13,87\xa0$ bis 31. Januar, einmalig. Danach 19\xa0$.",
+            "27\xa0% Rabatt, 13,87\xa0$ bis 31. Januar, einmalig. Danach 19\xa0$.",
             "27 % de descuento, 13,87 US$ hasta el 31 de enero, en un solo pago. Después, 19 US$.",
             "27% de desconto, US$ 13,87 até 31 de janeiro, em pagamento único. Depois, US$ 19.",
             "27%オフ、1月31日まで$13.87の買い切りです。その後は$19.00です。"], G2: [""] * 5, I5: [""] * 5}
@@ -98,7 +98,7 @@ class Offer(unittest.TestCase):
         holiday = "Crisp Pro sale: 50% off, only $9.50 until December 24, 2026. Then " + new_year
         first, second = offer.WINDOWS
         self.assertEqual(offer.sale_line(first[1] - 1), holiday + " Code HOLIDAY is applied when you press Buy.")
-        self.assertEqual(offer.sale_line(second[0]), "Crisp Pro sale: " + new_year + " Code NEWYEAR is applied when you press Buy.")
+        self.assertEqual(offer.sale_line(second[0]), "Crisp Pro sale: " + new_year + " Code NEWYEAR27 is applied when you press Buy.")
         self.assertEqual(offer.sale_line(second[1]), "")
 
     def test_templates(self):

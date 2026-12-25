@@ -20,10 +20,8 @@ window.plausible = window.plausible || function () { (window.plausible.q = windo
     return { cents: cents, url: url };
   }
 
-  // New Year is 27% off on this site; copies of the app already out say 33% and keep that price. The checkout takes the 27% code only
-  // when this mark is on the press, so it goes on only while the page itself says "27% off". The bundle has its own price.
   function marked(url) {
-    if (!/\/buy\/(crisp|docket|outlier)(?:[?#]|$)/.test(url) || !/27\s?% (?:off|Rabatt|de descuento|de desconto)|27%オフ/.test(document.body.innerText)) return url;
+    if (!/\/buy\/(crisp|docket|outlier)(?:[?#]|$)/.test(url) || !/27\s?% (?:off|Rabatt|de descuento|de desconto)|27%オフ/.test(document.body && document.body.innerText || "")) return url;
     var target = new URL(url);
     target.searchParams.set("sb", "27");
     return target.href;

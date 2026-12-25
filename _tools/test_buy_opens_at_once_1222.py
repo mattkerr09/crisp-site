@@ -139,7 +139,8 @@ for (const name of ['chromium', 'webkit']) {
       await press(page, how);
       await waitFor(() => hits.checkout.length && buys().length && hits.events.some(e => e.n === 'seen'), label);
       await settle();
-      assert.deepEqual(hits.checkout.map(c => c.url), [origin(name) + '/buy/crisp?src=pricing-page'], label);
+      // The New Year page says 27% off, so its press carries the mark for that code. No other sale's page does.
+      assert.deepEqual(hits.checkout.map(c => c.url), [origin(name) + '/buy/crisp?src=pricing-page' + (after === '$13.87' ? '&sb=27' : '')], label);
       assert.equal(buys().length, 1, label + ' counts');
       assert.deepEqual(asked, [], label + ' asked a question');
       const seen = hits.events.find(e => e.n === 'seen').price;

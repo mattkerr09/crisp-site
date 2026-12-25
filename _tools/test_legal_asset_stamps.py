@@ -63,10 +63,10 @@ class LegalAssetStamps(unittest.TestCase):
     def test_generated_pages_keep_original_controls(self):
         pages = boundary.inventory()
         for name in LEGAL:
-            # The reviewed copy predates the New Year start moving to 25 December;
-            # allow only that one instant in its sale-space block.
+            # The reviewed copy predates the New Year start moving to 25 December and the sale
+            # becoming 27%; allow only that one instant and that code in its sale-space block.
             reviewed = reviewed_page(name)
-            reviewed = reviewed.replace('["NEWYEAR",1798779600000,', '["NEWYEAR",1798174800000,').replace(
+            reviewed = reviewed.replace('["NEWYEAR",1798779600000,', '["NEWYEAR27",1798174800000,').replace(
                 '[1798779600000,1801457999000]', '[1798174800000,1801457999000]')
             generated = chrome.add_sale_bar(chrome.TRACK_RE.sub(chrome.TRACK, reviewed))
             self.assertEqual(sale_space.TAG.sub("", chrome.TRACK_RE.sub("", reviewed)),
