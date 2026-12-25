@@ -19,7 +19,7 @@ from gate_lang import BLOCKS, COPY_ATTRS, Document
 from lang_pages import LanguagePages
 import landing_pages
 import llms_txt
-from offer import LEFT_LINE, TIMES, allthree, line
+from offer import LEFT_LINE, TIMES, allthree, bundle_text, line
 import page_dates
 import sale_clock
 import sale_space
@@ -330,8 +330,8 @@ class Rewrite:
                 elif sitewide_chrome.is_founding_script(attrs.get("src"), raw):
                     self.flag("unrecognized inline sale bar", node.start)
                 else:
-                    # offer.py's countdown and price box line hide themselves outside a sale, so their own exact lines are not leftover sale copy.
-                    for own in (LEFT_LINE, *(f'"{line(t, self.lang)}"' for t in TIMES[1:])) if "data-crisp-offer" in attrs else ():
+                    # offer.py's countdown, price box line and bundle line hide or change themselves outside a sale, so their own exact lines are not leftover sale copy.
+                    for own in (LEFT_LINE, *(f'"{line(t, self.lang)}"' for t in TIMES[1:]), f'"{bundle_text(TIMES[2], self.lang)}"') if "data-crisp-offer" in attrs else ():
                         raw = raw.replace(own, " " * len(own))
                     self.check(raw, node.open_end)
                 return

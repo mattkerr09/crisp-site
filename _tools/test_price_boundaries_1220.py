@@ -349,10 +349,6 @@ owners().then(()=>{
 }).catch(e=>{console.error(e);process.exitCode=1});
 """
 
-def bundle_sale(sale):
-    return sale._replace(bp=3300) if sale.code == "NEWYEAR27" else sale
-
-
 def quote(book, reader, t):
     active = [s for s in book.discounts if set(s.products).intersection(PRODUCTS)
               and reader.is_active(s, t)]
@@ -363,7 +359,7 @@ def quote(book, reader, t):
         assert set(PRODUCTS) <= set(sale.products) and sale.ends_at
         lines = {p: reader.discounted_price(c, sale.bp) for p, c in lines.items()}
         # The bundle keeps the 33% it had: the hub gives its unmarked press the older code (Matthew, 2026-12-25, launch/ORG/NEW-YEAR-27.md).
-        total = sum(reader.discounted_price(book.prices[p], bundle_sale(sale).bp) for p in PRODUCTS)
+        total = sum(reader.discounted_price(book.prices[p], 3300 if sale.code == "NEWYEAR27" else sale.bp) for p in PRODUCTS)
     else:
         assert book.bundle_code and reader.is_active(book.bundle_code, t), "missing ALLTHREE"
         total = sum(lines.values()) - book.bundle_code.cents_off
@@ -545,9 +541,15 @@ def inspect_page(name, source, amounts, sale, counts, book, known):
             expected = amounts["bundle"]
             assert currency(attrs["data-full-price"]) == [book.prices["bundle"] - book.bundle_code.cents_off]
             if sale:
-                terms(text, bundle_sale(sale), lang)
-                if lang == "en":
-                    assert text == f"{bundle_sale(sale).bp // 100}% off, only {usd(expected)} until {end_day(sale)}"
+                if sale.code == "NEWYEAR27":
+                    # No percent (CEO, 2026-12-25), and it names the bundle's own price after the sale, taken out only in that exact place.
+                    text, after = re.fullmatch(r"(.+?) ?((?:Then|Danach|Después,|Depois,|その後は) ?.+)", text).groups()
+                    assert currency(after) == [book.prices["bundle"] - book.bundle_code.cents_off] and "%" not in text + after, (name, after)
+                    terms(f"{sale.bp // 100}% " + text, sale, lang)
+                    assert lang != "en" or text == f"only {usd(expected)} until {end_day(sale)}.", (name, text)
+                else:
+                    terms(text, sale, lang)
+                    assert lang != "en" or text == f"{sale.bp // 100}% off, only {usd(expected)} until {end_day(sale)}"
         elif kind == "xsell-cents":
             product = attrs["data-product"]
             expected = amounts[product]

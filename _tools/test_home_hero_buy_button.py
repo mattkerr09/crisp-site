@@ -125,7 +125,7 @@ class HomeHeroBuyButton(unittest.TestCase):
                         assert.equal(await card.innerText(), price + ' once');
                         assert.equal(await page.locator('[data-bundle-price]').innerText(), {
                             '$9.50': '50% off, only $48.50 until December 24',
-                            '$13.87': '33% off, only $64.99 until January 31',
+                            '$13.87': 'only $64.99 until January 31. Then $69',
                             '$19': '$69 once'
                         }[price]);
                         assert.equal(await note.count(), copy ? 1 : 0);

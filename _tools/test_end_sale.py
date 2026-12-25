@@ -138,6 +138,8 @@ def static_checks(site, sale, before, when):
         for lang in ("en", *prices.WORDS):
             for t in prices.TIMES[1:]:
                 text = text.replace(f'"{prices.line(t, lang)}"', '""')
+            # And the bundle's New Year line in the same table, which names the price that follows (CEO, 25 December 2026).
+            text = text.replace(f'"{prices.bundle_text(prices.TIMES[2], lang)}"', '""')
         if path.suffix == ".html":
             assert not sitewide_chrome.has_founding_markup(text), f"{relative} still carries founding markup"
             doc = Document(text)

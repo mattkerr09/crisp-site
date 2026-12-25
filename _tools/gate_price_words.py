@@ -55,21 +55,16 @@ OFFER_LINES = (
     # RULES 101, 5f1d86a9 section 1 (20 Dec 04:36Z Dodo snapshot).
     # Bundles and both sister apps must include amount and end date too.
     "50% off, only $48.50 until December 24",
-    "33% off, only $64.99 until January 31",
     "50% off, only $19.50 until December 24",
     "27% off, only $28.47 until January 31",
     "50 % Rabatt, 48,50 $ bis 24. Dezember",
-    "33 % Rabatt, 64,99 $ bis 31. Januar",
     "50 % de descuento, 48,50 US$ hasta el 24 de diciembre",
-    "33 % de descuento, 64,99 US$ hasta el 31 de enero",
     "50% de desconto, US$ 48,50 até 24 de dezembro",
-    "33% de desconto, US$ 64,99 até 31 de janeiro",
 )
 OFFER_LINES_JA = (
     "50%オフ、12月24日まで$9.50",
     "27%オフ、1月31日まで$13.87",
     "50%オフ、12月24日まで$48.50",
-    "33%オフ、1月31日まで$64.99",
 )
 OFFER_LINE = re.compile(
     r"(?<![\w.,+%-])(?:" + "|".join(re.escape(line) for line in OFFER_LINES) + r")(?![\w-])"
@@ -309,7 +304,8 @@ def selftest() -> None:
         '<script type="application/ld+json">{"@type":"Offer","price":"14.50","priceSpecification":{"price":"29"}}</script>',
         '<script type="application/ld+json">{"@type":"Offer","price":"14.50","listPrice":"29"}</script>',
         '50% off with code NEWYEAR27', '27% off with code HOLIDAY',
-        '33% off with code NEWYEAR', '33% off, only $12.73 until January 31',
+        '33% off with code NEWYEAR', '33% off, only $12.73 until January 31', '33% off, only $64.99 until January 31',
+        '33 % Rabatt, 64,99 $ bis 31. Januar', '33%オフ、1月31日まで$64.99',
         '50% off with code HOLIDAY-OTHER', '20% off with code HOLIDAY',
         '150% off with code HOLIDAY', '12.50% off with code HOLIDAY',
         '50% off with code\nHOLIDAY', '27% off\nwith code NEWYEAR27',

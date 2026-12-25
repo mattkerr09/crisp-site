@@ -127,9 +127,9 @@ class Astra(unittest.TestCase):
         self.replay(BAR)
 
     def test_sale_words(self):
-        # The bundle keeps 33% and $64.99 in the New Year sale; each app on its own is 27% (Matthew, 2026-12-25).
+        # The bundle keeps $64.99 in the New Year sale and names no percent; each app on its own is 27% (Matthew and the CEO, 2026-12-25).
         for i, (percent, price, own, sister, date) in enumerate([
-            (50, "48.50", 50, "19.50", "December 24"), (33, "64.99", 27, "28.47", "January 31")
+            (50, "48.50", 50, "19.50", "December 24"), (None, "64.99", 27, "28.47", "January 31")
         ], 1):
             counts = Counter()
             for name, src in self.pages.items():
@@ -146,9 +146,17 @@ class Astra(unittest.TestCase):
                         counts[lang] += 1
                         with self.subTest(page=name, offer=text):
                             if lang == "en":
-                                self.assertEqual(text, f"{percent}% off, only ${price} until {date}")
+                                self.assertEqual(text, f"{percent}% off, only ${price} until {date}" if percent else
+                                                 f"only ${price} until {date}. Then $69")
+                            elif not percent:
+                                self.assertTrue(text.endswith({
+                                    "de": " 64,99 $ einmalig bis 31. Januar. Danach 69 $.",
+                                    "es": " 64,99 US$ en un solo pago hasta el 31 de enero. Después, 69 US$.",
+                                    "ja": "。$64.99の買い切り。1月31日まで。その後は$69.00です。",
+                                    "pt-br": " US$ 64,99 em pagamento único até 31 de janeiro. Depois, US$ 69."}[lang].replace("\xa0", " ")), text)
+                                self.assertNotIn("%", text)
                             else:
-                                expected = offer.sentence(offer.TIMES[i], lang, sale=dict(offer.window(offer.TIMES[i]), bp=percent * 100)).replace(
+                                expected = offer.sentence(offer.TIMES[i], lang).replace(
                                     offer.money(offer.amount(offer.TIMES[i]), lang),
                                     offer.money(Decimal(price), lang))
                                 self.assertIn(expected, text)

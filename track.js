@@ -21,7 +21,10 @@ window.plausible = window.plausible || function () { (window.plausible.q = windo
   }
 
   function marked(url) {
-    if (!/\/buy\/(crisp|docket|outlier)(?:[?#]|$)/.test(url) || !/27\s?% (?:off|Rabatt|de descuento|de desconto)|27%オフ/.test(document.body && document.body.innerText || "")) return url;
+    var words = (document.body && document.body.innerText || "").replace(/\s+/g, " ");
+    if (!/\/buy\/(crisp|docket|outlier)(?:[?#]|$)/.test(url) ||
+        !/\b27% off,? only \$|\b27 ?% (?:Rabatt|de descuento|de desconto), |27%オフ、/i.test(words) ||
+        /\b33 ?% (?:off|Rabatt|de descuento|de desconto)|33%オフ|\b(?:12[.,]73|26[.,]13|19[.,]43)\b/i.test(words)) return url;
     var target = new URL(url);
     target.searchParams.set("sb", "27");
     return target.href;

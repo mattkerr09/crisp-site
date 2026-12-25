@@ -119,10 +119,10 @@ def offer_text(app, now):
     return sale_terms(s, f'${amount(now, app):.2f}')
 
 
-def sentence(now, lang='en', *, total=None, sale=None):
+def sentence(now, lang='en', *, total=None):
     w = WORDS.get(lang)
     price = money(amount(now) if total is None else total, lang)
-    s = sale or window(now)
+    s = window(now)
     if not s or 'crisp' in NOT_ON_SALE:
         return (w.PRICE_ONCE if w else '{price} once.').format(price=price)
     if not w:
@@ -173,7 +173,8 @@ def paragraph(now, lang='en', cls='pbox-change'):
 # discounts instead apply to each app separately, with per-app rounding.
 ALLTHREE_CENTS_OFF = 2800
 # The three-app bundle keeps the New Year rate it had when Matthew made each app's own sale 27% (2026-12-25): 33%, $64.99, which is
-# what its checkout charges. Every other sale takes the shared rate.
+# what its checkout charges. Its line names that price without a percent, so 27% is the only percent on the page (CEO, 2026-12-25).
+# Every other sale takes the shared rate.
 BUNDLE_BP = {'NEWYEAR27': 3300}
 
 
@@ -198,11 +199,19 @@ def bundle_text(now, lang='en'):
     total = bundle_amount(now)
     price = money(total, lang)
     s = bundle_sale(now)
+    own = s and s['code'] in BUNDLE_BP
+    then = own and money(allthree(Decimal(sum(APPS[app][1] for app in ('crisp', 'checkengine', 'outlier'))) / 100), lang)
     if lang in WORDS:
         w = WORDS[lang]
         prefix = w.BUNDLE_FULL_PRICE.removesuffix(w.PRICE_ONCE)
         assert prefix != w.BUNDLE_FULL_PRICE
-        return prefix + sentence(now, lang, total=total, sale=s)
+        if own:
+            month, day = s['endsShort'].split()
+            ends = w.DATE_FORMAT.format(day=day, month=w.MONTHS[list(calendar.month_name).index(month) - 1])
+            return prefix + w.CHANGE_COPY.format(price=price, ends=ends, then=then)
+        return prefix + sentence(now, lang, total=total)
+    if own:
+        return f"only {price} until {s['endsShort']}. Then {then}"
     return sale_terms(s, price) if s else f"{price} once"
 
 
