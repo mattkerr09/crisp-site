@@ -1,0 +1,33 @@
+name: readable-check
+
+# Can a screen reader read Crisp's window while the first-start sample's result is open? Public files only, no secrets. Nothing is built or published.
+on:
+  push:
+    branches: [readable-check-mac]
+permissions:
+  contents: read
+env:
+  CRISP_NO_COUNTS: "1"
+  VER: "1.0.2530"
+jobs:
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Start Crisp fresh and read its window
+        run: |
+          set -euo pipefail
+          T="$RUNNER_TEMP"; echo "OUT=$T/out" >> "$GITHUB_ENV"; mkdir -p "$T/out"
+          curl -fsSL -o "$T/app.tar.gz" "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-$VER.app.tar.gz"
+          echo "334412cca7bc5cc31e091ce1289a0e522b947b8217ca2888ab3f84b1cedd8121  $T/app.tar.gz" | shasum -a 256 -c -
+          tar -xzf "$T/app.tar.gz" -C /Applications; codesign --verify --deep --strict /Applications/Crisp.app
+          # No shop and no update offer: nothing here can open a checkout.
+          printf '\n0.0.0.0 crispvideo.app\n0.0.0.0 raw.githubusercontent.com\n0.0.0.0 kerr-affiliate-hub.kerrco.workers.dev\n' | sudo tee -a /etc/hosts > /dev/null
+          sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder || true
+          swiftc -O update-check/mac_ax.swift -o "$T/ax"
+      - run: python3 update-check/readable_check.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: readable, retention-days: 7, path: "${{ runner.temp }}/out/"}
