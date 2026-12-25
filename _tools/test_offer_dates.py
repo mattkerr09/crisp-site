@@ -68,6 +68,7 @@ CHANGED_PAGES = [
     'how-to/upscale-a-finished-edit-to-4k-mac/index.html',
     'how-to/upscale-a-photo-mac/index.html',
     'how-to/upscale-video-on-mac/index.html',
+    'how-to/use-crisp-in-claude/index.html',
     'index.html',
     'ja/index.html',
     'learn/archive-upscale-blind-sample-selection/index.html',
