@@ -129,7 +129,7 @@ async function checkOwner() {
     assert.equal(link.attributes.rel, 'nofollow');
     assert.equal(link.attributes['data-track'], 'ty-crisp-owner-' + app);
   });
-  assert.equal(closing.textContent, 'Works once, until February 3, 2027. If the checkout asks for a code, paste OWNABCDEFGHJ.');
+  assert.equal(closing.textContent, 'Works once, until February 2, 2027. If the checkout asks for a code, paste OWNABCDEFGHJ.');
   assert.equal(closing.children[0].tag, 'code');
   assert.equal(closing.children[0].textContent, good.code);
   assert.doesNotMatch(run.mount.textContent, /%|\boff\b|was |save|discount|deal/i);

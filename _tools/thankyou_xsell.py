@@ -82,7 +82,7 @@ OWNER_SCRIPT = r"""  <script>
       if (!(expiresAt > Date.now()) || expires.toISOString() !== instant.replace(/(\d\d:\d\d:\d\d)Z$/, '$1.000Z')) return;
       if (data.expires !== instant && data.expires !== instant.slice(0, 10)) return;
       const date = expires.toLocaleDateString('en-US', {
-        timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric'
+        timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric'
       });
       const lead = document.createElement('p');
       lead.textContent = 'Owner price, for you only:';
