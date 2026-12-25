@@ -135,7 +135,7 @@ FORBIDDEN_WORDS = ("impressum",)
 FORBIDDEN_WORD_MESSAGE = "forbidden heading or link: Impressum"
 POSTAL_ADDRESS_PATTERN = (r"\b\d+\s+[A-Za-z ]+\s+(?:Street|Road|Avenue|Boulevard)\b|"
                           r"\b\w+(?:straße|strasse)\s+\d+\b")
-SENTENCE_EXCEPTIONS = ("Crisp.", "Pro.", "Max.", "Mac.", "Windows.", "USD.", "GIF.", "MP4.", "AI.")
+SENTENCE_EXCEPTIONS = ("Crisp.", "Pro.", "Max.", "Mac.", "Windows.", "USD.", "GIF.", "MP4.", "AI.", "J.", "M.")  # the last two: J. M. Pearson, who filmed the flower clip
 
 
 def fact(text: str) -> str:

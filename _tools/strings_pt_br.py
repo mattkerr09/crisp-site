@@ -110,5 +110,5 @@ TODO_NOTICE = APP_LANGUAGE
 FORBIDDEN_WORDS = ()
 FORBIDDEN_WORD_MESSAGE = "forbidden wording"
 POSTAL_ADDRESS_PATTERN = r"\b\d+\s+[A-Za-z ]+\s+(?:Street|Road|Avenue|Boulevard)\b"
-SENTENCE_EXCEPTIONS = ("Crisp.", "Pro.", "Max.", "Mac.", "Windows.", "USD.", "GIF.", "MP4.", "AI.")
+SENTENCE_EXCEPTIONS = ("Crisp.", "Pro.", "Max.", "Mac.", "Windows.", "USD.", "GIF.", "MP4.", "AI.", "J.", "M.")  # the last two: J. M. Pearson, who filmed the flower clip
 GATE_WINDOWS_VERSION_PATTERN = r"Crisp (1\.0\.\d+) para Windows"
