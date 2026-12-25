@@ -4,7 +4,7 @@ updating itself. The app still checks the update's signature with its own key.
 import http.server, json, os, ssl, sys, time
 if os.environ.get("GITHUB_ACTIONS") != "true": sys.exit("refused: runs on a GitHub runner only")
 d, feed, platform, version, file, sig = sys.argv[1:7]
-body = json.dumps({"version": version, "notes": "If Crisp Pro is already on, Buy says so and does not open checkout again. The Buy box also names the price that comes after the sale.", "pub_date": "2026-12-22T12:00:00Z",
+body = json.dumps({"version": version, "notes": "Unlock Pro while a video is being made, and one click exports the whole length. License keys can be pasted straight from your receipt email.", "pub_date": "2026-12-22T12:00:00Z",
     "platforms": {platform: {"signature": open(sig).read().strip(), "url": "https://crispvideo.app/" + os.path.basename(file)}}}).encode()
 data = open(file, "rb").read()
 class H(http.server.BaseHTTPRequestHandler):
