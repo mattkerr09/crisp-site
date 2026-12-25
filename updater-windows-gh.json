@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2458",
-  "notes": "Crisp now plays your clips from any folder or drive on your computer. A double-click on Buy opens one checkout page.",
-  "pub_date": "2026-12-22T16:14:24Z",
+  "version": "1.0.2530",
+  "notes": "Unlock Pro while a video is being made, and one click exports the whole length. License keys can be pasted straight from your receipt email.",
+  "pub_date": "2026-12-25T20:49:41Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUh4Rk05Y21ZaXN2Y2RUekZDZnQxYjhqd1UyUUVMUUptUGdBMGRMK29wdzk0MlFicVBDZi8wRDdQT2tGS0hzZUhkeEJqaUl5TTh6cWNPb2RLYzNzVWdRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTU2MDYzCWZpbGU6Q3Jpc3AtMS4wLjI0NTgteDY0LXNldHVwLmV4ZQpGeWNxR09MUzlXelVLZWJMLzNlZmxqdDJPVW9UYjBZUzE5NlZkdGE5cHVGVi9QQWlBT0ZaUEJxZFB5dWxJSG54R3RpS1hIREFwejNEbG9jUll4R0tEUT09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2458-x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYURueW1GN3haRUIxT1c0SHZrWDZIYXFrL2RrdlkyZVByeGVvL3pIZml5SjR1bXE5NGdWVVJJaVBMN1dBWEE5NTBSc21BdllHdTJRMEtDbW9YcUxLK1FvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MjMxNzU3CWZpbGU6Q3Jpc3AtMS4wLjI1MzAteDY0LXNldHVwLmV4ZQo2eGxQVUtBQ1hxcWtDTnh2Z216K2x3eVRLMXlwV0lhQ1MxMllJQmJkT21aWWZZZ0hQVm9YMXNobWgzRVhNWkphZzNlWVI4TFNuUFd0bXFwVDlkR0xDQT09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2530-x64-setup.exe"
     }
   }
 }
