@@ -20,7 +20,7 @@ PAGES = {
             'https://pcai.nero.com/video-upscaler',
             'https://store.nero.com/order/checkout.php?PRODS=51479181',
         },
-        'prices': {'84.95', '195.00', '63.71', '9.99', '19.99', '99.99'},     # the Mac App Store app, read 24 December 2026
+        'prices': {'84.95', '195.00', '63.71'},
     },
     'dvdfab-enlarger-ai-alternative': {
         'sources': {

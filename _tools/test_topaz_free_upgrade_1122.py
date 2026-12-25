@@ -108,7 +108,7 @@ class TopazFreeUpgradeTests(unittest.TestCase):
         self.assertLessEqual(len(answer.split()), 60)
         # 22 December 2026: the answer is "No." first; the cancellation line stays in the FAQ (test_cancellation_faq).
         self.assertTrue(answer.startswith("No. Topaz Video has no free desktop plan."))
-        for required in ("16 December 2025", "$299.00", "$59.00", "22 December 2026"):
+        for required in ("16 December 2025", "$299.00", "$59.00", "24 December 2026"):
             self.assertIn(required, answer)
         self.assertNotIn("$254", answer)
         self.assertLess(before_h2.index('class="updated"'), before_h2.index('class="quick"'))
