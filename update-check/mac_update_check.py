@@ -48,9 +48,16 @@ shot("2-banner"); MARK.parent.mkdir(parents=True, exist_ok=True); MARK.write_tex
 # On a first start Crisp restores its sample, and rightly asks before an update stops it. Let it finish, as a person would.
 if not until(r"^AXWindow\tCrisp\t", 600, "2-idle"): done("NOT PROVEN", "the first-start sample never finished")
 time.sleep(5)
-for _ in range(3):
-    if not re.search(r"^AXButton\tClose preview", dump("2-idle"), re.M): break
-    print(sh(AX, "click", APP, "Close preview", timeout=120).stdout); out["steps"].append("closed the sample's result"); time.sleep(3)
+# The sample's result opens by itself, and while it opens the window reads as almost empty (run 51764595224). So go on only when the
+# update's own button is in view twice in a row with nothing over it; a result that is open is closed first, as a person would.
+seen, end = 0, time.time() + 120
+while seen < 2:
+    if time.time() > end: done("NOT PROVEN", "the Install button did not come back into view after the first-start sample")
+    t = dump("2-idle")
+    if re.search(r"^AXButton\tClose preview", t, re.M):
+        seen = 0; print(sh(AX, "click", APP, "Close preview", timeout=120).stdout); out["steps"].append("closed the sample's result")
+    else: seen = seen + 1 if re.search(r"^AXButton\tInstall", t, re.M) else 0
+    time.sleep(3)
 shot("2-idle"); out["old_paid"] = paid(); kept = saved(); out["old_saved"] = {k: v[:200] for k, v in kept.items()}; r = sh(AX, "click", APP, "Install", timeout=120); print(r.stdout, r.stderr)
 if r.returncode: done("NOT PROVEN", "Install could not be pressed: " + r.stderr[-200:])
 out["steps"].append("pressed Install"); time.sleep(2); shot("3-installing")
