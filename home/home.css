@@ -334,7 +334,8 @@
   .crisp-layout .mast { min-height: 58px; }
   .crisp-layout .opening { display: block; }
   .crisp-layout .opening h1 { font-size: clamp(2.35rem, 11.6vw, 4.75rem); }
-  .crisp-layout .hero-say { margin-top: 14px; }
+  .crisp-layout .hero { padding-top: 16px; }
+  .crisp-layout .hero-say { margin-top: 10px; }
   .crisp-layout .phone-link { display: block; }
   .crisp-layout .columns { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .crisp-layout .photo-feature figure { grid-row: 2; }
@@ -369,6 +370,7 @@
 @media (max-width: 720px) { .year-sale { font-size: 14px; letter-spacing: -.01em; } .year-sale a { padding: 12px 6px; } .year-sale :is(b, i) { display: none; } }
 
 :root:not(.handheld) .crisp-layout .cta { gap: 12px; }
-:root:not(.handheld) .crisp-layout .cta a[href*="/dl/crisp"] { display: inline-flex; padding: 10px 15px; background: var(--blue); color: var(--ink); border-color: var(--blue); }
+:root:not(.handheld) .crisp-layout .cta a[href*="/dl/crisp"],
+:root:not(.mac, .win, .handheld) .crisp-layout .cta a[href*="/dl/crisp"][href$=".exe"] { display: inline-flex; padding: 10px 15px; background: var(--blue); color: var(--ink); border-color: var(--blue); }
 :root:not(.handheld) .crisp-layout .hero-buy-btn { border: 2px solid var(--white); padding: 9px 18px; }
 :root:not(.handheld) .crisp-layout .hero-buy-btn:hover { background: var(--white); color: var(--ink); }
