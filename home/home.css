@@ -243,6 +243,7 @@
 .crisp-layout .proof-control { min-width: 7.5rem; margin-block: 8px; }
 .crisp-layout .hero-proof figcaption { padding-top: 6px; }
 .crisp-layout .hero .phone-link { margin-top: 14px; }
+@media (max-width: 760px) { .crisp-layout .label-more { display: none; } }
 .crisp-layout :is(.feature, .requirement-grid, .faq-layout, .end) { align-items: start; }
 .crisp-layout .feature figure figcaption { margin-top: 8px; }
 .crisp-layout :is(.jobs, .guides) { margin-top: 20px; }

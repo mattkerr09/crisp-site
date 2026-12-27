@@ -200,8 +200,8 @@ class HomeHeroBuyButton(unittest.TestCase):
                             assert.equal(await layout.locator('footer #kc-agent-host').count(), 1);
                             const launcher = await layout.locator('footer #kc-agent-host')
                                 .evaluate(host => host.getBoundingClientRect().toJSON());
-                            const flower = await layout.locator('#demo').boundingBox();
-                            assert.ok(launcher.y >= flower.y + flower.height, 'assistant is below the flower proof');
+                            const picture = await layout.locator('#demo').boundingBox();
+                            assert.ok(launcher.y >= picture.y + picture.height, 'assistant is below the main picture');
                             const dimensions = await layout.evaluate(() => ({
                                 width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight,
                             }));
@@ -234,7 +234,7 @@ class HomeHeroBuyButton(unittest.TestCase):
                             if (phone) {
                                 await river.locator('video[poster]').first().waitFor({state: 'attached'});
                                 assert.deepEqual(media, [], 'reduced motion bypassed Play');
-                                await layout.locator('.river-proof .proof-control').click();
+                                await layout.locator('[aria-controls="river-demo"]').click();
                             }
                             await layout.waitForFunction(() => {
                                 const [before, after] = document.querySelectorAll('#river-demo video');
@@ -244,7 +244,7 @@ class HomeHeroBuyButton(unittest.TestCase):
                             assert.deepEqual([...new Set(media)].sort(), ['/river-after.mp4', '/river-before.mp4']);
                             await river.getByRole('slider').press('ArrowRight');
                             assert.equal(await river.getByRole('slider').getAttribute('aria-valuetext'), '51% before, 49% Crisp Free');
-                            await layout.locator('.river-proof .proof-control').click();
+                            await layout.locator('[aria-controls="river-demo"]').click();
                             assert.ok(await river.locator('video').evaluateAll(videos => videos.every(video => video.paused)));
                         } finally {
                             await layout.close();

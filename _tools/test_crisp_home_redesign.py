@@ -161,7 +161,7 @@ class CrispHome(unittest.TestCase):
                          ("font", "/assets/crisp-home/archivo/archivo.woff2"))
         self.assertEqual(CSS.count("font-display: swap"), 2)
 
-        proof = region(PAGE, "ba4")
+        proof = region(PAGE, "cat")
         self.assertEqual([urlsplit(node.attrs["src"]).path for node in proof.walk() if node.tag == "img"],
                          ["/assets/crisp-home/cats-eye-before.jpg", "/assets/crisp-home/cats-eye-after.jpg"])
         self.assertTrue(all(node.attrs["alt"] and "loading" not in node.attrs for node in proof.walk() if node.tag == "img"))
@@ -171,8 +171,9 @@ class CrispHome(unittest.TestCase):
                                          "(Pro, on Mac). Cat by Erik-Jan Leusink, CC0.")
 
     def test_max_clip_is_lazy_and_says_how_it_was_made(self):
-        section = region(PAGE, "what")
-        clips = [node for node in region(PAGE, "flower-demo").walk() if node.tag == "video"]
+        section = region(PAGE, "ba4")  # four pages link here and promise the clip
+        self.assertIn(section, list(region(PAGE, "what").walk()))
+        clips = [node for node in section.walk() if node.tag == "video"]
         self.assertEqual([clip.attrs["data-src"] for clip in clips], ["/asters-before.mp4", "/asters-after.mp4"])
         for clip in clips:
             self.assertFalse({"src", "poster", "autoplay"} & clip.attrs.keys())

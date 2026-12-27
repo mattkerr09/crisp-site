@@ -797,6 +797,7 @@ HOME_LINKS_ADDED = '''
 <a href="/windows/"></a>
 <a href="#download"></a>
 <a href="mailto:support@crispvideo.app"></a>
+<a href="https://commons.wikimedia.org/wiki/File:Cat_resting_on_a_couch_(Unsplash).jpg" rel="nofollow"></a>
 <a href="https://archive.org/details/Chevrole1936_3" rel="nofollow"></a>
 <a href="https://www.aiarty.com/ai-video-enhancer/" rel="nofollow"></a>
 <a href="https://www.avclabs.com/user-guide/video-enhancer/system-requirements.html" rel="nofollow"></a>

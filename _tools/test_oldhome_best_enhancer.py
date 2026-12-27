@@ -111,9 +111,9 @@ class OldHomeAndEnhancer(unittest.TestCase):
     def test_example_and_proof_match_home(self):
         # The app recording left all three pages on 22 December 2026 (owner: every example must show a plain difference).
         self.assertNotIn('demo-run', self.home)
-        hero, = [node for node in nodes(self.home, 'figure') if node.attrs.get('id') == 'ba4']
-        before, after = [node for node in hero.walk() if node.tag == 'video']
-        self.assertEqual([before.attrs['src'], after.attrs['src']], ['/asters-before.mp4', '/asters-after.mp4'])
+        clip, = [node for node in nodes(self.home, 'figure') if node.attrs.get('id') == 'ba4']
+        before, after = [node for node in clip.walk() if node.tag == 'video']
+        self.assertEqual([before.attrs['data-src'], after.attrs['data-src']], ['/asters-before.mp4', '/asters-after.mp4'])
         for source in (self.family, self.best):
             self.assertEqual(nodes(source, 'video'), [])
             for name in ('/squirrel-crisp-max.jpg', '/squirrel-crisp-max-tall.jpg'):
