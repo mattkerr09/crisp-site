@@ -32,6 +32,9 @@
 # push is a RELEASE (it moves latest.json), and nothing later may consume stdin first.
 PUSH_REFS="$(cat)"
 
+# A test date left in the shell would make old claims look fresh, so every check here reads the real date.
+unset SITE_TODAY
+
 
 # ── HOW THIS FILE REPORTS, AND WHY IT CHANGED (2026-09-16) ──────────────────────────────────
 # Every gate below used to end in `|| exit 1`. That is SAFE — a failure blocks the push — but it

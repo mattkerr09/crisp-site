@@ -94,6 +94,7 @@ CHANGED_PAGES = [
     'learn/why-4k-exports-take-so-long/index.html',
     'learn/why-topaz-ended-perpetual-licences/index.html',
     'learn/why-video-looks-worse-after-uploading/index.html',
+    'learn/why-vhs-tapes-degrade/index.html',
     'legal/privacy/index.html',
     'pricing/index.html',
     'pt-br/guia/comprimir-video-mac/index.html',
