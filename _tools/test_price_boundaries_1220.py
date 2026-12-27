@@ -37,6 +37,7 @@ ADDED_SLUGS = (
 REWRITTEN_1222 = ("best/photo-enhancer-mac/index.html", "how-to/convert-vhs-to-digital-mac/index.html",
                   "how-to/restore-old-photos-mac/index.html")
 TERMS_REVIEWED = "7ead2e8d7d5514a0d7fc040d247d4debd4425035"  # 1144 Terms wording, cleared by Astra 1163
+PRIVACY_REVIEWED = "858c7d70bd5b98cd0c5371369f808bcd4cbeb97f"  # 25 December 2026: the license record is in the .crisp folder, and when a copy stays
 OLD = "b213e217"
 EASTERN = ZoneInfo("America/New_York")
 PRODUCTS = ("crisp", "checkengine", "outlier")
@@ -901,10 +902,11 @@ def original_controls(pages):
                 swapped_out(expected, now, added)
                 expected = now
             if name.startswith("legal/") or name == "de/datenschutz/index.html":
-                after = without_offer_code(src)
                 import content_hash
                 import landing_pages
                 import offer
+                after = without_offer_code(src)
+                privacy = name in ("legal/privacy/index.html", "de/datenschutz/index.html")
                 # 2026-12-23 (Matthew: "Yes, on every app"): the price box's line ends with the next price. Only that exact sentence, in that line.
                 for t in offer.TIMES[1:]:
                     lang = offer.language(src)
@@ -923,6 +925,16 @@ def original_controls(pages):
                     # "Crisp and the EU AI Act" section (0600, wording fixed in 1144 and
                     # cleared by Astra 1163). Hold the Terms to that reviewed text, byte for byte.
                     before = sitewide_chrome.NAV_QUERY.sub(r"\1\2", git("show", TERMS_REVIEWED + ":" + name).decode())
+                if privacy:
+                    # Held to the text of 25 December 2026, byte for byte, with the same page furniture taken off both.
+                    before = git("show", PRIVACY_REVIEWED + ":" + name).decode()
+                    before = content_hash.without_windows_box(without_offer_code(before)).replace(landing_pages.WINDOWS_HEAD + "\n", "", 1)
+                    before = before.replace('class="windows-download"', 'class="win-link"')
+                    for t in offer.TIMES[1:]:
+                        lang = offer.language(src)
+                        before = before.replace(f"data-crisp-offer-line>{offer.line(t, lang)}<", f"data-crisp-offer-line>{offer.terms(t, lang)}<")
+                    after = after.replace(landing_pages.WINDOWS_HEAD + "\n", "", 1)
+                    after = after.replace('class="windows-download"', 'class="win-link"')
                 # 1238: BASE and 7ead2e8d predate the script bytes in b418e698.
                 # Update only the pinned tags. Compare the shipped URLs and integrity verbatim.
                 before = before.replace('<script src="/track.js?v=72d93181" defer></script>', sitewide_chrome.TRACK)
@@ -934,7 +946,8 @@ def original_controls(pages):
                 before = re.sub(r"\b((?:50|33)% off), (\$[\d.]+ until )", r"\1, only \2", before)
                 # 2026-12-23: US spelling, that phrase only; test_legal_asset_stamps hands this older copies of the page too
                 before, after = (part.replace("colour exports", "color exports") for part in (before, after))
-                before = with_support_link(before, german=name.startswith("de/"))  # every other word of the legal pages still has to match
+                if not privacy:
+                    before = with_support_link(before, german=name.startswith("de/"))  # every other word of the legal pages still has to match
                 # The pin was priced in December. offer.py prices it for today, as every publish does; no other word may differ.
                 before = without_offer_code(offer.render_html(before, sale_clock.now(), offer.language(src)))
                 after = without_offer_code(offer.render_html(after, sale_clock.now(), offer.language(src)))

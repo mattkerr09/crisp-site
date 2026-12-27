@@ -21,6 +21,8 @@ SNAPSHOT = sale_clock.parse("2026-12-20T04:36:00Z")
 def reviewed_page(name):
     """The reviewed copy, with the two shared links that moved since: the nav Download link (21 December) and
     the share picture's version (22 December), and the sale line's one new word, "only" (22 December). Nothing else may differ."""
+    if name == "legal/privacy/index.html":      # its words were agreed again on 25 December 2026, after those three changes
+        return offer.render_html(boundary.git("show", boundary.PRIVACY_REVIEWED + ":" + name).decode(), SNAPSHOT)
     reviewed = boundary.git("show", boundary.TERMS_REVIEWED + ":" + name).decode()
     reviewed = chrome.NAV_QUERY.sub(r"\1\2", reviewed)
     reviewed = re.sub(r"(\d% off, )(?=\$\d+\.\d\d until [A-Z])", r"\1only ", reviewed)
@@ -76,7 +78,8 @@ class LegalAssetStamps(unittest.TestCase):
             pages[name] = offer.render_html(generated, SNAPSHOT)
             # Since 23 December the price box's line ends with the next price (Matthew: "Yes, on every app"); the reviewed copy predates it.
             old_line, new_line = f"data-crisp-offer-line>{offer.terms(SNAPSHOT)}<", f"data-crisp-offer-line>{offer.line(SNAPSHOT)}<"
-            self.assertEqual(generated.count(old_line), pages[name].count(new_line), name)
+            # The privacy page's agreed copy is newer than that and already ends with it.
+            self.assertEqual(generated.count(old_line) + generated.count(new_line), pages[name].count(new_line), name)
             generated = generated.replace(old_line, new_line)
             old_script, = boundary.scripts(generated)
             new_script, = boundary.scripts(pages[name])

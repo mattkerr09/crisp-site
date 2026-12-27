@@ -182,7 +182,8 @@ def clip_notes(clip, home):
     cut = (f'Stream copy requested at {number(clip["cut_start_seconds"])} seconds.'
            if not clip["web_demo_cut"] else 'Entire file, as the home page played it when I ran the test.')
     credit = (f' <a href="{anchor}" rel="nofollow">Footage page</a>' if anchor else
-              " Busy sidewalks, wagon wheels and shop lettering fill nearly every frame, so softened edges are easy to spot.")
+              " Busy sidewalks, wagon wheels and shop lettering fill nearly every frame, so softened edges are easy to spot."
+              " The camera rode on the front of a cable car toward the Ferry Building, so buildings grow steadily larger while people and horses cross in front of it.")
     return f"""  <h3>{name}</h3>
   <p>{quote}{credit}</p>
   <p>{history}</p>
