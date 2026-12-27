@@ -1,5 +1,5 @@
 /* The New Year sale bar at the top of the home page. The page itself holds no price for it:
-   before the sale ends this script writes the line, from the end on there is no bar at all.
+   before the sale ends this script writes the line; a page opened after the end has no bar at all.
    It runs right after its empty box, before the first paint, so nothing below it moves. */
 (function () {
   var bar = document.getElementById("year-sale");
@@ -16,7 +16,12 @@
     var now = Date.now();
     clearTimeout(timer);
     var on = now < sale.ends;
-    if (!on) { bar.hidden = true; bar.textContent = ""; return; }
+    if (!on) {
+      // A page that was open at midnight keeps the bar's height, so Buy does not move under a finger.
+      if (bar.firstChild) bar.firstChild.textContent = "The New Year sale has ended.";
+      else bar.hidden = true;
+      return;
+    }
     var days = Math.floor((sale.ends - now) / 86400000);
     var left = days > 1 ? days + " days left" : days === 1 ? "1 day left" : "Last day";
     if (!bar.firstChild) {
