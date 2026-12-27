@@ -207,15 +207,16 @@ class HomeHeroBuyButton(unittest.TestCase):
                             }));
                             assert.equal(dimensions.width, width, 'page fits horizontally');
                             if (!phone) {
-                                assert.ok(dimensions.height < 5800, `home is ${dimensions.height}px tall`);
+                                assert.ok(dimensions.height < 5900, // 100 px more since 27 December: the sale bar and the second download button (Matthew)
+                                          `home is ${dimensions.height}px tall`);
                                 assert.ok(await layout.locator('.max-note').evaluate(note =>
                                     note.getBoundingClientRect().height <= parseFloat(getComputedStyle(note).lineHeight) + 1),
                                     'What Max adds takes one line');
                             }
                             for (const selector of ['.hero .cta', '.tier-dl', '.step-dl', '#buy .cta']) {
                                 const group = layout.locator(selector);
-                                assert.equal(await group.locator('a[href*="/dl/crisp"]:visible').count(), phone ? 0 : 1,
-                                    selector + ' offers one installer to the desktop platform');
+                                assert.equal(await group.locator('a[href*="/dl/crisp"]:visible').count(), phone ? 0 : selector.endsWith('.cta') ? 2 : 1,
+                                    selector + ' offers both computers beside Buy, and only the own one in the details');
                                 assert.ok(await group.locator('a[data-crisp-checkout]:visible').count() <= 1,
                                     selector + ' offers at most one Buy button');
                             }

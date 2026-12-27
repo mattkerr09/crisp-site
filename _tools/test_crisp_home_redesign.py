@@ -154,7 +154,7 @@ class CrispHome(unittest.TestCase):
             self.assertTrue((SITE / urlsplit(url).path.lstrip("/")).is_file(), url)
         scripts = [node.attrs["src"] for node in PAGE.elements("script") if "src" in node.attrs]
         self.assertEqual({urlsplit(url).path for url in scripts if url.startswith("/")},
-                         {"/assistant.js", "/track.js", "/notify.js", "/home/home.js"})
+                         {"/assistant.js", "/track.js", "/notify.js", "/home/home.js", "/home/year-sale.js"})
         self.assertNotRegex(JS, r'\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\b|https?://')
         preload, = [node for node in PAGE.elements("link") if node.attrs.get("rel") == "preload"]
         self.assertEqual((preload.attrs["as"], preload.attrs["href"]),
