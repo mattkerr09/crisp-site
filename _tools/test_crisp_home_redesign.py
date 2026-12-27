@@ -162,19 +162,34 @@ class CrispHome(unittest.TestCase):
         self.assertEqual(CSS.count("font-display: swap"), 2)
 
         proof = region(PAGE, "ba4")
-        clips = [node for node in proof.walk() if node.tag == "video"]
-        self.assertEqual([clip.attrs["src"] for clip in clips], ["/asters-before.mp4", "/asters-after.mp4"])
-        self.assertTrue(all({"muted", "playsinline", "loop"} <= clip.attrs.keys() for clip in clips))
-        swipe, = [node for node in proof.walk() if node.tag == "input"]
+        self.assertEqual([urlsplit(node.attrs["src"]).path for node in proof.walk() if node.tag == "img"],
+                         ["/assets/crisp-home/cats-eye-before.jpg", "/assets/crisp-home/cats-eye-after.jpg"])
+        self.assertTrue(all(node.attrs["alt"] and "loading" not in node.attrs for node in proof.walk() if node.tag == "img"))
+        self.assertFalse([node for node in proof.walk() if node.tag in ("video", "input")])
+        caption, = [node for node in proof.walk() if node.tag == "figcaption"]
+        self.assertEqual(caption.text(), "We shrank this photo to 80 pixels at low quality, then ran it through Photo Max twice "
+                                         "(Pro, on Mac). Cat by Erik-Jan Leusink, CC0.")
+
+    def test_max_clip_is_lazy_and_says_how_it_was_made(self):
+        section = region(PAGE, "what")
+        clips = [node for node in region(PAGE, "flower-demo").walk() if node.tag == "video"]
+        self.assertEqual([clip.attrs["data-src"] for clip in clips], ["/asters-before.mp4", "/asters-after.mp4"])
+        for clip in clips:
+            self.assertFalse({"src", "poster", "autoplay"} & clip.attrs.keys())
+            self.assertTrue({"muted", "playsinline", "loop"} <= clip.attrs.keys())
+        swipe, = [node for node in section.walk() if node.tag == "input"]
         self.assertEqual(swipe.attrs["value"], "50")
         self.assertTrue(swipe.attrs.get("aria-label"))
-        caption, = [node for node in proof.walk() if node.tag == "figcaption"]
+        caption, = [node for node in section.walk() if node.tag == "figcaption"]
         self.assertEqual(caption.text(), "We shrank this clip to 240 x 180 before restoring it. Restored with Max "
                                          "(Pro, on Mac). Bees on flowers, J. M. Pearson, CC0.")
 
     def test_style_and_script_carry_their_own_files_number(self):
         for name in ("home/home.css", "home/home.js"):
             self.assertEqual(re.findall(re.escape("/" + name) + r"[^\"]*", SOURCE), ["/" + picture_address.address(name)])
+        for name in ("cats-eye-before.jpg", "cats-eye-after.jpg", "cats-eye-after-small.jpg"):
+            name = "assets/crisp-home/" + name
+            self.assertEqual(set(re.findall(re.escape("/" + name) + r"[^\"\s,]*", SOURCE)), {"/" + picture_address.address(name)})
 
     def test_one_older_mac_form_per_visitor(self):
         panels = [node.attrs["class"] for node in PAGE.elements("details") if "oldmac-panel" in node.attrs.get("class", "")]
@@ -252,10 +267,7 @@ function fixture(reduce) {
     return {before, after, range, divider, transport, wipe, stage, proof};
   }
   const hero = makeProof("Crisp Max", false), river = makeProof("Crisp Free", true);
-  const clone = element({img: {}});
-  const picture = {cloneNode: () => clone, after() {}};
-  const photo = element({picture, ".wipe-range": element(), ".wipe-divider": element()});
-  const document = element({".photo-wipe": photo});
+  const document = element();
   document.hidden = false;
   document.querySelectorAll = () => [hero.proof, river.proof];
   document.getElementById = () => null;

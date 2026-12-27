@@ -16,7 +16,7 @@
 
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/assets/crisp-home/archivo/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/home/home.css?v=aa21651c">
+<link rel="stylesheet" href="/home/home.css?v=7e6f643a">
 <meta name="description" content="Crisp is an offline AI video upscaler and enhancer for Mac and Windows. Free to try, no account. Pro is 27% off, only $13.87 once until January 31.">
 <link rel="canonical" href="https://crispvideo.app/">
 <link rel="alternate" hreflang="en" href="https://crispvideo.app/">
@@ -92,19 +92,14 @@
         </div>
       </div>
 
-      <figure class="hero-proof video-proof" id="ba4" data-after-label="Crisp Max">
+      <figure class="hero-proof" id="ba4">
         <div class="proof-stage" id="demo">
-          <div class="wipe" style="--split: 50%">
-            <video class="proof-before" width="704" height="576" src="/asters-before.mp4" poster="/assets/crisp-home/asters-before.jpg?v=5225030d" muted loop playsinline preload="none" aria-label="Before restoration: a flower and bee in the small, compressed clip"></video>
-            <video class="proof-after" width="704" height="576" src="/asters-after.mp4" poster="/assets/crisp-home/asters-after.jpg?v=fc3593b4" muted loop playsinline preload="none" aria-label="After Crisp Max: the same flower and bee in the restored clip"></video>
-            <span class="mono wipe-label" aria-hidden="true">Before</span>
-            <span class="mono wipe-label after" aria-hidden="true">After: Crisp Max</span>
-            <span class="wipe-divider" aria-hidden="true"><span>↔</span></span>
-            <input type="range" class="wipe-range" min="0" max="100" value="50" aria-label="Amount of the original video visible" hidden>
-          </div>
+          <img src="/assets/crisp-home/cats-eye-before.jpg?v=1a1ebb8c" width="640" height="720" fetchpriority="high" alt="Before: a cat’s eye in a tiny photo, blocky and blurred">
+          <img src="/assets/crisp-home/cats-eye-after.jpg?v=1b7c3327" srcset="/assets/crisp-home/cats-eye-after-small.jpg?v=d4721b64 640w, /assets/crisp-home/cats-eye-after.jpg?v=1b7c3327 960w" sizes="50vw" width="960" height="1080" fetchpriority="high" alt="After Photo Max: the same cat’s eye with a clear iris and fine fur">
+          <span class="mono wipe-label" aria-hidden="true">Before</span>
+          <span class="mono wipe-label after" aria-hidden="true">After: Photo Max</span>
         </div>
-        <button type="button" class="btn btn-ghost btn-sm proof-control" aria-controls="demo" hidden>Play video</button>
-        <figcaption>We shrank this clip to 240 x 180 before restoring it. Restored with Max (Pro, on Mac). <a href="https://commons.wikimedia.org/wiki/File:Bees_on_flowers.webm" rel="nofollow">Bees on flowers, J. M. Pearson, CC0</a>.</figcaption>
+        <figcaption>We shrank this photo to 80 pixels at low quality, then ran it through Photo Max twice (Pro, on Mac). <a href="https://commons.wikimedia.org/wiki/File:Cat_resting_on_a_couch_(Unsplash).jpg" rel="nofollow">Cat by Erik-Jan Leusink, CC0</a>.</figcaption>
       </figure>
       <p class="phone-link"><button type="button" class="btn btn-ghost" data-send-mac-link>Send yourself the link</button></p>
     </div>
@@ -145,23 +140,25 @@
     </section>
 
     <section class="columns feature photo-feature" id="what">
-      <figure>
-        <div class="wipe photo-wipe" style="--split: 50%">
-          <picture>
-            <source media="(max-width:640px)" srcset="/assets/crisp-home/cat-before-after-phone.jpg?v=e64c4282" width="1080" height="608">
-            <img src="/assets/crisp-home/cat-before-after.jpg?v=9adc1c25" alt="The same cat’s eye before and after Photo Max. The blocky iris and fur on the left have fine texture on the right." width="1280" height="720" loading="lazy">
-          </picture>
-          <span class="mono wipe-label" aria-hidden="true">Before</span>
-          <span class="mono wipe-label after" aria-hidden="true">Photo Max</span>
-          <span class="wipe-divider" aria-hidden="true" hidden><span>↔</span></span>
-          <input type="range" class="wipe-range" min="0" max="100" value="50" aria-label="Amount of the original photo visible" hidden>
+      <figure class="river-proof flower-proof video-proof" data-after-label="Crisp Max">
+        <div class="proof-stage" id="flower-demo">
+          <div class="wipe" style="--split: 50%">
+            <video class="proof-before" width="704" height="576" data-src="/asters-before.mp4" data-poster="/assets/crisp-home/asters-before.jpg?v=5225030d" muted loop playsinline preload="none" aria-label="Before restoration: a flower and bee in the small, compressed clip"></video>
+            <video class="proof-after" width="704" height="576" data-src="/asters-after.mp4" data-poster="/assets/crisp-home/asters-after.jpg?v=fc3593b4" muted loop playsinline preload="none" aria-label="After Crisp Max: the same flower and bee in the restored clip"></video>
+            <span class="mono wipe-label" aria-hidden="true">Before</span>
+            <span class="mono wipe-label after" aria-hidden="true">After: Crisp Max</span>
+            <span class="wipe-divider" aria-hidden="true"><span>↔</span></span>
+            <input type="range" class="wipe-range" min="0" max="100" value="50" aria-label="Amount of the original flower clip visible" hidden>
+          </div>
+          <noscript><img src="/assets/crisp-home/asters-after.jpg?v=fc3593b4" width="704" height="576" loading="lazy" alt="A flower and a bee, restored with Crisp Max"></noscript>
         </div>
-        <figcaption>Shrunk to 80 pixels at low quality. After: Photo Max (Pro on Mac).</figcaption>
+        <button type="button" class="btn btn-ghost btn-sm proof-control" aria-controls="flower-demo" hidden>Play video</button>
+        <figcaption>We shrank this clip to 240 x 180 before restoring it. Restored with Max (Pro, on Mac). <a href="https://commons.wikimedia.org/wiki/File:Bees_on_flowers.webm" rel="nofollow">Bees on flowers, J. M. Pearson, CC0</a>.</figcaption>
       </figure>
       <div>
-        <h2>Look closely at the eye.</h2>
-        <p class="intro">Compare the two sides of the cat’s eye to see how much texture Photo Max can add to a tiny picture.</p>
-        <p>To try your own photo on a Mac, drop a JPEG, PNG or HEIC into Crisp. You can upscale one at a time for free without a watermark.</p>
+        <h2>See Max on a moving clip.</h2>
+        <p class="intro">Drag the line across the petals to see how much texture Max adds to a tiny video.</p>
+        <p>Photos work too. On a Mac, drop a JPEG, PNG or HEIC into Crisp. You can upscale one at a time for free without a watermark.</p>
         <p class="small">Photo Max supports up to 1080 pixels on the short side with less than 32 GB of memory, 1440 at 32 GB, and 2160 at 64 GB or more. Larger photos use Enhance.</p>
       </div>
     </section>
@@ -596,7 +593,7 @@ var CRISP_BUY_VIA = "https://crispvideo.app/buy/crisp";
 
 <script src="/notify.js" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is it really 100% offline?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Crisp runs entirely on your own computer, Mac or PC. No upload, no account, no queue, and it works with the Wi-Fi switched off. Crisp connects for app updates, the optional Max model download, licence checks, the price check on a free copy, and up to six anonymous counts sent once each. Your footage stays on your computer. Read the privacy policy."}}, {"@type": "Question", "name": "Will it change my family's faces?", "acceptedAnswer": {"@type": "Answer", "text": "Not with Enhance, the default. Crisp has no face model, and nothing in the restore looks for a face to redraw it. A face gets the same clean-up as the rest of the frame: less noise and grain, a real 2× or 4×. It stays the face the camera recorded. A face that was tiny or out of focus stays soft, because that detail was never there. On Mac, Pro includes Photo Max and Video Max. Max rebuilds detail across the whole image, including faces. It can also draw things that were not in the film, such as letter-like marks on a sign or a number plate, or eyelashes on an eye, so check small details and faces at full size too. On the same old films where Max drew letters, Enhance, the default, sharpened what was there and drew none, so it is the safer choice for signs and number plates. Read the family film restoration guide."}}, {"@type": "Question", "name": "Do I need a powerful Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Any Apple-Silicon Mac runs the fast tier, and Crisp shows the time left while it works. On an M1 Ultra, ten seconds of 1080p took about a minute to reach 4K, and ten seconds of 480p about 23 seconds. A MacBook Air takes longer. Crisp needs macOS 14 or later, or Windows 10 or 11, 64-bit, and about 12 GB free disk space (more for long videos). On a PC, AI upscaling needs graphics that support Vulkan; other PCs get a standard upscale, not AI. On Mac, Pro includes Photo Max and Video Max. In tests, Max pushed peak memory past 27 GB on video. It needs at least 48 GB of memory on a Mac for video and runs more comfortably with 64 GB. On a single photo, peak memory dropped to about 11 GB, and a 16 GB Air handled it. Measured on an M1 Ultra, Max took about 36 seconds per megapixel of output: 33 seconds a frame at 720p, and around 74 at 1080p. Max is for a few seconds that matter; plan on about 3 hours for five seconds of 1080p. Enhance is for whole clips."}}, {"@type": "Question", "name": "Will it strip my audio or drift out of sync?", "acceptedAnswer": {"@type": "Answer", "text": "No. Audio is stream-copied and never re-timed, even when you interpolate to a higher frame rate. Color is converted and re-tagged correctly, so nothing comes out washed-out."}}, {"@type": "Question", "name": "What about damaged, dark, or noisy footage?", "acceptedAnswer": {"@type": "Answer", "text": "That's exactly the target. Crisp denoises and lifts shadows before it upscales, so low-light and compressed clips come out clean instead of amplifying the mess."}}, {"@type": "Question", "name": "I bought Pro. Where do I enter my key?", "acceptedAnswer": {"@type": "Answer", "text": "Dodo Payments emails your licence key after payment. Paste it into the unlock window and press Activate. You can also choose Crisp > Enter Your Key… from the menu bar on a Mac, or Help > Enter Your Key… on Windows."}}, {"@type": "Question", "name": "Is Crisp Video the Crisp phone app?", "acceptedAnswer": {"@type": "Answer", "text": "No. Crisp Video is a Mac and Windows app from Kerr & Company, paid once. The Crisp photo and video app on phones is a different product from a different company."}}]}</script>
-<script src="/home/home.js?v=18756f84" defer></script>
+<script src="/home/home.js?v=7c2af56a" defer></script>
 <script data-crisp-offer>
 (function(){
   var windows=[[1796545004000,1798174799000],[1798174800000,1801457999000]], rows=[[", $19 once",", $19 once",", $19 once"],["",", 50% off, only $9.50 until December 24",", 27% off, only $13.87 until January 31"],["$19 once.","50% off, only $9.50 until December 24. Then $13.87.","27% off, only $13.87 until January 31. Then $19."],["$19","$9.50","$13.87"],["","50% off, only $9.50 until December 24. Then $13.87.","27% off, only $13.87 until January 31. Then $19."],["$69 once","50% off, only $48.50 until December 24","only $64.99 until January 31. Then $69"],["$19 once.","$9.50 until December 24, then $13.87","$13.87 until January 31, then $19"],["$19 once.","50% off, only $9.50 until December 24. Then $13.87.","27% off, only $13.87 until January 31. Then $19."]], nodes=document.querySelectorAll("[data-launch-price],[data-bundle-price],[data-crisp-offer-line],[data-sale-offer],[data-sale-bar],[data-xsell-cents]");

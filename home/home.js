@@ -105,15 +105,6 @@
   }
   document.querySelectorAll(".video-proof").forEach(enableVideoProof);
 
-  const photo = document.querySelector(".photo-wipe");
-  const still = photo.querySelector("picture");
-  const layer = still.cloneNode(true);
-  layer.setAttribute("aria-hidden", "true");
-  layer.querySelector("img").alt = "";
-  still.after(layer);
-  photo.classList.add("is-active");
-  enableWipe(photo, ["before", "Photo Max"]);
-
   const assistant = document.getElementById("kc-agent-host");
   if (assistant) document.querySelector(".footer-assistant").append(assistant);
 })();

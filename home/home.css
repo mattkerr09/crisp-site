@@ -186,12 +186,15 @@
 .crisp-layout .proof-stage { display: grid; place-items: center; overflow: hidden; background: #141c21; }
 .crisp-layout .proof-stage .wipe { width: 100%; }
 .crisp-layout .wipe { position: relative; overflow: hidden; background: var(--ink); color: var(--white); }
-.crisp-layout .hero-proof video { height: clamp(190px, 34vw, 460px); object-fit: cover; object-position: 50% 66%; }
+.crisp-layout .hero-proof .proof-stage { position: relative; grid-template-columns: 1fr 1fr; gap: 3px; background: var(--white); }
+.crisp-layout .hero-proof img { width: 100%; height: clamp(190px, 34vw, 460px); object-fit: cover; object-position: 50% 24%; }
+.crisp-layout .hero-proof .wipe-label.after { left: calc(50% + 14px); right: auto; }
 .crisp-layout .video-proof video + video { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--split)); }
 .crisp-layout .river-proof { width: 100%; max-width: 560px; }
 .crisp-layout .river-proof .proof-stage { position: relative; aspect-ratio: 8 / 5; }
 .crisp-layout .river-proof :is(.wipe, noscript) { position: absolute; inset: 0; }
 .crisp-layout .river-proof :is(video, img) { height: 100%; object-fit: cover; object-position: right bottom; }
+.crisp-layout .flower-proof :is(video, img) { object-position: 50% 66%; }
 :root:not(.js) .crisp-layout .river-proof .wipe { display: none; }
 .crisp-layout .max-note { font-size: 1rem; }
 .crisp-layout .wipe-label {
@@ -239,18 +242,7 @@
 .crisp-layout .wipe-range:focus-visible { opacity: 1; accent-color: var(--blue); outline-offset: -1px; }
 .crisp-layout .proof-control { min-width: 7.5rem; margin-block: 8px; }
 .crisp-layout .hero-proof figcaption { padding-top: 6px; }
-.crisp-layout .photo-wipe picture + picture {
-  position: absolute;
-  inset: 0;
-  clip-path: inset(0 0 0 var(--split));
-}
-.crisp-layout .photo-wipe.is-active picture img { width: 200%; max-width: none; }
-.crisp-layout .photo-wipe.is-active picture:first-child img { transform: translateX(0); }
-.crisp-layout .photo-wipe.is-active picture + picture img { transform: translateX(-50%); }
-.crisp-layout .photo-wipe.is-active picture { display: block; height: 100%; overflow: hidden; }
-.crisp-layout .photo-wipe.is-active picture img { height: 100%; object-fit: cover; object-position: 50% 40%; }
-.crisp-layout .photo-wipe { aspect-ratio: 11 / 9; }
-.crisp-layout .photo-wipe:not(.is-active) picture { display: grid; height: 100%; place-items: center; }
+.crisp-layout .hero .phone-link { margin-top: 14px; }
 .crisp-layout :is(.feature, .requirement-grid, .faq-layout, .end) { align-items: start; }
 .crisp-layout .feature figure figcaption { margin-top: 8px; }
 .crisp-layout :is(.jobs, .guides) { margin-top: 20px; }
@@ -352,7 +344,6 @@
   .crisp-layout .nav-links a:not([href="#pricing"]) { display: none; }
   .crisp-layout .hero .cta { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: 8px; }
   .crisp-layout .hero .btn { min-height: 48px; padding-block: 6px; font-size: .925rem; }
-  .crisp-layout .hero-proof video { object-fit: cover; }
 }
 @media (forced-colors: active) {
   .crisp-layout .btn { border: 1px solid ButtonText; }
@@ -395,8 +386,7 @@
   .crisp-layout .hero-proof { position: relative; padding-block: 30px; background: #020304; border-radius: 10px; box-shadow: 0 0 0 1px #ffffff24, 0 34px 90px #000000b8, 0 0 120px #b02a8f59; }
   .crisp-layout .hero-proof::before, .crisp-layout .hero-proof::after { content: ""; position: absolute; left: 12px; right: 12px; height: 14px; background: repeating-linear-gradient(90deg, #f5f1e4 0 20px, transparent 20px 38px); border-radius: 3px; opacity: .9; }
   .crisp-layout .hero-proof::before { top: 8px; } .crisp-layout .hero-proof::after { top: calc(38px + min(34vw, 460px)); }
-  .crisp-layout .hero-proof .proof-control, .crisp-layout .hero-proof figcaption { margin-left: 18px; }
-  .crisp-layout .hero-proof .proof-control { margin-top: 38px; }
+  .crisp-layout .hero-proof figcaption { margin: 38px 0 0 18px; }
 }
 .crisp-layout #how { position: relative; }
 .crisp-layout .feature figure :is(.proof-stage, video, img) { border-radius: 14px; }
