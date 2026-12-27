@@ -58,7 +58,7 @@ def discover():
 
 # What guards the price, the sale and the way to the checkout. Chosen by name, so a new test is in it the day it is written.
 MONEY_WORDS = ("price", "buy", "sale", "offer", "astra", "assistant", "track_js", "product_box", "landing", "fit_to_size", "thank",
-               "windows_visitor", "installer", "push_refs", "stage_public", "pages_publish", "fifty_off")
+               "windows_visitor", "installer", "push_refs", "stage_public", "pages_publish", "fifty_off", "lang")
 MONEY_MUST = ("gate_one_price.py", "price_sources.py", "product_box.py", "landing_pages.py", "test_sale_mark_on_buy.py",
               "test_buy_opens_at_once_1222.py", "test_assistant_price_refresh.py", "test_track_js_tag_is_stamped.py", "test_astra_1143.py")
 
