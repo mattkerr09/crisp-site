@@ -163,16 +163,20 @@ def check_cutover(site, sale):
         source = (copy / "index.html").read_text(encoding="utf-8")
         import offer
         import sale_clock
-        with sale_clock.at(sale_clock.parse("2026-12-15T12:00:00Z")):
-            source = offer.render_html(source, sale_clock.now())
-            expected = llms_txt.money(offer.amount(sale_clock.now()))
-        card = pricing(Document(source))
-        pro = one((node for node in card.walk() if has_class(node, "pro")), "regular-price Pro column")
-        price = one((node for node in pro.children if has_class(node, "price")), "regular Pro price")
-        assert price.text() == expected + " once", "Pro price did not switch"
+        # During a sale, and after the last one, when the card shows the full price.
+        for when, expected in (("2026-12-15T12:00:00Z", "$9.50"), ("2027-02-02T12:00:00Z", "$19")):
+            with sale_clock.at(sale_clock.parse(when)):
+                source = offer.render_html(source, sale_clock.now())
+                assert llms_txt.money(offer.amount(sale_clock.now())) == expected, when
+            card = pricing(Document(source))
+            pro = one((node for node in card.walk() if has_class(node, "pro")), "Pro column")
+            price = one((node for node in pro.children if has_class(node, "price")), "Pro price")
+            assert price.text() == expected + " once", f"Pro price did not switch: {when}"
         assert not sale.banned.search(unescape(element(source, card))), "sale copy remains in the card"
         for node in card.walk():
             assert "data-sale-countdown" not in node.attrs, "a countdown remains in the card"
+            if "data-crisp-offer-line" in node.attrs and "hidden" in node.attrs:
+                continue                                # no sale, no sale line
             if node.tag not in VOID | {"#text"}:
                 assert node.text().strip(), f"empty <{node.tag}> remains in the card"
 

@@ -24,6 +24,7 @@ import html
 import json
 import re
 import sys
+from contextlib import contextmanager
 from datetime import timedelta
 from functools import cache
 from pathlib import Path
@@ -355,6 +356,23 @@ def _change_self_check() -> None:
 UNSOURCED_BASELINE = Path(__file__).resolve().parent / "price_unsourced_baseline.json"
 
 
+@contextmanager
+def _copy_of(page):
+    """The self-checks plant false prices, so they get a site of their own with this one page. Until 27 December 2026 they wrote into
+    the real page and put it back afterwards; a run that was cut off left "Crisp is $149 once." in it."""
+    global SITE
+    real = SITE
+    with TemporaryDirectory(prefix="crisp-price-plant-") as folder:
+        copy = Path(folder) / page.relative_to(real)
+        copy.parent.mkdir(parents=True)
+        copy.write_bytes(page.read_bytes())
+        SITE = Path(folder)
+        try:
+            yield copy
+        finally:
+            SITE = real
+
+
 def _unsourced_self_check() -> None:
     """A planted figure that the block does not record MUST be reported.
 
@@ -367,16 +385,14 @@ def _unsourced_self_check() -> None:
         raise SystemExit("no dated page to self-check against — cannot prove this check works")
     original = page.read_text(encoding="utf-8")
     planted = original.replace("</body>", "<p>Rival Ultra costs $91919 a year.</p></body>", 1)
-    try:
-        page.write_text(planted, encoding="utf-8")
-        caught = any(f == "91919" for f, _ in unsourced_figures(page))
-    finally:
-        page.write_text(original, encoding="utf-8")
+    with _copy_of(page) as copy:
+        copy.write_text(planted, encoding="utf-8")
+        caught = any(f == "91919" for f, _ in unsourced_figures(copy))
     if not caught:
         raise SystemExit("a planted unsourced $91919 was NOT reported — this check cannot fail, "
                          "so its clean output proves nothing")
     if page.read_text(encoding="utf-8") != original:
-        raise SystemExit("the self-check did not restore the page it edited")
+        raise SystemExit("the self-check wrote into the real page")
 
 
 def _ours_self_check() -> None:
@@ -394,21 +410,17 @@ def _ours_self_check() -> None:
     opinion about rivals — that is what the other two rules are for. A ±90-character window around
     the word "Crisp" reported 45 offenders on a site whose real answer is zero.
     """
-    # NOT the home page: a sibling session edits site/index.html, and a plant that is live for a
-    # few milliseconds is a plant that can be committed by somebody else.
     page = next(iter(sorted((SITE / "vs").glob("*/index.html"))), None)
     if page is None:
         raise SystemExit("no /vs/ page to self-check against — cannot prove this check works")
     original = page.read_text(encoding="utf-8")
-    try:
-        page.write_text(original.replace("</body>", "<p>Crisp is $149 once.</p></body>", 1),
+    with _copy_of(page) as copy:
+        copy.write_text(original.replace("</body>", "<p>Crisp is $149 once.</p></body>", 1),
                         encoding="utf-8")
         caught = any(v == "149" for _, v, _ in our_price_errors())
-        page.write_text(original.replace("</body>", "<p>Topaz Video AI is $149 once.</p></body>", 1),
+        copy.write_text(original.replace("</body>", "<p>Topaz Video AI is $149 once.</p></body>", 1),
                         encoding="utf-8")
         false_alarm = any(v == "149" for _, v, _ in our_price_errors())
-    finally:
-        page.write_text(original, encoding="utf-8")
     if not caught:
         raise SystemExit("a planted “Crisp is $149” was NOT reported — this check cannot fail, "
                          "so its clean output proves nothing")
@@ -416,7 +428,7 @@ def _ours_self_check() -> None:
         raise SystemExit("“Topaz Video AI is $149” was reported as OUR price — this check is "
                          "measuring nearness, not attribution")
     if page.read_text(encoding="utf-8") != original:
-        raise SystemExit("the self-check did not restore the page it edited")
+        raise SystemExit("the self-check wrote into the real page")
 
 
 def unsourced_report() -> dict:
@@ -491,14 +503,12 @@ def _head_only_self_check() -> None:
     if not m:
         raise SystemExit("no meta description to plant in — cannot prove this check works")
     stale = original[:m.start(2)] + "Rival Ultra is $91919 lifetime." + original[m.end(2):]
-    try:
-        page.write_text(stale, encoding="utf-8")
+    with _copy_of(page) as copy:
+        copy.write_text(stale, encoding="utf-8")
         caught = any("91919" in figs for _, figs in head_only_prices())
-        page.write_text(stale.replace("</body>", "<p>Rival Ultra is $91919 lifetime.</p></body>", 1),
+        copy.write_text(stale.replace("</body>", "<p>Rival Ultra is $91919 lifetime.</p></body>", 1),
                         encoding="utf-8")
         both = any("91919" in figs for _, figs in head_only_prices())
-    finally:
-        page.write_text(original, encoding="utf-8")
     if not caught:
         raise SystemExit("a stale $91919 planted in a meta description was NOT reported — this "
                          "check cannot fail, so its clean output proves nothing")
@@ -506,7 +516,7 @@ def _head_only_self_check() -> None:
         raise SystemExit("$91919 present in BOTH head and body was reported — this check is "
                          "measuring presence, not disagreement")
     if page.read_text(encoding="utf-8") != original:
-        raise SystemExit("the self-check did not restore the page it edited")
+        raise SystemExit("the self-check wrote into the real page")
 
 
 def main(args):

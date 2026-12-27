@@ -16,6 +16,7 @@ import strings_de
 SITE = Path(__file__).resolve().parents[1]
 HUB = "https://kerr-affiliate-hub.kerrco.workers.dev"
 BUY = "https://crispvideo.app/buy/crisp?src=home"
+SHARED = Path.home() / "ops/affiliate-hub/public/snippet.js"
 
 
 def marked(cases):
@@ -46,13 +47,28 @@ class SaleMark(unittest.TestCase):
             for old in ("33% off, only $64.99", "33 % Rabatt, 12,73 $", "33% de desconto", "33\u00a0% de descuento", "33%オフ", "$26.13", "19,43 $"):
                 self.assertEqual(marked([[now + "\n" + old, BUY]]), [BUY], (lang, old))
 
-    def test_the_shared_script_agrees_on_every_english_page_text(self):
-        # Kept word for word from affiliate-hub/public/snippet.js (ops e165e24a96), which also runs on these pages.
-        shared = """const t = JSON.parse(process.argv[1]); const w = t.replace(/\\s+/g, " ");
-          console.log(/\\b27% off,? only \\$/i.test(w) && !/\\b33\\s?% off|\\$(?:12\\.73|26\\.13|19\\.43)\\b/i.test(w))"""
-        for text in [offer.line(t) + " " + offer.bundle_text(t) for t in offer.TIMES] + ["27% off, only $13.87. 33% off", "27% faster"]:
-            said = subprocess.check_output(["node", "-e", shared, json.dumps(text)], text=True).strip() == "true"
-            self.assertEqual(marked([[text, BUY]])[0] != BUY, said, text)
+    def test_the_shared_script_agrees(self):
+        # The real script that also runs on these pages, read from its own folder: a pasted copy went stale (audit 28.10).
+        source = SHARED.read_text(encoding="utf-8")
+        body, = re.findall(r"\n  (function shows27\(\) \{.*?\n  \})\n", source, re.S)
+        self.assertIn('if (/^\\/buy\\//.test(u.pathname) && shows27()) u.searchParams.set("sb", "27");', source)
+
+        def shared(texts):
+            script = body + ";var document; console.log(JSON.stringify(JSON.parse(process.argv[1]).map(t => { document = {body: {innerText: t}}; return shows27(); })))"
+            return json.loads(subprocess.check_output(["node", "-e", script, json.dumps(texts)]))
+
+        # Every text one of our pages can show, in every language and at every moment of the sale.
+        pages = {(lang, t): offer.line(t, lang) + " " + offer.bundle_text(t, *([lang] if lang != "en" else [])) for lang in ("en", *offer.WORDS) for t in offer.TIMES}
+        ours = [link != BUY for link in marked([[text, BUY] for text in pages.values()])]
+        for (key, text), said, mine in zip(pages.items(), shared(list(pages.values())), ours):
+            newyear = (offer.window(key[1]) or {}).get("code") == "NEWYEAR27"
+            self.assertEqual(mine, newyear, (key, text))
+            self.assertFalse(said and not newyear, ("the shared script marks a page with another price", key, text))
+            if key[0] == "en":
+                self.assertEqual(said, newyear, (key, text))
+        # A lower price anywhere on the page wins: the press is not marked, so nobody pays more than the page says.
+        now = offer.line(offer.TIMES[-1])
+        self.assertEqual(shared([now + " 33% off", now + " $12.73", now + " $9.50", "27% faster"]), [False] * 4)
 
     def test_a_page_whose_text_cannot_be_read_still_opens_the_checkout(self):
         self.assertEqual(marked([[None, BUY], ["", BUY]]), [BUY, BUY])

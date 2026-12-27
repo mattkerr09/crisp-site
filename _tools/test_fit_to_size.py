@@ -182,7 +182,7 @@ def page_checks():
 
 def parser_and_ui():
     # Minimal MP4 metadata fixtures. The browser parser only reads the index, with no media decode.
-    print(run_node(r'''
+    said = run_node(r'''
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm');
 const checker = require('./tools/video-checker/checker.js');
@@ -247,7 +247,10 @@ class Element {
   els['fit-file'].files=[]; await els['fit-file'].events.change(); assert.equal(els['fit-result'].hidden,true);
   process.stdout.write('fit-to-size: MP4 parser reuse, rotation, 0–2 audio tracks, rejected files and picker/destination UI passed\n');
 })().catch(e=>{console.error(e);process.exitCode=1});
-''').strip())
+''').strip()
+    # Node also ends with 0 when a script waits for ever, so only its last line proves that the checks ran.
+    assert said.endswith('picker/destination UI passed'), 'the browser checks stopped halfway: ' + repr(said)
+    print(said)
 
 
 def main():

@@ -151,28 +151,33 @@ def selftest():
     name = 'index.html'
     home = offer.render_html((offer.SITE / name).read_text(), I2)
     assert not list(check(name, home, I2))
-    for old, new in [('>$14.50</span>', '>$29</span>'), ('data-sale-bar hidden', 'data-sale-bar'),
-                     ('"price": "14.50"', '"price": "29.00"'), ('"name": "Pro"', '"name": "Old"'),
+    # The planted amounts come from offer.py: typed ones stayed at $29 after the price moved, and nobody ran this.
+    now, full = offer.money(offer.amount(I2)), offer.money(offer.amount(I1))
+    bundle, bundle_full = offer.bundle_text(I2), offer.bundle_text(I1)
+    number, schema = offer.pro({}, I2, 'en')['price'], offer.pro({}, I1, 'en')['price']
+    gap = offer.money(Decimal(149) - offer.amount(I2))
+    for old, new in [(f'>{now}</span>', f'>{full}</span>'), ('data-sale-bar hidden', 'data-sale-bar'),
+                     (f'"price": "{number}"', f'"price": "{schema}"'), ('"name": "Pro"', '"name": "Old"'),
                      ('<script data-crisp-offer>', '<script>'), ('data-crisp-offer-stale', 'data-old'),
                      ('<body', '<script data-home-prices></script><body'),
                      ('setTimeout(update', 'setTimeout(broken'),
-                     ('data-full-price="$79 once"', 'data-full-price="$75 once"'),
-                     ('>$53.50 once through December 24', ' hidden>$53.50 once through December 24'),
-                     ('name="description" content="', 'name="description" content="$29 once. '),
-                     ('</body>', '<p>Crisp costs $29 once.</p></body>'),
-                     ('</body>', '<p>Crisp costs $29.00 once.</p></body>'),
+                     (f'data-full-price="{bundle_full}"', 'data-full-price="$75 once"'),
+                     (f'>{bundle}<', f' hidden>{bundle}<'),
+                     ('name="description" content="', f'name="description" content="{full} once. '),
+                     ('</body>', f'<p>Crisp costs {full} once.</p></body>'),
+                     ('</body>', f'<p>Crisp costs {full}.00 once.</p></body>'),
                      ('</body>', '<script type="application/ld+json">{"@type":"Offer","name":"Pro"}</script></body>'),
-                     ('</body>', '<p>Pro $14.50</p></body>'),
-                     ('</body>', '<p>Gap $136</p></body>')]:
+                     ('</body>', f'<p>Pro {now}</p></body>'),
+                     ('</body>', f'<p>Gap {gap}</p></body>')]:
         mutated = home.replace(old, new, 1)
         assert mutated != home and list(check(name, mutated, I2)), old
-    assert list(check('llms.txt', offer.sentence(I2) + ' $29', I2))
+    assert list(check('llms.txt', offer.sentence(I2) + ' ' + full, I2))
     assert list(check(name, home, I4))
     for entry in RIVALS:
         name = entry['pages'][0]
         src = (offer.SITE / name).read_text()
         assert not list(unmarked(name, src))
-        assert list(unmarked(name, src.replace('</body>', '<p>$29 once.</p></body>')))
+        assert list(unmarked(name, src.replace('</body>', f'<p>{full} once.</p></body>')))
     print('one price selftest: stale snapshots, prices, scripts, metadata, schema and rival controls passed')
 
 

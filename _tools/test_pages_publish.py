@@ -4,12 +4,20 @@
 In one job the deploy step asked for the package before GitHub listed it, and 14 of 100 publishes failed (2026-12-23).
 The price switches of 25 December, 1 January and 1 February run through this file, so their times are held here too.
 """
+from datetime import datetime, timezone
 import re
 from pathlib import Path
+
+import offer
 
 SITE = Path(__file__).resolve().parents[1]
 FILE = SITE / ".github/workflows/pages.yml"
 DEPLOY = "uses: actions/deploy-pages@v4"
+
+
+def switch_days():
+    """The hour, day and month (UTC) of every moment the price on the pages changes, from the sale's own dates."""
+    return {(t.hour, t.day, t.month) for t in (datetime.fromtimestamp(ms // 1000 + 1, timezone.utc) for ms in offer.edges())}
 
 
 def problems(text):
@@ -33,6 +41,8 @@ def problems(text):
         "the second try runs without a failure": all("if: steps.deployment.outcome == 'failure'" in s for s in steps[1:]),
         "two publishes may run at once": "concurrency:\n  group: pages\n  cancel-in-progress: false" in head,
         "a price switch time changed": re.findall(r"cron: '([^']+)'", head) == [f"{m} 5 {d}" for d in ("25 12 *", "1 1 *", "1 2 *") for m in (3, 19, 47)],
+        "no publish when the sale changes": switch_days() - {(8, 6, 12)} <= {  # the start of 6 December was put live by hand
+            tuple(map(int, c.split()[1:4])) for c in re.findall(r"cron: '([^']+)'", head)},
         "push or hand start is gone": "push:\n    branches: [main]" in head and "workflow_dispatch:" in head,
         "rights changed": "permissions:\n  contents: read\n  pages: write\n  id-token: write\n" in head,
     }
@@ -49,6 +59,12 @@ def main():
                    text.replace("cancel-in-progress: false", "cancel-in-progress: true"),
                    text.replace("id: second\n", "id: second\n        continue-on-error: true\n")):
         assert broken != text and problems(broken), "the publish test accepts a broken workflow"
+    moved = datetime(2027, 2, 9, 5, tzinfo=timezone.utc).timestamp() * 1000
+    real, offer.edges = offer.edges, lambda: [moved]
+    try:
+        assert problems(text) == ["no publish when the sale changes"], "a moved sale date passes without a publish for it"
+    finally:
+        offer.edges = real
     print("publish workflow: build, then deploy with one second try; price switch times and stage guard in place")
 
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """A Windows visitor is never offered only the Mac file (CEO, 22 December 2026).
 
-Opens every page that has a Crisp installer link in a hidden browser, once as Windows and once as a Mac. A download row is the
+Opens every page that has a Crisp installer link in a hidden browser: as Windows, as a Mac, and as Windows at phone width. A page where
+no installer link can be seen fails. A download row is the
 paragraph or button group around a visible installer link. As Windows: no row may hold only Mac links, and in the button rows (boxes,
 strips, the home hero, download step, Free card and last button) the Windows installer comes first, by where it stands on the screen.
 As a Mac: the first button is the Mac one. And each box with a Windows button says what that visitor's machine needs, and only that.
@@ -25,8 +26,8 @@ const agents = {
 const browser = await chromium.launch({args: ['--host-resolver-rules=MAP * ~NOTFOUND']});
 let bad = 0, rows = 0, opened = 0;
 try {
-  for (const [system, userAgent] of Object.entries(agents)) {
-    const context = await browser.newContext({viewport: {width: 1280, height: 800}, serviceWorkers: 'block', userAgent});
+  for (const [system, userAgent, width] of [['windows', agents.windows, 1280], ['mac', agents.mac, 1280], ['windows', agents.windows, 390]]) {
+    const context = await browser.newContext({viewport: {width, height: 800}, serviceWorkers: 'block', userAgent});
     const page = await context.newPage();
     page.on('crash', () => { console.error('PAGE CRASHED'); process.exit(3); });
     await context.route('**/*', route => {
@@ -38,7 +39,8 @@ try {
     for (const path of pages) {
       await page.goto('https://crispvideo.app' + path, {waitUntil: 'domcontentloaded'});
       const got = await page.evaluate(([system, broken]) => {
-        if (broken) document.documentElement.classList.remove('win');
+        if (broken === 'windows') document.documentElement.classList.remove('win');
+        if (broken === 'all') document.head.insertAdjacentHTML('beforeend', '<style>a[href*="/dl/crisp"]{display:none!important}</style>');
         const shown = a => { const r = a.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
         const kind = a => /-setup\.exe/.test(a.href) ? 'windows' : 'mac', groups = new Map();
         for (const a of document.querySelectorAll('a[href*="/dl/crisp"]')) {
@@ -61,10 +63,11 @@ try {
           const ok = system === 'windows' ? kinds.includes('windows') && (!lead || kinds[0] === 'windows') : !lead || kinds[0] === 'mac';
           out.push([ok, row.className || row.tagName, kinds.join('+'), row.innerText.slice(0, 70).replace(/\s+/g, ' ')]);
         }
+        if (!groups.size) out.push([false, 'page', 'none', 'no download link can be seen']);
         return out;
       }, [system, broken]);
       opened++; rows += got.length;
-      for (const [ok, name, kinds, text] of got) if (!ok) { bad++; console.log(`FAIL ${system} ${path} [${name}] ${kinds}: ${text}`); }
+      for (const [ok, name, kinds, text] of got) if (!ok) { bad++; console.log(`FAIL ${system} ${width} ${path} [${name}] ${kinds}: ${text}`); }
     }
     await context.close();
   }
@@ -88,7 +91,7 @@ def pages():
     return out
 
 
-def run(names, broken=False):
+def run(names, broken=""):
     return subprocess.run(["node", "--input-type=module", "-e", SCRIPT, json.dumps([names, broken])], cwd=SITE, capture_output=True, text=True, timeout=600)
 
 
@@ -99,9 +102,12 @@ if __name__ == "__main__":
     real = run(names)
     print(real.stdout, real.stderr, sep="")
     assert real.returncode == 0, "a Windows visitor is offered the Mac file first, or alone"
-    planted = run(["/", "/best/free-video-upscaler-mac/", "/es/"], broken=True)
+    planted = run(["/", "/best/free-video-upscaler-mac/", "/es/"], broken="windows")
     needs = [n for n in names if content_hash.WINDOWS_BUTTON.search((SITE / n.strip("/") / "index.html").read_text())
              and n.split("/")[1] not in OTHER_LANGUAGES and not content_hash.WINDOWS_FINE.search((SITE / n.strip("/") / "index.html").read_text()) and n not in LANDING]
     assert not needs, f"content_hash.WINDOWS_NEEDS is not what the boxes say: {needs[:5]}"
-    assert planted.returncode == 1 and "FAIL windows /best/free-video-upscaler-mac/" in planted.stdout and "FAIL windows / " in planted.stdout and "FAIL windows /es/ " in planted.stdout, planted.stdout + planted.stderr
+    assert planted.returncode == 1 and "FAIL windows 1280 /best/free-video-upscaler-mac/" in planted.stdout and "FAIL windows 1280 / " in planted.stdout and "FAIL windows 1280 /es/ " in planted.stdout, planted.stdout + planted.stderr
+    hidden = run(["/", "/best/free-video-upscaler-mac/"], broken="all")
+    assert hidden.returncode == 1 and all(f"FAIL {view} {name} [page] none" in hidden.stdout for view in ("windows 1280", "windows 390", "mac 1280")
+                                          for name in ("/", "/best/free-video-upscaler-mac/")), hidden.stdout + hidden.stderr
     print("Windows visitors see the Windows download first; a page that forgets is caught")

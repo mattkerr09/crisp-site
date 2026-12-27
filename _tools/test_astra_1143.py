@@ -333,12 +333,20 @@ class Astra1143(unittest.TestCase):
 
     def replay(self, script):
         code = boundary.VM + SETUP + "(async()=>{\n" + script + """
-          console.log({tested,errors});
           assert.equal(errors,0);
+          console.log("done " + tested);
         })().catch(e=>{console.error(e);process.exitCode=1});
         """
-        result = subprocess.run(["node", "-e", code], input=self.payload, text=True)
+        result = subprocess.run(["node", "-e", code], input=self.payload, text=True, stdout=subprocess.PIPE)
         self.assertEqual(result.returncode, 0)
+        # Node also ends with 0 when a script waits for ever, so only the last line proves that the checks ran.
+        self.assertRegex(result.stdout, r"(?m)^done [1-9]\d*$")
+
+    def test_a_script_that_never_finishes_is_not_a_pass(self):
+        with self.assertRaises(AssertionError):
+            self.replay("tested++; await new Promise(()=>{});")
+        with self.assertRaises(AssertionError):
+            self.replay("")
 
     def test_visible_rows(self):
         self.replay(ROWS)

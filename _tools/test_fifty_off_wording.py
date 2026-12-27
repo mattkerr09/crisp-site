@@ -9,7 +9,7 @@ from gate_price_words import Document, normal
 SITE = Path(__file__).resolve().parent.parent
 PUBLIC_TEXT = {".html", ".js", ".txt", ".json", ".xml", ".css"}
 OLD_COPY = re.compile(
-    r"\$\s*\d[\d.,]*\s+with\s+(?:code\s+)?(?:HOLIDAY|NEWYEAR)\b"
+    r"\$\s*\d[\d.,]*\s+with\s+(?:code\s+)?(?:HOLIDAY|NEWYEAR)\d*\b"
     r"|\bonce\s+with\s+code\b"
     r"""|(?:\bprice|\$["']\s*\+[^;\n]*?)\s*\+\s*["']\s*with\s+code\b""",
     re.I,
@@ -17,6 +17,8 @@ OLD_COPY = re.compile(
 
 
 def main():
+    for code in ("HOLIDAY", "NEWYEAR", "NEWYEAR27"):
+        assert OLD_COPY.search(f"$13.87 with code {code}"), code
     hits = []
     for path in sorted(SITE.rglob("*")):
         relative = path.relative_to(SITE)
