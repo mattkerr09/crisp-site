@@ -120,7 +120,9 @@ class OldHomeAndEnhancer(unittest.TestCase):
             # The 1936 newsreel's score left the home page on 22 December 2026, so neither page may quote it from there.
             self.assertNotIn('1.50', text_of(source))
             self.assertIn('The home page plays a small, blocky web clip beside its Crisp Max version.', text_of(source))
-            self.assertGreaterEqual(sum(n.attrs.get('class') == 'ba' for n in nodes(self.home, 'div')), 1)
+            before, after = [n for n in nodes(self.home, 'video')
+                             if n.attrs.get('class') in {'proof-before', 'proof-after'}]
+            self.assertEqual([before.attrs['src'], after.attrs['src']], ['/asters-before.mp4', '/asters-after.mp4'])
             self.assertIn('Max results on selected clips', text_of(source))
 
     def test_prices_dates_and_negative_controls(self):
@@ -173,7 +175,7 @@ class OldHomeAndEnhancer(unittest.TestCase):
         for rel in ('index.html', 'best/index.html', 'vs/index.html'):
             targets = links(read(rel))
             self.assertTrue({URL, 'https://crispvideo.app' + URL} & targets, rel)
-        compare = self.home[self.home.index('<section id="compare">'):]
+        compare = self.home[self.home.index('<section class="band compare" id="compare">'):]
         self.assertIn(URL, links(compare.split('</section>', 1)[0]))
         self.assertEqual(llms_txt.BEST.count(URL), 1)
         desc = next(n.attrs['content'] for n in nodes(self.best, 'meta') if n.attrs.get('name') == 'description')

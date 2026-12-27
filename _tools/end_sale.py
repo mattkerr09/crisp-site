@@ -19,7 +19,7 @@ from gate_lang import BLOCKS, COPY_ATTRS, Document
 from lang_pages import LanguagePages
 import landing_pages
 import llms_txt
-from offer import LEFT_LINE, TIMES, allthree, bundle_text, line, window
+from offer import LEFT_LINE, TIMES, allthree, bundle_text, comparison_line, line, window
 import page_dates
 import sale_clock
 import sale_space
@@ -277,8 +277,8 @@ class Rewrite:
                 result = result.replace("price check", "Price check", 1)
         return result
 
-    def mounted(self, node, raw):
-        if unescape(raw).strip() in self.open_sale_lines():
+    def mounted(self, node, raw, open_lines):
+        if unescape(raw).strip() in open_lines:
             return None
         attrs = node.attrs
         if set(attrs) & {"data-launch-price", "data-regular-price"}:
@@ -298,19 +298,28 @@ class Rewrite:
                                                          future=local.future_day(f["ends"]))
                 regular = local.words.BUNDLE_FULL_PRICE.format(price=money(f["price"]))
             options = {old: regular, money(f["now"]): money(f["price"])}
+            if lang == "en" and slug == "crisp" and attrs.get("data-price-format") in {"comparison", "with-next"}:
+                render = comparison_line if attrs["data-price-format"] == "comparison" else line
+                options.update({render(t): regular for t in TIMES[1:]})
             if options.get(unescape(raw).strip()) == full:
                 return full
             self.flag(raw, node.open_end)
         return None
 
     def open_sale_lines(self):
-        """The running sale's own two lines, whole and exact ("27% off, only $13.87 until January 31. Then $19."). None once it has ended."""
+        """Exact generated prices for the current sale, or an empty set outside it."""
         now = sale_clock.now()
-        return {line(now, self.lang), bundle_text(now, self.lang)} if window(now) else set()
+        if not window(now):
+            return set()
+        texts = {line(now, self.lang), bundle_text(now, self.lang)}
+        if self.path == Path("index.html") and self.lang == "en":
+            texts.add(comparison_line(now))
+        return texts
 
     def html(self):
         doc = Document(self.source)
         self.lang = self.sale.lang_for(doc)
+        open_lines = self.open_sale_lines()
 
         def remove_bar_node(node, kind):
             line_end = re.match(r"\r?\n", self.source[node.end:node.end + 2])
@@ -338,14 +347,19 @@ class Rewrite:
                     self.flag("unrecognized inline sale bar", node.start)
                 else:
                     # offer.py's countdown, price box line and bundle line hide or change themselves outside a sale, so their own exact lines are not leftover sale copy.
-                    for own in (LEFT_LINE, *(f'"{line(t, self.lang)}"' for t in TIMES[1:]), f'"{bundle_text(TIMES[2], self.lang)}"') if "data-crisp-offer" in attrs else ():
-                        raw = raw.replace(own, " " * len(own))
+                    if "data-crisp-offer" in attrs:
+                        words = [line(t, self.lang) for t in TIMES[1:]]
+                        words.append(bundle_text(TIMES[2], self.lang))
+                        if self.path == Path("index.html") and self.lang == "en":
+                            words.extend(comparison_line(t) for t in TIMES[1:])
+                        for own in (LEFT_LINE, *(f'"{text}"' for text in words)):
+                            raw = raw.replace(own, " " * len(own))
                     self.check(raw, node.open_end)
                 return
             if node.tag == "style":
                 return
             if node.tag == "#text":
-                if unescape(node.raw).strip() in self.open_sale_lines():
+                if unescape(node.raw).strip() in open_lines:
                     return
                 fixed = self.copy(node.raw, "head copy" if in_head else "page copy")
                 self.check(fixed, node.start)
@@ -372,7 +386,7 @@ class Rewrite:
                     self.add(node.start, node.end, "")
                     self.count("sale-only element")
                     return
-                mounted = self.mounted(node, raw)
+                mounted = self.mounted(node, raw, open_lines)
                 if mounted is not None:
                     self.add(node.start, node.open_end, new_tag)
                     self.add(node.open_end, node.close_start, escape(mounted, quote=False))

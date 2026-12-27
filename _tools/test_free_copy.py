@@ -47,7 +47,7 @@ def main() -> None:
         assert landing_pages.pages()[llms_txt.SITE / "pricing/index.html"] == pricing
         card = re.search(r'<section id="pricing"[^>]*>.*?</section>', home, re.S)
         assert card, "home pricing section is missing"
-        columns = re.findall(r'<div class="tier [^"]+">.*?</ul>', card[0], re.S)
+        columns = re.findall(r'<div class="tier(?: [^"]+)?">.*?</ul>', card[0], re.S)
         assert len(columns) == 2, "home pricing needs two columns"
         for column, (title, items) in zip(columns, llms_txt.free_pro_lists(cap)):
             name = landing_pages.HOME_TIER_LISTS[title]

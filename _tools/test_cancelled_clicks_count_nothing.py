@@ -106,7 +106,7 @@ async function openFixture(platform, path, options = {}) {
                 return route.fulfill({status: options.commitBuy && url.pathname.startsWith('/buy/') ? 200 : 204,
                     contentType: 'text/html', body: options.commitBuy ? '<title>Offline checkout</title>' : ''});
             }
-            const asset = ['sale-bar.js', 'latest.json', 'style.css'].find(name => url.pathname === '/' + name);
+            const asset = ['sale-bar.js', 'latest.json', 'style.css', 'home/home.css'].find(name => url.pathname === '/' + name);
             if (asset) return route.fulfill({path: asset});
             return route.abort();
         });

@@ -42,7 +42,8 @@ class HomeHeroBuyButton(unittest.TestCase):
         self.assertIsNotNone(classes)
         self.assertIn("btn", classes[1].split())
         self.assertNotIn("btn-ghost", classes[1].split())
-        self.assertEqual(label, 'Buy Crisp Pro<span data-sale-bar>, $19 once</span><span data-sale-offer hidden></span>')
+        self.assertEqual(label, 'Buy Crisp Pro<span class="sr-only" aria-hidden="true"><span data-sale-bar>, $19 once</span>'
+                                '<span data-sale-offer hidden></span></span>')
         self.assertNotRegex(attrs + label, r"\b(?:HOLIDAY|NEWYEAR|off)\b|\u2014|&mdash;")
         self.assertEqual(page.count(OLD_LINK), 0)
 
@@ -121,7 +122,11 @@ class HomeHeroBuyButton(unittest.TestCase):
                     const unlock = page.locator('.crisp-next-buy');
                     const check = async (price, copy, label) => {
                         assert.equal(await page.locator('.hero-buy-btn').innerText(), label);
-                        assert.equal(await page.locator('.lede-price [data-launch-price]').innerText(), copy ? copy.slice(0,-1) + ', paid once.' : price + ' once.');
+                        const next = {'$9.50': '$13.87', '$13.87': '$19'}[price];
+                        assert.equal(await page.locator('.lede-price [data-launch-price]').innerText(),
+                            copy ? copy + ' Then ' + next + '.' : price + ' once.');
+                        assert.equal(await page.locator('#compare [data-launch-price]').innerText(),
+                            copy ? copy.slice(copy.indexOf(price), -1) + ', then ' + next : price + ' once.');
                         assert.equal(await card.innerText(), price + ' once');
                         assert.equal(await page.locator('[data-bundle-price]').innerText(), {
                             '$9.50': '50% off, only $48.50 until December 24',
@@ -129,7 +134,7 @@ class HomeHeroBuyButton(unittest.TestCase):
                             '$19': '$69 once'
                         }[price]);
                         assert.equal(await note.count(), copy ? 1 : 0);
-                        if (copy) assert.equal(await note.innerText(), copy + ' Then ' + {'$9.50': '$13.87', '$13.87': '$19'}[price] + '.');
+                        if (copy) assert.equal(await note.innerText(), copy + ' Then ' + next + '.');
                         assert.equal(await confirmation.textContent(), 'Free exports carry a small mark. Pro removes it' + (copy ? ': ' + copy.slice(0, -1) : '') + '.');
                         assert.equal(await unlock.innerText(), 'Buy Crisp Pro, ' + (copy ? copy.slice(0, -1) : price + ' once'));
                     };

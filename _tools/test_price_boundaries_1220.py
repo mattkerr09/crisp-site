@@ -536,6 +536,21 @@ def inspect_page(name, source, amounts, sale, counts, book, known):
         else:
             assert "hidden" not in attrs, (name, text)
         expected = amounts["crisp"]
+        if kind == "launch-price" and attrs.get("data-price-format") in {"with-next", "comparison"}:
+            assert name == "index.html" and lang == "en"
+            assert currency(attrs["data-full-price"]) == [book.prices["crisp"]]
+            if sale:
+                later = [book.sale_price("crisp", s) for s in book.active_discounts(sale.ends_at + timedelta(minutes=1))]
+                following = min([price for price in later if price is not None] or [book.prices["crisp"]])
+                lead = f"{usd(expected)} until {end_day(sale)}"
+                if attrs["data-price-format"] == "with-next":
+                    assert text == f"{sale.bp // 100}% off, only {lead}. Then {usd(following)}.", (name, text)
+                else:
+                    assert text == f"{lead}, then {usd(following)}", (name, text)
+                assert currency(text) == [expected, following], (name, text)
+            else:
+                assert currency(text) == [expected] and text == attrs["data-full-price"], (name, text)
+            continue
         if kind == "bundle-price" or "/buy/bundle?" in attrs.get("href", ""):
             counts["bundle"] += 1
             expected = amounts["bundle"]
@@ -595,13 +610,6 @@ REREAD_HEAD = {"vs/unifab-alternative-mac/index.html": {
     "vs/hitpaw-vikpea-alternative-mac/index.html": {
     "HitPaw VikPea is a video upscaler; its Mac perpetual license lists at $437.99. Includes an editor. Crisp is one payment, no subscription."}}
 
-#: The home page's first screen (CEO, 22 December 2026) has three short lines where the fine print stood. The fine print's
-#: links went with it: the macOS 14 speed note, a second Buy for Mac and for Windows beside the big Buy button, and the
-#: Microsoft Store (still on /download/).
-HOME_LINKS_GONE = ("/download/#macos-speed", f"{ORIGIN}/buy/crisp?src=home-hero", f"{ORIGIN}/buy/crisp?src=home-hero-win",
-                   "https://apps.microsoft.com/detail/xpdngln859ct8m",
-                   "#restore")  # the 1950s newsreel's own link left with it (owner, 22 Dec: every example shows a plain difference)
-
 # Links that belonged to example pictures taken off on 22 December 2026 (owner: every example shows a plain difference).
 PICTURE_LINKS_GONE = {
     "how-to/restore-old-film-footage-mac/index.html": (f"{ORIGIN}/for/family-archivists/#faces",),
@@ -615,7 +623,7 @@ PICTURE_LINKS_GONE = {
 # 22 December 2026: one plain sentence with one link each, so Google finds the pages closest to a sale.
 # 24 December 2026: the river clip was not made with the app's own settings, so the flower clip took its place, with its footage credit linked.
 FLOWER = "https://commons.wikimedia.org/wiki/File:Bees_on_flowers.webm"
-FOOTAGE_LINKS = ("index.html", "review/index.html", "best/free-video-upscaler-mac/index.html", "how-to/upscale-video-on-mac/index.html",
+FOOTAGE_LINKS = ("review/index.html", "best/free-video-upscaler-mac/index.html", "how-to/upscale-video-on-mac/index.html",
                  "es/guia/mejorar-calidad-de-video-gratis/index.html", "es/guia/mejorar-calidad-de-video-mac/index.html",
                  "pt-br/guia/melhorar-qualidade-de-video-gratis/index.html", "pt-br/guia/melhorar-qualidade-de-video-mac/index.html",
                  "de/anleitung/video-hochskalieren-mac/index.html")
@@ -742,6 +750,41 @@ WINDOWS_FIRST_TRACKS = {"pbox-top-windows", "pbox-end-windows", "cta-windows", "
 LANG_WINDOWS_TRACK = re.compile(r"(?:de|es|pt-br|ja)-[a-z0-9-]+-windows")
 TOPAZ_WINDOWS_LINK = "/dl/crisp?src=vs-topaz-alternative-mac-windows&to="
 
+# The new home moves the content and controls. These are the exact anchor
+# changes from the old nav, dropped comparison rows, guides and new footer.
+HOME_LINKS_REMOVED = '''
+<a href="#what"></a>
+<a href="/legal/terms/"></a>
+<a href="/learn/what-is-telecine/"></a>
+<a href="/learn/is-it-safe-to-upload-family-videos-to-an-ai-upscaler/"></a>
+<a href="https://blog.adobe.com/en/publish/2026/09/23/adobe-completes-acquisition-of-topaz-labs" rel="nofollow"></a>
+<a href="https://www.videoproc.com/video-converting-software/" rel="nofollow"></a>
+<a href="https://www.videoproc.com/video-converting-software/" rel="nofollow"></a>
+<a href="https://www.videoproc.com/video-converting-software/buy-mac.htm" rel="nofollow"></a>
+<a href="https://www.topazlabs.com/pricing" rel="nofollow" aria-label="pricing, topazlabs.com"></a>
+<a href="https://www.topazlabs.com/pricing" rel="nofollow noopener"></a>
+<a href="https://www.topazlabs.com/pricing" rel="nofollow"></a>
+<a href="https://docs.topazlabs.com/topaz-video/filters" rel="nofollow"></a>
+<a href="https://www.avclabs.com/faq-video-enhancer-ai.html" rel="nofollow" aria-label="FAQ, avclabs.com"></a>
+<a href="https://www.hitpaw.com/purchase/buy-hitpaw-vikpea-mac.html" rel="nofollow"></a>
+<a href="/for/family-archivists/#faces"></a>
+'''
+HOME_LINKS_ADDED = '''
+<a href="#main"></a>
+<a href="/"></a>
+<a href="/for/family-archivists/"></a>
+<a href="/for/family-archivists/"></a>
+<a href="/how-to/convert-vhs-to-digital-mac/"></a>
+<a href="/windows/"></a>
+<a href="#download"></a>
+<a href="mailto:support@crispvideo.app"></a>
+<a href="/" lang="en" hreflang="en" aria-current="page"></a>
+<a href="/de/" lang="de" hreflang="de"></a>
+<a href="/es/" lang="es" hreflang="es"></a>
+<a href="/pt-br/" lang="pt-BR" hreflang="pt-BR"></a>
+<a href="/ja/" lang="ja" hreflang="ja"></a>
+'''
+
 
 def windows_first(a):
     href = a.get("href", "")
@@ -778,6 +821,33 @@ def original_controls(pages):
 
     current_bar, = sale_space.TAG.findall(sitewide_chrome.SALE_BAR)
     new_pages = set()
+
+    def home_links_and_buttons(source):
+        controls = Counter()
+        for node in Document(source).root.walk():
+            if node.tag != "a" and not (node.tag == "button" and "data-send-mac-link" in node.attrs):
+                continue
+            attrs = dict(node.attrs)
+            attrs.pop("class", None)
+            for key, value in attrs.items():
+                if isinstance(value, str):
+                    attrs[key] = re.sub(r"(?<!\d)1\.0\.\d{4}(?!\d)", "1.0.N", value)
+            controls[tuple(sorted(attrs.items()))] += 1
+        return controls
+
+    if "index.html" in pages:
+        approved = git("show", "989f620f:index.html").decode()
+        for track, label in (("pricing", "Buy Crisp Pro, pricing section"), ("buy-card", "Buy Crisp Pro, price card")):
+            approved, count = re.subn(f'(<a [^>]*data-track="{track}"[^>]*)(>)',
+                                      rf'\1 aria-label="{label}"\2', approved)
+            assert count == 1
+        old_links = home_links_and_buttons(approved)
+        gone, new = map(home_links_and_buttons, (HOME_LINKS_REMOVED, HOME_LINKS_ADDED))
+        assert not gone - old_links
+        actual = home_links_and_buttons(pages["index.html"])
+        expected = old_links - gone + new
+        assert actual == expected, ("home links or action attributes changed", actual - expected, expected - actual)
+
     def version_free_text(html):
         # Two things move with every release and are held elsewhere: the Windows version (test_every_installer_link_is_current)
         # and dateModified (page_dates.py --check). Every other byte of these pages is compared.
@@ -825,6 +895,8 @@ def original_controls(pages):
     with subprocess.Popen(["git", "cat-file", "--batch"], cwd=SITE, stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE) as proc:
         for name, src in pages.items():
+            if name == "index.html":
+                continue
             proc.stdin.write(f"{BASE}:{name}\n".encode())
             proc.stdin.flush()
             header = proc.stdout.readline().split()
@@ -855,16 +927,6 @@ def original_controls(pages):
                 bundle, = [a for a in expected if "/buy/bundle?" in a.get("href", "")]
                 expected.remove(bundle)
                 expected.insert([a.get("href") for a in expected].index(following), bundle)
-            if name == "index.html":
-                for href in HOME_LINKS_GONE:
-                    # the first one is the hero's; the same speed note further down the page stays
-                    expected.remove(next(a for a in expected if a.get("href") == href))
-            if name == "index.html":
-                # 2026-12-23: in the price box Buy comes right under the price and the bundle link last. Only that one link moves,
-                # to just after the box's own Buy; its address and attributes stay the pinned ones.
-                bundle, = [a for a in expected if "/buy/bundle?src=crisp-home" in a.get("href", "")]
-                expected.remove(bundle)
-                expected.insert([a.get("href") for a in expected].index(ORIGIN + "/buy/crisp?src=home-pricing") + 1, bundle)
             if name == "review/index.html":
                 # Market Street left the home page on 22 December 2026, and its credit link with it.
                 expected.remove(next(a for a in expected if a.get("href") == "/#ba3"))

@@ -82,7 +82,7 @@ def check_card(document):
     if len(links) != 2 or actual != expected:
         errors.append("index.html: Free card must have exactly the two labeled, tracked installer buttons")
     fine_print = [
-        node for section in static_nodes(document.root) if section.attrs.get("id") == "pricing"
+        node for section in static_nodes(document.root) if section.attrs.get("id") == "download"
         for node in static_nodes(section) if node.tag == "p" and node.attrs.get("class") == "pricing-fine"
     ]
     expected_requirements = [
@@ -97,7 +97,7 @@ def check_card(document):
         for fine in fine_print for node in static_nodes(fine) if node.tag == "span"
     ]
     if len(fine_print) != 1 or actual_requirements != expected_requirements:
-        errors.append("index.html: shared pricing fine print must show the Mac, Windows and phone requirements")
+        errors.append("index.html: download requirements must cover Mac, Windows and phones")
     return errors
 
 

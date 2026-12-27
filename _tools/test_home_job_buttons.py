@@ -6,10 +6,11 @@ import re
 import subprocess
 import unittest
 
+from gate_lang import Document
+
 SITE = Path(__file__).resolve().parent.parent
 NODE = Path("/opt/homebrew/bin/node")
 HOME = (SITE / "index.html").read_text(encoding="utf-8")
-KEY_LINE = '<p class="buy-note">Pro removes the 15-second limit and the small mark. 30-day refund.</p>'
 PRICING = (SITE / "pricing" / "index.html").read_text(encoding="utf-8")
 #: left the home page's first screen on 2026-12-21; they stand on /pricing/
 MOVED = ("Your license key arrives by email right after you pay and works on up to 3 computers.",
@@ -70,15 +71,14 @@ def run_cases():
 
 class JobButtons(unittest.TestCase):
     def test_home_has_the_lines_and_the_job_row(self):
-        self.assertEqual(HOME.count(KEY_LINE), 1, "refund line")
+        self.assertEqual(HOME.count('>Free saves 15 seconds of restored video, with a small mark.</p>'), 1)
+        self.assertEqual(HOME.count('30-day refund on Pro.'), 1)
         for moved in MOVED:
             self.assertEqual(PRICING.count(moved), 1, moved)
-        hero = HOME[HOME.index('class="hero-say"'):HOME.index('<p class="hero-req">')]
-        self.assertLess(hero.index("hero-buy-btn"), hero.index(KEY_LINE))
         self.assertNotIn("See a phone clip restored", HOME)
         self.assertEqual(len(re.findall(r"\bdata-job=", HOME)), len(JOBS))
-        jobs = HOME[HOME.index('<div class="jobs">'):HOME.index('<div class="trust">')]
-        self.assertLess(HOME.index('<p class="hero-req">'), HOME.index('<div class="jobs">'))
+        jobs = HOME[HOME.index('<div class="jobs">'):HOME.index('</div>', HOME.index('<div class="jobs">'))]
+        self.assertLess(HOME.index('id="how"'), HOME.index('<div class="jobs">'))
         last = -1
         for job, href, text in JOBS:
             tag = f'<a class="btn btn-ghost" data-job="{job}" href="{href}">{text}</a>'
@@ -94,11 +94,13 @@ class JobButtons(unittest.TestCase):
                 self.assertTrue((SITE / href.strip("/") / "index.html").is_file(), href)
 
     def test_the_main_buttons_stay_in_the_first_row(self):
-        row = HOME[HOME.index('<div class="cta">'):HOME.index(KEY_LINE)]
-        self.assertIn('data-track="hero"', row)
-        self.assertIn("hero-buy-btn", row)
-        self.assertEqual(row.count('class="btn'), row.count("<a ") - row.count("win-link"), "an extra button in the first row")
-        self.assertNotIn("data-job", row)
+        doc = Document(HOME)
+        row = next(node for node in doc.elements("div") if node.attrs.get("class") == "cta")
+        self.assertEqual([node.attrs["data-track"] for node in row.walk() if node.tag == "a"],
+                         ["hero-windows", "hero", "hero-buy-btn"])
+        self.assertEqual([node.attrs.get("data-send-mac-link") for node in row.walk() if node.tag == "button"],
+                         ["hero-send"])
+        self.assertFalse(any("data-job" in node.attrs for node in row.walk()))
 
     def test_a_job_click_counts_once_and_only_a_plain_click(self):
         got = run_cases()

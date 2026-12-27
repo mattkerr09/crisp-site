@@ -156,6 +156,15 @@ def line(now, lang='en'):
     return text and text + ('' if lang == 'ja' else ' ') + after(now, lang)
 
 
+def comparison_line(now):
+    """The English home comparison cell uses a compact one-time price."""
+    s = window(now)
+    if not s or 'crisp' in NOT_ON_SALE:
+        return ''
+    next_price = after(now).removeprefix('Then ').removesuffix('.')
+    return f"{money(amount(now))} until {s['endsShort']}, then {next_price}"
+
+
 def once(now):
     """The price inside a sentence that goes on: "..., $9.50 until December 24, paid once, with ..."."""
     s = window(now)
@@ -281,6 +290,7 @@ def attr(attrs, name):
 def variants(attrs, kind, lang):
     full = attr(attrs, 'full-price')
     rival = attr(attrs, 'rival')
+    price_format = attr(attrs, 'price-format')
 
     def one(t):
         s = window(t)
@@ -302,6 +312,10 @@ def variants(attrs, kind, lang):
             return bundle_text(t, lang)
         if not s:
             return full
+        if price_format == 'with-next':
+            return line(t, lang) or full
+        if price_format == 'comparison':
+            return comparison_line(t) or full
         if rival:
             return money(Decimal(rival) - amount(t))
         if full == sentence(TIMES[0], lang):

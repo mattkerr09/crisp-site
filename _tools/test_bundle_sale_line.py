@@ -13,6 +13,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
 from gate_price_words import Document  # noqa: E402
+import faq_jsonld
 import landing_pages
 import offer
 import sale_clock
@@ -26,33 +27,6 @@ BASE = "b213e217"
 MASTER = Path("/Users/matthewkerr/ops/kit/sale-bar/sale-bar.js")
 PAGES = {"index.html": "crisp-home", "pricing/index.html": "crisp-pricing"}
 LINK = re.compile(rb"<a\b[^>]*>.*?</a>|<link\b[^>]*>", re.I | re.S)
-FOOTAGE = rb'<a href="https://commons\.wikimedia\.org/wiki/File:Bees_on_flowers\.webm" rel="nofollow">[^<]*</a>'
-HERO_LEVERS = (  # the 2026-12-16 home levers: the two job buttons are new and the phone-clip link left the first button row; no other link may change
-    re.compile(FOOTAGE),  # 2026-12-24: the flower clip's footage credit
-    re.compile(rb'<a class="btn btn-ghost" data-job="(?:family|phone)" href="[^"]*">[^<]*</a>\s*'),
-    re.compile(rb'<a class="btn btn-ghost" href="#ba4">See a phone clip restored</a>\s*'),
-    re.compile(rb'<a href="#restore">Both, measured &rarr;</a>'),  # left with the 1950s newsreel, 2026-12-22 (owner: every example must show a plain difference)
-    # 2026-12-21: the two small-print blocks left the first screen, with their Buy, store and timing links
-    re.compile(rb'<a [^>]*data-track="(?:hero-buy|hero-buy-windows|hero-ms-store)"[^>]*>.*?</a>', re.S),
-    re.compile(rb'<a href="/download/#macos-speed">.*?</a>', re.S),
-    # the first screen's picture loads first (it was the recording's poster)
-    re.compile(rb'<link rel="preload" href="/(?:demo-run-poster|(?:river|cat)-before-after(?:-phone)?)\.jpg(?:\?v=[0-9a-f]{8})?"[^>]*>\s*'),
-)
-FAQ_REWORDED = (  # 2026-12-21: three home FAQ answers were reworded (the key email, the speed line, the Max timing)
-    ('"text": "Click Unlock Pro', '"text": "Your license key arrives by email right after you pay. Click Unlock Pro'),
-    ("but it is not instant. Measured on an M1 Ultra with Crisp 1.0.1469 on 13 October 2026, ten seconds of 1080p took about a "
-     "minute to reach 4K, and ten seconds of 480p about 23 seconds: roughly 6× and 2× the clip’s own length. A MacBook Air is "
-     "slower, and we have not timed one yet. Crisp shows progress and the time left while a clip renders.",
-     "and Crisp shows the time left while it works. On an M1 Ultra, ten seconds of 1080p took about a minute to reach 4K, and "
-     "ten seconds of 480p about 23 seconds. A MacBook Air takes longer. Crisp needs macOS 14 or later, or Windows 10 or 11, "
-     "64-bit, and about 12 GB free disk space (more for long videos). On a PC, AI upscaling needs graphics that support Vulkan; "
-     "other PCs get a standard upscale, not AI."),  # the needs: CEO, 2026-12-22
-    ("That is roughly 3 hours for five seconds of 1080p, 18 hours for thirty seconds, and three days for two minutes. Enhance "
-     "is the lane for whole clips.",
-     "Max is for a few seconds that matter; plan on about 3 hours for five seconds of 1080p. Enhance is for whole clips."),
-    # 2026-12-22 (CEO): the montage answer says what the montage does today
-    ("a music montage cut to the beat, all on-device", "a montage set to your music, all on-device"),
-)
 SCHEMA = re.compile(rb'<script\b[^>]*type="application/ld\+json"[^>]*>.*?</script>', re.I | re.S)
 VERSION = re.compile(rb'("softwareVersion"\s*:\s*")[^"]*(")')  # every release rewrites this one field; the bundle commit never touches it
 PER_RELEASE = (  # a ship or any page edit rewrites these too (the DMG size, the day the page was last changed); the bundle commit never touches them
@@ -107,63 +81,44 @@ MAX_HOLD = re.compile(b"|".join(
     re.escape(json.dumps(sentence, ensure_ascii=ascii_only)[1:-1].encode("utf-8"))
     for sentence in MAX_HOLD_SENTENCES for ascii_only in (False, True)
 ))
-PHOTO_MAX_SIZE_FAQ = json.dumps({
-    "@type": "Question",
-    "name": "How big a photo can Photo Max take?",
-    "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Photo Max works on photos up to 1080 pixels on the short side on Macs with less than 32 GB "
-                "of memory, 1440 at 32 GB, and 2160 at 64 GB or more. Bigger photos go through Enhance instead.",
-    },
-}).encode("utf-8")
-
-
-# 2026-12-22 (CEO): the home page answers "Is Clipchamp enough?" in the same words as the Windows comparison.
-CLIPCHAMP_FAQ = json.dumps({
-    "@type": "Question",
-    "name": "Is Clipchamp enough?",
-    "acceptedAnswer": {
-        "@type": "Answer",
-        "text": 'We make Crisp, so here is where each one fits. Clipchamp is the right choice for a clean clip that only needs to be bigger: its free exports go up to 1080p. Clipchamp is Microsoft’s video editor. The Upscale tab in its Windows app uses AI to raise a clip up to 4K, and the work runs on your PC. It needs a supported Windows 11 PC and a personal, work or school account. It is not in the browser version. Exporting in 4K takes a Microsoft 365 Personal or Family subscription, Clipchamp Premium, or a work or school plan. For old, noisy or damaged video, Crisp is built for the repair as well as the size. It restores, denoises and upscales video up to 4K on Windows 10 or 11, offline, with no account. Clipchamp facts from Microsoft’s own pages, read 22 December 2026.'
-    },
-}, ensure_ascii=False).encode()
-WHO_IS_CRISP_FOR_FAQ = json.dumps({
-    "@type": "Question",
-    "name": "Who is Crisp for?",
-    "acceptedAnswer": {
-        "@type": "Answer",
-        "text": 'Anyone with video that looks small and soft on a modern screen and who wants it sharper: family films and tapes that are already files on your computer, old phone clips, and footage from older cameras. It runs on a Mac or a Windows PC, on your own computer, so your videos never leave it. You do not need editing skills: drop the file in, pick what to fix, and export.',
-    },
-}).encode("utf-8")
-
-
-HOME_WORDS = (  # 21 December 2026, the CEO's title and the description that goes with it: (now, approved copy). Any other change still fails.
-    (b'"Crisp video enhancer: free offline download for Mac and PC"', b'"Crisp Video: free offline video enhancer for Mac and PC"'),
-    (b'"Crisp makes offline AI video software for Mac and Windows, with photo tools on Mac. ', b'"Crisp makes offline AI video and photo software for Mac. '),
-    (b'"Crisp restores and upscales old video offline on Mac and Windows. Free, with no account; enhanced videos stop',
-     b'"Free forever on your computer: edit, preview and export. Enhanced videos stop'),
-    (b'"Crisp restores and upscales old video offline on Mac and Windows, free and with no account. Enhanced videos stop',
-     b'"Free forever on your computer: edit, preview and export. Enhanced videos stop'),
-    (b'The free version includes the full editor and preview.',
-     b'The free version runs on Mac and Windows, offline, with no account, and includes the full editor and preview.'),
-)
-
-
-def schema(page, path):
+def schema(page):
     blocks = []
     for block in SCHEMA.findall(page):
-        if path == "index.html":
-            for now, before in HOME_WORDS:
-                block = block.replace(now, before, 1)
-        if path == "index.html" and b'"@type": "FAQPage"' in block:
-            block = block.replace(PHOTO_MAX_SIZE_FAQ + b", ", b"", 1)
-            block = block.replace(WHO_IS_CRISP_FOR_FAQ + b", ", b"", 1)
-            block = block.replace(CLIPCHAMP_FAQ + b", ", b"", 1)
         block = VERSION.sub(rb"\1VERSION\2", block)
         for pattern in PER_RELEASE:
             block = pattern.sub(rb"\1PER_RELEASE\2", block)
         blocks.append(MAX_HOLD.sub(b"MAX_HOLD", block))
     return blocks
+
+
+def check_home(source, tag):
+    # The redesign moves the link and adds new navigation. Check the bundle's
+    # own markup and keep the non-FAQ JSON-LD fields pinned to the reviewed home.
+    reviewed = subprocess.check_output(["git", "show", "989f620f:index.html"], cwd=SITE, text=True)
+    masked, base = [offer.mask(value).encode() for value in (source, reviewed)]
+    own = b'buy/crisp?src=home-pricing"'
+    links_now, _ = links(masked, tag)
+    links_before, _ = links(base, tag)
+    link, = [link for link in links_now if tag in link]
+    old_link, = [link for link in links_before if tag in link]
+    assert link == old_link
+    button, = [link for link in links_now if own in link]
+    assert links_now.index(button) < links_now.index(link)
+    assert all(masked.count(f'data-track="{key}"'.encode()) == 1
+               for key in ("hero-buy-btn", "pricing-free", "pricing-free-windows"))
+
+    def graph(page):
+        block, = [block for block in schema(page) if b'"@graph"' in block]
+        nodes = json.loads(block[block.index(b">") + 1:block.rindex(b"</script>")])["@graph"]
+        return {node["@type"]: node for node in nodes}
+
+    new_graph, old_graph = graph(masked), graph(base)
+    description = new_graph["WebPage"].pop("description")
+    assert description == ("Make old home videos clearer. Restore and preview your whole film free, offline, "
+                           "on Mac or Windows. Free saves 15 seconds of restored video, with a small mark.")
+    old_graph["WebPage"].pop("description")
+    assert new_graph == old_graph, "home's other structured data changed"
+    assert faq_jsonld.rebuild(source)[0] == source
 
 
 BANNED = re.compile(
@@ -248,67 +203,29 @@ def main():
 
     for path, src in PAGES.items():
         source = (SITE / path).read_text()
-        base = subprocess.check_output(["git", "show", f"{BASE}:{path}"], cwd=SITE, text=True)
-        # b213e217 holds the nav link as it was then; the download link in the bar now goes to the clean door (2026-12-21),
-        # so only that one query is taken off the reviewed copy. The pricing page carries no hreflang tags (its translations
-        # are hidden from search), which is what b213e217 held, so its link list is compared as it is.
-        base = sitewide_chrome.NAV_QUERY.sub(r"\1\2", base)
-        # 2026-12-22 (owner): the sale line says "only $9.50". The reviewed copy gets that one word and nothing else.
-        base = re.sub(r"(\d% off, )(?=\$\d+\.\d\d until [A-Z])", r"\1only ", base)
         tag = f'/buy/bundle?src={src}"'.encode("utf-8")
-        current, approved = (offer.mask(text).encode() for text in (source, base))
-        # our own footer links (/pricing/, /download/, /support/), the row of languages (2026-12-22) and, on Pricing, the help
-        # sentence; nothing else comes off
-        for added in (sitewide_chrome.OWN_LINKS.encode(), ("\n  " + sitewide_chrome.LANG_ROW).encode(),
-                      b' For help with keys, refunds or a problem, see <a href="https://crispvideo.app/support/">Crisp support</a>.'):
-            current = current.replace(added, b"", 1)
-        if path == "pricing/index.html":
-            # 2026-12-22 (CEO): the dated table of what the alternatives charge, exactly as its generator writes it, and the
-            # questions' FAQ data (faq_jsonld.py --check holds that to the questions the page shows). Each comes off once.
+        if path == "index.html":
+            check_home(source, tag)
+        else:
+            base = subprocess.check_output(["git", "show", f"{BASE}:{path}"], cwd=SITE, text=True)
+            base = sitewide_chrome.NAV_QUERY.sub(r"\1\2", base)
+            base = re.sub(r"(\d% off, )(?=\$\d+\.\d\d until [A-Z])", r"\1only ", base)
+            current, approved = (offer.mask(text).encode() for text in (source, base))
+            for added in (sitewide_chrome.OWN_LINKS.encode(), ("\n  " + sitewide_chrome.LANG_ROW).encode(),
+                          b' For help with keys, refunds or a problem, see <a href="https://crispvideo.app/support/">Crisp support</a>.'):
+                current = current.replace(added, b"", 1)
             rivals = landing_pages.RIVAL_PRICES.encode()
             assert current.count(rivals) == 1, "the alternatives table is not the generated one"
             current = current.replace(rivals, b"")
-            faq = [m for m in SCHEMA.finditer(current) if b'"@type": "FAQPage"' in m[0]]
-            assert len(faq) == 1, "pricing needs one FAQPage"
-            current = current[:faq[0].start()] + current[faq[0].end():]
-        for lever in HERO_LEVERS:
-            current, approved = lever.sub(b"", current), lever.sub(b"", approved)
-        if path == "index.html":
-            # 2026-12-22 (CEO): the download step and the last button offer Windows visitors the Windows installer first. Those two
-            # links are the hero's own button with their own place in it; each comes off once.
-            for key in ("download-section-windows", "final-windows"):
-                added = re.findall(rb'<a [^>]*data-track="' + key.encode() + rb'"[^>]*>(?:(?!</a>).)*</a>\s*', current)
-                assert len(added) == 1 and b"-x64-setup.exe" in added[0] and b" win-btn" in added[0], key
-                current = current.replace(added[0], b"", 1)
-        if path == "index.html":
-            # 2026-12-23 (CEO): home's guide list links the page on enhancing without uploading. That one link comes off once.
-            guide = b'<a href="/best/ai-video-enhancer-without-uploading/">Enhancing video without uploading it</a>'
-            assert current.count(guide) == 1, "home links the no-upload page once"
-            current = current.replace(guide, b"", 1)
-        expected = links(approved, tag)[0]
-        if path == "pricing/index.html":
-            # 2026-12-22: Crisp's own Buy box comes before the bundle link on this page. Only that one link moves,
-            # to just before the link to the home page's Buy section, and its markup stays the reviewed one.
+            faq, = [m for m in SCHEMA.finditer(current) if b'"@type": "FAQPage"' in m[0]]
+            current = current[:faq.start()] + current[faq.end():]
+            expected = links(approved, tag)[0]
             bundle, = [link for link in expected if tag in link.partition(b">")[0]]
             expected.remove(bundle)
             following, = [i for i, link in enumerate(expected) if b'href="https://crispvideo.app/#buy"' in link]
             expected.insert(following, bundle)
-        if path == "index.html":
-            # 2026-12-23 (CEO): Buy comes right under the price and the bundle link last. Only that one link moves, to just after the
-            # box's own Buy.
-            bundle, = [link for link in expected if tag in link.partition(b">")[0]]
-            expected.remove(bundle)
-            own, = [i for i, link in enumerate(expected) if b'buy/crisp?src=home-pricing"' in link]
-            expected.insert(own + 1, bundle)
-        assert links(current, tag)[0] == expected, f"{path}: link markup changed"
-        if path == "index.html":
-            for old, new in FAQ_REWORDED:
-                assert old.encode() in approved, old
-                approved = approved.replace(old.encode(), new.encode())
-        assert schema(current, path) == schema(approved, path), f"{path}: JSON-LD changed"
-        if path == 'index.html':
-            for key in ('hero-buy-btn','pricing-free','pricing-free-windows'):
-                assert current.count(f'data-track="{key}"'.encode()) == 1
+            assert links(current, tag)[0] == expected, f"{path}: link markup changed"
+            assert schema(current) == schema(approved), f"{path}: JSON-LD changed"
         for time, rendered in run_script(source, CASES):
             _, inner = links(rendered.encode(), tag)
             check_copy(unescape(inner), path)

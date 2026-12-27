@@ -89,14 +89,20 @@ try {
             // A slow page is painted before the script at its end has run: Buy must already stand where it will stay.
             page = await open(html.replace(/<script data-crisp-offer>[\s\S]*?<\/script>/, ''), during, {width, height});
             const before = await top(page, buy);
+            const proofBefore = name === 'index.html' ? await page.locator('#demo').boundingBox() : null;
             assert.equal(await line(page).textContent(), '');
             await page.close();
             page = await open(html, during, {width, height});
             const shown = await top(page, buy);
             assert.ok(Math.abs(shown - before) < 0.5, `${name} at ${width}: Buy jumped ${shown - before} px when the line came`);
+            if (proofBefore) {
+                const proofShown = await page.locator('#demo').boundingBox();
+                assert.ok(Math.abs(proofShown.y - proofBefore.y) < 0.5, `${name} at ${width}: video controls moved`);
+            }
             await page.evaluate(() => { document.querySelector("[data-sale-countdown]").style.display = "none"; });
             const added = shown - await top(page, buy);
-            assert.ok(added > 0 && added <= 40, `${name} at ${width}: Buy moved ${added} px`);
+            if (name === 'index.html') assert.ok(Math.abs(added) < 0.5, `${name} at ${width}: Buy moved ${added} px`);
+            else assert.ok(added > 0 && added <= 40, `${name} at ${width}: Buy moved ${added} px`);
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} at ${width}: wider than the screen`);
             await page.close();
         }
