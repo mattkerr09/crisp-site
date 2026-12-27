@@ -358,7 +358,6 @@
   .crisp-layout .wipe-range { opacity: 1; }
 }
 
-/* The New Year sale, one quiet line across the top. Its height never changes while the page loads. */
 .year-sale { background: #5ac8fa; color: #071018; text-align: center; font: 600 15px/1.35 inherit; }
 .year-sale[hidden] { display: none !important; }
 .year-sale a { display: block; min-height: 44px; padding: 12px 16px; color: inherit !important; text-decoration: none; }
@@ -369,7 +368,6 @@
 .year-sale i { font-style: normal; font-weight: 500; margin-left: 10px; }
 @media (max-width: 720px) { .year-sale { font-size: 14px; letter-spacing: -.01em; } .year-sale a { padding: 12px 6px; } .year-sale :is(b, i) { display: none; } }
 
-/* Both computers show side by side for everyone on a computer; the visitor's own comes first. */
 :root:not(.handheld) .crisp-layout .cta { gap: 12px; }
 :root:not(.handheld) .crisp-layout .cta a[href*="/dl/crisp"] { display: inline-flex; padding: 10px 15px; background: var(--blue); color: var(--ink); border-color: var(--blue); }
 :root:not(.handheld) .crisp-layout .hero-buy-btn { border: 2px solid var(--white); padding: 9px 18px; }
