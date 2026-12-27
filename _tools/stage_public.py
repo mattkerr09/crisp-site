@@ -88,7 +88,9 @@ def stage(root, out):
             serve.append(name)
         elif (extension in SERVE_EXTENSIONS or name in SERVE_FILES
               or INDEXNOW_KEY.fullmatch(name)
-              or (name.startswith("fonts/") and name.endswith(".txt"))):
+              or (name.startswith("fonts/") and name.endswith(".txt"))
+              # The home page's fonts are served with their licence beside them, as the Open Font License asks.
+              or (name.startswith("assets/") and path.name == "OFL.txt")):
             serve.append(name)
         else:
             unknown.append(name)
@@ -133,7 +135,7 @@ def selftest():
         "index.html", "a/b/index.html", "og.png", "CNAME", "updater.json",
         "updater-gh.json", "updater-windows.json", "updater-windows-gh.json",
         "latest.json", "robots.txt", "llms.txt", "0123456789abcdef" * 2 + ".txt",
-        "fonts/OFL-X.txt", "tools/a/index.html", "tools/a/x.js",
+        "fonts/OFL-X.txt", "assets/crisp-home/x/OFL.txt", "tools/a/index.html", "tools/a/x.js",
         "tools/background-remover/vendor/x.mjs", "tools/background-remover/vendor/x.wasm",
         "tools/background-remover/vendor/LICENSE", "tools/background-remover/models/LICENSE-x",
         "tools/background-remover/models/x.bin", "tools/background-remover/models/x.json",

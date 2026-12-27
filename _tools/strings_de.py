@@ -167,9 +167,9 @@ def gate_cases(generator, origin, lastmod, win_version, en_desc, crisp, bundle):
     if active:
         home_price = (en_money(crisp) + ' once', en_money(crisp - 1) + ' once')
     else:
-        # The home price is the marker's text at the clock ("$29 once." or the sale line); the same text sits in
+        # The home price is the marker's text at the clock ("$19 once." or the sale line with the next price); the same text sits in
         # data-full-price first, so aim at the element text, where a changed price is a visible one.
-        shown = offer.sentence(sale_clock.now())
+        shown = offer.line(sale_clock.now()) or offer.sentence(sale_clock.now())
         home_price = ('>TODO-DE: ' + shown, '>TODO-DE: ' + shown.replace(en_money(crisp), en_money(crisp - 1)))
     return [
         ("missing page", "de/download/index.html", None, None, "No such file", True),
