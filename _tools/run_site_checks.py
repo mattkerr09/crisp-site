@@ -54,6 +54,22 @@ def discover():
     return commands + list(EXTRA_CHECKS)
 
 
+# What guards the price, the sale and the way to the checkout. Chosen by name, so a new test is in it the day it is written.
+MONEY_WORDS = ("price", "buy", "sale", "offer", "astra", "assistant", "track_js", "product_box", "landing", "fit_to_size", "thank",
+               "windows_visitor", "installer", "push_refs")
+MONEY_MUST = ("gate_one_price.py", "price_sources.py", "product_box.py", "landing_pages.py", "test_sale_mark_on_buy.py",
+              "test_buy_opens_at_once_1222.py", "test_assistant_price_refresh.py", "test_track_js_tag_is_stamped.py", "test_astra_1143.py")
+
+
+def money():
+    """The hook runs test_end_sale.py by itself; it takes three minutes."""
+    chosen = [command for command in discover() if any(word in command[0] for word in MONEY_WORDS) and command[0] != "test_end_sale.py"]
+    missing = sorted(set(MONEY_MUST) - {command[0] for command in chosen})
+    if missing:
+        raise SystemExit("ERROR: a check that guards the price or Buy is gone: " + ", ".join(missing))
+    return chosen
+
+
 def load_known_red():
     rows = json.loads((TOOLS / "site_known_red.json").read_text(encoding="utf-8"))
     if not isinstance(rows, list):
@@ -190,6 +206,7 @@ def main():
     start = monotonic()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--list", action="store_true", help="list checks without running them")
+    parser.add_argument("--money", action="store_true", help="only the checks that guard prices, sales and Buy")
     parser.add_argument("--json", type=Path, metavar="PATH", help="save the table outside the site tree")
     parser.add_argument("--jobs", type=int, default=DEFAULT_JOBS, metavar="N",
                         help="run up to N checks at once (default: %(default)s)")
@@ -201,7 +218,7 @@ def main():
     if args.json is not None and args.json.resolve().is_relative_to(SITE):
         parser.error("--json must point outside the site tree")
 
-    commands = discover()
+    commands = money() if args.money else discover()
     if args.list:
         for command in commands:
             print(" ".join(command))
@@ -220,7 +237,7 @@ def main():
         print("{exit_code:>3} {seconds:7.2f}s  {check}  [{status}]  {last_line}".format(**row), flush=True)
         row["seconds"] = round(row["seconds"], 3)
         rows.append(row)
-    orphans = sorted(known.keys() - {row["check"] for row in rows})
+    orphans = sorted(known.keys() - {" ".join(command) for command in discover()})
     for name in orphans:
         print(f"ERROR: known-red entry matches no check: {name}")
     failed = bool(orphans) or any(row["status"].startswith("ERROR") for row in rows)

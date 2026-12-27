@@ -62,7 +62,7 @@ PUSH_REFS="$(cat)"
 
 _REPORT=$(mktemp -t crisp_gates)
 _BAD=0
-trap 'rm -f "$_REPORT" "$_REPORT".out' EXIT INT TERM
+trap 'rm -f "$_REPORT" "$_REPORT".out "$_REPORT".refs' EXIT INT TERM
 
 # record <PASS|FAIL|BLOCKED|SKIPPED> <name> [note]
 record() {
@@ -84,6 +84,11 @@ run_gate() {
     tail -25 "$_REPORT".out
   fi
 }
+
+# The checks below read the files on disk, and the push sends a commit. A wrong price committed and then mended only on disk
+# passed every one of them (audit 26.2, 2026-12-27).
+printf '%s\n' "$PUSH_REFS" > "$_REPORT".refs
+run_gate "commit-is-what-is-read" sh -c 'python3 -B "$1/../_tools/push_refs.py" --same-as-disk < "$2"' sh "$(dirname "$0")" "$_REPORT".refs
 
 # ── GATE 1: the version the site advertises ────────────────────────────────────────────────
 python3 - <<'PY' > "$_REPORT".out 2>&1
@@ -216,6 +221,8 @@ run_gate "end-sale-ready" python3 "$(dirname "$0")/../_tools/test_end_sale.py"
 # Launch-price wording (CEO, 9 Nov 2026): nobody has paid $29 yet, so no "Black Friday price", "half price", "% off",
 # "save $" or struck $29 in our own price copy; rivals' quoted sales pass only through the gate's explicit allowlist.
 run_gate "price-words" python3 "$(dirname "$0")/../_tools/gate_price_words.py"
+# Every test about a price, a sale or the way to the checkout. They existed, and nothing ran them (audit 24.2, 26.4, 27.2, 28.2).
+run_gate "money-tests" python3 -B "$(dirname "$0")/../_tools/run_site_checks.py" --money
 run_gate "price-words-selftest" python3 "$(dirname "$0")/../_tools/gate_price_words.py" --selftest
 if tail -1 "$_REPORT" | grep -q '^  PASS     read-dates' && grep -q '^  WARN ' "$_REPORT".out 2>/dev/null; then
   echo "── read-dates: claim sets read more than 30 days ago (re-read before day 45) ─────"
@@ -276,18 +283,16 @@ fi
 # checkout to the launch funnel, under a Chrome user agent no filter could tell from a visitor. A
 # RELEASE push is the one that moves latest.json (publish_release.sh), and that is when the till is
 # read; verify_checkout.py now also says who it is (" kerr-ops/1.0"). CRISP_CHECK_TILL=1 forces it.
+# A changed price or sale file counts like a release (audit 26.5), and a push that can't be compared is never called ordinary.
 _RELEASE_PUSH=0
-_ZERO=0000000000000000000000000000000000000000
-for _pr in $(printf '%s\n' "$PUSH_REFS" | awk 'NF>=4 {print $2":"$4}'); do
-  _l=${_pr%%:*}; _r=${_pr##*:}
-  [ "$_l" = "$_ZERO" ] && continue
-  if [ "$_r" = "$_ZERO" ]; then _base=$(git merge-base "$_l" origin/main 2>/dev/null); else _base=$_r; fi
-  if [ -n "$_base" ] && git diff --name-only "$_base" "$_l" -- latest.json 2>/dev/null | grep -q .; then
-    _RELEASE_PUSH=1
-  fi
-done
+python3 -B "$(dirname "$0")/../_tools/push_refs.py" --money-moved < "$_REPORT".refs > "$_REPORT".out 2>&1
+case $? in
+  0)  _RELEASE_PUSH=1 ;;
+  10) ;;
+  *)  record BLOCKED "price-files-moved" "$(tail -1 "$_REPORT".out)" ;;
+esac
 if [ "$_RELEASE_PUSH" != 1 ] && [ "${CRISP_CHECK_TILL:-0}" != 1 ]; then
-  record SKIPPED "price-vs-till" "not a release push (latest.json unchanged) — the till is read once per release; CRISP_CHECK_TILL=1 forces it"
+  record SKIPPED "price-vs-till" "no version, price or sale file changed — the till is read when one does; CRISP_CHECK_TILL=1 forces it"
 elif [ -x "$CRISP_ROOT/scripts/verify_checkout.py" ]; then
   if python3 - <<'NETCHK' >/dev/null 2>&1
 import socket,sys
