@@ -375,3 +375,39 @@
 :root:not(.handheld) .crisp-layout .hero-buy-btn { border: 2px solid var(--white); padding: 9px 18px; }
 :root:not(.handheld) .crisp-layout .hero-buy-btn:hover { background: var(--white); color: var(--ink); }
 
+.crisp-layout .hero.dark { position: relative; overflow: hidden; isolation: isolate; background:
+  radial-gradient(42% 46% at 84% 78%, #b02a8f8c 0, transparent 72%), radial-gradient(34% 40% at 58% 104%, #ff8a3c7d 0, transparent 74%),
+  radial-gradient(44% 60% at 4% 6%, #14608fa1 0, transparent 72%), #07090d; }
+.crisp-layout .hero.dark::before { content: ""; position: absolute; z-index: -1; inset: -12% -6% 0 -6%; pointer-events: none;
+  background: conic-gradient(from 104deg at 3% 0, transparent 0 4deg, #fff0d012 8deg, #fff0d033 17deg, #fff0d00f 27deg, transparent 32deg);
+  filter: blur(5px); animation: flicker 5s steps(24) infinite; }
+@keyframes flicker { 0%, 100% { opacity: 1; } 22% { opacity: .86; } 41% { opacity: .97; } 58% { opacity: .8; } 77% { opacity: .95; } }
+.crisp-layout .hero.dark::after { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: .75;
+  background: radial-gradient(1.6px 1.6px at 30px 40px, #ffe9c4, transparent 60%), radial-gradient(1.2px 1.2px at 150px 110px, #fff, transparent 60%), radial-gradient(2px 2px at 260px 30px, #ffd08a, transparent 60%), radial-gradient(1.2px 1.2px at 90px 190px, #9ad8ff, transparent 60%), radial-gradient(1.6px 1.6px at 310px 220px, #ffb3e2, transparent 60%);
+  background-size: 340px 260px; animation: dust 40s linear infinite; }
+@keyframes dust { to { background-position: 340px -260px; } }
+.crisp-layout .sharpen { display: inline-block; background: linear-gradient(94deg, #fff 8%, #5ac8fa 48%, #ff9bd8 82%, #ffc37a); background-clip: text; -webkit-background-clip: text; color: transparent; animation: sharpen 1.5s .25s cubic-bezier(.2, .7, .2, 1) backwards; }
+@keyframes sharpen { from { filter: blur(13px); opacity: .55; } }
+.crisp-layout :is(.cta .btn-primary, .tier .btn-primary) { box-shadow: 0 1px 0 #ffffff8c inset, 0 12px 30px #0a7dbb59; transition: transform .16s; }
+.crisp-layout :is(.cta .btn-primary, .tier .btn-primary):hover { transform: translateY(-2px); }
+@media (min-width: 761px) {
+  .crisp-layout .hero-proof { position: relative; padding-block: 30px; background: #020304; border-radius: 10px; box-shadow: 0 0 0 1px #ffffff24, 0 34px 90px #000000b8, 0 0 120px #b02a8f59; }
+  .crisp-layout .hero-proof::before, .crisp-layout .hero-proof::after { content: ""; position: absolute; left: 12px; right: 12px; height: 14px; background: repeating-linear-gradient(90deg, #f5f1e4 0 20px, transparent 20px 38px); border-radius: 3px; opacity: .9; }
+  .crisp-layout .hero-proof::before { top: 8px; } .crisp-layout .hero-proof::after { top: calc(38px + min(34vw, 460px)); }
+  .crisp-layout .hero-proof .proof-control, .crisp-layout .hero-proof figcaption { margin-left: 18px; }
+  .crisp-layout .hero-proof .proof-control { margin-top: 38px; }
+}
+.crisp-layout #how { position: relative; }
+.crisp-layout .feature figure :is(.proof-stage, video, img) { border-radius: 14px; }
+.crisp-layout .feature figure { filter: drop-shadow(0 22px 34px #2a180d38); }
+.crisp-layout :is(#pricing, #buy).dark { background: radial-gradient(38% 80% at 88% 20%, #b02a8f73 0, transparent 72%), radial-gradient(40% 80% at 6% 100%, #14608f8c 0, transparent 74%), #07090d; }
+.crisp-layout #buy h2 { background: linear-gradient(94deg, #fff 30%, #5ac8fa 70%, #ff9bd8); background-clip: text; -webkit-background-clip: text; color: transparent; }
+
+.reel { background: #12161c; color: #b9c4cc; position: relative; }
+.reel::before { content: ""; display: block; height: 26px; background: repeating-linear-gradient(90deg, #07090d 0 20px, transparent 20px 38px) 9px 6px / 100% 14px no-repeat, #c9742f; }
+.reel ul { list-style: none; margin-block: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); }
+.reel li { margin: 0; padding: 24px 22px 26px; font-size: 17px; line-height: 1.35; border-left: 1px dashed #ffffff38; }
+.reel li:last-child { border-right: 1px dashed #ffffff38; }
+.reel strong { display: block; color: #fff; font-size: clamp(25px, 2.7vw, 36px); line-height: 1.1; margin-bottom: 5px; }
+@media (max-width: 720px) { .reel ul { grid-template-columns: 1fr; } .reel li { padding: 15px 0; border: 0; border-top: 1px dashed #ffffff38; } .reel li:first-child, .reel li:last-child { border-right: 0; } }
+@media (prefers-reduced-motion: reduce) { .crisp-layout .hero.dark::before, .crisp-layout .hero.dark::after, .crisp-layout .sharpen { animation: none !important; } }
