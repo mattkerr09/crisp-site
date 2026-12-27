@@ -374,3 +374,4 @@
 :root:not(.mac, .win, .handheld) .crisp-layout .cta a[href*="/dl/crisp"][href$=".exe"] { display: inline-flex; padding: 10px 15px; background: var(--blue); color: var(--ink); border-color: var(--blue); }
 :root:not(.handheld) .crisp-layout .hero-buy-btn { border: 2px solid var(--white); padding: 9px 18px; }
 :root:not(.handheld) .crisp-layout .hero-buy-btn:hover { background: var(--white); color: var(--ink); }
+

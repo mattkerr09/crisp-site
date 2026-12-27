@@ -117,3 +117,4 @@
   const assistant = document.getElementById("kc-agent-host");
   if (assistant) document.querySelector(".footer-assistant").append(assistant);
 })();
+
