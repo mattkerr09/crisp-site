@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2530",
-  "notes": "Unlock Pro while a video is being made, and one click exports the whole length. License keys can be pasted straight from your receipt email.",
-  "pub_date": "2026-12-25T20:49:41Z",
+  "version": "1.0.2637",
+  "notes": "Pro now turns on behind antivirus programs and office networks that check secure connections. Installing a new version by hand takes one page and keeps your file list, settings and Pro. If a video can\u2019t be read all the way to its end, Crisp now says at what second it stopped and offers to save the part that works. A clip you split or trim while a tool is running keeps your edit.",
+  "pub_date": "2026-12-27T15:53:56Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYURueW1GN3haRUIxT1c0SHZrWDZIYXFrL2RrdlkyZVByeGVvL3pIZml5SjR1bXE5NGdWVVJJaVBMN1dBWEE5NTBSc21BdllHdTJRMEtDbW9YcUxLK1FvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MjMxNzU3CWZpbGU6Q3Jpc3AtMS4wLjI1MzAteDY0LXNldHVwLmV4ZQo2eGxQVUtBQ1hxcWtDTnh2Z216K2x3eVRLMXlwV0lhQ1MxMllJQmJkT21aWWZZZ0hQVm9YMXNobWgzRVhNWkphZzNlWVI4TFNuUFd0bXFwVDlkR0xDQT09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2530-x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYU1HVHVsM2U5dnZ1bjR6SWZpOFJDQlpxQ25kUlZXbWdwT3c1VmtzMnVEWFBRMmJrT0d0RDZEYnl1dXFlWndKRzQwUStEZU9JQTVSNGJaTDNGeHJNNlFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4Mzg1MTYyCWZpbGU6Q3Jpc3AtMS4wLjI2MzcteDY0LXNldHVwLmV4ZQp4eWhlOW51NTJzU2VEM0MyNS9yb21VSVlDUGlZRzltMWdrM3RvVzB3K3h2dVhlUk9PcklFNmRoV0ZXZk5ORU1Jdm9rc0lTSFlWNCszdkZvbC9GYUNCdz09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2637-x64-setup.exe"
     }
   }
 }
