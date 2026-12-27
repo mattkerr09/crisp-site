@@ -166,7 +166,7 @@
   line-height: 1.4;
 }
 .crisp-layout .hero .limit { margin-top: 0; }
-.crisp-layout :is(.hero, #download, .end) [data-track$="-windows"],
+.crisp-layout :where(.hero, #download, .end) [data-track$="-windows"],
 .crisp-layout .hero [data-track="hero-windows"] { order: 1; }
 .crisp-layout .hero-buy-btn { order: 2; }
 .win .crisp-layout :is(.cta, .tier-dl, .step-dl) :is(.win-btn, [data-track$="-windows"]) { order: -1; }
