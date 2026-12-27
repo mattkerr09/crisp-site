@@ -1043,6 +1043,12 @@ def snapshots(pages, reader, book, now):
     assert with_next.count(old_sale) == 1
     with_next = with_next.replace(old_sale, new_sale)
     assert with_next == subprocess.check_output(["git", "-C", str(OPS), "show", "0669c88170:kit/sale-bar/sale-bar.js"])
+    # Ops f1ef28598a (27 Dec): the bar stops writing what is already on the page. From there on, that commit's own bytes. Every price, date,
+    # code and word stands before css() in the file, and none of that may have moved.
+    words, quiet = with_next, subprocess.check_output(["git", "-C", str(OPS), "show", "f1ef28598a:kit/sale-bar/sale-bar.js"])
+    marks = b"  function css("
+    assert words.count(marks) == quiet.count(marks) == 1 and words.split(marks)[0] == quiet.split(marks)[0]
+    with_next = quiet
     assert ours(with_next) == ours(live)
     for old, new in ((b'["Crisp Pro", 1900]', b'["Crisp Pro", 1800]'), (b"s.ends;", b"s.ends + 1;"), (b"bp: 2700", b"bp: 3000")):
         assert live.count(old) == 1 and ours(live.replace(old, new)) != ours(with_next), "the kit comparison lost its teeth"
