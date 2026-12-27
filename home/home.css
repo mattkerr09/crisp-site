@@ -386,8 +386,9 @@
   background: radial-gradient(1.6px 1.6px at 30px 40px, #ffe9c4, transparent 60%), radial-gradient(1.2px 1.2px at 150px 110px, #fff, transparent 60%), radial-gradient(2px 2px at 260px 30px, #ffd08a, transparent 60%), radial-gradient(1.2px 1.2px at 90px 190px, #9ad8ff, transparent 60%), radial-gradient(1.6px 1.6px at 310px 220px, #ffb3e2, transparent 60%);
   background-size: 340px 260px; animation: dust 40s linear infinite; }
 @keyframes dust { to { background-position: 340px -260px; } }
-.crisp-layout .sharpen { display: inline-block; background: linear-gradient(94deg, #fff 8%, #5ac8fa 48%, #ff9bd8 82%, #ffc37a); background-clip: text; -webkit-background-clip: text; color: transparent; animation: sharpen 1.5s .25s cubic-bezier(.2, .7, .2, 1) backwards; }
-@keyframes sharpen { from { filter: blur(13px); opacity: .55; } }
+.crisp-layout .opening h1 { background: linear-gradient(94deg, #fff 0, #fff 41%, #5ac8fa 58%, #ff9bd8 74%, #ffc37a 88%) 0 0 / min(100%, 7.2em) 100% no-repeat; background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: sharpen 1.5s .2s cubic-bezier(.2, .7, .2, 1) backwards; }
+.crisp-layout .opening h1 .heading-line { -webkit-text-fill-color: #fff; }
+@keyframes sharpen { from { filter: blur(9px); } }
 .crisp-layout :is(.cta .btn-primary, .tier .btn-primary) { box-shadow: 0 1px 0 #ffffff8c inset, 0 12px 30px #0a7dbb59; transition: transform .16s; }
 .crisp-layout :is(.cta .btn-primary, .tier .btn-primary):hover { transform: translateY(-2px); }
 @media (min-width: 761px) {
@@ -410,4 +411,5 @@
 .reel li:last-child { border-right: 1px dashed #ffffff38; }
 .reel strong { display: block; color: #fff; font-size: clamp(25px, 2.7vw, 36px); line-height: 1.1; margin-bottom: 5px; }
 @media (max-width: 720px) { .reel ul { grid-template-columns: 1fr; } .reel li { padding: 15px 0; border: 0; border-top: 1px dashed #ffffff38; } .reel li:first-child, .reel li:last-child { border-right: 0; } }
-@media (prefers-reduced-motion: reduce) { .crisp-layout .hero.dark::before, .crisp-layout .hero.dark::after, .crisp-layout .sharpen { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .crisp-layout .hero.dark::before, .crisp-layout .hero.dark::after, .crisp-layout .opening h1 { animation: none !important; } }
+@media (forced-colors: active) { .crisp-layout :is(.opening h1, #buy h2) { -webkit-text-fill-color: CanvasText; background: none; } }
