@@ -129,6 +129,10 @@
 .handheld .crisp-layout :is(.send-first, .phone-link) { display: block; }
 .handheld .crisp-layout .hero .phone-link { display: none; }
 .handheld .crisp-layout .nav-download { display: none; }
+.handheld .crisp-layout :is(.win-link, details:has(.win-link)) { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .crisp-layout .phone-link { display: block; }
+}
 .crisp-layout .sendlink { max-width: 32rem; margin-block: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 6px; }
 .crisp-layout .sendlink-ways { margin-top: 8px; }
 .crisp-layout .sendlink-url { overflow-wrap: anywhere; }
@@ -254,8 +258,8 @@
 .crisp-layout #montage video { aspect-ratio: 16 / 9; background: var(--ink); }
 .crisp-layout #montage figcaption { margin-top: 8px; }
 .crisp-layout .requirements :is(.mac-only, .win-only) { display: none; }
-.mac .crisp-layout .requirements :is(span, p).mac-only,
-.win .crisp-layout .requirements :is(span, p).win-only { display: revert; }
+.mac .crisp-layout .requirements :is(p.mac-only, .pricing-fine .req-desk),
+.win .crisp-layout .requirements :is(p.win-only, .pricing-fine .win-only) { display: revert; }
 :is(.mac, .win) .crisp-layout .requirements .req-phone { display: none; }
 .crisp-layout .requirements .step-dl { margin-top: 18px; }
 .crisp-layout .requirements .win-link { margin-top: 12px; font-size: var(--small); }
@@ -297,6 +301,7 @@
 .crisp-layout .questions details { border-bottom: 1px solid var(--line); }
 .crisp-layout .questions details:first-child { border-top: 1px solid var(--line); }
 .crisp-layout .questions details p { color: var(--soft); }
+.crisp-layout .questions details p :is(strong, em) { color: var(--ink); }
 .crisp-layout .questions details > :last-child { margin-bottom: 18px; }
 .crisp-layout .end .sale { margin-top: 10px; }
 .crisp-layout .sub-wrap { margin-bottom: 28px; }
