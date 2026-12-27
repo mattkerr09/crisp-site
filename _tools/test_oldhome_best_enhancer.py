@@ -111,6 +111,9 @@ class OldHomeAndEnhancer(unittest.TestCase):
     def test_example_and_proof_match_home(self):
         # The app recording left all three pages on 22 December 2026 (owner: every example must show a plain difference).
         self.assertNotIn('demo-run', self.home)
+        hero, = [node for node in nodes(self.home, 'figure') if node.attrs.get('id') == 'ba4']
+        before, after = [node for node in hero.walk() if node.tag == 'video']
+        self.assertEqual([before.attrs['src'], after.attrs['src']], ['/asters-before.mp4', '/asters-after.mp4'])
         for source in (self.family, self.best):
             self.assertEqual(nodes(source, 'video'), [])
             for name in ('/squirrel-crisp-max.jpg', '/squirrel-crisp-max-tall.jpg'):
@@ -120,7 +123,6 @@ class OldHomeAndEnhancer(unittest.TestCase):
             # The 1936 newsreel's score left the home page on 22 December 2026, so neither page may quote it from there.
             self.assertNotIn('1.50', text_of(source))
             self.assertIn('The home page plays a small, blocky web clip beside its Crisp Max version.', text_of(source))
-            self.assertGreaterEqual(sum(n.attrs.get('class') == 'ba' for n in nodes(self.home, 'div')), 1)
             self.assertIn('Max results on selected clips', text_of(source))
 
     def test_prices_dates_and_negative_controls(self):
@@ -173,7 +175,7 @@ class OldHomeAndEnhancer(unittest.TestCase):
         for rel in ('index.html', 'best/index.html', 'vs/index.html'):
             targets = links(read(rel))
             self.assertTrue({URL, 'https://crispvideo.app' + URL} & targets, rel)
-        compare = self.home[self.home.index('<section id="compare">'):]
+        compare = self.home[self.home.index('<section class="band compare" id="compare">'):]
         self.assertIn(URL, links(compare.split('</section>', 1)[0]))
         self.assertEqual(llms_txt.BEST.count(URL), 1)
         desc = next(n.attrs['content'] for n in nodes(self.best, 'meta') if n.attrs.get('name') == 'description')

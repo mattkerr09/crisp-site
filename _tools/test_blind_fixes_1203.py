@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Check the homepage fixes and model guide links without a browser."""
 
-from html import unescape
 from pathlib import Path
 import re
 import unittest
+
+from gate_lang import Document
 
 
 SITE = Path(__file__).resolve().parents[1]
@@ -14,6 +15,7 @@ class BlindFixes(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.home = (SITE / "index.html").read_text()
+        cls.css = (SITE / "home/home.css").read_text()
         cls.pricing = cls.home.split('<section id="pricing"', 1)[1].split('</section>', 1)[0]
 
     def test_launcher_observes_the_hero(self):
@@ -23,35 +25,27 @@ class BlindFixes(unittest.TestCase):
         # Touching edges count as intersecting. At #pricing, the hero bottom is 0 on 390 px phones.
         self.assertRegex(assistant, r'\}\s*,\s*\{\s*rootMargin:\s*"-[1-9]\d*px[^"\n]*"\s*\}\)\.observe\(hero\)')
 
-    def test_low_res_does_not_wrap(self):
-        self.assertRegex(self.home, r'<h1\b[^>]*>[^\n]*<span class="nowrap">low-res</span>')
-        self.assertRegex(self.home, r'\.h-xl \.nowrap\s*\{\s*white-space:\s*nowrap\s*;')
+    def test_home_headline_fits_the_opening(self):
+        heading, = Document(self.home).elements("h1")
+        self.assertEqual(heading.text(), "Make old home videos clearer.")
+        self.assertRegex(self.css, r'\.opening h1\s*\{[^}]*font-size: clamp\(')
 
     def test_primary_button_ring(self):
-        self.assertRegex(self.home, r'\.btn-primary:hover\s*,\s*\.btn-primary:focus-visible\s*\{'
-                         r'[^}]*outline:\s*2px solid var\(--cyan\)\s*;')
+        self.assertRegex(self.css, r'\.btn-primary:hover\s*,[^{}]*\.btn-primary:focus-visible\s*\{'
+                         r'[^}]*outline:\s*3px solid var\(--touch\)\s*;')
 
-    def test_pricing_intro_explains_the_licence(self):
-        intro = re.search(r'<div class="head">.*?<p class="src">(.*?)</p>', self.pricing, re.S)
-        self.assertIsNotNone(intro, "Missing pricing intro")
-        prose = unescape(re.sub(r'<[^>]*>', '', intro[1]))
-        prose = ' '.join(prose.split())
-        self.assertEqual(prose,
-                         "One licence covers up to 3 computers at a time, Mac or Windows. "
-                         "Deactivate one to move it to another. Personal and commercial work are both "
-                         "covered, as the licence terms say. And nothing is metered: no credits, no "
-                         "render minutes, no monthly cap, no per-export fee. The only difference the "
-                         "licence makes is that Pro removes the export mark and the 15-second limit "
-                         "on enhanced exports, adds batch processing and, on Mac, includes Photo Max "
-                         "and Video Max.")
-        self.assertIn('<a href="/legal/terms/">the licence terms</a>', intro[1])
+    def test_pricing_explains_the_licence(self):
+        pricing = Document(self.pricing)
+        terms, = (link for link in pricing.elements("a") if link.attrs.get("href") == "/legal/terms/")
+        item, = (node for node in pricing.elements("li") if terms in list(node.walk()))
+        self.assertIn("personal and commercial work on up to three computers at once, Mac or Windows", item.text())
+        prose = pricing.root.text()
+        for right in ("Enhanced videos at full length.", "No mark.", "Batch processing", "Photo Max and Video Max"):
+            self.assertIn(right, prose)
 
     def test_refund_stands_under_buy_in_the_price_box(self):
-        # Since 2026-12-23 (CEO) the refund stands under the price box's own Buy, which sits right below the price.
-        pro = self.pricing.split('<div class="tier pro ', 1)[1]
-        self.assertRegex(pro, r'data-crisp-offer-line>[^<]*</p>\s*<a class="btn btn-primary" [^>]*data-track="pricing"[^>]*>'
-                         r'Buy Crisp Pro</a>\s*<p class="tier-refund">30-day refund on Pro\.</p>\s*<p class="blurb">')
-        self.assertRegex(pro, r'<p class="pricing-fine"><span class="mac-only req-desk">')
+        self.assertRegex(self.pricing, r'data-crisp-offer-line>[^<]*</p>\s*<a class="btn btn-primary" [^>]*data-track="pricing"[^>]*>'
+                         r'Buy Crisp Pro</a>\s*<p class="tier-refund">30-day refund on Pro\.</p>')
         self.assertEqual(self.pricing.count('30-day refund'), 1)
 
     def test_llms_lists_both_model_guides(self):

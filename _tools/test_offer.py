@@ -44,7 +44,7 @@ class Offer(unittest.TestCase):
                 offer.parse_master(src.replace(name, 'broken', 1))
 
     def test_the_price_box_line_names_the_next_price(self):
-        """Matthew, 23 December 2026: "Yes, on every app". The next price is worked out from the sale dates, and only the price boxes say it."""
+        """The next price is worked out from the sale dates wherever the page names it."""
         want = {I1: [""] * 5, I2: [
             "50% off, only $9.50 until December 24. Then $13.87.",
             "50\xa0% Rabatt, 9,50\xa0$ bis 24. Dezember, einmalig. Danach 13,87\xa0$.",
@@ -66,7 +66,10 @@ class Offer(unittest.TestCase):
                     self.assertEqual(node.get("description", ""), offer.terms(now, lang))
         for page in ("index.html", "pricing/index.html", "download/index.html"):
             source = offer.render_html((offer.SITE / page).read_text(encoding="utf-8"), I2)
-            self.assertEqual(offer.BLOCKS.sub("", source).count("Then $13.87"), source.count("data-crisp-offer-line>"), page)
+            visible = offer.BLOCKS.sub("", source)
+            extra = 2 if page == "index.html" else 0
+            self.assertEqual(visible.count("Then $13.87"), source.count("data-crisp-offer-line>") + extra, page)
+            self.assertEqual(visible.count("$9.50 until December 24, then $13.87"), extra // 2, page)
 
     def test_the_next_price_is_the_kits(self):
         kit = Path("/Users/matthewkerr/ops/kit/sale-bar/sale-bar.js")

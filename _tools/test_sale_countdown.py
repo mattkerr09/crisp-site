@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The "Sale ends in 1 day 16 hours" line on the home page and /pricing/: right words, right days, no jump, gone when the sale is.
+"""The "Sale ends in 1 day 16 hours" line on /pricing/: right words, right days, no jump, gone when the sale is.
 
 CEO order of 2026-12-23. The line ran from 20 November to 3 December 2026 and nothing filled it after that. Its end comes from the
 dates in sale-bar.js (offer.py writes them into the page), so this test reads the same dates and never types one of its own.
@@ -15,7 +15,7 @@ import offer
 import sale_clock
 
 SITE = Path(__file__).resolve().parents[1]
-PAGES = {"index.html": "hero-buy-btn", "pricing/index.html": "pricing-page-buy"}
+PAGES = {"pricing/index.html": "pricing-page-buy"}
 NODE = r"""
 import assert from 'node:assert/strict';
 import {readFileSync, existsSync, statSync} from 'node:fs';
@@ -136,7 +136,7 @@ class SaleCountdown(unittest.TestCase):
                                 input=json.dumps(dict(pages=pages, end=ends[0], during=during, words="Sale ends in 1 day 16 hours")))
         self.assertEqual(result.returncode, 0, result.stderr[-2500:])
 
-    def test_only_these_two_pages_carry_it(self):
+    def test_only_pricing_carries_it(self):
         found = {str(p.relative_to(SITE)) for p in offer.files(SITE)
                  if p.suffix == ".html" and "data-sale-countdown" in offer.BLOCKS.sub("", p.read_text(encoding="utf-8")).split("<body", 1)[-1]}
         self.assertEqual(found, set(PAGES))

@@ -86,9 +86,10 @@ def copy_fixture(source, target):
 def full_copy(source, target):
     copy_site(source, target)
     # The sale test copies text files. Add published images and any other
-    # tracked files so this test checks the full site's names and contents.
-    tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=source).decode().split("\0")
-    for name in filter(None, tracked):
+    # site files, including new assets before they are staged by the runner.
+    files = subprocess.check_output(["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+                                    cwd=source).decode().split("\0")
+    for name in filter(None, files):
         original, copied = source / name, target / name
         if not copied.exists() and original.is_file() and not original.is_symlink():
             copied.parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,324 @@
+#!/usr/bin/env python3
+"""Check the Crisp home sale, actions, anchor targets and local assets offline."""
+from collections import Counter
+from pathlib import Path
+import re
+import subprocess
+import unittest
+from urllib.parse import parse_qs, unquote, urljoin, urlsplit
+
+from gate_lang import Document
+import faq_jsonld
+import llms_txt
+import offer
+import picture_address
+import sale_clock
+
+SITE = Path(__file__).resolve().parents[1]
+ORIGIN = "https://crispvideo.app"
+SOURCE = (SITE / "index.html").read_text(encoding="utf-8")
+PAGE = Document(SOURCE)
+CSS = (SITE / "home/home.css").read_text(encoding="utf-8")
+JS = (SITE / "home/home.js").read_text(encoding="utf-8")
+ACTIONS = {
+    "nav-download": ("/download/", None),
+    "hero": ("/dl/crisp", "home-hero"),
+    "hero-windows": ("/dl/crisp", "home-hero-win"),
+    "hero-buy-btn": ("/buy/crisp", "home-hero-btn"),
+    "home-hero-windows": ("/dl/crisp", "home-hero-windows"),
+    "pricing-free": ("/dl/crisp", "home-pricing-free"),
+    "pricing-free-windows": ("/dl/crisp", "home-pricing-free-windows"),
+    "pricing": ("/buy/crisp", "home-pricing"),
+    "pricing-bundle": ("/buy/bundle", "crisp-home"),
+    "download-section": ("/dl/crisp", "home-download-section"),
+    "download-section-windows": ("/dl/crisp", "home-download-section-windows"),
+    "home-download-section-windows": ("/dl/crisp", "home-download-section-windows"),
+    "buy-card": ("/buy/crisp", "home-buy-card"),
+    "final": ("/dl/crisp", "home-final"),
+    "final-windows": ("/dl/crisp", "home-final-windows"),
+}
+EXTERNAL_LOADS = {
+    "https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js",
+    "https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js",
+}
+PRE_REDESIGN_IDS = {
+    "ba4", "buy", "common-jobs", "compare", "demo", "download", "faq", "how", "montage",
+    "oldmac-dl-email", "oldmac-faq-email", "pricing", "restore", "sub-email",
+    "sub-form", "sub-go", "sub-heading", "sub-msg", "what",
+}
+
+
+def ids(doc):
+    return Counter(node.attrs["id"] for node in doc.root.walk() if "id" in node.attrs)
+
+
+def region(doc, ident):
+    node, = [node for node in doc.root.walk() if node.attrs.get("id") == ident]
+    return node
+
+
+class CrispHome(unittest.TestCase):
+    def test_sale_prices_from_static_html_before_and_after_the_end(self):
+        end = offer.WINDOWS[-1][1]
+        for moment, sale in ((end - 1, True), (end, False), (end + 1000, False)):
+            with self.subTest(moment=moment):
+                rendered = offer.render_html(SOURCE, moment)
+                doc = Document(rendered)
+                once = "27% off, only $13.87 until January 31. Then $19." if sale else "$19 once."
+                notes = [p.text().strip() for p in doc.elements("p")
+                         if p.attrs.get("class") in {"lede-price", "sale"}]
+                self.assertEqual(notes, [once, once])
+                table = region(doc, "compare")
+                amount, = [node for node in table.walk() if "data-launch-price" in node.attrs]
+                self.assertEqual(amount.text(), "$13.87 until January 31, then $19" if sale else "$19 once.")
+                self.assertNotIn("hidden", amount.attrs)
+                rows = [row.text() for row in table.walk() if row.tag == "th" and row.attrs.get("scope") == "row"]
+                self.assertEqual(rows, ["One-time price", "Multi-clip timeline", "Computers per licence",
+                                        "Minimum macOS", "Processes video locally"])
+                self.assertNotIn("Not stated", table.text())
+                self.assertNotRegex(rendered, r"sale-bar\.js|data-kc-sale-space|data-sale-countdown")
+                if not sale:
+                    for node in doc.root.walk():
+                        if node.tag not in {"script", "style", "#text"} and "data-launch-price" in node.attrs:
+                            self.assertNotIn("$13.87", node.text())
+
+        self.assertEqual(SOURCE, offer.render_html(SOURCE, sale_clock.now()),
+                         "today's source must be correct with JavaScript disabled")
+
+    def test_each_existing_action_keeps_its_destination_and_tracking(self):
+        tracked = [link for link in PAGE.elements("a") if "data-track" in link.attrs]
+        self.assertEqual(Counter(link.attrs["data-track"] for link in tracked), Counter(ACTIONS.keys()))
+        checked = set()
+        for link in tracked:
+            key = link.attrs["data-track"]
+            target = urlsplit(link.attrs["href"])
+            path, src = ACTIONS[key]
+            origin = "kerr-affiliate-hub.kerrco.workers.dev" if key == "pricing-bundle" else "crispvideo.app"
+            self.assertEqual((target.scheme, target.netloc, target.path), ("https", origin, path))
+            query = parse_qs(target.query)
+            self.assertEqual(query.pop("src", []), [src] if src else [])
+            self.assertEqual("data-crisp-checkout" in link.attrs, path == "/buy/crisp")
+            if path == "/dl/crisp":
+                windows = "windows" in key
+                expected = llms_txt.dl_win_url(src) if windows else llms_txt.dl_url(src)
+                self.assertEqual(link.attrs["href"], expected)
+                self.assertIn("Windows" if windows else "Mac", link.text())
+                self.assertEqual(link.attrs["rel"], "nofollow")
+            else:
+                self.assertEqual(query, {})
+                self.assertEqual(link.attrs.get("rel"), "nofollow" if src else None)
+            checked.add(link.start)
+
+        for link in PAGE.elements("a"):
+            if re.match(r"^/(buy|dl)/", urlsplit(link.attrs.get("href", "")).path):
+                self.assertIn(link.start, checked)
+        share = [node for node in PAGE.elements("button") if "data-send-mac-link" in node.attrs]
+        self.assertEqual(Counter((node.attrs["data-send-mac-link"], node.attrs.get("data-send-box"))
+                                 for node in share), Counter({("nav", "hero-send"): 1, ("hero-send", None): 1, (None, None): 2}))
+        self.assertTrue(all(node.attrs.get("type") == "button" for node in share))
+
+    def test_anchors_resolve_and_old_ids_are_unique(self):
+        new_ids = ids(PAGE)
+        self.assertTrue(PRE_REDESIGN_IDS <= new_ids.keys(), PRE_REDESIGN_IDS - new_ids.keys())
+        self.assertTrue(all(count == 1 for count in new_ids.values()), new_ids)
+        for tag in ("a", "use"):
+            for link in PAGE.elements(tag):
+                target = urlsplit(urljoin(ORIGIN + "/", link.attrs.get("href", "")))
+                if target.netloc != "crispvideo.app" or target.path.startswith(("/dl/", "/buy/")):
+                    continue
+                path = SITE / unquote(target.path).lstrip("/")
+                page = path / "index.html" if path.is_dir() else path
+                self.assertTrue(page.is_file(), link.attrs["href"])
+                if target.fragment:
+                    anchors = new_ids if page == SITE / "index.html" else ids(Document(page.read_text(encoding="utf-8")))
+                    self.assertEqual(anchors[unquote(target.fragment)], 1, link.attrs["href"])
+
+    def test_no_new_outside_loads_and_media_dimensions(self):
+        loads = set(re.findall(r'url\(["\']?([^"\')]+)', CSS))
+        for node in PAGE.root.walk():
+            for attr in ("src", "poster", "data-src", "data-poster"):
+                if node.attrs.get(attr):
+                    loads.add(node.attrs[attr])
+            for value in (node.attrs.get("srcset", "") or "").split(","):
+                if value.strip():
+                    loads.add(value.split()[0])
+            if node.tag == "link" and node.attrs.get("rel") in {
+                    "stylesheet", "preload", "prefetch", "dns-prefetch", "preconnect", "icon", "apple-touch-icon"}:
+                loads.add(node.attrs["href"])
+            if node.tag in {"img", "video"} or node.tag == "source" and "srcset" in node.attrs:
+                for attr in ("width", "height"):
+                    self.assertGreater(int(node.attrs[attr]), 0)
+        outside = {url for url in loads if urlsplit(url).netloc}
+        self.assertEqual(outside, EXTERNAL_LOADS)
+        for url in loads - outside:
+            self.assertTrue((SITE / urlsplit(url).path.lstrip("/")).is_file(), url)
+        scripts = [node.attrs["src"] for node in PAGE.elements("script") if "src" in node.attrs]
+        self.assertEqual({urlsplit(url).path for url in scripts if url.startswith("/")},
+                         {"/assistant.js", "/track.js", "/notify.js", "/home/home.js"})
+        self.assertNotRegex(JS, r'\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\b|https?://')
+        preload, = [node for node in PAGE.elements("link") if node.attrs.get("rel") == "preload"]
+        self.assertEqual((preload.attrs["as"], preload.attrs["href"]),
+                         ("font", "/assets/crisp-home/archivo/archivo.woff2"))
+        self.assertEqual(CSS.count("font-display: swap"), 2)
+
+        proof = region(PAGE, "ba4")
+        clips = [node for node in proof.walk() if node.tag == "video"]
+        self.assertEqual([clip.attrs["src"] for clip in clips], ["/asters-before.mp4", "/asters-after.mp4"])
+        self.assertTrue(all({"muted", "playsinline", "loop"} <= clip.attrs.keys() for clip in clips))
+        swipe, = [node for node in proof.walk() if node.tag == "input"]
+        self.assertEqual(swipe.attrs["value"], "50")
+        self.assertTrue(swipe.attrs.get("aria-label"))
+        caption, = [node for node in proof.walk() if node.tag == "figcaption"]
+        self.assertEqual(caption.text(), "We shrank this clip to 240 x 180 before restoring it. Restored with Max "
+                                         "(Pro, on Mac). Bees on flowers, J. M. Pearson, CC0.")
+
+    def test_style_and_script_carry_their_own_files_number(self):
+        for name in ("home/home.css", "home/home.js"):
+            self.assertEqual(re.findall(re.escape("/" + name) + r"[^\"]*", SOURCE), ["/" + picture_address.address(name)])
+
+    def test_one_older_mac_form_per_visitor(self):
+        panels = [node.attrs["class"] for node in PAGE.elements("details") if "oldmac-panel" in node.attrs.get("class", "")]
+        self.assertEqual(panels, ["oldmac-panel oldmac-for-desktop", "oldmac-panel oldmac-for-phone"])
+
+    def test_max_is_named_as_mac_only_wherever_it_is_offered(self):
+        note, = [node for node in PAGE.root.walk() if node.attrs.get("class") == "max-note"]
+        self.assertIn("Pro, on Mac", note.text())
+        memory, = [node for node in PAGE.elements("p") if "48 GB of memory" in node.text() and "model download" in node.text()]
+        self.assertEqual(memory.attrs.get("class"), "mac-only")
+
+    def test_river_media_is_local_lazy_and_credited(self):
+        proof = region(PAGE, "river-demo")
+        clips = [node for node in proof.walk() if node.tag == "video"]
+        self.assertEqual(len(clips), 2)
+        for clip, side in zip(clips, ("before", "after")):
+            self.assertFalse({"src", "poster", "autoplay"} & clip.attrs.keys())
+            self.assertTrue({"muted", "loop", "playsinline"} <= clip.attrs.keys())
+            self.assertEqual(clip.attrs["data-src"], f"/river-{side}.mp4")
+            self.assertEqual(urlsplit(clip.attrs["data-poster"]).path, f"/river-{side}-poster.jpg")
+            self.assertEqual((clip.attrs["width"], clip.attrs["height"], clip.attrs["preload"]), ("1280", "960", "none"))
+        tape = region(PAGE, "how")
+        caption, = (node for node in tape.walk() if node.tag == "figcaption")
+        self.assertEqual(caption.text(), "1936 newsreel, reduced to 320 x 240, then restored with Crisp Free in one click. "
+                                         "Public domain, Prelinger Archives.")
+        link, = (node for node in caption.walk() if node.tag == "a")
+        self.assertEqual(link.attrs["href"], "https://archive.org/details/Chevrole1936_3")
+
+    def test_seven_questions_and_footer_guides(self):
+        self.assertEqual([question for question, _ in faq_jsonld.visible_faq(SOURCE)], [
+            "Is it really 100% offline?", "Will it change my family's faces?", "Do I need a powerful Mac?",
+            "Will it strip my audio or drift out of sync?", "What about damaged, dark, or noisy footage?",
+            "I bought Pro. Where do I enter my key?", "Is Crisp Video the Crisp phone app?",
+        ])
+        self.assertEqual(faq_jsonld.rebuild(SOURCE)[0], SOURCE)
+        footer, = PAGE.elements("footer")
+        self.assertIn(region(PAGE, "common-jobs"), list(footer.walk()))
+        self.assertTrue(any(node.attrs.get("class") == "footer-assistant" for node in footer.walk()))
+
+    def test_video_controls_with_media_stubs(self):
+        subprocess.run(["node", "-e", r"""
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const source = require("node:fs").readFileSync("home/home.js", "utf8");
+
+function fixture(reduce) {
+  function element(children = {}, dataset = {}) {
+    return {
+      hidden: true,
+      dataset,
+      get value() { return this.sliderValue ?? "50"; },
+      style: { setProperty(key, value) { this[key] = value; } },
+      classList: { add() {} },
+      listeners: {},
+      setAttribute(key, value) { this[key] = value; },
+      hasAttribute(key) { return this[key] !== undefined; },
+      querySelector(key) { return children[key]; },
+      addEventListener(key, callback) { this.listeners[key] = callback; }
+    };
+  }
+  function video(dataset) {
+    return Object.assign(element({}, dataset), {
+      currentTime: 0, readyState: 4, paused: true,
+      play() { this.paused = false; return Promise.resolve(); },
+      pause() { this.paused = true; }
+    });
+  }
+  function makeProof(label, lazy) {
+    const before = video(lazy ? {src: "/river-before.mp4", poster: "/river-before-poster.jpg"} : {});
+    const after = video(lazy ? {src: "/river-after.mp4", poster: "/river-after-poster.jpg"} : {});
+    const range = element(), divider = element(), transport = element(), stage = element();
+    const wipe = element({".wipe-range": range, ".wipe-divider": divider});
+    const proof = element({".proof-before": before, ".proof-after": after,
+      ".proof-control": transport, ".wipe": wipe, ".proof-stage": stage}, {afterLabel: label});
+    return {before, after, range, divider, transport, wipe, stage, proof};
+  }
+  const hero = makeProof("Crisp Max", false), river = makeProof("Crisp Free", true);
+  const clone = element({img: {}});
+  const picture = {cloneNode: () => clone, after() {}};
+  const photo = element({picture, ".wipe-range": element(), ".wipe-divider": element()});
+  const document = element({".photo-wipe": photo});
+  document.hidden = false;
+  document.querySelectorAll = () => [hero.proof, river.proof];
+  document.getElementById = () => null;
+  const observers = [];
+  class IntersectionObserver {
+    constructor(callback, options) { Object.assign(this, {callback, options}); observers.push(this); }
+    observe(stage) { this.stage = stage; }
+    disconnect() { this.stage = null; }
+  }
+  function intersect(proof, ratio, near = false) {
+    const observer = observers.find(o => o.stage === proof.stage && !!o.options.rootMargin === near);
+    observer.callback([{isIntersecting: ratio > 0, intersectionRatio: ratio}]);
+  }
+  const context = {document, navigator: {}, IntersectionObserver,
+    window: {IntersectionObserver, matchMedia: () => ({matches: reduce, addEventListener() {}})}};
+  vm.runInNewContext(source, context);
+  return {...hero, river, document, intersect};
+}
+
+(async () => {
+  const auto = fixture(false);
+  assert.equal(auto.river.before.src, undefined);
+  assert.equal(auto.river.after.poster, undefined);
+  auto.intersect(auto.river, 1, true);
+  assert.equal(auto.river.before.poster, "/river-before-poster.jpg");
+  assert.equal(auto.river.after.poster, "/river-after-poster.jpg");
+  assert.equal(auto.river.after.src, undefined);
+  auto.intersect(auto, 1);
+  assert.equal(auto.before.paused || auto.after.paused, false);
+  assert.equal(auto.transport.textContent, "Pause video");
+  assert.equal(auto.wipe.style["--split"], "50%");
+  auto.range.sliderValue = "72";
+  auto.range.listeners.input();
+  assert.equal(auto.wipe.style["--split"], "72%");
+  assert.equal(auto.range["aria-valuetext"], "72% before, 28% Crisp Max");
+  auto.after.currentTime = 1.25;
+  auto.after.listeners.timeupdate();
+  assert.equal(auto.before.currentTime, 1.25);
+  auto.intersect(auto, 0);
+  auto.intersect(auto.river, 1);
+  assert.equal(auto.river.before.src, "/river-before.mp4");
+  assert.equal(auto.river.after.src, "/river-after.mp4");
+  assert.equal(auto.river.before.paused || auto.river.after.paused, false);
+  assert.equal(auto.river.range["aria-valuetext"], "50% before, 50% Crisp Free");
+  auto.document.hidden = true;
+  auto.document.listeners.visibilitychange();
+  assert.equal(auto.before.paused && auto.after.paused, true);
+  assert.equal(auto.river.before.paused && auto.river.after.paused, true);
+
+  const still = fixture(true);
+  still.intersect(still, 1);
+  still.intersect(still.river, 1);
+  assert.equal(still.before.paused && still.after.paused, true);
+  assert.equal(still.river.before.src, undefined);
+  still.transport.listeners.click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(still.before.paused || still.after.paused, false);
+  still.transport.listeners.click();
+  assert.equal(still.before.paused && still.after.paused, true);
+  assert.equal(still.transport.textContent, "Play video");
+})().catch(error => { console.error(error); process.exitCode = 1; });
+"""], cwd=SITE, check=True)
+
+
+if __name__ == "__main__":
+    unittest.main()

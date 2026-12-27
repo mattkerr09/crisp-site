@@ -533,16 +533,24 @@ def home_price_change(source: str, f: dict) -> str:
     note = llms_txt.change_note(f)
     if f.get("change"):
         source = re.sub(r'<p class="price-change" data-crisp-offer-line[^>]*>[^<]*</p>', '', source)
-    pattern = (r'(<div class="name">Crisp Pro</div><div class="price grad-price">'
+    pattern = (r'(<(?:h2|div) class="name">Crisp Pro</(?:h2|div)><div class="price grad-price">'
                r'<span data-launch-price data-full-price=")[^"]+(">)[^<]+(</span> <small>once</small></div>\n)'
                r'(?: *<p class="price-change">[^<]*</p>\n)?')
     change = f'        <p class="price-change">{note}</p>\n' if note else ""
     source = re.sub(pattern, lambda m: m[1] + price + m[2] + price + m[3] + change, source, count=1)
+    if f.get("change"):
+        formatted = re.compile(r'(<span data-launch-price data-price-format="(?:with-next|comparison)" data-full-price=")'
+                               r'[^"]+(">)[^<]+(</span>)')
+        source = formatted.sub(lambda m: m[1] + regular + m[2] + regular + m[3], source)
     if not note and not f.get("change"):
         source = re.sub(r'(<div class="price grad-price">[^\n]+?</small></div>)(?:<p [^>]*data-crisp-offer-line[^>]*>[^<]*</p>)?',
                         lambda m: m[1] + offer.paragraph(sale_clock.now(), cls="price-change"), source, count=1)
         source = offer.render_html(source, sale_clock.now())
     return rebuild(source)[0]
+
+
+#: The home page's own style and script: a new address whenever the file changes, so nobody meets the new page in old styles.
+HOME_FILE = re.compile(r'((?:href|src)="/)(home/home\.(?:css|js))(?:\?v=[0-9a-f]+)?(?=")')
 
 
 def home(s: str) -> str:
@@ -582,7 +590,9 @@ def home(s: str) -> str:
         assert count == 1, f"index.html: expected one marked {name} block, found {count}"
     s = WIN_HOME.sub(lambda _m: "<!-- windows-download:begin -->" + windows_line("home-hero", gpu_note=False) + "<!-- windows-download:end -->", s, count=1)
     s = WIN_HERO.sub(lambda _m: "<!-- windows-hero:begin -->" + llms_txt.windows_hero_button("home-hero-win") + "<!-- windows-hero:end -->", s, count=1)
-    s = WIN_STEP.sub(lambda _m: "<!-- windows-step:begin -->" + windows_line("home-download-section") + "<!-- windows-step:end -->", s, count=1)
+    s = WIN_STEP.sub(lambda _m: "<!-- windows-step:begin -->" + windows_line("home-download-section", gpu_note=False) + "<!-- windows-step:end -->", s, count=1)
+    import picture_address
+    s = HOME_FILE.sub(lambda m: m[1] + picture_address.address(m[2]), s)
     import site_score_fixes
     s = s if llms_txt.founding_live(f) or llms_txt.change_live(f) else offer.render_html(s, sale_clock.now())
     return site_score_fixes.finish(SITE / "index.html", s)

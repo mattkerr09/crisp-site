@@ -17,8 +17,8 @@ import sitewide_chrome
 QUESTION = "Is Crisp Video the Crisp phone app?"
 ANSWER = ("No. Crisp Video is a Mac and Windows app from Kerr & Company, paid once. "
           "The Crisp photo and video app on phones is a different product from a different company.")
-EYEBROW = "AI video enhancer for Mac and PC, offline"
-PROOF = "Pro removes the 15-second limit and the small mark. 30-day refund."
+INTRO = "An offline video enhancer for Mac and Windows. Free to try, no account."
+LIMIT = "Free saves 15 seconds of restored video, with a small mark."
 PAGES = ["/best/image-upscaler-mac/", "/best/photo-enhancer-mac/", "/how-to/restore-old-photos-mac/",
          "/tools/fit-video-to-size/", "/learn/is-it-safe-to-upload-family-videos-to-an-ai-upscaler/"]
 
@@ -32,12 +32,12 @@ def nodes(source):
 def home_checks():
     source = llms_txt.read("/")
     visible = re.sub(r'<script\b[^>]*>.*?</script>|<style\b[^>]*>.*?</style>', '', source, flags=re.S)
-    assert visible.count(EYEBROW) == visible.count('<p class="buy-note">' + PROOF) == 1
-    assert re.search(r'<p class="hero-eyebrow">' + re.escape(EYEBROW) + r'</p>\s*<h1', visible)
-    assert '<h1 class="h-xl"><span class="setup">Crisp makes old, <span class="nowrap">low-res</span> video sharp</span><br><span class="grad">on Mac and Windows.</span></h1>' in source
-    assert re.search(r'</div>\s*(?:<p class="buy-note(?: buy-promise)?">[^<]*</p>\s*)*<p class="hero-req">', source)
-    for cls in ("hero-eyebrow", "hero-req"):
-        assert re.search(r'\.' + cls + r'\s*\{', source), cls + " needs a CSS rule"
+    assert visible.count(INTRO) == visible.count(LIMIT) == 1
+    heading, = Document(visible).elements("h1")
+    assert heading.text() == "Make old home videos clearer."
+    assert re.search(r'<p class="lede-price">[^\n]+</p>\s*<p class="small limit">' + re.escape(LIMIT), visible)
+    assert '30-day refund on Pro.' in visible
+    assert 'About 12 GB of free disk space' in visible and 'support Vulkan' in visible
     shown = faq_jsonld.visible_faq(source)
     assert shown.count((QUESTION, ANSWER)) == 1
     assert visible.count(QUESTION) == 1
@@ -95,10 +95,9 @@ def countdown_checks():
     pages = []
     for name in ("index.html", "for/family-archivists/index.html"):
         source = (llms_txt.SITE / name).read_text()
-        # 2026-11-20: the old-home-video page was rebuilt (job cx-20261120-0620) and its hero sale line, with the
-        # countdown beside it, went; its sale line now lives only in the generated product boxes. Countdown: home only.
-        if name == 'index.html':
-            assert source.count('data-sale-countdown data-founding-copy hidden></span>') == 1
+        # The live countdown now belongs on /pricing/. The old founding
+        # script is still exercised below with its original fixture inputs.
+        assert 'data-sale-countdown' not in source
         if tag:
             assert source.count(tag) == 1, name + " sale script or mount differs from the generator"
             attrs = dict(re.findall(r'(data-[a-z-]+)="([^"]*)"', re.search(r'<div data-founding\b[^>]*>', source)[0]))
@@ -106,7 +105,6 @@ def countdown_checks():
             assert not sitewide_chrome.has_founding_markup(source), name + " still carries founding markup"
             # The offline countdown probe still tests the script with the sale inputs.
             attrs = dict(re.findall(r'(data-[a-z-]+)="([^"]*)"', mount))
-        assert '[data-sale-countdown]{' in (source if name == "index.html" else (llms_txt.SITE / 'style.css').read_text())
         body = Document(source).elements("body")[0]
         pages.append({"name": name, "attrs": attrs, "noBar": "data-no-sale-bar" in body.attrs})
     probe = r'''

@@ -9,6 +9,7 @@ import xml.etree.ElementTree as ET
 
 import offer
 import test_price_boundaries_1220 as boundary
+from gate_lang import Document
 
 # 04:36Z Dodo amounts recorded in 5f1d86a9:CHECK-VERDICT.md section 1.
 PRICES = [
@@ -78,7 +79,7 @@ for(const compact of [false,true])for(const [i,at] of edges.entries()){
   for(const event of ["visibilitychange","pageshow"]){
    // New Year starts one second after HOLIDAY ends: wake inside and after that second.
    for(const offset of i===0?[500,10000]:[10000]){
-    const s=load(fresh,at-1,compact);
+    const s=load(pages["pricing/index.html"],at-1,compact);
     vm.runInContext(bars[currentBar],s.ctx);
     s.fire("DOMContentLoaded");
     const lead=()=>s.body.querySelector(".kc-sale")?.children[0].textContent||"";
@@ -198,14 +199,22 @@ class Astra(unittest.TestCase):
 
     def test_max(self):
         # bdf5b56c:backend/crisp_engine/paths.py offers both modes on Darwin.
-        # Keep every prior mention, including FAQ schema and generated rows.
+        # Keep prior mentions, including FAQ schema and generated rows.
         paths = list(self.pages) + ["llms.txt"]
         old = boundary.git("grep", "-c", "Video Max", "93ec779429", "--", "*.html", "llms.txt")
         names = {line.rsplit(":", 2)[1] for line in old.decode().splitlines()}
         bad = []
         for name in paths:
             src = (offer.SITE / name).read_text()
-            if name in names:
+            if name == "index.html":
+                # The compact home names both modes in the Pro card, the machine
+                # requirements, and the FAQ.
+                doc = Document(src)
+                for ident in ("pricing", "download", "faq"):
+                    region, = (node for node in doc.root.walk() if node.attrs.get("id") == ident)
+                    for mode in ("Photo Max", "Video Max"):
+                        self.assertIn(mode, region.text(), ident)
+            elif name in names:
                 base = boundary.git("show", "93ec779429:" + name).decode()
                 if any(src.count(k) < base.count(k) for k in ("Video Max", "Photo Max")):
                     bad.append(name)
