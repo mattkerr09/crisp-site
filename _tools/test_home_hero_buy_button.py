@@ -91,17 +91,17 @@ class HomeHeroBuyButton(unittest.TestCase):
         result = subprocess.run(
             ["node", "--input-type=module", "-e", r"""
                 import assert from 'node:assert/strict';
-                import {readFileSync} from 'node:fs';
-                import {existsSync} from 'node:fs';
+                import {existsSync, readFileSync} from 'node:fs';
                 const {chromium} = await import(existsSync('../scripts/quiet_playwright.mjs')
                     ? '../scripts/quiet_playwright.mjs' : '/Users/matthewkerr/Projects/Outlier/crisp/scripts/quiet_playwright.mjs');
                 import sales from './sale-bar.js';
                 const [holiday, january] = sales.SALES;
                 // Render the real home markup and price scripts without downloads or analytics.
-                const html = readFileSync('index.html', 'utf8').replace(
+                const source = readFileSync('index.html', 'utf8');
+                const html = source.replace(
                     /<script\b([^>]*)>[\s\S]*?<\/script>/g, (tag, attrs) => {
                         if (/data-crisp-offer/.test(attrs)) return tag;
-                        const src = attrs.match(/src="\/(sale-bar\.js|track\.js)(?:\?v=[0-9a-f]{8})?"/);
+                        const src = attrs.match(/src="\/(track\.js)(?:\?v=[0-9a-f]{8})?"/);
                         if (!src) return '';
                         return tag.replace(/src="[^"]*"/,
                             'src="data:text/javascript;base64,' + readFileSync(src[1]).toString('base64') + '"');
@@ -137,6 +137,7 @@ class HomeHeroBuyButton(unittest.TestCase):
                         if (copy) assert.equal(await note.innerText(), copy + ' Then ' + next + '.');
                         assert.equal(await confirmation.textContent(), 'Free exports carry a small mark. Pro removes it' + (copy ? ': ' + copy.slice(0, -1) : '') + '.');
                         assert.equal(await unlock.innerText(), 'Buy Crisp Pro, ' + (copy ? copy.slice(0, -1) : price + ' once'));
+                        assert.equal(await page.locator('.kc-sale, [data-sale-countdown]').count(), 0);
                     };
                     const advance = async time => {
                         await page.evaluate(t => { window.saleTime = t; }, time);
@@ -151,7 +152,6 @@ class HomeHeroBuyButton(unittest.TestCase):
                         assert.equal(await unlock.getAttribute('href'),
                             'https://crispvideo.app/buy/crisp?src=page-after-download' + (win ? '-win' : ''));
                     }
-                    await page.locator('.kc-sale [aria-label="Hide the sale bar"]').click();
                     await advance(holiday.ends - 1);
                     await check('$9.50', '50% off, only $9.50 until December 24.',
                         'Buy Crisp Pro, 50% off, only $9.50 until December 24');
@@ -171,11 +171,89 @@ class HomeHeroBuyButton(unittest.TestCase):
                     await check('$19', '', 'Buy Crisp Pro, $19 once');
                     await advance(january.ends + 1000);
                     await check('$19', '', 'Buy Crisp Pro, $19 once');
+                    await page.close();
+
+                    for (const phone of [false, true]) {
+                        const width = phone ? 390 : 1280;
+                        const userAgent = phone
+                            ? 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148'
+                            : 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/149.0.0.0 Safari/537.36';
+                        const layout = await browser.newPage({viewport: {width, height: 640}, userAgent,
+                            isMobile: phone, hasTouch: phone, reducedMotion: phone ? 'reduce' : 'no-preference',
+                            serviceWorkers: 'block'});
+                        const media = [];
+                        try {
+                            await layout.clock.setFixedTime(new Date(january.starts + 25 * 86400000));
+                            await layout.route('**/*', route => {
+                                const url = new URL(route.request().url()), file = '.' + url.pathname;
+                                if (url.origin !== 'https://crisp.test') return route.abort();
+                                if (url.pathname === '/') return route.fulfill({contentType: 'text/html', body: source});
+                                if (/^\/river-.*\.mp4$/.test(url.pathname)) media.push(url.pathname);
+                                return existsSync(file) ? route.fulfill({path: file}) : route.abort();
+                            });
+                            await layout.goto('https://crisp.test/');
+                            await layout.evaluate(() => document.fonts.ready);
+                            const buy = layout.locator('.hero-buy-btn');
+                            const before = await buy.boundingBox();
+                            assert.ok(before && before.y + before.height <= 640, 'Buy is visible on the first screen');
+                            assert.equal(await layout.locator('.kc-sale, [data-sale-countdown]').count(), 0);
+                            assert.equal(await layout.locator('footer #kc-agent-host').count(), 1);
+                            const launcher = await layout.locator('footer #kc-agent-host')
+                                .evaluate(host => host.getBoundingClientRect().toJSON());
+                            const flower = await layout.locator('#demo').boundingBox();
+                            assert.ok(launcher.y >= flower.y + flower.height, 'assistant is below the flower proof');
+                            const dimensions = await layout.evaluate(() => ({
+                                width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight,
+                            }));
+                            assert.equal(dimensions.width, width, 'page fits horizontally');
+                            if (!phone) {
+                                assert.ok(dimensions.height < 5800, `home is ${dimensions.height}px tall`);
+                                assert.ok(await layout.locator('.max-note').evaluate(note =>
+                                    note.getBoundingClientRect().height <= parseFloat(getComputedStyle(note).lineHeight) + 1),
+                                    'What Max adds takes one line');
+                            }
+                            for (const selector of ['.hero .cta', '.tier-dl', '.step-dl', '#buy .cta']) {
+                                const group = layout.locator(selector);
+                                assert.equal(await group.locator('a[href*="/dl/crisp"]:visible').count(), phone ? 0 : 1,
+                                    selector + ' offers one installer to the desktop platform');
+                                assert.ok(await group.locator('a[data-crisp-checkout]:visible').count() <= 1,
+                                    selector + ' offers at most one Buy button');
+                            }
+                            await layout.clock.setFixedTime(new Date(january.ends));
+                            await layout.evaluate(() => window.dispatchEvent(new Event('pageshow')));
+                            const after = await buy.boundingBox();
+                            for (const key of ['x', 'y', 'width', 'height'])
+                                assert.ok(Math.abs(after[key] - before[key]) < .5, 'the price edge moved Buy');
+                            assert.deepEqual(media, [], 'river videos were requested above the fold');
+                            const river = layout.locator('#river-demo');
+                            const box = await river.boundingBox();
+                            assert.ok(phone ? Math.abs(box.width - width) < 1 : box.width >= 530 && box.width <= 560,
+                                `river wipe measures ${box.width}px at ${width}px`);
+                            await river.scrollIntoViewIfNeeded();
+                            if (phone) {
+                                await river.locator('video[poster]').first().waitFor({state: 'attached'});
+                                assert.deepEqual(media, [], 'reduced motion bypassed Play');
+                                await layout.locator('.river-proof .proof-control').click();
+                            }
+                            await layout.waitForFunction(() => {
+                                const [before, after] = document.querySelectorAll('#river-demo video');
+                                return before.muted && after.muted && before.currentTime > .2 && after.currentTime > .2
+                                    && Math.abs(before.currentTime - after.currentTime) <= .12;
+                            });
+                            assert.deepEqual([...new Set(media)].sort(), ['/river-after.mp4', '/river-before.mp4']);
+                            await river.getByRole('slider').press('ArrowRight');
+                            assert.equal(await river.getByRole('slider').getAttribute('aria-valuetext'), '51% before, 49% Crisp Free');
+                            await layout.locator('.river-proof .proof-control').click();
+                            assert.ok(await river.locator('video').evaluateAll(videos => videos.every(video => video.paused)));
+                        } finally {
+                            await layout.close();
+                        }
+                    }
                 } finally {
                     await browser.close();
                 }
             """],
-            cwd=SITE, capture_output=True, text=True, timeout=45,
+            cwd=SITE, capture_output=True, text=True, timeout=120,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 

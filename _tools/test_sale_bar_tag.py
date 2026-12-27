@@ -9,7 +9,7 @@ import unittest
 
 import sale_clock
 from shipped_comments import SITE, shipped
-from sitewide_chrome import META_REFRESH, SALE_CUTOFF, add_sale_bar, sale_ended
+from sitewide_chrome import META_REFRESH, SALE_CUTOFF, add_sale_bar, excludes_sale_bar, sale_ended
 
 
 STAMP = sha256((SITE / "sale-bar.js").read_bytes()).hexdigest()[:8]
@@ -21,6 +21,10 @@ class SaleBarTag(unittest.TestCase):
     def test_script_exists(self):
         self.assertTrue((SITE / "sale-bar.js").is_file(), "sale-bar.js is missing")
 
+    def test_home_is_excluded_but_pricing_is_not(self):
+        self.assertTrue(excludes_sale_bar(SITE / "index.html"))
+        self.assertFalse(excludes_sale_bar(SITE / "pricing/index.html"))
+
     def test_published_pages(self):
         checked = 0
         for path in shipped():
@@ -28,12 +32,11 @@ class SaleBarTag(unittest.TestCase):
                 continue
             relative = path.relative_to(SITE)
             source = path.read_text(encoding="utf-8")
-            excluded = relative.name.lower() == "404.html" or any(
-                part.lower().removesuffix(".html") in {"thank-you", "thankyou", "thanks"} for part in relative.parts
-            )
+            excluded = excludes_sale_bar(relative)
             with self.subTest(page=str(relative)):
                 if excluded or "</head>" not in source.lower() or META_REFRESH.search(source):
                     self.assertNotIn("sale-bar.js", source)
+                    self.assertNotIn("kc-sale-space", source)
                     continue
                 checked += 1
                 if sale_ended():

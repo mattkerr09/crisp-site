@@ -271,9 +271,9 @@ for(const [name,page] of Object.entries(pages)){
  }
 }
 console.log({total,crossings,tested,errors});
-// An open full-price tab can acquire its first bar at the January edge.
+// A cached full-price tab with the bar can acquire it at the January edge.
 for(const [i,at] of edges.entries()){
-  const s=load(fresh,at-1);
+  const s=load(rebuilt,at-1);
   vm.runInContext(bars[currentBar],s.ctx);
   s.fire("DOMContentLoaded");
   const reserved=s.classes.has("crisp-reserved");
@@ -282,6 +282,14 @@ for(const [i,at] of edges.entries()){
   console.log("open edge",i,"reserved before",reserved,"bar after",appears);
   check(appears===(i===1)&&reserved&&s.classes.has("crisp-reserved"),
         "open page has unreserved bar at edge "+i);
+  // The new home has just the inline price and no reserved bar space, even
+  // when a sale begins or ends while the page sits open.
+  const home=load(fresh,at-1);
+  home.fire("DOMContentLoaded");
+  home.set(at); home.tick();
+  const shown=home.nodes.filter(n=>!n.hidden).map(n=>n.textContent).join(" ");
+  check(shown.includes(prices[i].crisp)&&!home.body.querySelector(".kc-sale")
+        &&!home.classes.has("crisp-reserved")&&!home.classes.has("kc-sale-space"),"inline home edge "+i);
 }
 for(const [i,at] of edges.entries()){
   const a=new Element(fresh.links.find(a=>a["data-track"]==="hero-buy-btn"));
@@ -294,7 +302,7 @@ for(const [i,at] of edges.entries()){
   s.fire("click",a,false,false,null);
   check(s.events.join()==="Buy"&&s.nav.join()===a.href&&!a.note,"long mixed press");
 }
-for(const page of [old,rebuilt,fresh])for(const [stamp,bytes] of Object.entries(bars)){
+for(const page of [old,rebuilt])for(const [stamp,bytes] of Object.entries(bars)){
  const digest=crypto.createHash("sha256").update(bytes).digest();
  assert.equal(digest.toString("hex").slice(0,8),stamp);
  const sri=page.tag[0].match(/integrity="sha256-([^"]+)"/);
@@ -317,6 +325,13 @@ for(const page of [old,rebuilt,fresh])for(const [stamp,bytes] of Object.entries(
  // page: this check must catch it, whichever bar loads. Until 2026-12-22 it was asked to be right, so this test was always red.
  if(page===old)check(failures>0,"the archived page's wrong date went unnoticed");
  else check(!failures,"bar or static HTML mismatch");
+}
+for(const [t,money,until] of clocks)for(const compact of [true,false]){
+  const home=load(fresh,t,compact);
+  home.fire("DOMContentLoaded");
+  const shown=home.nodes.filter(n=>!n.hidden).map(n=>n.textContent).join(" ");
+  check(shown.includes(money)&&!shown.includes("December 31")&&(!until||shown.includes(until))
+        &&!home.body.querySelector(".kc-sale"),"inline home clock "+t);
 }
 async function owners(){
   for(const at of edges){
@@ -395,7 +410,8 @@ def interactions(pages, reader, book, now):
     old = controls(original)
     # Exercise the upgrade path as well as the unchanged archived bytes.
     rebuilt = controls(sitewide_chrome.add_sale_bar(offer.render_html(original, now)))
-    assert rebuilt["tag"] == inputs["index.html"]["tag"]
+    assert CURRENT_BAR in rebuilt["tag"][0]
+    assert inputs["index.html"]["tag"] == [] and not inputs["index.html"]["reserve"]
     bars = {"94927211": git("show", OLD + ":sale-bar.js").decode(),
             "8ff8d38e": git("show", BASE + ":sale-bar.js").decode(),
             "57b729d6": git("show", "93ec779429:sale-bar.js").decode(),
@@ -755,6 +771,7 @@ TOPAZ_WINDOWS_LINK = "/dl/crisp?src=vs-topaz-alternative-mac-windows&to="
 HOME_LINKS_REMOVED = '''
 <a href="#what"></a>
 <a href="/legal/terms/"></a>
+<a href="/legal/terms/"></a>
 <a href="/learn/what-is-telecine/"></a>
 <a href="/learn/is-it-safe-to-upload-family-videos-to-an-ai-upscaler/"></a>
 <a href="https://blog.adobe.com/en/publish/2026/09/23/adobe-completes-acquisition-of-topaz-labs" rel="nofollow"></a>
@@ -765,6 +782,9 @@ HOME_LINKS_REMOVED = '''
 <a href="https://www.topazlabs.com/pricing" rel="nofollow noopener"></a>
 <a href="https://www.topazlabs.com/pricing" rel="nofollow"></a>
 <a href="https://docs.topazlabs.com/topaz-video/filters" rel="nofollow"></a>
+<a href="https://docs.topazlabs.com/topaz-video/project-starlight-series/starlight-mini" rel="nofollow"></a>
+<a href="https://docs.topazlabs.com/topaz-video/filters/frame-interpolation" rel="nofollow"></a>
+<a href="https://docs.topazlabs.com/topaz-video/reference-guide/user-interface" rel="nofollow"></a>
 <a href="https://www.avclabs.com/faq-video-enhancer-ai.html" rel="nofollow" aria-label="FAQ, avclabs.com"></a>
 <a href="https://www.hitpaw.com/purchase/buy-hitpaw-vikpea-mac.html" rel="nofollow"></a>
 <a href="/for/family-archivists/#faces"></a>
@@ -778,6 +798,9 @@ HOME_LINKS_ADDED = '''
 <a href="/windows/"></a>
 <a href="#download"></a>
 <a href="mailto:support@crispvideo.app"></a>
+<a href="https://archive.org/details/Chevrole1936_3" rel="nofollow"></a>
+<a href="https://www.aiarty.com/ai-video-enhancer/" rel="nofollow"></a>
+<a href="https://www.avclabs.com/user-guide/video-enhancer/system-requirements.html" rel="nofollow"></a>
 <a href="/" lang="en" hreflang="en" aria-current="page"></a>
 <a href="/de/" lang="de" hreflang="de"></a>
 <a href="/es/" lang="es" hreflang="es"></a>

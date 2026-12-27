@@ -58,14 +58,12 @@ def main() -> None:
             assert block and dedent(block[1]).strip() == expected, f"home {title} list is missing or stale"
             assert all(home.count(line) == 1 for line in expected.splitlines())
 
-        visible = re.search(r'<summary>Is Crisp free\?</summary><p>(.*?)</p>', home).group(1)
         expected_faq = llms_txt.free_faq(cap)
-        assert html.unescape(visible) == expected_faq
         schemas = [json.loads(block) for block in re.findall(
             r'<script type="application/ld\+json">(.*?)</script>', home, re.S)]
         faq_schema = next(block for block in schemas if block.get("@type") == "FAQPage")
-        question = next(item for item in faq_schema["mainEntity"] if item["name"] == "Is Crisp free?")
-        assert question["acceptedAnswer"]["text"] == expected_faq
+        assert "<summary>Is Crisp free?</summary>" not in home
+        assert all(item["name"] != "Is Crisp free?" for item in faq_schema["mainEntity"])
         # Article Studio, 20 November 2026: compare the text, not one escaping of it; the page writes the
         # apostrophe raw and the quotes as &quot;, which html.escape (quote=True) spells differently.
         assert expected_faq in html.unescape(free)

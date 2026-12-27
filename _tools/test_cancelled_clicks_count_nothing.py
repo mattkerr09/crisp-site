@@ -70,17 +70,7 @@ function setup() {
 // fallback until 2026-12-21; it dies with EXC_BREAKPOINT and puts a crash box on the screen of the Mac that runs it.
 // The rule makes every host name fail inside the browser: a Buy click that opens a new tab is not held by the page's own
 // request handler in time, and 8 of them reached crispvideo.app on every run (2026-12-22), into our own Buy counts.
-async function launchChromium() {
-    return await chromium.launch({args: ['--host-resolver-rules=MAP * ~NOTFOUND']});
-}
-
-async function openFixture(platform, path, options = {}) {
-    let browser;
-    try {
-        browser = await launchChromium();
-    } catch (error) {
-        throw new Error('Muted Chromium is required for the cancelled click check: ' + error.message);
-    }
+async function openFixture(browser, platform, path, options = {}) {
     const context = await browser.newContext({
         offline: true, serviceWorkers: 'block',
         viewport: {width: 390, height: 850}, userAgent: agent[platform],
@@ -128,9 +118,9 @@ async function openFixture(platform, path, options = {}) {
                     held: e.defaultPrevented});
             });
         });
-        return {close: () => browser.close(), page, navigations};
+        return {close: () => context.close(), page, navigations};
     } catch (e) {
-        await browser.close();
+        await context.close();
         throw e;
     }
 }
@@ -225,8 +215,8 @@ async function check(label, test) {
     catch (error) { failures.push(label + ': ' + error.message); }
 }
 
-async function scenario(platform, path) {
-    const fixture = await openFixture(platform, path);
+async function scenario(browser, platform, path) {
+    const fixture = await openFixture(browser, platform, path);
     const {page, close, navigations} = fixture;
     const at = platform + ' ' + path;
     const {Buy, Send, Download, 'Download Page': downloadPage} = controls[path];
@@ -306,7 +296,7 @@ async function scenario(platform, path) {
 
     for (const releaseBuy of [true, false]) {
         await label(releaseBuy ? 'Buy navigation' : 'Buy navigation when stats never answer', async () => {
-            const {page, close, navigations} = await openFixture(platform, path, {commitBuy: true});
+            const {page, close, navigations} = await openFixture(browser, platform, path, {commitBuy: true});
             try {
                 // While the page says 27% off, Buy tells checkout so (test_sale_mark_on_buy.py holds that rule). At any other time the address is untouched.
                 const plain = new URL(await prepare(page, Buy, {releaseBuy}));
@@ -323,7 +313,7 @@ async function scenario(platform, path) {
     }
 
     await label('tracker unavailable', async () => {
-        const {page, close} = await openFixture(platform, path, {blockTracker: true});
+        const {page, close} = await openFixture(browser, platform, path, {blockTracker: true});
         try {
             await prepare(page, Send);
             await activate(page, Send, 'Enter');
@@ -335,16 +325,21 @@ async function scenario(platform, path) {
     });
 }
 
-for (const platform of Object.keys(agent))
-    for (const path of Object.keys(controls))
-        await scenario(platform, path);
-
-const planted = await openFixture('Mac', '/', {plantCapture: true});
+const browser = await chromium.launch({args: ['--host-resolver-rules=MAP * ~NOTFOUND']});
 try {
-    await assert.rejects(cancelled(planted, controls['/'].Buy, 'earlier window bubble', 'Enter'),
-        /cancelled click left effects/, 'the cancellation check accepted a capture-time Buy goal');
+    for (const platform of Object.keys(agent))
+        for (const path of Object.keys(controls))
+            await scenario(browser, platform, path);
+
+    const planted = await openFixture(browser, 'Mac', '/', {plantCapture: true});
+    try {
+        await assert.rejects(cancelled(planted, controls['/'].Buy, 'earlier window bubble', 'Enter'),
+            /cancelled click left effects/, 'the cancellation check accepted a capture-time Buy goal');
+    } finally {
+        await planted.close();
+    }
 } finally {
-    await planted.close();
+    await browser.close();
 }
 assert.equal(failures.length, 0, '\n' + failures.join('\n'));
 console.log('Mac and Windows at 390 px: home and about passed; planted capture goal rejected');

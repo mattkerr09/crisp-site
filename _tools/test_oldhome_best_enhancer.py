@@ -111,6 +111,9 @@ class OldHomeAndEnhancer(unittest.TestCase):
     def test_example_and_proof_match_home(self):
         # The app recording left all three pages on 22 December 2026 (owner: every example must show a plain difference).
         self.assertNotIn('demo-run', self.home)
+        hero, = [node for node in nodes(self.home, 'figure') if node.attrs.get('id') == 'ba4']
+        before, after = [node for node in hero.walk() if node.tag == 'video']
+        self.assertEqual([before.attrs['src'], after.attrs['src']], ['/asters-before.mp4', '/asters-after.mp4'])
         for source in (self.family, self.best):
             self.assertEqual(nodes(source, 'video'), [])
             for name in ('/squirrel-crisp-max.jpg', '/squirrel-crisp-max-tall.jpg'):
@@ -120,9 +123,6 @@ class OldHomeAndEnhancer(unittest.TestCase):
             # The 1936 newsreel's score left the home page on 22 December 2026, so neither page may quote it from there.
             self.assertNotIn('1.50', text_of(source))
             self.assertIn('The home page plays a small, blocky web clip beside its Crisp Max version.', text_of(source))
-            before, after = [n for n in nodes(self.home, 'video')
-                             if n.attrs.get('class') in {'proof-before', 'proof-after'}]
-            self.assertEqual([before.attrs['src'], after.attrs['src']], ['/asters-before.mp4', '/asters-after.mp4'])
             self.assertIn('Max results on selected clips', text_of(source))
 
     def test_prices_dates_and_negative_controls(self):

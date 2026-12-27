@@ -301,14 +301,15 @@ for(const app of apps)for(const reverse of [true,false]){
 
 BANNER = r"""
 const hero=["$19","$9.50","$19","$13.87","$19"];
-for(const [i,at] of edges.entries())for(const compact of [false,true])for(const reverse of [false,true]){
-  const s=load(fresh,at-1,compact);
-  vm.runInContext(bars.current,s.ctx);
+for(const page of [pages.home,pages.pricing])for(const [i,at] of edges.entries())
+for(const compact of [false,true])for(const reverse of [false,true]){
+  const s=load(page,at-1,compact), withBanner=page===pages.pricing;
+  if(withBanner)vm.runInContext(bars.current,s.ctx);
   s.fire("DOMContentLoaded");
   function verify(slot,label){
     const text=s.nodes.find(n=>n.hasAttribute("data-launch-price")).textContent;
     const bar=s.body.querySelector(".kc-sale")?.children[0].textContent;
-    check(text.includes(hero[slot])&&(slot%2?bar?.includes(hero[slot]):!bar),
+    check(text.includes(hero[slot])&&(withBanner&&slot%2?bar?.includes(hero[slot]):!bar),
           label+" edge "+i+" hero "+text+" banner "+bar);
   }
   verify(i,"initial");
@@ -325,8 +326,9 @@ class Astra1143(unittest.TestCase):
         site = offer.SITE
         ty = (site / "thank-you/index.html").read_text()
         owner, = [s for s in re.findall(r"<script>(.*?)</script>", ty, re.S) if "[data-owner-offer]" in s]
-        cls.payload = json.dumps(dict(pages=dict(ty=boundary.controls(ty)), owner=owner,
-                                      fresh=boundary.controls((site / "index.html").read_text()),
+        cls.payload = json.dumps(dict(pages=dict(ty=boundary.controls(ty),
+                                                home=boundary.controls((site / "index.html").read_text()),
+                                                pricing=boundary.controls((site / "pricing/index.html").read_text())), owner=owner,
                                       bars=dict(current=(site / "sale-bar.js").read_text()),
                                       track=(site / "track.js").read_text(),
                                       edges=[offer.millis(boundary.sale_clock.parse(t)) for t in EDGES]))

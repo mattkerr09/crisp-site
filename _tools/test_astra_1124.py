@@ -79,7 +79,7 @@ for(const compact of [false,true])for(const [i,at] of edges.entries()){
   for(const event of ["visibilitychange","pageshow"]){
    // New Year starts one second after HOLIDAY ends: wake inside and after that second.
    for(const offset of i===0?[500,10000]:[10000]){
-    const s=load(fresh,at-1,compact);
+    const s=load(pages["pricing/index.html"],at-1,compact);
     vm.runInContext(bars[currentBar],s.ctx);
     s.fire("DOMContentLoaded");
     const lead=()=>s.body.querySelector(".kc-sale")?.children[0].textContent||"";

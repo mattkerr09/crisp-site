@@ -95,10 +95,9 @@ def countdown_checks():
     pages = []
     for name in ("index.html", "for/family-archivists/index.html"):
         source = (llms_txt.SITE / name).read_text()
-        # 2026-11-20: the old-home-video page was rebuilt (job cx-20261120-0620) and its hero sale line, with the
-        # countdown beside it, went; its sale line now lives only in the generated product boxes. Countdown: home only.
-        if name == 'index.html':
-            assert source.count('data-sale-countdown data-founding-copy hidden></span>') == 1
+        # The live countdown now belongs on /pricing/. The old founding
+        # script is still exercised below with its original fixture inputs.
+        assert 'data-sale-countdown' not in source
         if tag:
             assert source.count(tag) == 1, name + " sale script or mount differs from the generator"
             attrs = dict(re.findall(r'(data-[a-z-]+)="([^"]*)"', re.search(r'<div data-founding\b[^>]*>', source)[0]))
@@ -106,8 +105,6 @@ def countdown_checks():
             assert not sitewide_chrome.has_founding_markup(source), name + " still carries founding markup"
             # The offline countdown probe still tests the script with the sale inputs.
             attrs = dict(re.findall(r'(data-[a-z-]+)="([^"]*)"', mount))
-        css = llms_txt.SITE / ("home/home.css" if name == "index.html" else "style.css")
-        assert re.search(r'\[data-sale-countdown\]\s*\{', css.read_text())
         body = Document(source).elements("body")[0]
         pages.append({"name": name, "attrs": attrs, "noBar": "data-no-sale-bar" in body.attrs})
     probe = r'''

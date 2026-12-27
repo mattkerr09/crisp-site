@@ -28,7 +28,7 @@
   --minor: 1.75rem;
   --title: clamp(2.25rem, 4.1vw, 3.75rem);
   --gap: clamp(36px, 5vw, 80px);
-  --space: clamp(60px, 7.5vw, 122px);
+  --space: clamp(40px, 3.1vw, 60px);
   margin: 0;
   background: var(--paper);
   color: var(--ink);
@@ -85,15 +85,15 @@
 .crisp-layout .brand { gap: 9px; font-size: var(--intro); }
 .crisp-layout .brand svg { color: var(--blue); }
 .crisp-layout :is(.nav-links, .links) { gap: 0 clamp(14px, 2.4vw, 32px); flex-wrap: wrap; }
-.crisp-layout :is(.nav-links a, .links a, .brand) {
+.crisp-layout :is(.nav-links a, .links a, .brand, .nav-download) {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   text-decoration: none;
   color: inherit;
 }
-.crisp-layout :is(.nav-links a, .links a):hover { color: var(--touch); }
-.crisp-layout .nav-links, .crisp-layout .links { font-size: 1rem; }
+.crisp-layout :is(.nav-links a, .links a, .nav-download):hover { color: var(--touch); }
+.crisp-layout :is(.nav-links, .links, .nav-download) { font-size: 1rem; }
 .crisp-layout :is(.cta, .tier-dl, .step-dl, .sendlink-ways) {
   display: flex;
   align-items: center;
@@ -140,6 +140,11 @@
 .crisp-layout footer { padding-block: 32px 42px; }
 .crisp-layout footer .brand { margin-right: auto; }
 .crisp-layout footer .links + .links { margin-top: 12px; color: var(--soft); }
+.crisp-layout .footer-guides { padding-bottom: 24px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
+.crisp-layout .footer-guides h2 { font-size: var(--minor); }
+.crisp-layout .footer-guides .hub-list { margin: 0; padding-inline-start: 1em; font-size: 1rem; }
+.crisp-layout .footer-assistant:not(:empty) { margin-block: 12px; }
+.crisp-layout #kc-agent-host { position: static !important; }
 .crisp-layout .kco-list { display: flex; flex-wrap: wrap; gap: 8px 24px; list-style: none; padding: 0; }
 
 .crisp-layout .hero { padding-block: clamp(24px, 3.75vw, 60px) 32px; }
@@ -151,27 +156,40 @@
 .crisp-layout .hero-buy-btn { background: transparent; color: var(--white); padding-inline: 9px; }
 .crisp-layout .hero-buy-btn:hover { color: var(--blue); background: transparent; }
 .crisp-layout .lede-price {
-  min-height: 3.2em;
+  min-height: 2.8em;
   margin-top: 10px;
   font-size: min(1rem, 4.2vw);
   line-height: 1.4;
 }
-.crisp-layout [data-sale-countdown] { display: block; font-size: var(--small); line-height: 1.4; }
 .crisp-layout .hero .limit { margin-top: 0; }
 .crisp-layout :is(.hero, #download, .end) [data-track$="-windows"],
 .crisp-layout .hero [data-track="hero-windows"] { order: 1; }
 .crisp-layout .hero-buy-btn { order: 2; }
 .win .crisp-layout :is(.cta, .tier-dl, .step-dl) :is(.win-btn, [data-track$="-windows"]) { order: -1; }
-.win .crisp-layout .hero [data-track="hero"], .mac .crisp-layout .hero [data-track="hero-windows"],
-.handheld .crisp-layout :is(.hero, .end) .cta a[href*="/dl/crisp"] { display: none; }
+.win .crisp-layout :is(.cta, .tier-dl, .step-dl) a[href*="/dl/crisp"]:not([href$=".exe"]),
+.mac .crisp-layout :is(.cta, .tier-dl, .step-dl) a[href*="/dl/crisp"][href$=".exe"],
+.handheld .crisp-layout :is(.cta, .tier-dl, .step-dl) a[href*="/dl/crisp"] { display: none; }
+:root:not(.mac, .win, .handheld) .crisp-layout :is(.cta, .tier-dl, .step-dl) a[href*="/dl/crisp"][href$=".exe"] {
+  padding-inline: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--touch);
+  text-decoration: underline;
+}
 .crisp-layout .hero .send-first .btn { padding-inline: 12px; }
 
 .crisp-layout .hero-proof { margin-top: 22px; }
 .crisp-layout .proof-stage { display: grid; place-items: center; overflow: hidden; background: #141c21; }
-.crisp-layout .hero-proof .wipe { width: 100%; }
+.crisp-layout .proof-stage .wipe { width: 100%; }
 .crisp-layout .wipe { position: relative; overflow: hidden; background: var(--ink); color: var(--white); }
 .crisp-layout .hero-proof video { height: clamp(190px, 34vw, 460px); object-fit: cover; object-position: 50% 66%; }
-.crisp-layout .hero-proof video + video { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--split)); }
+.crisp-layout .video-proof video + video { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--split)); }
+.crisp-layout .river-proof { width: 100%; max-width: 560px; }
+.crisp-layout .river-proof .proof-stage { position: relative; aspect-ratio: 8 / 5; }
+.crisp-layout .river-proof :is(.wipe, noscript) { position: absolute; inset: 0; }
+.crisp-layout .river-proof :is(video, img) { height: 100%; object-fit: cover; object-position: right bottom; }
+:root:not(.js) .crisp-layout .river-proof .wipe { display: none; }
+.crisp-layout .max-note { font-size: 1rem; }
 .crisp-layout .wipe-label {
   position: absolute;
   top: 12px;
@@ -305,7 +323,6 @@
   .crisp-layout { --body: 1.0625rem; --intro: 1.25rem; }
   .crisp-layout .nav-links a:nth-child(1) { display: none; }
   .crisp-layout .hero-say .intro { min-height: 3.9em; }
-  .crisp-layout .lede-price { min-height: 4.4em; }
 }
 @media (max-width: 760px) {
   .crisp-layout { --space: 50px; --title: clamp(2rem, 8vw, 2.75rem); --intro: 1.1875rem; --body: 1rem; }
@@ -316,6 +333,8 @@
   .crisp-layout .phone-link { display: block; }
   .crisp-layout .columns { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .crisp-layout .photo-feature figure { grid-row: 2; }
+  .crisp-layout .river-proof { max-width: none; }
+  .crisp-layout .river-proof .proof-stage { margin-inline: -5vw; }
   .crisp-layout .tier { padding: 0; }
   .crisp-layout .tier + .tier { border: 0; border-top: 1px solid var(--line); padding: 28px 0 0; }
   .crisp-layout .compare table { min-width: 0; }

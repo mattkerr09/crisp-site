@@ -354,7 +354,7 @@ def add_sale_bar(source: str) -> str:
 
 def excludes_sale_bar(p: Path) -> bool:
     relative = p.relative_to(SITE) if p.is_relative_to(SITE) else p
-    return p.name.lower() == "404.html" or any(
+    return relative == Path("index.html") or p.name.lower() == "404.html" or any(
         part.lower().removesuffix(".html") in {"thank-you", "thankyou", "thanks"} for part in relative.parts
     )
 
