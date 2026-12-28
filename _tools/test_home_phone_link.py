@@ -101,6 +101,7 @@ const result = value => ["Send Mac Link Result", {result: value}];
   assert.equal(closed.host.panels.length, 1);
   const firstPanel = closed.panel;
   assert.equal(firstPanel.hidden, false);
+  assert.equal(firstPanel.field.hidden, true);
   assert.deepEqual(closed.focus, ["copy"]);
   assert.equal(firstPanel.mail.href, href);
   assert.equal(await closed.click(firstPanel.copy, {defaultPrevented: true}), true);
@@ -110,8 +111,10 @@ const result = value => ["Send Mac Link Result", {result: value}];
   await closed.click(firstPanel.copy);
   assert.equal(copied, url);
   assert.equal(firstPanel.status.textContent, "Copied");
+  assert.equal(firstPanel.field.hidden, true);
   assert.equal(await closed.click(firstPanel.mail), false, "let the mailto take its native action");
   assert.match(firstPanel.status.textContent, /copy the link/i);
+  assert.equal(firstPanel.field.hidden, true);
   assert.deepEqual(closed.events, [start(), result("cancelled"), result("copy"), result("email")]);
 
   const reopening = closed.click();
@@ -120,6 +123,7 @@ const result = value => ["Send Mac Link Result", {result: value}];
   assert.equal(closed.panel, firstPanel, "reuse the fallback panel");
   assert.equal(closed.host.panels.length, 1, "keep only one fallback panel");
   assert.equal(firstPanel.hidden, false, "reopen the fallback panel");
+  assert.equal(firstPanel.field.hidden, true);
   assert.equal(firstPanel.status.textContent, "", "reset the previous status");
   assert.deepEqual(closed.events.slice(-2), [start(), result("cancelled")]);
 
@@ -133,6 +137,7 @@ const result = value => ["Send Mac Link Result", {result: value}];
     fallback.link.dataset.phoneLink = "nav";
     assert.equal(await fallback.click(), true);
     assert.equal(fallback.panel.hidden, false);
+    assert.equal(fallback.panel.field.hidden, true);
     assert.deepEqual(fallback.events, [start("nav"), result(outcome)]);
   }
   assert.equal(shares, 1, "do not call native share when canShare says no");
