@@ -362,6 +362,13 @@ class ComparedPages(unittest.TestCase):
                     added[1] = re.sub(r'alt="[^"]*"', 'alt="Close-up of a tabby cat’s eye, twice. Before: a small, squeezed photo, '
                                       'blurry and blocky. Photo Max: separate hairs, clean whiskers and a clear eye."', added[1])
                     pinned = added + pinned
+                # 28 December 2026: the grain example from our own grainy photo guide. It sits further down here, so it loads when it is reached.
+                if name == 'best/photo-enhancer-mac/index.html':
+                    guide = (ROOT / 'how-to/fix-a-grainy-photo-mac/index.html').read_text()
+                    grain = [m for m in media(guide) if '/grainy-photo-lighthouse' in m]
+                    self.assertEqual(len(grain), 2)
+                    grain[1] = grain[1].replace(' decoding="async"', ' loading="lazy" decoding="async"')
+                    pinned = grain + pinned
                 if name == 'best/free-video-upscaler-mac/index.html':
                     river = [m for m in media(raw) if '/asters-crisp-max' in m]
                     self.assertEqual(len(river), 2)
