@@ -295,6 +295,7 @@
 .crisp-layout summary::after { content: "+"; flex: none; }
 .crisp-layout details[open] > summary::after { content: "−"; }
 .crisp-layout summary:hover { color: var(--touch); }
+.crisp-layout .faq-layout > div > .questions { margin-top: 24px; }
 .crisp-layout .questions details { border-bottom: 1px solid var(--line); }
 .crisp-layout .questions details:first-child { border-top: 1px solid var(--line); }
 .crisp-layout .questions details p { color: var(--soft); }
