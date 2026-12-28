@@ -133,7 +133,7 @@
 @media (hover: none) and (pointer: coarse) {
   .crisp-layout .phone-link { display: block; }
 }
-.crisp-layout .intro-phone { font-size: .9em; }
+.crisp-layout .intro-phone { font-size: .87em; }
 .crisp-layout .phone-link-options { max-width: 32rem; margin-block: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 6px; }
 .crisp-layout .phone-link-actions { gap: 8px; }
 .crisp-layout .phone-link-status:not(:empty) { margin-top: 8px; }
@@ -157,7 +157,9 @@
 .crisp-layout .opening { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: end; gap: 16px 36px; }
 .crisp-layout .opening h1 { font-size: clamp(2.75rem, 6.25vw, 6.5rem); font-stretch: 94%; line-height: .98; }
 .crisp-layout .heading-line { display: block; }
-.crisp-layout .hero-say .intro { min-height: 2.6em; }
+.crisp-layout .hero-say .intro { font-size: min(var(--intro), 1.52vw); min-height: calc(2.6 * var(--intro)); }
+@media (max-width: 1165px) { .crisp-layout .hero-say .intro { font-size: min(var(--intro), 2.03vw); min-height: calc(3.9 * var(--intro)); } }
+@media (max-width: 760px) { .crisp-layout .hero-say .intro { font-size: var(--intro); } }
 .crisp-layout .hero-say .cta { margin-top: 16px; }
 .crisp-layout .hero-buy-btn { background: transparent; color: var(--white); padding-inline: 9px; }
 .crisp-layout .hero-buy-btn:hover { color: var(--blue); background: transparent; }
@@ -277,7 +279,7 @@
 .crisp-layout th:first-child { padding-left: 0; }
 .crisp-layout thead th { font-weight: 660; vertical-align: bottom; line-height: 1.2; }
 .crisp-layout tr > :nth-child(2) { background: #d9eff9; }
-.crisp-layout #compare [data-price-format="comparison"] { display: block; min-height: 2lh; }
+.crisp-layout .compare [data-price-format="comparison"] { display: block; min-height: 2lh; }
 .crisp-layout .compare .small { margin-top: 18px; }
 .crisp-layout summary {
   display: flex;
@@ -322,7 +324,6 @@
 @media (max-width: 960px) {
   .crisp-layout { --body: 1.0625rem; --intro: 1.25rem; }
   .crisp-layout .nav-links a:nth-child(1) { display: none; }
-  .crisp-layout .hero-say .intro { min-height: 3.9em; }
 }
 @media (max-width: 760px) {
   .crisp-layout { --space: 50px; --title: clamp(2rem, 8vw, 2.75rem); --intro: 1.1875rem; --body: 1rem; }
@@ -340,7 +341,7 @@
   .crisp-layout .tier + .tier { border: 0; border-top: 1px solid var(--line); padding: 28px 0 0; }
   .crisp-layout .compare table { min-width: 0; }
   .crisp-layout :is(th, td) { padding: 9px 5px; font-size: var(--small); overflow-wrap: anywhere; }
-  .crisp-layout #compare [data-price-format="comparison"] { min-height: 4lh; }
+  .crisp-layout .compare [data-price-format="comparison"] { min-height: 4lh; }
   .crisp-layout footer .brand { width: 100%; }
 }
 @media (max-width: 530px) {

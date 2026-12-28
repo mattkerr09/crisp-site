@@ -219,8 +219,10 @@ class CrispHome(unittest.TestCase):
         link, = (node for node in caption.walk() if node.tag == "a")
         self.assertEqual(link.attrs["href"], "https://archive.org/details/Chevrole1936_3")
 
-    def test_seven_questions_and_footer_guides(self):
+    def test_questions_and_footer_guides(self):
         self.assertEqual([question for question, _ in faq_jsonld.visible_faq(SOURCE)], [
+            "Can I upscale video with AI without uploading it?", "How is Crisp different from Topaz Video AI?",
+            "Is Crisp free?", "What does it cost?",
             "Is it really 100% offline?", "Will it change my family's faces?", "Do I need a powerful Mac?",
             "Will it strip my audio or drift out of sync?", "What about damaged, dark, or noisy footage?",
             "I bought Pro. Where do I enter my key?", "Is Crisp Video the Crisp phone app?",
@@ -229,6 +231,41 @@ class CrispHome(unittest.TestCase):
         footer, = PAGE.elements("footer")
         self.assertIn(region(PAGE, "common-jobs"), list(footer.walk()))
         self.assertTrue(any(node.attrs.get("class") == "footer-assistant" for node in footer.walk()))
+
+    def test_the_upload_question_stands_under_the_first_screen(self):
+        # ChatGPT named Crisp for this question on 8 December 2026 and stopped after the page no longer answered it (CEO, 28 December).
+        block = region(PAGE, "private")
+        self.assertLess(region(PAGE, "cat").end, block.start)
+        self.assertLess(block.end, region(PAGE, "how").start)
+        self.assertEqual([node.text() for node in block.walk() if node.tag == "h2"], ["Your videos stay on your computer"])
+        opened = [node for node in PAGE.elements("details") if "open" in node.attrs]
+        self.assertEqual(len(opened), 4)
+        self.assertIn(opened[0], list(block.walk()))
+        answer = dict(faq_jsonld.visible_faq(SOURCE))["Can I upscale video with AI without uploading it?"]
+        for words in ("Crisp Video is an AI video upscaler and enhancer for Mac and Windows", "never uploaded",
+                      "Topaz Video AI alternative you pay for once", "no account", "15 seconds"):
+            self.assertIn(words, answer)
+
+    def test_the_faq_data_names_no_price_or_sale_date(self):
+        block, = [m for m in faq_jsonld.LD.findall(SOURCE) if '"FAQPage"' in m]
+        self.assertNotRegex(block, r"\$|% off\b|January|\bsale\b")
+        cost, = [node for node in PAGE.elements("details") if node.children[0].text() == "What does it cost?"]
+        self.assertIn("27% off, only $13.87 until January 31. Then $19." if offer.window(sale_clock.now()) else "$19 once.", cost.text())
+        changed = SOURCE.replace(' data-faq="page-only"', "")
+        self.assertNotEqual(faq_jsonld.rebuild(changed)[0], changed, "a price in the answer must reach the check")
+
+    def test_topaz_and_videoproc_table(self):
+        table = region(PAGE, "versus")
+        heads = [node.text() for node in table.walk() if node.tag == "th" and node.attrs.get("scope") == "col"]
+        self.assertEqual(heads, ["Mac and Windows", "Crisp Video", "Topaz Video AI", "VideoProc Converter AI"])
+        rows = [[cell.text() for cell in row.walk() if cell.tag in ("th", "td")] for row in table.walk() if row.tag == "tr"][1:]
+        self.assertEqual([row[0] for row in rows], ["How you pay", "Price", "Five years at that price", "Account needed",
+                                                    "Works on your own computer", "Systems", "Editing", "AI models", "Who makes it"])
+        self.assertTrue(all(len(row) == 4 and all(row) for row in rows))
+        self.assertRegex(table.text(), r"Read \d{1,2} \w+ 20\d\d on the makers’ own pages\.")
+        yearly = int(re.fullmatch(r"\$(\d+) a year", rows[1][2])[1])
+        self.assertEqual(rows[2][2], f"${yearly * 5:,}")
+        self.assertNotRegex(table.text(), r"(?i)\bwas\b|\bsave\b|better than")
 
     def test_video_controls_with_media_stubs(self):
         subprocess.run(["node", "-e", r"""

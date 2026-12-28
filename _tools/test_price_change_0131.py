@@ -158,7 +158,8 @@ class PriceChangeTest(unittest.TestCase):
         card = re.search(r'<div class="price grad-price">([^\n]+)</div>', home)
         self.assertIsNotNone(card, "Crisp Pro price card missing")
         self.assertEqual(card[1], f'<span data-launch-price data-full-price="{price}">{shown}</span> <small>once</small>')
-        self.assertFalse(any(node.children[0].text() == "What does it cost?" for node in doc.elements("details")))
+        cost, = [node for node in doc.elements("details") if node.children[0].text() == "What does it cost?"]
+        self.assertTrue(normal(cost.text()).endswith(offer.line(now) or plain))
         self.assertIn(plain, (llms_txt.SITE / "llms.txt").read_text())
         self.assertIn(plain, llms_txt.read("/pricing/"))
 

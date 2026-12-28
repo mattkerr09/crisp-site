@@ -28,6 +28,8 @@ THE RULES IT KEEPS.
   * Never adds a block to a page that had none: whether a page carries FAQ markup at all is an editorial choice.
   * Changes only mainEntity. Every other key, and the block's layout (one line or one question per line, compact or
     spaced separators), is kept.
+  * Leaves a paragraph marked data-faq="page-only" out of the schema. The home page's "What does it cost?" ends with the sale
+    line, whose price and date change; the page updates them and a quoted answer would not (CEO, 2026-12-28).
   * Writes text, not markup: the answer is plain text with entities decoded (Google accepts some HTML in an Answer,
     but plain text is what every consumer reads the same way, and what the gate compares).
 
@@ -50,6 +52,7 @@ ARTICLE = re.compile(r"<article\b[^>]*>(.*?)</article>", re.S | re.I)
 BODY = re.compile(r"<body\b[^>]*>(.*)</body>", re.S | re.I)
 HEADING = re.compile(r"<(h[1-6])\b[^>]*>(.*?)</\1>", re.S | re.I)
 ANSWER_PART = re.compile(r"\s*<(p|ul|ol)\b[^>]*>(.*?)</\1>", re.S | re.I)
+PAGE_ONLY = re.compile(r'<p\b[^>]* data-faq="page-only"[^>]*>.*?</p>', re.S | re.I)
 HIDDEN = re.compile(r"<(script|style|template|noscript)\b[^>]*>.*?</\1>|<!--.*?-->", re.S | re.I)
 
 
@@ -66,6 +69,7 @@ def visible_faq(page: str) -> list[tuple[str, str]]:
     body = HIDDEN.sub(" ", m.group(1) if m else page)
     details = re.findall(r'<details\b[^>]*>\s*<summary\b[^>]*>(.*?)</summary>(.*?)</details>', body, re.S | re.I)
     if details:
+        details = [(question, PAGE_ONLY.sub(" ", answer)) for question, answer in details]
         return [(text_of(question), text_of(answer)) for question, answer in details
                 if is_question(text_of(question)) and text_of(answer)]
     heads = list(HEADING.finditer(body))

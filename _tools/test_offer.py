@@ -67,9 +67,9 @@ class Offer(unittest.TestCase):
         for page in ("index.html", "pricing/index.html", "download/index.html"):
             source = offer.render_html((offer.SITE / page).read_text(encoding="utf-8"), I2)
             visible = offer.BLOCKS.sub("", source)
-            extra = 2 if page == "index.html" else 0
+            extra, tables = (3, 2) if page == "index.html" else (0, 0)  # the first screen, the FAQ and the last buttons; two tables
             self.assertEqual(visible.count("Then $13.87"), source.count("data-crisp-offer-line>") + extra, page)
-            self.assertEqual(visible.count("$9.50 until December 24, then $13.87"), extra // 2, page)
+            self.assertEqual(visible.count("$9.50 until December 24, then $13.87"), tables, page)
 
     def test_the_next_price_is_the_kits(self):
         kit = Path("/Users/matthewkerr/ops/kit/sale-bar/sale-bar.js")
