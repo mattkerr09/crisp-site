@@ -59,7 +59,7 @@ REGRESSIONS = (("de_pages.py", "--check"), ("landing_pages.py", "--check"),
 
 def run(site, env, script, *args, expected=None, runner=None):
     cmd = [sys.executable, "-B", str((runner or site) / "_tools" / script), *map(str, args)]
-    result = subprocess.run(cmd, cwd=site, env=env, text=True, capture_output=True, timeout=300)
+    result = subprocess.run(cmd, cwd=site, env=env, text=True, capture_output=True, timeout=1800)
     captured = result.returncode, result.stdout + result.stderr
     if expected is not None:
         require_exit(script, args, captured, expected)

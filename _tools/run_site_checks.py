@@ -232,7 +232,8 @@ def main():
         return 1
 
     environment = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", GIT_OPTIONAL_LOCKS="0")
-    for override in ("CRISP_CHECK_TILL", "CRISP_ALLOW_STALE_READS", "SITE_TODAY"):
+    for override in ("CRISP_CHECK_TILL", "CRISP_ALLOW_STALE_READS", "SITE_TODAY",
+                     "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY", "GIT_PREFIX"):
         environment.pop(override, None)
     rows = []
     for row in check_rows(commands, known, environment, args.jobs):

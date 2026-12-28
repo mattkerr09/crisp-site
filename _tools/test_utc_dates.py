@@ -10,6 +10,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
+import own_git  # noqa: F401  (first: this file runs git in its own folders)
 import dateline
 import landing_pages
 import new_pages

@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+import own_git  # noqa: F401  (first: this file runs git in its own folders)
 from end_sale import Rewrite, Sale
 from sitewide_chrome import MOUNT
 import test_measured_answers as round_one

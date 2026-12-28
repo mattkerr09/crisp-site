@@ -5,6 +5,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
+import own_git  # noqa: F401  (first: this file runs git in its own folders)
 import run_site_checks
 
 TOOL = Path(__file__).resolve().with_name("push_refs.py")

@@ -10,6 +10,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+import own_git  # noqa: F401  (first: this file runs git in its own folders)
 from landing_pages import prepare_facts
 import llms_txt
 from test_end_sale import copy_fixture, copy_site
