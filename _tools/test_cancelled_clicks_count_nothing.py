@@ -20,7 +20,7 @@ const agent = {
     Windows: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/149.0.0.0 Safari/537.36',
 };
 const controls = {
-    '/': {Buy: '[data-track="hero-buy-btn"]', Send: '.hero .phone-link [data-send-mac-link]',
+    '/': {Buy: '[data-track="hero-buy-btn"]', Send: '.hero .phone-link [data-phone-link]',
         'Download Page': '[data-track="nav-download"]',
         Download: {Mac: '[data-track="hero"]', Windows: '[data-track="hero-windows"]'}},
     '/about/': {Buy: '[data-track="pbox-top-buy"]', Send: '[data-pbox="top"] [data-send-mac-link]',
@@ -32,10 +32,11 @@ const phases = ['window capture', 'document capture', 'target', 'document bubble
 
 function setup() {
     const state = window.clickProof = {
-        goals: [], shares: 0, copies: 0, fallbackTimers: 0, cancellations: 0, native: [],
+        goals: [], results: [], shares: 0, copies: 0, fallbackTimers: 0, cancellations: 0, native: [],
     };
     window.plausible = (name, options) => {
         state.goals.push(name);
+        if (name === 'Send Mac Link Result') state.results.push(options.props.result);
         if (state.releaseBuy) options?.callback?.();
     };
     const nativeSetTimeout = window.setTimeout;
@@ -96,7 +97,8 @@ async function openFixture(browser, platform, path, options = {}) {
                 return route.fulfill({status: options.commitBuy && url.pathname.startsWith('/buy/') ? 200 : 204,
                     contentType: 'text/html', body: options.commitBuy ? '<title>Offline checkout</title>' : ''});
             }
-            const asset = ['sale-bar.js', 'latest.json', 'style.css', 'home/home.css'].find(name => url.pathname === '/' + name);
+            const asset = ['sale-bar.js', 'latest.json', 'style.css', 'home/home.css', 'home/home.js']
+                .find(name => url.pathname === '/' + name);
             if (asset) return route.fulfill({path: asset});
             return route.abort();
         });
@@ -129,7 +131,7 @@ async function prepare(page, selector, options = {}) {
     return page.evaluate(({selector, options}) => {
         const state = window.clickProof;
         Object.assign(state, {selector, phase: null, shareError: null, releaseBuy: false,
-            goals: [], shares: 0, copies: 0, fallbackTimers: 0, cancellations: 0, native: [], clickPrevented: []}, options);
+            goals: [], results: [], shares: 0, copies: 0, fallbackTimers: 0, cancellations: 0, native: [], clickPrevented: []}, options);
         const element = document.querySelector(selector);
         if (!element) throw new Error('Missing fixture control ' + selector);
         if (state.phase?.startsWith('target')) {
@@ -153,9 +155,9 @@ async function activate(page, selector, action) {
 async function inspect(page, delay = 25) {
     return page.evaluate(async delay => {
         await new Promise(resolve => setTimeout(resolve, delay));
-        const {goals, shares, copies, fallbackTimers, cancellations, native, clickPrevented} = window.clickProof;
-        return {goals, shares, copies, fallbackTimers, cancellations, native, clickPrevented,
-            boxes: document.querySelectorAll('.sendlink').length,
+        const {goals, results, shares, copies, fallbackTimers, cancellations, native, clickPrevented} = window.clickProof;
+        return {goals, results, shares, copies, fallbackTimers, cancellations, native, clickPrevented,
+            boxes: document.querySelectorAll('.sendlink, .phone-link-options').length,
             hints: document.querySelectorAll('.crisp-next').length,
             hrefs: Array.from(document.querySelectorAll('a[href]'), a => a.getAttribute('href')),
             storage: [Object.entries(localStorage), Object.entries(sessionStorage), document.cookie]};
@@ -165,12 +167,21 @@ async function inspect(page, delay = 25) {
 async function cancelled(fixture, selector, phase, action) {
     const {page, navigations} = fixture;
     await prepare(page, selector, {phase});
+    // A stopped click can still follow its href. Keep that control on the page
+    // when it would otherwise open the machine's mail app.
+    const mailto = phase === 'target stop only' && await page.locator(selector).evaluate(element => {
+        const href = element.getAttribute('href');
+        if (!href?.startsWith('mailto:')) return null;
+        element.setAttribute('href', '#main');
+        return href;
+    });
     const before = await inspect(page, 0);
     const requests = navigations.length;
     // A plain stop still permits the browser's native anchor action.
     const nativeAllowed = phase === 'target stop only';
     await activate(page, selector, action);
     const after = await inspect(page);
+    if (mailto) await page.locator(selector).evaluate((element, href) => element.setAttribute('href', href), mailto);
     assert.equal(after.cancellations, 1, 'the requested listener ran');
     assert.deepEqual(
         [after.goals, after.shares, after.copies, after.boxes, after.hints, after.fallbackTimers],
@@ -207,6 +218,60 @@ async function more(fixture, error, action) {
     const state = await inspect(page);
     assert.deepEqual([state.goals, state.shares, state.copies, state.boxes], [['Send Mac Link Result'], 1, 0, 1]);
     assert.equal(await page.locator('.sendlink-ways').isVisible(), true);
+}
+
+async function homeSend(fixture, selector, action, result, shareError = null) {
+    const {page} = fixture;
+    await prepare(page, selector, {shareError});
+    await activate(page, selector, action);
+    const state = await inspect(page);
+    const panel = page.locator('.phone-link-options');
+    assert.deepEqual(state.goals, ['Send Mac Link', 'Send Mac Link Result']);
+    assert.deepEqual(state.results, [result]);
+    assert.equal(state.shares, result === 'share-unavailable' ? 0 : 1);
+    assert.equal(state.copies, 0);
+    assert.equal(await panel.isVisible(), result !== 'shared');
+    if (result !== 'shared') {
+        assert.deepEqual(await panel.locator('button, a').allTextContents(), ['Copy link', 'Email it to me']);
+        assert.equal(await panel.locator('[data-email-link]').getAttribute('href'),
+            await page.locator(selector).getAttribute('href'));
+    }
+}
+
+async function legacySendChecks(fixture, Send, label) {
+    const {page} = fixture;
+    for (const action of [{}, 'Enter', 'Space', 'script']) {
+        await label('Send ' + JSON.stringify(action), () => send(fixture, Send, action));
+        await label('More, shared ' + JSON.stringify(action), () => more(fixture, null, action));
+        await label('More, closed ' + JSON.stringify(action), () => more(fixture, 'AbortError', action));
+    }
+    await label('share failure', () => more(fixture, 'NotAllowedError', 'Enter'));
+    await label('a second press reuses its box', async () => {
+        const box = await page.locator('.sendlink').elementHandle();
+        await send(fixture, Send, 'Enter');
+        assert.equal(await box.evaluate(e => e.isConnected), true);
+    });
+    for (const [action, selector] of [['copy', '.sendlink button'], ['email', '.sendlink a[href^="mailto:"]'],
+        ['text', '.sendlink a[href^="sms:"]'], ['whatsapp', '.sendlink a[href^="https://wa.me/"]']]) {
+        await label('cancel fallback ' + action, () => cancelled(fixture, selector, 'earlier window bubble', 'Enter'));
+    }
+    await label('copy fallback works once', async () => {
+        await prepare(page, '.sendlink button');
+        await activate(page, '.sendlink button', 'Space');
+        const state = await inspect(page);
+        assert.deepEqual([state.goals, state.copies], [['Send Mac Link Result'], 1]);
+    });
+    await label('no share sheet: the same ways without More', async () => {
+        await page.evaluate(() => {
+            Object.defineProperty(navigator, 'share', {value: undefined});
+            document.querySelectorAll('.sendlink').forEach(e => e.remove());
+        });
+        await prepare(page, Send);
+        await activate(page, Send, 'Space');
+        const state = await inspect(page);
+        assert.deepEqual([state.goals, state.copies, state.boxes], [['Send Mac Link'], 0, 1]);
+        assert.deepEqual(await page.locator('.sendlink-ways > :visible').allTextContents(), ['Email', 'Text', 'WhatsApp', 'Copy link']);
+    });
 }
 
 const failures = [];
@@ -251,38 +316,33 @@ async function scenario(browser, platform, path) {
                 assert.equal(state.native.some(e => !e.fromLink || e.held), false, 'native Buy was replaced');
             });
         }
-        for (const action of [{}, 'Enter', 'Space', 'script']) {
-            await label('Send ' + JSON.stringify(action), () => send(fixture, Send, action));
-            await label('More, shared ' + JSON.stringify(action), () => more(fixture, null, action));
-            await label('More, closed ' + JSON.stringify(action), () => more(fixture, 'AbortError', action));
-        }
-        await label('share failure', () => more(fixture, 'NotAllowedError', 'Enter'));
-        await label('a second press reuses its box', async () => {
-            const box = await page.locator('.sendlink').elementHandle();
-            await send(fixture, Send, 'Enter');
-            assert.equal(await box.evaluate(e => e.isConnected), true);
-        });
-        for (const [action, selector] of [['copy', '.sendlink button'], ['email', '.sendlink a[href^="mailto:"]'],
-            ['text', '.sendlink a[href^="sms:"]'], ['whatsapp', '.sendlink a[href^="https://wa.me/"]']]) {
-            await label('cancel fallback ' + action, () => cancelled(fixture, selector, 'earlier window bubble', 'Enter'));
-        }
-        await label('copy fallback works once', async () => {
-            await prepare(page, '.sendlink button');
-            await activate(page, '.sendlink button', 'Space');
-            const state = await inspect(page);
-            assert.deepEqual([state.goals, state.copies], [['Send Mac Link Result'], 1]);
-        });
-        await label('no share sheet: the same ways without More', async () => {
-            await page.evaluate(() => {
-                Object.defineProperty(navigator, 'share', {value: undefined});
-                document.querySelectorAll('.sendlink').forEach(e => e.remove());
+        if (path === '/') {
+            for (const action of [{}, 'Enter', 'script']) {
+                await label('native share ' + JSON.stringify(action),
+                    () => homeSend(fixture, Send, action, 'shared'));
+                await label('close share ' + JSON.stringify(action),
+                    () => homeSend(fixture, Send, action, 'cancelled', 'AbortError'));
+            }
+            await label('share denied', () => homeSend(fixture, Send, 'Enter', 'share-failed', 'NotAllowedError'));
+            for (const selector of ['[data-copy-link]', '[data-email-link]']) {
+                await label('cancel fallback ' + selector,
+                    () => cancelled(fixture, selector, 'earlier window bubble', 'Enter'));
+            }
+            await label('copy fallback works once', async () => {
+                await prepare(page, '[data-copy-link]');
+                await activate(page, '[data-copy-link]', 'Space');
+                const state = await inspect(page);
+                assert.deepEqual([state.results, state.copies], [['copy'], 1]);
+                assert.equal(await page.locator('.phone-link-status').textContent(), 'Copied');
             });
-            await prepare(page, Send);
-            await activate(page, Send, 'Space');
-            const state = await inspect(page);
-            assert.deepEqual([state.goals, state.copies, state.boxes], [['Send Mac Link'], 0, 1]);
-            assert.deepEqual(await page.locator('.sendlink-ways > :visible').allTextContents(), ['Email', 'Text', 'WhatsApp', 'Copy link']);
-        });
+            await label('no share sheet', async () => {
+                await page.evaluate(() => Object.defineProperty(navigator, 'share', {value: undefined}));
+                await homeSend(fixture, Send, 'Enter', 'share-unavailable');
+                assert.equal(await page.locator('.phone-link-options').count(), 1);
+            });
+        } else {
+            await legacySendChecks(fixture, Send, label);
+        }
         await label('untracked link', async () => {
             const selector = path === '/' ? 'footer a[href="/legal/privacy/"]' : '.crumb a';
             await prepare(page, selector);
@@ -315,6 +375,10 @@ async function scenario(browser, platform, path) {
     await label('tracker unavailable', async () => {
         const {page, close} = await openFixture(browser, platform, path, {blockTracker: true});
         try {
+            if (path === '/') {
+                await homeSend({page}, Send, 'Enter', 'cancelled', 'AbortError');
+                return;
+            }
             await prepare(page, Send);
             await activate(page, Send, 'Enter');
             const state = await inspect(page);

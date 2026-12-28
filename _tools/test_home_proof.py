@@ -17,7 +17,7 @@ import sitewide_chrome
 QUESTION = "Is Crisp Video the Crisp phone app?"
 ANSWER = ("No. Crisp Video is a Mac and Windows app from Kerr & Company, paid once. "
           "The Crisp photo and video app on phones is a different product from a different company.")
-INTRO = "An offline video enhancer for Mac and Windows. Free to try, no account."
+INTRO = "An offline video enhancer for Mac and Windows. Crisp runs on a Mac or a Windows PC. Free to try, no account."
 LIMIT = "Free saves 15 seconds of restored video, with a small mark."
 PAGES = ["/best/image-upscaler-mac/", "/best/photo-enhancer-mac/", "/how-to/restore-old-photos-mac/",
          "/tools/fit-video-to-size/", "/learn/is-it-safe-to-upload-family-videos-to-an-ai-upscaler/"]
@@ -32,8 +32,12 @@ def nodes(source):
 def home_checks():
     source = llms_txt.read("/")
     visible = re.sub(r'<script\b[^>]*>.*?</script>|<style\b[^>]*>.*?</style>', '', source, flags=re.S)
-    assert visible.count(INTRO) == visible.count(LIMIT) == 1
-    heading, = Document(visible).elements("h1")
+    page = Document(visible)
+    hero, = [node for node in page.elements("div") if node.attrs.get("class") == "hero dark"]
+    intro, = [node for node in hero.walk() if node.tag == "p" and node.attrs.get("class") == "intro"]
+    assert intro.text() == INTRO
+    assert visible.count(LIMIT) == 1
+    heading, = page.elements("h1")
     assert heading.text() == "Make old home videos clearer."
     assert re.search(r'<p class="lede-price">[^\n]+</p>\s*<p class="small limit">' + re.escape(LIMIT), visible)
     assert '30-day refund on Pro.' in visible

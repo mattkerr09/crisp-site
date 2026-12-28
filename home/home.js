@@ -109,3 +109,113 @@
   if (assistant) document.querySelector(".footer-assistant").append(assistant);
 })();
 
+(() => {
+  const template = document.getElementById("phone-link-options");
+  if (!template) return;
+  const panel = template.content.firstElementChild.cloneNode(true);
+  const copy = panel.querySelector("[data-copy-link]");
+  const email = panel.querySelector("[data-email-link]");
+  const field = panel.querySelector(".phone-link-url");
+  const status = panel.querySelector(".phone-link-status");
+  let pending = false;
+
+  function count(name, props) {
+    try { window.plausible?.(name, {props}); } catch {}
+  }
+
+  function withReferral(url) {
+    try {
+      const saved = JSON.parse(localStorage.getItem("kc_aff"));
+      if (!(saved?.exp > Date.now()) || !saved.v) return url;
+      const target = new URL(url);
+      const ref = saved.v.ref || saved.v.landing_source;
+      if (ref) target.searchParams.set("ref", ref);
+      for (const key of ["via", "rekomi_ref", "affonso_referral", "awc", "cjevent", "irclickid"]) {
+        if (saved.v[key]) target.searchParams.set(key, saved.v[key]);
+      }
+      return target.href;
+    } catch {
+      return url;
+    }
+  }
+
+  async function share(url) {
+    const data = {title: "Crisp Video for Mac and Windows", url};
+    try {
+      if (typeof navigator.share !== "function" || navigator.canShare?.(data) === false) {
+        return "share-unavailable";
+      }
+      await navigator.share(data);
+      return "shared";
+    } catch (error) {
+      return error?.name === "AbortError" ? "cancelled" : "share-failed";
+    }
+  }
+
+  async function copyLink() {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(field.value);
+        field.hidden = true;
+        return true;
+      }
+    } catch {}
+    field.hidden = false;
+    field.focus();
+    field.select();
+    field.setSelectionRange(0, field.value.length);
+    try {
+      if (document.execCommand("copy")) {
+        copy.focus();
+        field.hidden = true;
+        return true;
+      }
+    } catch {}
+    return false;
+  }
+
+  window.addEventListener("click", async event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+        event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest?.("a");
+    if (link === email) {
+      status.textContent = "If your email app doesn’t open, copy the link.";
+      count("Send Mac Link Result", {result: "email"});
+      return;
+    }
+    if (event.target.closest?.("button") === copy) {
+      if (pending) return;
+      pending = true;
+      const copied = await copyLink();
+      pending = false;
+      status.textContent = copied ? "Copied" : "Select the link below to copy it.";
+      count("Send Mac Link Result", {result: copied ? "copy" : "copy-failed"});
+      return;
+    }
+    if (!link?.dataset.phoneLink) return;
+    const host = link.closest(".phone-link") || document.querySelector(".hero .cta");
+    const draft = new URL(link.href);
+    const body = draft.searchParams.get("body");
+    if (!host || !body) return;
+    event.preventDefault();
+    if (pending) return;
+    pending = true;
+    panel.hidden = true;
+    const url = withReferral(body);
+    const outcome = share(url);
+    count("Send Mac Link", {where: link.dataset.phoneLink});
+    const result = await outcome;
+    pending = false;
+    if (result !== "shared") {
+      email.href = url === body ? link.href : "mailto:?subject=" +
+        encodeURIComponent(draft.searchParams.get("subject") || "") + "&body=" + encodeURIComponent(url);
+      field.value = url;
+      field.hidden = true;
+      status.textContent = "";
+      host.after(panel);
+      panel.hidden = false;
+      copy.focus();
+    }
+    count("Send Mac Link Result", {result});
+  });
+})();

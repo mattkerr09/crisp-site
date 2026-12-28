@@ -787,8 +787,14 @@ HOME_LINKS_REMOVED = '''
 <a href="https://www.avclabs.com/faq-video-enhancer-ai.html" rel="nofollow" aria-label="FAQ, avclabs.com"></a>
 <a href="https://www.hitpaw.com/purchase/buy-hitpaw-vikpea-mac.html" rel="nofollow"></a>
 <a href="/for/family-archivists/#faces"></a>
+<button type="button" data-send-mac-link="nav" data-send-box="hero-send"></button>
+<button type="button" data-send-mac-link="hero-send"></button>
+<button type="button" data-send-mac-link></button>
+<button type="button" data-send-mac-link></button>
 '''
-HOME_LINKS_ADDED = '''
+HOME_SHARE_MAILTO = ("mailto:?subject=Crisp%20Video%20for%20Mac%20and%20Windows"
+                     "&amp;body=https%3A%2F%2Fcrispvideo.app%2F%3Futm_source%3Dphone-share%26utm_medium%3Dshare")
+HOME_LINKS_ADDED = f'''
 <a href="#main"></a>
 <a href="/"></a>
 <a href="/for/family-archivists/"></a>
@@ -806,6 +812,12 @@ HOME_LINKS_ADDED = '''
 <a href="/es/" lang="es" hreflang="es"></a>
 <a href="/pt-br/" lang="pt-BR" hreflang="pt-BR"></a>
 <a href="/ja/" lang="ja" hreflang="ja"></a>
+<a data-phone-link="nav" href="{HOME_SHARE_MAILTO}"></a>
+<a data-phone-link="hero-send" href="{HOME_SHARE_MAILTO}"></a>
+<a data-phone-link="hero-line" href="{HOME_SHARE_MAILTO}"></a>
+<a data-phone-link="page" href="{HOME_SHARE_MAILTO}"></a>
+<a data-email-link href="{HOME_SHARE_MAILTO}"></a>
+<button type="button" data-copy-link></button>
 '''
 
 
@@ -848,7 +860,8 @@ def original_controls(pages):
     def home_links_and_buttons(source):
         controls = Counter()
         for node in Document(source).root.walk():
-            if node.tag != "a" and not (node.tag == "button" and "data-send-mac-link" in node.attrs):
+            send_button = node.tag == "button" and {"data-send-mac-link", "data-copy-link"}.intersection(node.attrs)
+            if node.tag != "a" and not send_button:
                 continue
             attrs = dict(node.attrs)
             attrs.pop("class", None)

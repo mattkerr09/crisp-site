@@ -112,10 +112,10 @@ class CrispHome(unittest.TestCase):
         for link in PAGE.elements("a"):
             if re.match(r"^/(buy|dl)/", urlsplit(link.attrs.get("href", "")).path):
                 self.assertIn(link.start, checked)
-        share = [node for node in PAGE.elements("button") if "data-send-mac-link" in node.attrs]
-        self.assertEqual(Counter((node.attrs["data-send-mac-link"], node.attrs.get("data-send-box"))
-                                 for node in share), Counter({("nav", "hero-send"): 1, ("hero-send", None): 1, (None, None): 2}))
-        self.assertTrue(all(node.attrs.get("type") == "button" for node in share))
+        share = [node for node in PAGE.elements("a") if "data-phone-link" in node.attrs]
+        self.assertEqual(Counter(node.attrs["data-phone-link"] for node in share),
+                         Counter(["nav", "hero-send", "hero-line", "page"]))
+        self.assertTrue(all(node.attrs["href"].startswith("mailto:") for node in share))
 
     def test_anchors_resolve_and_old_ids_are_unique(self):
         new_ids = ids(PAGE)

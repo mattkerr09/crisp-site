@@ -96,10 +96,9 @@ class JobButtons(unittest.TestCase):
     def test_the_main_buttons_stay_in_the_first_row(self):
         doc = Document(HOME)
         row = next(node for node in doc.elements("div") if node.attrs.get("class") == "cta")
-        self.assertEqual([node.attrs["data-track"] for node in row.walk() if node.tag == "a"],
-                         ["hero-windows", "hero", "hero-buy-btn"])
-        self.assertEqual([node.attrs.get("data-send-mac-link") for node in row.walk() if node.tag == "button"],
-                         ["hero-send"])
+        self.assertEqual([node.attrs.get("data-track") or node.attrs.get("data-phone-link")
+                          for node in row.walk() if node.tag == "a"],
+                         ["hero-windows", "hero", "hero-buy-btn", "hero-send"])
         self.assertFalse(any("data-job" in node.attrs for node in row.walk()))
 
     def test_a_job_click_counts_once_and_only_a_plain_click(self):

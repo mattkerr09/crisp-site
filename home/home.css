@@ -94,7 +94,7 @@
 }
 .crisp-layout :is(.nav-links a, .links a, .nav-download):hover { color: var(--touch); }
 .crisp-layout :is(.nav-links, .links, .nav-download) { font-size: 1rem; }
-.crisp-layout :is(.cta, .tier-dl, .step-dl, .sendlink-ways) {
+.crisp-layout :is(.cta, .tier-dl, .step-dl, .phone-link-actions) {
   display: flex;
   align-items: center;
   gap: 8px 16px;
@@ -124,18 +124,20 @@
 .crisp-layout .btn-sm { min-height: 44px; font-size: var(--small); padding-inline: 12px; }
 .crisp-layout .btn-ghost { border-color: var(--touch); background: transparent; color: var(--touch); }
 .crisp-layout .btn-ghost:hover { color: var(--ink); }
-.crisp-layout :is(.nav-send, .send-first, .phone-link) { display: none; }
+.crisp-layout :is(.nav-send, .send-first, .phone-link, .intro-phone) { display: none; }
 .handheld .crisp-layout .nav-send { display: inline-flex; }
-.handheld .crisp-layout :is(.send-first, .phone-link) { display: block; }
+.handheld .crisp-layout :is(.send-first, .phone-link, .intro-phone) { display: block; }
 .handheld .crisp-layout .hero .phone-link { display: none; }
-.handheld .crisp-layout .nav-download { display: none; }
+.handheld .crisp-layout :is(.nav-download, .intro-desktop) { display: none; }
 .handheld .crisp-layout :is(.win-link, details:has(.win-link)) { display: none; }
 @media (hover: none) and (pointer: coarse) {
   .crisp-layout .phone-link { display: block; }
 }
-.crisp-layout .sendlink { max-width: 32rem; margin-block: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 6px; }
-.crisp-layout .sendlink-ways { margin-top: 8px; }
-.crisp-layout .sendlink-url { overflow-wrap: anywhere; }
+.crisp-layout .intro-phone { font-size: .9em; }
+.crisp-layout .phone-link-options { max-width: 32rem; margin-block: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 6px; }
+.crisp-layout .phone-link-actions { gap: 8px; }
+.crisp-layout .phone-link-status:not(:empty) { margin-top: 8px; }
+.crisp-layout .phone-link-url { width: 100%; min-height: 44px; margin-top: 8px; padding-inline: 8px; color: var(--ink); background: var(--paper); }
 .crisp-layout .requirements .crisp-next {
   --white: var(--ink);
   --grey: var(--soft);
@@ -366,6 +368,13 @@
 :root:not(.mac, .win, .handheld) .crisp-layout .cta a[href*="/dl/crisp"][href$=".exe"] { display: inline-flex; padding: 10px 15px; background: var(--blue); color: var(--ink); border-color: var(--blue); }
 :root:not(.handheld) .crisp-layout .hero-buy-btn { border: 2px solid var(--white); padding: 9px 18px; }
 :root:not(.handheld) .crisp-layout .hero-buy-btn:hover { background: var(--white); color: var(--ink); }
+
+@media (max-width: 960px) and (hover: none) and (pointer: coarse) {
+  :root:not(.js) .crisp-layout .nav-send { display: inline-flex; }
+  :root:not(.js) .crisp-layout :is(.send-first, .intro-phone) { display: block; }
+  :root:not(.js) .crisp-layout :is(.nav-download, .intro-desktop, .hero .phone-link, .win-link, details:has(.win-link)),
+  :root:not(.js) .crisp-layout #main :is(.cta, .tier-dl, .step-dl) a[href*="/dl/crisp"] { display: none; }
+}
 
 .crisp-layout .hero.dark { position: relative; overflow: hidden; isolation: isolate; background:
   radial-gradient(42% 46% at 84% 78%, #b02a8f8c 0, transparent 72%), radial-gradient(34% 40% at 58% 104%, #ff8a3c7d 0, transparent 74%),
