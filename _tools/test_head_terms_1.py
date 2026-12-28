@@ -208,7 +208,7 @@ class HeadTerms(unittest.TestCase):
                 # cx-20261120-1420-crispsite-best-compared-tests, 20 November 2026: test the comparison, not the former picks.
                 if name.startswith('best/'):
                     check_comparison(raw, {'best/image-upscaler-mac/index.html': 'Image upscalers for Mac compared',
-                                           'best/photo-enhancer-mac/index.html': 'Photo enhancers for Mac compared'}[name])
+                                           'best/photo-enhancer-mac/index.html': 'Mac photo enhancement software: photo enhancers compared'}[name])
                 planted = raw.replace(spec["figure"], "987654.321 seconds", 1)
                 with self.assertRaisesRegex(AssertionError, "exact sourced figure"):
                     check_answer(planted, spec)
