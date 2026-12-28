@@ -224,17 +224,28 @@ def bundle_text(now, lang='en'):
     return sale_terms(s, price) if s else f"{price} once"
 
 
-# The home page's description names the live price and its last day (CEO, 2026-12-23): Google, Bing and ChatGPT quote it. Every build writes
-# it from the sale dates, so the 25 December, 1 January and 1 February builds in pages.yml turn it. test_home_description_price.py holds it.
-HOME_LEAD = 'Crisp is an offline AI video upscaler and enhancer for Mac and Windows. Free to try, no account. '
-HOME_META = re.compile(r'(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")'
-                       + re.escape(HOME_LEAD) + r'[^"]*(">)')
+# The home page's description opens with the sentence ChatGPT and Bing read from 20 November to 17 December 2026 (CEO, 2026-12-28).
+# The live price and its last day follow when the whole line stays inside HOME_MAX; every build writes it from the sale dates, so the
+# builds in pages.yml turn it. test_home_description_price.py holds both. The line of 23 to 28 December is still read, never written.
+HOME_LEAD = ('Crisp restores and upscales video offline on Mac and Windows. An AI video upscaler and enhancer, free to try, no account. '
+             'One payment, no subscription.')
+HOME_LEAD_1223 = 'Crisp is an offline AI video upscaler and enhancer for Mac and Windows. Free to try, no account.'
+HOME_MAX = 160
+
+
+def home_meta(*leads):
+    return re.compile(r'(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")(?:'
+                      + '|'.join(map(re.escape, leads)) + r')[^"]*(">)')
+
+
+HOME_META = home_meta(HOME_LEAD, HOME_LEAD_1223)
 
 
 def home_description(now):
     s = window(now) if 'crisp' not in NOT_ON_SALE else None
     price = money(amount(now))
-    return HOME_LEAD + (f"Pro is {(s['bp'] + 50) // 100}% off, only {price} once until {s['endsShort']}." if s else f'Pro is {price} once.')
+    line = HOME_LEAD + ' ' + (f"Pro is {(s['bp'] + 50) // 100}% off, only {price} once until {s['endsShort']}." if s else f'Pro is {price} once.')
+    return line if len(line) <= HOME_MAX else HOME_LEAD
 
 
 def home_descriptions():

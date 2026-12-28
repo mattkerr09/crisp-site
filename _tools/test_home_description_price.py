@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""The home page's description names the price and the last day the page itself shows, on both sides of every switch.
+"""The home page's description opens with the sentence that was live in ChatGPT's best weeks, and any price in it is the page's own.
 
 16 December took prices out of descriptions because a typed one went stale: ChatGPT quoted $29 for days after the price had moved.
-This one comes from offer.py. CEO order, 2026-12-23."""
+This one comes from offer.py. CEO order, 2026-12-23. On 2026-12-28 the opening sentence of 20 November to 17 December came back; the
+price follows only where the whole line stays inside offer.HOME_MAX, so the switches are proven here with a shorter opening."""
 import html
 import re
 from pathlib import Path
+from unittest.mock import patch
 
 import offer
 import sale_clock
@@ -13,7 +15,9 @@ from gate_one_price import unmarked
 
 SITE = Path(__file__).resolve().parents[1]
 META = re.compile(r'<meta (?:name="description"|property="og:description"|name="twitter:description") content="([^"]*)">')
-FIRST = "Crisp is an offline AI video upscaler and enhancer for Mac and Windows."
+FIRST = "Crisp restores and upscales video offline on Mac and Windows."
+SHORT = FIRST + " An AI video upscaler and enhancer."
+LEAD = offer.HOME_LEAD
 MOMENTS = {"2026-12-24T04:59:00Z": ("$9.50", "December 24"), "2026-12-25T04:59:00Z": ("$9.50", "December 24"),
            "2026-12-25T05:00:00Z": ("$13.87", "January 31"), "2027-01-31T12:00:00Z": ("$13.87", "January 31"),
            "2027-02-01T04:58:00Z": ("$13.87", "January 31"), "2027-02-01T05:00:00Z": ("$19", None)}
@@ -38,8 +42,28 @@ def problems(page, price, last_day):
     return bad
 
 
-def main():
+def live_line():
+    """The page as it ships: one agreed line in all three places, inside the limit, the same at every switch while no price fits."""
     source = (SITE / "index.html").read_text(encoding="utf-8")
+    for moment in MOMENTS:
+        now = sale_clock.parse(moment)
+        metas = [html.unescape(m) for m in META.findall(offer.render_html(source, now))]
+        assert metas == [offer.home_description(now)] * 3, (moment, metas)
+        assert metas[0].startswith(FIRST) and len(metas[0]) <= offer.HOME_MAX == 160, metas[0]
+        assert "time limit" not in metas[0], "free restores stop at 15 seconds"
+        assert "$" not in metas[0] or offer.money(offer.amount(now)) in metas[0], metas[0]
+    # A page still carrying the line of 23 December is turned into today's.
+    old = source.replace(offer.HOME_LEAD, offer.HOME_LEAD_1223 + " Pro is $9.50 once.")
+    assert old != source and offer.render_html(old, sale_clock.now()) == offer.render_html(source, sale_clock.now())
+
+
+def main():
+    live_line()
+    with patch.object(offer, "HOME_LEAD", SHORT), patch.object(offer, "HOME_META", offer.home_meta(SHORT)):
+        price_follows_the_page((SITE / "index.html").read_text(encoding="utf-8").replace(LEAD, SHORT))
+
+
+def price_follows_the_page(source):
     pages = {}
     for moment, (price, last_day) in MOMENTS.items():
         now = sale_clock.parse(moment)
@@ -68,7 +92,7 @@ def main():
         assert [f for f in unmarked(name, meta(text)) if f.startswith("meta")], what
     for wrong in ("$9.50 or $29", "$7", "$14.50"):
         assert problems(page.replace("only $9.50 once", f"only {wrong} once"), "$9.50", "December 24"), wrong
-    print(f"the home description names the page's own price and date at {len(MOMENTS)} moments")
+    print(f"the home description opens with the agreed sentence, and a price in it is the page's own at {len(MOMENTS)} moments")
 
 
 if __name__ == "__main__":

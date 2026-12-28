@@ -117,6 +117,9 @@ def check_home(source, tag):
     assert description == ("Make old home videos clearer. An offline video enhancer for Mac and Windows. "
                            "Free to try, no account. Free saves 15 seconds of restored video, with a small mark.")
     old_graph["WebPage"].pop("description")
+    app, was = new_graph["SoftwareApplication"].pop("description"), old_graph["SoftwareApplication"].pop("description")
+    opening = "Crisp restores and upscales video offline on Mac and Windows. "  # also the meta description's (CEO, 2026-12-28)
+    assert app.startswith(opening) and app.split("split clips,", 1)[1] == was.split("split clips,", 1)[1]
     assert new_graph == old_graph, "home's other structured data changed"
     assert faq_jsonld.rebuild(source)[0] == source
 

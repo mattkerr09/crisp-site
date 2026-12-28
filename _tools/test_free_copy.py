@@ -62,8 +62,10 @@ def main() -> None:
         schemas = [json.loads(block) for block in re.findall(
             r'<script type="application/ld\+json">(.*?)</script>', home, re.S)]
         faq_schema = next(block for block in schemas if block.get("@type") == "FAQPage")
-        assert "<summary>Is Crisp free?</summary>" not in home
-        assert all(item["name"] != "Is Crisp free?" for item in faq_schema["mainEntity"])
+        # The question is back on the home page, once, with the limit from the app (CEO, 2026-12-28).
+        assert home.count("<summary>Is Crisp free?</summary>") == 1
+        answer, = [item["acceptedAnswer"]["text"] for item in faq_schema["mainEntity"] if item["name"] == "Is Crisp free?"]
+        assert f"stop at {cap} seconds" in answer and "carry a small mark" in answer, answer
         # Article Studio, 20 November 2026: compare the text, not one escaping of it; the page writes the
         # apostrophe raw and the quotes as &quot;, which html.escape (quote=True) spells differently.
         assert expected_faq in html.unescape(free)

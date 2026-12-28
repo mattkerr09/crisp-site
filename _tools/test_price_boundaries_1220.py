@@ -770,6 +770,7 @@ TOPAZ_WINDOWS_LINK = "/dl/crisp?src=vs-topaz-alternative-mac-windows&to="
 # The new home moves the content and controls. These are the exact anchor
 # changes from the old nav, dropped comparison rows, guides and new footer.
 HOME_LINKS_REMOVED = '''
+<a href="#compare"></a>
 <a href="#what"></a>
 <a href="/legal/terms/"></a>
 <a href="/legal/terms/"></a>
@@ -795,6 +796,17 @@ HOME_LINKS_REMOVED = '''
 HOME_SHARE_MAILTO = ("mailto:?subject=Crisp%20Video%20for%20Mac%20and%20Windows"
                      "&amp;body=https%3A%2F%2Fcrispvideo.app%2F%3Futm_source%3Dphone-share%26utm_medium%3Dshare")
 HOME_LINKS_ADDED = f'''
+<a href="#versus"></a>
+<a href="/legal/privacy/"></a>
+<a href="https://www.topazlabs.com/pricing" rel="nofollow"></a>
+<a href="https://www.topazlabs.com/topaz-video" rel="nofollow"></a>
+<a href="https://docs.topazlabs.com/topaz-video/quick-start" rel="nofollow"></a>
+<a href="https://docs.topazlabs.com/topaz-video/system-requirements" rel="nofollow"></a>
+<a href="https://blog.adobe.com/en/publish/2026/09/23/adobe-completes-acquisition-of-topaz-labs" rel="nofollow"></a>
+<a href="https://www.videoproc.com/video-converting-software/buy.htm" rel="nofollow"></a>
+<a href="https://www.videoproc.com/video-converting-software/" rel="nofollow"></a>
+<a href="https://www.videoproc.com/support/faq-converter/sale.htm" rel="nofollow"></a>
+<a href="/vs/topaz-alternative-mac/"></a>
 <a href="#main"></a>
 <a href="/"></a>
 <a href="/for/family-archivists/"></a>
