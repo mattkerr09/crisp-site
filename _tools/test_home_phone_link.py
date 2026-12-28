@@ -99,6 +99,14 @@ const result = value => ["Send Mac Link Result", {result: value}];
   assert.match(closed.status.textContent, /copy the link/i);
   assert.deepEqual(closed.events, [start(), result("cancelled"), result("copy"), result("email")]);
 
+  const firstPanel = closed.host.panel;
+  await closed.click();
+  assert.equal(closed.host.panel, firstPanel, "reuse the fallback panel");
+  assert.equal(closed.panel.hidden, false, "reopen the fallback panel");
+  assert.equal(closed.field.hidden, true, "hide the manual field on reopening");
+  assert.equal(closed.status.textContent, "", "reset the previous status");
+  assert.deepEqual(closed.events.slice(-2), [start(), result("cancelled")]);
+
   for (const [outcome, navigator] of [
     ["share-unavailable", {}],
     ["share-unavailable", {canShare: () => false, share: () => { shares++; }}],

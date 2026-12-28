@@ -19,7 +19,7 @@ import llms_txt
 from run_site_checks import DEFAULT_JOBS, SPELLING_JOBS
 import sale_clock
 from sale_clock import parse
-from test_end_sale import copy_site, hashes
+from test_end_sale import copy_fixture, copy_site, hashes
 from us_spelling import SITE, Words, spelling_lines
 
 LOCALES = {"de", "es", "ja", "pt-br"}
@@ -69,18 +69,6 @@ def run(site, env, script, *args, expected=None, runner=None):
 def require_exit(script, args, captured, expected):
     status, output = captured
     assert status == expected, f"{script} {' '.join(map(str, args))}: exit {status}\n{output}"
-
-
-def copy_fixture(source, target):
-    # The fixture trees contain regular files. On APFS they can share their
-    # starting bytes, and each tree still gets its own writes.
-    if sys.platform == "darwin" and not target.exists():
-        result = subprocess.run(["/bin/cp", "-cRp", str(source), str(target)], capture_output=True)
-        if result.returncode == 0:
-            return
-        if target.exists():
-            shutil.rmtree(target)
-    shutil.copytree(source, target)
 
 
 def full_copy(source, target):

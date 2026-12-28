@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Exercise the sale cutover offline, on copies of the shipped text."""
+from ctypes import CDLL, c_char_p, c_int, c_uint32
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 from html import unescape
@@ -31,6 +32,10 @@ import sitewide_chrome
 
 TEXT_SUFFIXES = {".html", ".txt", ".json", ".js", ".xml", ".css"}
 PRICE_TESTS = ("test_december_prices.py", "test_free_copy.py", "test_launch_prices.py", "test_home_proof.py")
+clonefile = getattr(CDLL(None), "clonefile", None) if sys.platform == "darwin" else None
+if clonefile is not None:
+    clonefile.argtypes = (c_char_p, c_char_p, c_uint32)
+    clonefile.restype = c_int
 
 
 @contextmanager
@@ -63,6 +68,16 @@ def copy_site(source, target):
         out = target / relative
         out.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, out)
+
+
+def copy_fixture(source, target):
+    # Clone the whole fixture in one APFS call and keep writes isolated.
+    if clonefile is not None and not target.exists():
+        if clonefile(os.fsencode(source), os.fsencode(target), 0) == 0:
+            return
+        if target.exists():
+            shutil.rmtree(target)
+    shutil.copytree(source, target, symlinks=True)
 
 
 def hashes(site):

@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 
 from landing_pages import prepare_facts
 import llms_txt
-from test_end_sale import copy_site
+from test_end_sale import copy_fixture, copy_site
 
 
 SITE = Path(__file__).resolve().parent.parent
@@ -147,8 +147,21 @@ def seed_hero_label(site):
 
 
 def snapshot(site):
-    return {str(path.relative_to(site)): (sha256(path.read_bytes()).digest(), path.stat().st_mtime_ns)
-            for path in site.rglob("*") if path.is_file()}
+    files = {}
+
+    def scan(directory, prefix):
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                name = prefix + entry.name
+                if entry.is_dir(follow_symlinks=False):
+                    scan(entry.path, name + "/")
+                elif entry.is_file():
+                    with open(entry.path, "rb") as source:
+                        digest = sha256(source.read()).digest()
+                    files[name] = digest, entry.stat().st_mtime_ns
+
+    scan(site, "")
+    return files
 
 
 def tree_hash(files):
@@ -158,11 +171,11 @@ def tree_hash(files):
     return digest.hexdigest()
 
 
-def run_case(seed, environment, script, args, *, at_base_time=False):
+def run_case(seed, before, environment, script, args, *, at_base_time=False):
     with TemporaryDirectory(prefix="case-", dir=seed.parent) as folder:
         site = Path(folder)
-        shutil.copytree(seed, site, dirs_exist_ok=True)
-        before = snapshot(site)
+        site.rmdir()
+        copy_fixture(seed, site)
         command = [sys.executable, "-B"]
         if at_base_time:
             command.extend(("-c", RUN_AT_BASE_TIME))
@@ -193,17 +206,17 @@ def is_usage(output):
     return len(lines) == 1 and lines[0].startswith(b"usage: ")
 
 
-def check_case(seed, environment, script, args, mode, expected, *, historical=True):
+def check_case(seed, before, environment, script, args, mode, expected, *, historical=True):
     base_read = historical and mode == "read"
-    result, before, after, wrote = run_case(seed, environment, script, args, at_base_time=base_read)
-    valid = (result.returncode == expected and before == after
+    result, before_hash, after_hash, wrote = run_case(seed, before, environment, script, args, at_base_time=base_read)
+    valid = (result.returncode == expected and before_hash == after_hash
              and (base_read or not wrote)
              and (mode != "help" or (result.stdout.startswith(b"usage: ") and not result.stderr))
              and (mode != "error" or (is_usage(result.stderr) and not result.stdout)))
     if not valid:
         command = " ".join((script, *args))
         return (f"{command} [{mode}] exit {result.returncode}, expected {expected}, "
-                f"{wrote} files touched, hash {'same' if before == after else 'changed'}")
+                f"{wrote} files touched, hash {'same' if before_hash == after_hash else 'changed'}")
 
 
 def main():
@@ -223,12 +236,17 @@ def main():
         record = SITE / "_tools" / "price_change.json"
         if record.is_file():
             shutil.copyfile(record, seed / "_tools" / record.name)
+        # Each case gets a fresh copy of an immutable seed. Compare every
+        # output file and mtime to that seed's snapshot.
+        before = snapshot(seed)
+        current_before = snapshot(current)
         failures = []
         for script, args, mode, expected in cases():
             if mode == "read" and script in CURRENT_READS:
-                failure = check_case(current, current_environment, script, args, mode, expected, historical=False)
+                failure = check_case(current, current_before, current_environment,
+                                     script, args, mode, expected, historical=False)
             else:
-                failure = check_case(seed, environment, script, args, mode, expected)
+                failure = check_case(seed, before, environment, script, args, mode, expected)
             if failure:
                 failures.append(failure)
     if failures:
