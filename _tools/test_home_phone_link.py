@@ -18,19 +18,32 @@ const href = "mailto:?subject=Crisp%20Video&body=" + encodeURIComponent(url);
 const source = fs.readFileSync("home/home.js", "utf8");
 
 function fixture(navigator, legacyCopy = () => false, localStorage = {getItem: () => null}) {
-  const events = [], copy = {}, mail = {}, field = {hidden: true}, status = {};
-  const focus = [];
-  const host = {after(panel) { this.panel = panel; }};
-  const nodes = {"[data-copy-link]": copy, "[data-email-link]": mail,
-    ".phone-link-url": field, ".phone-link-status": status};
-  const panel = {hidden: true, querySelector: key => nodes[key]};
-  for (const [name, el] of Object.entries({copy, field})) el.focus = () => focus.push(name);
-  field.select = () => focus.push("select");
-  field.setSelectionRange = (start, end) => assert.deepEqual([start, end], [0, url.length]);
-  const link = {href, dataset: {phoneLink: "hero-send"}, closest: () => null};
+  const events = [], focus = [], clones = [];
+  const host = {
+    panels: [],
+    after(panel) {
+      const index = this.panels.indexOf(panel);
+      if (index !== -1) this.panels.splice(index, 1);
+      this.panels.unshift(panel);
+    }
+  };
+  function clonePanel() {
+    const copy = {tag: "button", focus: () => focus.push("copy")};
+    const mail = {tag: "a"};
+    const field = {hidden: true, focus: () => focus.push("field")};
+    const status = {};
+    field.select = () => focus.push("select");
+    field.setSelectionRange = (start, end) => assert.deepEqual([start, end], [0, url.length]);
+    const nodes = {"[data-copy-link]": copy, "[data-email-link]": mail,
+      ".phone-link-url": field, ".phone-link-status": status};
+    const panel = {hidden: true, copy, mail, field, status, querySelector: key => nodes[key]};
+    clones.push(panel);
+    return panel;
+  }
+  const link = {tag: "a", href, dataset: {phoneLink: "hero-send"}, closest: () => null};
   const document = {
     getElementById: id => ({
-      "phone-link-options": {content: {firstElementChild: {cloneNode: () => panel}}}
+      "phone-link-options": {content: {firstElementChild: {cloneNode: clonePanel}}}
     })[id],
     querySelector: key => key === ".hero .cta" ? host : null,
     querySelectorAll: () => [],
@@ -46,14 +59,14 @@ function fixture(navigator, legacyCopy = () => false, localStorage = {getItem: (
   async function click(el = link, props = {}) {
     const event = {
       button: 0,
-      target: {closest: selector => selector === (el === copy ? "button" : "a") ? el : null},
+      target: {closest: selector => selector === el.tag ? el : null},
       preventDefault() { this.defaultPrevented = true; },
       ...props
     };
     await handlers.click?.(event);
     return event.defaultPrevented === true;
   }
-  return {events, panel, host, link, click, copy, mail, field, status, focus};
+  return {events, host, link, click, focus, clones, get panel() { return host.panels[0]; }};
 }
 
 const start = (where = "hero-send") => ["Send Mac Link", {where}];
@@ -70,11 +83,12 @@ const result = value => ["Send Mac Link Result", {result: value}];
   assert.deepEqual(shared.events, []);
   const pending = shared.click();
   assert.equal(shares, 1, "open native share during the tap");
-  assert.equal(shared.host.panel, undefined, "share before showing the panel");
+  assert.equal(shared.host.panels.length, 0, "share before showing the panel");
   assert.equal(await shared.click(), true, "ignore a second tap while sharing");
   assert.equal(await pending, true, "intercept the mailto when enhanced");
   assert.deepEqual(shared.events, [start(), result("shared")]);
-  assert.equal(shared.panel.hidden, true);
+  assert.equal(shared.host.panels.length, 0, "keep the fallback off the page after sharing");
+  for (const panel of shared.clones) assert.equal(panel.hidden, true);
 
   const rejected = name => Promise.reject(Object.assign(new Error(name), {name}));
   let copied;
@@ -84,27 +98,29 @@ const result = value => ["Send Mac Link Result", {result: value}];
   });
   assert.equal(await closed.click(), true);
   assert.deepEqual(closed.events, [start(), result("cancelled")]);
-  assert.equal(closed.host.panel, closed.panel);
-  assert.equal(closed.panel.hidden, false);
+  assert.equal(closed.host.panels.length, 1);
+  const firstPanel = closed.panel;
+  assert.equal(firstPanel.hidden, false);
   assert.deepEqual(closed.focus, ["copy"]);
-  assert.equal(closed.mail.href, href);
-  assert.equal(await closed.click(closed.copy, {defaultPrevented: true}), true);
+  assert.equal(firstPanel.mail.href, href);
+  assert.equal(await closed.click(firstPanel.copy, {defaultPrevented: true}), true);
   assert.equal(copied, undefined);
-  assert.equal(await closed.click(closed.mail, {defaultPrevented: true}), true);
+  assert.equal(await closed.click(firstPanel.mail, {defaultPrevented: true}), true);
   assert.equal(closed.events.length, 2);
-  await closed.click(closed.copy);
+  await closed.click(firstPanel.copy);
   assert.equal(copied, url);
-  assert.equal(closed.status.textContent, "Copied");
-  assert.equal(await closed.click(closed.mail), false, "let the mailto take its native action");
-  assert.match(closed.status.textContent, /copy the link/i);
+  assert.equal(firstPanel.status.textContent, "Copied");
+  assert.equal(await closed.click(firstPanel.mail), false, "let the mailto take its native action");
+  assert.match(firstPanel.status.textContent, /copy the link/i);
   assert.deepEqual(closed.events, [start(), result("cancelled"), result("copy"), result("email")]);
 
-  const firstPanel = closed.host.panel;
-  await closed.click();
-  assert.equal(closed.host.panel, firstPanel, "reuse the fallback panel");
-  assert.equal(closed.panel.hidden, false, "reopen the fallback panel");
-  assert.equal(closed.field.hidden, true, "hide the manual field on reopening");
-  assert.equal(closed.status.textContent, "", "reset the previous status");
+  const reopening = closed.click();
+  assert.equal(firstPanel.hidden, true, "hide the previous fallback while sharing");
+  await reopening;
+  assert.equal(closed.panel, firstPanel, "reuse the fallback panel");
+  assert.equal(closed.host.panels.length, 1, "keep only one fallback panel");
+  assert.equal(firstPanel.hidden, false, "reopen the fallback panel");
+  assert.equal(firstPanel.status.textContent, "", "reset the previous status");
   assert.deepEqual(closed.events.slice(-2), [start(), result("cancelled")]);
 
   for (const [outcome, navigator] of [
@@ -123,7 +139,7 @@ const result = value => ["Send Mac Link Result", {result: value}];
 
   const privateMode = fixture({}, undefined, {getItem() { throw new Error("storage blocked"); }});
   await privateMode.click();
-  assert.equal(privateMode.mail.href, href);
+  assert.equal(privateMode.panel.mail.href, href);
   assert.deepEqual(privateMode.events, [start(), result("share-unavailable")]);
 
   const referral = fixture({share: payload => {
@@ -132,25 +148,32 @@ const result = value => ["Send Mac Link Result", {result: value}];
   }}, undefined, {getItem: () => JSON.stringify({v: {ref: "fake-partner"}, exp: Date.now() + 60000})});
   await referral.click();
   const referredUrl = url + "&ref=fake-partner";
-  assert.equal(referral.field.value, referredUrl);
-  assert.equal(new URL(referral.mail.href).searchParams.get("body"), referredUrl);
+  assert.equal(referral.panel.field.value, referredUrl);
+  assert.equal(new URL(referral.panel.mail.href).searchParams.get("body"), referredUrl);
   assert.deepEqual(referral.events, [start(), result("cancelled")]);
 
   const clipboardBlocked = {clipboard: {writeText: () => rejected("NotAllowedError")}};
   const legacy = fixture(clipboardBlocked, () => true);
   await legacy.click();
-  await legacy.click(legacy.copy);
-  assert.equal(legacy.status.textContent, "Copied");
-  assert.equal(legacy.field.hidden, true);
+  await legacy.click(legacy.panel.copy);
+  assert.equal(legacy.panel.status.textContent, "Copied");
+  assert.equal(legacy.panel.field.hidden, true);
   assert.deepEqual(legacy.events, [start(), result("share-unavailable"), result("copy")]);
 
   const blocked = fixture(clipboardBlocked, () => { throw new Error("copy disabled"); });
   await blocked.click();
-  await blocked.click(blocked.copy);
-  assert.equal(blocked.field.value, url);
-  assert.equal(blocked.field.hidden, false);
-  assert.match(blocked.status.textContent, /select|copy/i);
+  const blockedPanel = blocked.panel;
+  await blocked.click(blockedPanel.copy);
+  assert.equal(blockedPanel.field.value, url);
+  assert.equal(blockedPanel.field.hidden, false);
+  assert.match(blockedPanel.status.textContent, /select|copy/i);
   assert.deepEqual(blocked.events, [start(), result("share-unavailable"), result("copy-failed")]);
+  await blocked.click();
+  assert.equal(blocked.panel, blockedPanel, "reuse the panel after copy fails");
+  assert.equal(blockedPanel.hidden, false, "show the fallback after reopening");
+  assert.equal(blockedPanel.field.hidden, true, "hide the manual field on reopening");
+  assert.equal(blockedPanel.status.textContent, "", "clear the copy failure message");
+  assert.deepEqual(blocked.events.slice(-2), [start(), result("share-unavailable")]);
 })().catch(error => { console.error(error); process.exitCode = 1; });
 """
 
