@@ -19,7 +19,7 @@ ANSWER = ("No. Crisp Video is a Mac and Windows app from Kerr & Company, paid on
           "The Crisp photo and video app on phones is a different product from a different company.")
 INTRO = ("An offline AI video upscaler and enhancer for Mac and Windows.",
          "An AI video upscaler and enhancer. Runs on a Mac or a Windows PC, not on a phone.",
-         "Free to try, no account.", "Up to 4K.")
+         "Up to 4K.", "Free to try, no account.")
 LIMIT = "Free saves 15 seconds of restored video, with a small mark."
 PAGES = ["/best/image-upscaler-mac/", "/best/photo-enhancer-mac/", "/how-to/restore-old-photos-mac/",
          "/tools/fit-video-to-size/", "/learn/is-it-safe-to-upload-family-videos-to-an-ai-upscaler/"]
