@@ -54,7 +54,7 @@ async function checkHome(userAgent, width, height, javaScriptEnabled) {
     const href = new URL(await send.getAttribute('href'));
     let ok = boxes.every(box => box && box.x >= 0 && box.y >= 0 && box.x + box.width <= width &&
       box.y + box.height <= height) &&
-      await intro.textContent() === 'Crisp: AI video upscaler and enhancer for low-res video on Mac and Windows, not phones.' &&
+      await intro.textContent() === 'Crisp is an AI video upscaler and enhancer for Mac and Windows, not phones.' &&
       await sale.isVisible() &&
       href.protocol === 'mailto:' && href.pathname === '' &&
       href.searchParams.get('body') === origin + '/?utm_source=phone-share&utm_medium=share' &&

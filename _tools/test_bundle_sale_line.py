@@ -114,7 +114,7 @@ def check_home(source, tag):
 
     new_graph, old_graph = graph(masked), graph(base)
     description = new_graph["WebPage"].pop("description")
-    assert description == ("Make old home videos clearer. An offline video enhancer for Mac and Windows. "
+    assert description == ("Old, low-res video, made sharp. On your computer. An offline video enhancer for Mac and Windows. "
                            "Free to try, no account. Free saves 15 seconds of restored video, with a small mark.")
     old_graph["WebPage"].pop("description")
     app, was = new_graph["SoftwareApplication"].pop("description"), old_graph["SoftwareApplication"].pop("description")

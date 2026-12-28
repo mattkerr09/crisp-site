@@ -14,7 +14,7 @@ class BrandMacNearWins(unittest.TestCase):
     def test_home_names_crisp(self):
         page = Document((SITE / HOME).read_text(encoding="utf-8"))
         heading = " ".join(page.elements("h1")[0].text().split())
-        self.assertEqual(heading, "Make old home videos clearer.")
+        self.assertEqual(heading, "Old, low-res video, made sharp. On your computer.")
         brand, = (link for link in page.elements("header")[0].walk()
                   if link.tag == "a" and link.attrs.get("class") == "brand")
         self.assertEqual(brand.text(), "Crisp Video")

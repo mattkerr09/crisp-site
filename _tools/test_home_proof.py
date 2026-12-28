@@ -17,8 +17,8 @@ import sitewide_chrome
 QUESTION = "Is Crisp Video the Crisp phone app?"
 ANSWER = ("No. Crisp Video is a Mac and Windows app from Kerr & Company, paid once. "
           "The Crisp photo and video app on phones is a different product from a different company.")
-INTRO = ("Crisp is an offline AI video upscaler and enhancer for low-res video on Mac and Windows.",
-         "Crisp: AI video upscaler and enhancer for low-res video on Mac and Windows, not phones.",
+INTRO = ("Crisp is an offline AI video upscaler and enhancer for Mac and Windows.",
+         "Crisp is an AI video upscaler and enhancer for Mac and Windows, not phones.",
          "Up to 4K.", "Free to try, no account.")
 LIMIT = "Free saves 15 seconds of restored video, with a small mark."
 PAGES = ["/best/image-upscaler-mac/", "/best/photo-enhancer-mac/", "/how-to/restore-old-photos-mac/",
@@ -42,7 +42,7 @@ def home_checks():
     assert all(copy.count(line) == 1 for line in INTRO)
     assert visible.count(LIMIT) == 1
     heading, = page.elements("h1")
-    assert heading.text() == "Make old home videos clearer."
+    assert heading.text() == "Old, low-res video, made sharp. On your computer."
     assert re.search(r'<p class="lede-price">[^\n]+</p>\s*<p class="small limit">' + re.escape(LIMIT), visible)
     assert '30-day refund on Pro.' in visible
     assert 'About 12 GB of free disk space' in visible and 'support Vulkan' in visible

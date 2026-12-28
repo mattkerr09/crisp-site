@@ -27,7 +27,7 @@ class BlindFixes(unittest.TestCase):
 
     def test_home_headline_fits_the_opening(self):
         heading, = Document(self.home).elements("h1")
-        self.assertEqual(heading.text(), "Make old home videos clearer.")
+        self.assertEqual(heading.text(), "Old, low-res video, made sharp. On your computer.")
         self.assertRegex(self.css, r'\.opening h1\s*\{[^}]*font-size: clamp\(')
 
     def test_primary_button_ring(self):

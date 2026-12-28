@@ -156,6 +156,7 @@
 .crisp-layout .hero { padding-block: clamp(24px, 3.75vw, 60px) 32px; }
 .crisp-layout .opening { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: end; gap: 16px 36px; }
 .crisp-layout .opening h1 { font-size: clamp(2.75rem, 6.25vw, 6.5rem); font-stretch: 94%; line-height: .98; }
+.crisp-layout .opening h1.long { font-size: clamp(2.2rem, 4.9vw, 4.6rem); min-height: 2.94em; }
 .crisp-layout .heading-line { display: block; }
 .crisp-layout .hero-say .intro { font-size: min(var(--intro), 1.52vw); min-height: calc(2.6 * var(--intro)); }
 @media (max-width: 1165px) { .crisp-layout .hero-say .intro { font-size: min(var(--intro), 2.03vw); min-height: calc(3.9 * var(--intro)); } }
@@ -331,6 +332,7 @@
   .crisp-layout .mast { min-height: 58px; }
   .crisp-layout .opening { display: block; }
   .crisp-layout .opening h1 { font-size: clamp(2.35rem, 11.6vw, 4.75rem); }
+  .crisp-layout .opening h1.long { font-size: calc(clamp(2.35rem, 11.6vw, 4.75rem) * 2 / 3); }
   .crisp-layout .hero { padding-top: 16px; }
   .crisp-layout .hero-say { margin-top: 10px; }
   .crisp-layout .phone-link { display: block; }
