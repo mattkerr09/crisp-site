@@ -147,6 +147,9 @@ run_gate "third-party-hosts" python3 "$(dirname "$0")/../_tools/gate_thirdparty.
 # Check for internal files before they reach the site.
 # A page left on an older installer after a release (home's two Windows buttons, 2026-12-25).
 run_gate "installer-links" python3 "$(dirname "$0")/../_tools/test_every_installer_link_is_current.py"
+# No update file names a new version before a buyer's whole job was done on that exact file. Every push takes this road, also one by hand.
+run_gate "buyer-walk" /Library/Developer/CommandLineTools/usr/bin/python3 "$HOME/ops/bin/feed-gate.py" passed crisp \
+  --feed updater.json --feed latest.json --feed updater-gh.json --feed updater-windows.json --feed updater-windows-gh.json
 run_gate "public-files" python3 "$(dirname "$0")/../_tools/gate_public_files.py"
 run_gate "public-files-selftest" python3 "$(dirname "$0")/../_tools/gate_public_files.py" --selftest
 # The deploy runs the stager. Stop the push here if the stager finds an unknown file kind.
