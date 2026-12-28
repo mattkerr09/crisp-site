@@ -17,6 +17,7 @@ const pages = ['/pricing/', '/download/', '/best/free-video-upscaler-mac/', '/wi
 const moments = ['2026-12-22T15:00:00Z', '2026-12-26T15:00:00Z', '2027-02-02T15:00:00Z'];
 const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
 const android = 'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36';
+const homeViewports = [[320, 664], [360, 640], [375, 664], [390, 664], [390, 844], [412, 915], [430, 664]];
 const push = +(process.argv[1] || 0);
 const browser = await chromium.launch({args: ['--host-resolver-rules=MAP * ~NOTFOUND']});
 const origin = 'https://crispvideo.app';
@@ -29,8 +30,8 @@ async function serveLocal(context) {
   });
 }
 
-async function checkHome(userAgent, width, javaScriptEnabled) {
-  const context = await browser.newContext({viewport: {width, height: 664}, isMobile: true, hasTouch: true,
+async function checkHome(userAgent, width, height, javaScriptEnabled) {
+  const context = await browser.newContext({viewport: {width, height}, isMobile: true, hasTouch: true,
     userAgent, javaScriptEnabled, offline: true, serviceWorkers: 'block'});
   try {
     await serveLocal(context);
@@ -44,13 +45,17 @@ async function checkHome(userAgent, width, javaScriptEnabled) {
     });
     await page.clock.setFixedTime(new Date(moments[1]));
     await page.goto(origin + '/', {waitUntil: 'load'});
+    await page.evaluate(() => document.fonts.ready.then(() => {}));
     const intro = page.locator('.intro-phone');
     const send = page.locator('[data-phone-link="hero-send"]');
     const buy = page.locator('[data-track="hero-buy-btn"]');
-    const boxes = await Promise.all([intro, send, buy].map(node => node.boundingBox()));
+    const sale = page.locator('.hero .lede-price [data-launch-price]');
+    const boxes = await Promise.all([intro, send, buy, sale].map(node => node.boundingBox()));
     const href = new URL(await send.getAttribute('href'));
     let ok = boxes.every(box => box && box.x >= 0 && box.y >= 0 && box.x + box.width <= width &&
-      box.y + box.height <= 664) && await intro.textContent() === 'Crisp runs on a Mac or a Windows PC.' &&
+      box.y + box.height <= height) &&
+      await intro.textContent() === 'An AI video upscaler and enhancer. Runs on a Mac or a Windows PC, not on a phone.' &&
+      await sale.isVisible() &&
       href.protocol === 'mailto:' && href.pathname === '' &&
       href.searchParams.get('body') === origin + '/?utm_source=phone-share&utm_medium=share' &&
       !await page.locator('.intro-desktop').isVisible();
@@ -65,7 +70,7 @@ async function checkHome(userAgent, width, javaScriptEnabled) {
         await panel.isVisible() && await panel.locator('[data-copy-link]').isVisible() &&
         await panel.locator('[data-email-link]').isVisible();
     }
-    console.log(`${ok ? 'ok  ' : 'FAIL'} home ${userAgent === iphone ? 'iPhone' : 'Android'} ${width}px JS ${javaScriptEnabled}: ${JSON.stringify(boxes)}`);
+    console.log(`${ok ? 'ok  ' : 'FAIL'} home ${userAgent === iphone ? 'iPhone' : 'Android'} ${width}x${height} JS ${javaScriptEnabled}: ${JSON.stringify(boxes)}`);
     return ok;
   } finally { await context.close(); }
 }
@@ -92,14 +97,14 @@ try {
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${at.slice(0, 10)} ${path} Buy ${got.buy} bundle ${got.bundle ?? '-'}`);
     await context.close();
   }
-  if (!push) for (const agent of [iphone, android]) for (const width of [320, 375, 390, 430]) {
+  if (!push) for (const agent of [iphone, android]) for (const [width, height] of homeViewports) {
     for (const scripts of [true, false]) {
       seen++;
-      if (!await checkHome(agent, width, scripts)) bad++;
+      if (!await checkHome(agent, width, height, scripts)) bad++;
     }
   }
 } finally { await browser.close(); }
-if (bad || seen !== (push ? 12 : 28)) { console.error(`${bad} of ${seen} failed the first screen check`); process.exit(1); }
+if (bad || seen !== (push ? 12 : 40)) { console.error(`${bad} of ${seen} failed the first screen check`); process.exit(1); }
 """
 
 

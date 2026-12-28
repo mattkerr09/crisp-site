@@ -188,7 +188,7 @@ class HomePhoneLink(unittest.TestCase):
         page = Document((SITE / "index.html").read_text())
         hero, = [node for node in page.root.walk() if node.attrs.get("class") == "hero dark"]
         intro, = [node for node in hero.walk() if node.attrs.get("class") == "intro-phone"]
-        self.assertEqual(intro.text(), "Crisp runs on a Mac or a Windows PC.")
+        self.assertEqual(intro.text(), "An AI video upscaler and enhancer. Runs on a Mac or a Windows PC, not on a phone.")
         links = [node for node in page.root.walk() if "data-phone-link" in node.attrs]
         self.assertEqual([node.attrs["data-phone-link"] for node in links],
                          ["nav", "hero-send", "hero-line", "page"])

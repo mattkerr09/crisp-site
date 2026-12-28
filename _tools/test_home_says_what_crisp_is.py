@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""The home title and the first sentence of the home description always say what Crisp is.
+"""The homepage title, description and first screen always say what Crisp is.
 
 CEO, 22 December 2026: from 18 to 21 December the description opened with "Free forever on your computer: edit,
 preview and export" and never said Crisp upscales video. Visitors from ChatGPT fell from about 8 a day to about 3."""
 import html
 import re
 from pathlib import Path
+
+from gate_lang import Document
 
 SITE = Path(__file__).resolve().parent.parent
 
@@ -28,6 +30,14 @@ def test_the_home_page_says_what_crisp_is():
     assert first.startswith("> Crisp Video is an offline AI video upscaler and enhancer for Mac and Windows."), first
 
 
+def test_both_hero_intros_name_the_ai_video_upscaler():
+    page = Document((SITE / "index.html").read_text(encoding="utf-8"))
+    hero, = [node for node in page.elements("div") if node.attrs.get("class") == "hero dark"]
+    intro, = [node for node in hero.walk() if node.tag == "p" and node.attrs.get("class") == "intro"]
+    lines = {node.attrs.get("class"): node.text() for node in intro.walk() if node.tag == "span"}
+    assert all("AI video upscaler" in lines.get(kind, "") for kind in ("intro-desktop", "intro-phone")), lines
+
+
 def test_the_line_that_was_live_from_18_december_fails():
     page = (SITE / "index.html").read_text(encoding="utf-8")
     now = re.search(r'<meta name="description" content="([^"]*)"', page).group(1)
@@ -39,5 +49,6 @@ def test_the_line_that_was_live_from_18_december_fails():
 
 if __name__ == "__main__":
     test_the_home_page_says_what_crisp_is()
+    test_both_hero_intros_name_the_ai_video_upscaler()
     test_the_line_that_was_live_from_18_december_fails()
     print("the home page says what Crisp is")
