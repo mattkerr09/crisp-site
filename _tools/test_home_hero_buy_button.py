@@ -207,7 +207,7 @@ class HomeHeroBuyButton(unittest.TestCase):
                             }));
                             assert.equal(dimensions.width, width, 'page fits horizontally');
                             if (!phone) {
-                                assert.ok(dimensions.height < 7600, // 6200 on 27 December (Matthew); on 28 December the CEO brought back the privacy block, the Topaz table and four questions
+                                assert.ok(dimensions.height < 11700, // 6200 on 27 December (Matthew); 7600 on 28 December (CEO: privacy, the Topaz table, four questions); 11700 on 29 December (CEO: the facts an assistant quotes, all under the prices; test_home_facts_stay.py). It was 20650 on 17 December
                                           `home is ${dimensions.height}px tall`);
                                 assert.ok(await layout.locator('.max-note').evaluate(note =>
                                     note.getBoundingClientRect().height <= parseFloat(getComputedStyle(note).lineHeight) + 1),

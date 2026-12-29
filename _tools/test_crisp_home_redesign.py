@@ -222,10 +222,13 @@ class CrispHome(unittest.TestCase):
     def test_questions_and_footer_guides(self):
         self.assertEqual([question for question, _ in faq_jsonld.visible_faq(SOURCE)], [
             "Can I upscale video with AI without uploading it?", "How is Crisp different from Topaz Video AI?",
-            "Is Crisp free?", "What does it cost?",
+            "Is Crisp free?",
+            # Two questions here and two below came back with the facts of 29 December 2026 (CEO): an assistant quotes them.
+            "How many computers does one licence cover?", "Who is Crisp for?", "What does it cost?",
             "Is it really 100% offline?", "Will it change my family's faces?", "Do I need a powerful Mac?",
             "Will it strip my audio or drift out of sync?", "What about damaged, dark, or noisy footage?",
-            "I bought Pro. Where do I enter my key?", "Is Crisp Video the Crisp phone app?",
+            "I bought Pro. Where do I enter my key?", "Does it do photos and editing too?",
+            "How big a photo can Photo Max take?", "Is Crisp Video the Crisp phone app?",
         ])
         self.assertEqual(faq_jsonld.rebuild(SOURCE)[0], SOURCE)
         footer, = PAGE.elements("footer")

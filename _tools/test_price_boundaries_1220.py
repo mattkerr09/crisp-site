@@ -819,7 +819,19 @@ HOME_LINKS_REMOVED = '''
 '''
 HOME_SHARE_MAILTO = ("mailto:?subject=Crisp%20Video%20for%20Mac%20and%20Windows"
                      "&amp;body=https%3A%2F%2Fcrispvideo.app%2F%3Futm_source%3Dphone-share%26utm_medium%3Dshare")
+# The first ten came on 29 December 2026 with the facts an assistant quotes: the makers' pages the table was read on, the home movie
+# the reel was cut from, and the support address beside who makes Crisp.
 HOME_LINKS_ADDED = f'''
+<a href="https://www.topazlabs.com/pricing" rel="nofollow" aria-label="Topaz Video, topazlabs.com"></a>
+<a href="https://www.videoproc.com/video-converting-software/buy.htm" rel="nofollow"></a>
+<a href="https://www.videoproc.com/video-converting-software/feature-free-vs-full.htm" rel="nofollow"></a>
+<a href="https://www.aiarty.com/ai-video-enhancer/buy.htm" rel="nofollow"></a>
+<a href="https://www.avclabs.com/purchase-video-enhancer-ai-mac.html" rel="nofollow" aria-label="prices, avclabs.com"></a>
+<a href="https://www.avclabs.com/faq-video-enhancer-ai.html" rel="nofollow"></a>
+<a href="https://www.hitpaw.com/purchase/buy-hitpaw-vikpea-mac.html" rel="nofollow"></a>
+<a href="https://www.blackmagicdesign.com/products/davinciresolve/studio" rel="nofollow"></a>
+<a href="https://commons.wikimedia.org/wiki/File:1927-1928_Home_movies_of_Belle_Isle,_New_Years_Day_snow,_and_New_Mexico.webm" rel="nofollow"></a>
+<a href="mailto:support@crispvideo.app"></a>
 <a href="#versus"></a>
 <a href="/legal/privacy/"></a>
 <a href="https://www.topazlabs.com/pricing" rel="nofollow"></a>
