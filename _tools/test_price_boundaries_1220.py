@@ -749,12 +749,12 @@ SOURCES_REREAD = {
     # 28 December 2026: rival prices read again. The rows stand in price order, so a maker's own links moved with its row,
     # and VideoProc's Mac store is now linked where its price is stated.
     "best/free-video-upscaler-mac/index.html": {
-        "https://unifab.ai/video-upscaler.htm": 2,
-        "https://unifab.ai/unifab.htm": 3,
+        "https://unifab.ai/video-upscaler.htm": 3,
+        "https://unifab.ai/unifab.htm": 2,
     },
     "best/ai-video-enhancer-mac/index.html": {
-        "https://unifab.ai/video-upscaler.htm": 2,
-        "https://unifab.ai/unifab.htm": 3,
+        "https://unifab.ai/video-upscaler.htm": 3,
+        "https://unifab.ai/unifab.htm": 2,
         "https://www.hitpaw.com/video-enhancer.html": 2,
         "https://www.hitpaw.com/purchase/buy-hitpaw-vikpea-mac.html": 3,
     },
