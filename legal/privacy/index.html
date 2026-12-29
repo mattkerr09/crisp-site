@@ -31,7 +31,7 @@
 <meta name="twitter:image" content="https://crispvideo.app/og.png?v=6d9bb0e7">
 <link rel="preload" href="/fonts/dmsans-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/bricolage-700.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"Privacy Policy","description":"Crisp processes your photos and videos entirely on your Mac or PC. No uploads and no analytics: six anonymous counts at most. Exactly what the app sends, and when.","datePublished":"2026-07-28","dateModified":"2026-12-27","author":{"@type":"Person","name":"Matthew Kerr"},"publisher":{"@type":"Organization","name":"Crisp Video","url":"https://crispvideo.app/"},"mainEntityOfPage":"https://crispvideo.app/legal/privacy/"}
+{"@context":"https://schema.org","@type":"Article","headline":"Privacy Policy","description":"Crisp processes your photos and videos entirely on your Mac or PC. No uploads and no analytics: six anonymous counts at most. Exactly what the app sends, and when.","datePublished":"2026-07-28","dateModified":"2026-12-29","author":{"@type":"Person","name":"Matthew Kerr"},"publisher":{"@type":"Organization","name":"Crisp Video","url":"https://crispvideo.app/"},"mainEntityOfPage":"https://crispvideo.app/legal/privacy/"}
 </script>
 <script async src="https://stats.kerrandcompanyholdings.com/js/pa-yP2PMbAAPWj11hXX05VXd.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Crisp", "item": "https://crispvideo.app/"}, {"@type": "ListItem", "position": 2, "name": "Legal", "item": "https://crispvideo.app/legal/"}, {"@type": "ListItem", "position": 3, "name": "Privacy", "item": "https://crispvideo.app/legal/privacy/"}]}</script>
 <!-- affiliate-hub:begin --><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script><!-- affiliate-hub:end --><style data-kc-sale-space>
@@ -80,12 +80,12 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
 <main><article><div class="wrap">
   <div class="crumb"><a href="https://crispvideo.app/">Crisp</a> &rsaquo; <a href="https://crispvideo.app/legal/">Legal</a> &rsaquo; Privacy</div>
   <h1>Privacy Policy</h1>
-  <div class="updated">Crisp · built in Grand Rapids · published 2026-07-28 · last updated 2026-12-27</div>
+  <div class="updated">Crisp · built in Grand Rapids · published 2026-07-28 · last updated 2026-12-29</div>
 
   <div class="quick"><strong>Quick answer</strong><p class="lede"><strong>Crisp processes your photos and videos entirely on your own computer, Mac or PC. They are
   never uploaded. Beyond licences and updates, the app sends at most six anonymous counts, once each, and nothing else about how you use it.</strong></p></div>
   <p>Crisp is published by <strong>Kerr &amp; Company LLC</strong>, a Michigan limited liability company, which is the data controller for any personal information described below.</p>
-  <p>Last updated: 27 December 2026. This page describes what the software actually does (it was
+  <p>Last updated: 29 December 2026. This page describes what the software actually does (it was
   written against the shipping code, not from a template) and, since 13 August, what this
   website does too.</p>
 
@@ -201,8 +201,8 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
     Claude. Questions go to <a href="mailto:support@crispvideo.app">support@crispvideo.app</a>.</li>
   </ul>
 
-<h2>The only times Crisp contacts the internet</h2>
-  <p>There are exactly six, and each is listed with what is sent:</p>
+<h2>The only times Crisp's own code contacts the internet</h2>
+  <p>There are exactly six in Crisp's own code, and each is listed with what is sent:</p>
   <ul>
     <li><strong>Licence activation and validation</strong> (<code>live.dodopayments.com</code>, or
     <code>api.polar.sh</code> for licences bought before 20 August 2026), when you
@@ -227,7 +227,12 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
     event and the fixed answer, with the ordinary web request itself. We keep daily totals, with no address or identifier.</li>
   </ul>
   <p>One more, and it is the installer, not the app: on Windows, if the PC does not already have Microsoft's WebView2 component, the installer downloads it from Microsoft while it installs. Nothing about you or your files is sent beyond the ordinary web request.</p>
-  <p>If you never activate a licence and decline updates, Crisp makes no outbound connections at
+  <p><strong>On Windows, Microsoft's WebView2 draws Crisp's window.</strong> That part can contact Microsoft on its own, for example at
+  <code>config.edge.skype.com</code>, <code>edge.microsoft.com</code> and <code>nav-edge.smartscreen.microsoft.com</code>. By Microsoft's description it sends
+  diagnostic data and, if WebView2 itself crashes, a crash report. Crisp never asks it to send your videos anywhere, and we can't see what it sends.
+  You choose about the optional diagnostic data in Windows, under Settings &gt; Privacy &amp; security &gt; Diagnostics &amp; feedback; Microsoft explains the rest in
+  its article &ldquo;Data and privacy in WebView2&rdquo; on <code>learn.microsoft.com</code>.</p>
+  <p>If you never activate a licence and decline updates, Crisp's own code makes no outbound connections at
   all beyond the update check, the price check and the anonymous counts (each sent at most once per computer),
   all of which you can block at the firewall without affecting editing.</p>
 

@@ -39,7 +39,7 @@
   "description": "Crisp verarbeitet Fotos und Videos ganz auf Ihrem Mac oder PC. Keine Uploads, keine Nutzungsanalyse, höchstens sechs anonyme Zählungen. Was die App sendet und wann.",
   "inLanguage": "de",
   "datePublished": "2026-07-28",
-  "dateModified":"2026-12-27",
+  "dateModified":"2026-12-29",
   "author": {
     "@type": "Person",
     "name": "Matthew Kerr"
@@ -106,7 +106,7 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   <div class="quick"><strong>Kurz gesagt</strong><p class="lede"><strong>Crisp verarbeitet Ihre Fotos und Videos vollständig auf Ihrem eigenen Computer, Mac oder PC. Sie werden
   nie hochgeladen. Über Lizenzen, Updates und die Preisabfrage hinaus sendet die App höchstens sechs anonyme Zählungen, jede höchstens einmal pro Computer, und sonst nichts darüber, wie Sie sie nutzen.</strong></p></div>
   <p>Crisp wird von der <strong>Kerr &amp; Company LLC</strong> herausgegeben, einer Limited Liability Company aus Michigan, die für alle unten beschriebenen personenbezogenen Daten der Verantwortliche ist.</p>
-  <p>Zuletzt aktualisiert: 25. Dezember 2026. Diese Seite beschreibt, was die Software tatsächlich tut (sie wurde
+  <p>Zuletzt aktualisiert: 29. Dezember 2026. Diese Seite beschreibt, was die Software tatsächlich tut (sie wurde
   anhand des ausgelieferten Codes geschrieben, nicht nach einer Vorlage), und seit dem 13. August auch, was diese
   Website tut.</p>
 
@@ -202,8 +202,8 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
         Eine dritte Liste, für Windows, hatte ein eigenes Feld auf der Startseite, bis Crisp für Windows am 5. November 2026 erschien; sie enthält keine Adressen.
         Jede E-Mail hat einen Abmeldelink, und wenn Sie uns bitten, die Adresse zu löschen, wird der Eintrag entfernt.</p>
 
-<h2>Die einzigen Fälle, in denen Crisp das Internet kontaktiert</h2>
-  <p>Es sind genau sechs, und bei jedem steht, was gesendet wird:</p>
+<h2>Die einzigen Fälle, in denen der eigene Code von Crisp das Internet kontaktiert</h2>
+  <p>Es sind genau sechs im eigenen Code von Crisp, und bei jedem steht, was gesendet wird:</p>
   <ul>
     <li><strong>Lizenzaktivierung und -prüfung</strong> (<code>live.dodopayments.com</code> oder
     <code>api.polar.sh</code> für Lizenzen, die vor dem 20. August 2026 gekauft wurden), wenn Sie
@@ -228,7 +228,12 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
     Ereignis und die feste Antwort, mit der gewöhnlichen Webanfrage selbst. Wir speichern Tagessummen, ohne Adresse oder Kennung.</li>
   </ul>
   <p>Ein weiterer Fall, und er betrifft das Installationsprogramm, nicht die App: Wenn der PC unter Windows die Komponente WebView2 von Microsoft noch nicht hat, lädt das Installationsprogramm sie während der Installation von Microsoft herunter. Nichts über Sie oder Ihre Dateien wird über die gewöhnliche Webanfrage hinaus gesendet.</p>
-  <p>Wenn Sie nie eine Lizenz aktivieren und Updates ablehnen, baut Crisp überhaupt keine ausgehenden Verbindungen
+  <p><strong>Unter Windows zeichnet WebView2 von Microsoft das Fenster von Crisp.</strong> Diese Komponente kann von sich aus Microsoft kontaktieren, zum Beispiel unter
+  <code>config.edge.skype.com</code>, <code>edge.microsoft.com</code> und <code>nav-edge.smartscreen.microsoft.com</code>. Nach der Beschreibung von Microsoft sendet sie
+  Diagnosedaten und, wenn WebView2 selbst abstürzt, einen Absturzbericht. Crisp fordert sie nie auf, Ihre Videos irgendwohin zu senden, und wir können nicht sehen, was sie sendet.
+  Über die optionalen Diagnosedaten entscheiden Sie in Windows unter Einstellungen &gt; Datenschutz und Sicherheit &gt; Diagnose und Feedback; den Rest erklärt Microsoft auf der englischen Seite
+  &bdquo;Data and privacy in WebView2&ldquo; auf <code>learn.microsoft.com</code>.</p>
+  <p>Wenn Sie nie eine Lizenz aktivieren und Updates ablehnen, baut der eigene Code von Crisp überhaupt keine ausgehenden Verbindungen
   auf, außer der Suche nach Updates, der Preisabfrage und den anonymen Zählungen (jede höchstens einmal pro Computer), die Sie
   alle in der Firewall blockieren können,
   ohne dass das Bearbeiten beeinträchtigt wird.</p>
