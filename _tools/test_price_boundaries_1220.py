@@ -37,7 +37,7 @@ ADDED_SLUGS = (
 REWRITTEN_1222 = ("best/photo-enhancer-mac/index.html", "how-to/convert-vhs-to-digital-mac/index.html",
                   "how-to/restore-old-photos-mac/index.html")
 TERMS_REVIEWED = "7ead2e8d7d5514a0d7fc040d247d4debd4425035"  # 1144 Terms wording, cleared by Astra 1163
-PRIVACY_REVIEWED = "14baf57c1877897df1e9f3bc2f2a8a41b8b4c198"  # 29 December 2026: what Microsoft's WebView2 does on its own on Windows
+PRIVACY_REVIEWED = "ed36d8fcc81aaad452621ca06f7ff9335ba9edc8"  # 29 December 2026: WebView2 on Windows, and the second address for update checks
 OLD = "b213e217"
 EASTERN = ZoneInfo("America/New_York")
 PRODUCTS = ("crisp", "checkengine", "outlier")
