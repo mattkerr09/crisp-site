@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2605",
-  "notes": "Compress could freeze some Macs with raw or lossless clips. We fixed that. If a video can\u2019t be read all the way to its end, Crisp now says at what second it stopped and offers to save the part that works. A clip you split or trim while a tool is running keeps your edit. If Crisp is force-quit during an export, the leftover export is cleared the next time you open it.",
-  "pub_date": "2026-12-27T05:42:34Z",
+  "version": "1.0.2687",
+  "notes": "With Pro, drop several clips in and upscale them all with one press. Choose \u201cEnhance \u2192 4K\u201d and small, old clips, like 360p phone videos, are now saved as true 4K. Before you press Upscale, Crisp says which size your clips will be. Auto keeps the light of your picture, and Brighten is a switch you can see. Pressing Command-Q twice no longer ends your renders without your answer. The built-in sample stays out of the clips you upscale.",
+  "pub_date": "2026-12-29T12:52:22Z",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUVuekRqRmRLWUt0N2ozc1FEdVptU0NOVzFtQkFlNkoyeEc3SWQrWUVKWThwNTd0cTBSQTJQamVkaWdjRHpKaVlqQTczQi9oVWFOY1NETmRuOXVLYkFrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MzQzNjczCWZpbGU6Q3Jpc3AuYXBwLnRhci5negprcU15N0VEck4wMmViZUVOQ29jTUpFMHN1YTJWNFFycjVzWVNtMWdVR1Z0SXpiaTRieGRGclhzUGVycXNPMnRmbmIzTUNEVTRwWXppOSs5aXc0VDJCdz09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2605.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUVyUmhXMUFFQmp6VTEyR2VvbjkwT0k1UzJ6LzlEL2JxVUpzTVM3aUh0aHNNV2ZEcU1OektiQkdqUDhrWEVEcXdaOUdXVnFEdEtwNU1oL1RXRTlDb0FjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDk4MTAyCWZpbGU6Q3Jpc3AuYXBwLnRhci5negpoVVQvTVIzU3lnVUZYNFdoVGZJODd5Y2Q1UjR6Vm9kU051elVqRzYrR2pRaVdDT0kwcmlsYjZaSXB0RGhvYVUyNmFhV2VKNkVMSU9xNDk2bUZ5K2FCUT09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2687.app.tar.gz"
     }
   }
 }
