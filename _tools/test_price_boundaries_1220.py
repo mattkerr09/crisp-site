@@ -746,6 +746,28 @@ SOURCES_REREAD = {
         "https://clipchamp.com/en/blog/how-to-upscale-video-windows/": 1,
         "https://support.microsoft.com/en-us/clipchamp/how-to-choose-the-right-export-resolution": 1,
         "https://support.microsoft.com/en-us/clipchamp/4k-video-support-in-clipchamp": 1},
+    # 28 December 2026: rival prices read again. The rows stand in price order, so a maker's own links moved with its row,
+    # and VideoProc's Mac store is now linked where its price is stated.
+    "best/free-video-upscaler-mac/index.html": {
+        "https://unifab.ai/video-upscaler.htm": 2,
+        "https://unifab.ai/unifab.htm": 3,
+    },
+    "best/ai-video-enhancer-mac/index.html": {
+        "https://unifab.ai/video-upscaler.htm": 2,
+        "https://unifab.ai/unifab.htm": 3,
+        "https://www.hitpaw.com/video-enhancer.html": 2,
+        "https://www.hitpaw.com/purchase/buy-hitpaw-vikpea-mac.html": 3,
+    },
+    "best/video-compressor-for-mac/index.html": {
+        "https://apps.apple.com/us/app/compressor/id424390742?mt=12": 2,
+        "https://www.apple.com/final-cut-pro/compressor/": 3,
+        "https://www.videoproc.com/video-converting-software/buy-mac.htm": 3,
+    },
+    "best/video-converter-for-mac/index.html": {
+        "https://apps.apple.com/us/app/compressor/id424390742?mt=12": 2,
+        "https://www.apple.com/final-cut-pro/compressor/": 3,
+        "https://www.videoproc.com/video-converting-software/buy-mac.htm": 3,
+    },
 }
 
 
