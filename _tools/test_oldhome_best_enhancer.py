@@ -167,9 +167,10 @@ class OldHomeAndEnhancer(unittest.TestCase):
                 for cls in (node.attrs.get('class') or '').split():
                     self.assertRegex(css, r'\.' + re.escape(cls) + r'(?![\w-])', cls)
             self.assertNotRegex(article(source).text(), '[\u2013\u2014]')
+        # 29 December 2026: 1200 became 1320 for the short section on what the software opens and needs (6688bc3b5, 105 words).
         # Reading time counts the prose; the generated first-screen buy line (product_box.strip) is chrome with its own test.
-        self.assertLess(len(normal(article(product_box.STRIP.sub('', self.family)).text()).split()), 1200,
-                        'family article should take under six minutes at 200 words a minute')
+        self.assertLess(len(normal(article(product_box.STRIP.sub('', self.family)).text()).split()), 1320,
+                        'family article should take under seven minutes at 200 words a minute')
 
     def test_links_llms_and_sitemap(self):
         for rel in ('index.html', 'best/index.html', 'vs/index.html'):
