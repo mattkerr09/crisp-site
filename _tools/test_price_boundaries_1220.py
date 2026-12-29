@@ -645,6 +645,8 @@ FOOTAGE_LINKS = ("review/index.html", "best/free-video-upscaler-mac/index.html",
                  "pt-br/guia/melhorar-qualidade-de-video-gratis/index.html", "pt-br/guia/melhorar-qualidade-de-video-mac/index.html",
                  "de/anleitung/video-hochskalieren-mac/index.html")
 CLIP_LINK_MOVED = {
+    # 29 December: Bing holds outlier.host back, so the one link to it passes nothing on.
+    "about/index.html": ("https://outlier.host/", {"href": "https://outlier.host/", "rel": "nofollow noopener"}),
     "best/ai-video-enhancer-mac/index.html": ("/#restore", {"href": "/#ba4"}),
     "for/family-archivists/index.html": ("/#restore", {"href": "/#ba4"}),
     "review/index.html": ("/#ba4", {"href": "https://commons.wikimedia.org/wiki/File:Die_Ewige_Welle_und_Surfers_in_Augsburg.ogv", "rel": "nofollow"}),
