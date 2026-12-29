@@ -96,14 +96,17 @@ FREE = {'CapCut desktop', 'Crisp', 'FFmpeg', 'HandBrake', 'Media.io', 'Real-ESRG
 # 1 Dec 2026: Blackmagic's page shows $295 with no sale (read 2026-12-01), so the DaVinci cell no longer shows the
 # ended $236 sale and sorts at $295. Topaz Video sorts at the $299 its cell states, not the $254 sale the cell
 # does not show, so the order a reader sees follows the prices a reader sees: $295 then $299.
+# 28 Dec 2026: rival prices read again. UniFab's Mac lifetime sale is $84.99, HitPaw VikPea's Mac store shows $110.39
+# a year and VideoProc's Mac store shows $34.95 a year, so the two that had no sort value now have one.
 YEAR = {'Aiarty Video Enhancer': Decimal('79'), 'AVCLabs Video Enhancer AI': Decimal('95.96'),
-        'UniFab Video Upscaler AI': Decimal('129.99'), 'DaVinci Resolve Studio': Decimal('295'),
+        'UniFab Video Upscaler AI': Decimal('84.99'), 'DaVinci Resolve Studio': Decimal('295'),
         'Topaz Video': Decimal('299'), 'Permute 3': Decimal('4.99'), 'Apple Compressor': Decimal('49.99'),
         'ON1 Resize AI 2026': Decimal('49.99'), 'Pixelmator Pro': Decimal('49.99'),
         'ON1 Photo RAW 2027': Decimal('64.99'), 'Luminar on Desktop': Decimal('109.49'),
         'DxO PureRAW 6': Decimal('99.99'), 'Topaz Gigapixel': Decimal('19') * 12,
         'Adobe Lightroom Classic and Camera Raw': Decimal('19.99') * 12,
-        'Topaz Photo': Decimal('39') * 12}
+        'Topaz Photo': Decimal('39') * 12,
+        'HitPaw VikPea': Decimal('110.39'), 'VideoProc Converter AI': Decimal('34.95')}
 # Image upscaler page only (read 22 December 2026). The photo enhancer page still shows its own dated prices.
 IMAGE_YEAR = {**YEAR, 'ON1 Resize AI 2026': Decimal('69.99'), 'Luminar on Desktop': Decimal('109.49'),
               'Topaz Gigapixel': Decimal('149'),

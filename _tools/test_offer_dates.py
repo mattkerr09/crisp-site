@@ -17,6 +17,8 @@ CHANGED_PAGES = [
     'best/image-upscaler-mac/index.html',
     'best/index.html',
     'best/photo-enhancer-mac/index.html',
+    'best/video-compressor-for-mac/index.html',
+    'best/video-converter-for-mac/index.html',
     'best/way-to-restore-old-home-videos/index.html',
     'de/anleitung/video-hochskalieren-mac/index.html',
     'de/datenschutz/index.html',
