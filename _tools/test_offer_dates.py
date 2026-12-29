@@ -87,6 +87,7 @@ CHANGED_PAGES = [
     'learn/archive-upscale-blind-sample-selection/index.html',
     'learn/email-size-limits-for-video/index.html',
     'learn/index.html',
+    'learn/is-it-safe-to-upload-family-videos-to-an-ai-upscaler/index.html',
     'learn/is-topaz-video-ai-free/index.html',
     'learn/iss-night-city-16x-still-pair/index.html',
     'learn/realesr-general-x4v3/index.html',
