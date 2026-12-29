@@ -21,7 +21,7 @@ SNAPSHOT = sale_clock.parse("2026-12-20T04:36:00Z")
 def reviewed_page(name):
     """The reviewed copy, with the two shared links that moved since: the nav Download link (21 December) and
     the share picture's version (22 December), and the sale line's one new word, "only" (22 December). Nothing else may differ."""
-    if name == "legal/privacy/index.html":      # its words were agreed again on 25 December 2026, after those three changes
+    if name == "legal/privacy/index.html":      # its words were agreed again on 29 December 2026, after those three changes
         return offer.render_html(boundary.git("show", boundary.PRIVACY_REVIEWED + ":" + name).decode(), SNAPSHOT)
     reviewed = boundary.git("show", boundary.TERMS_REVIEWED + ":" + name).decode()
     reviewed = chrome.NAV_QUERY.sub(r"\1\2", reviewed)

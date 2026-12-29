@@ -37,7 +37,7 @@ ADDED_SLUGS = (
 REWRITTEN_1222 = ("best/photo-enhancer-mac/index.html", "how-to/convert-vhs-to-digital-mac/index.html",
                   "how-to/restore-old-photos-mac/index.html")
 TERMS_REVIEWED = "7ead2e8d7d5514a0d7fc040d247d4debd4425035"  # 1144 Terms wording, cleared by Astra 1163
-PRIVACY_REVIEWED = "858c7d70bd5b98cd0c5371369f808bcd4cbeb97f"  # 25 December 2026: the license record is in the .crisp folder, and when a copy stays
+PRIVACY_REVIEWED = "14baf57c1877897df1e9f3bc2f2a8a41b8b4c198"  # 29 December 2026: what Microsoft's WebView2 does on its own on Windows
 OLD = "b213e217"
 EASTERN = ZoneInfo("America/New_York")
 PRODUCTS = ("crisp", "checkengine", "outlier")
@@ -1035,7 +1035,7 @@ def original_controls(pages):
                     # cleared by Astra 1163). Hold the Terms to that reviewed text, byte for byte.
                     before = sitewide_chrome.NAV_QUERY.sub(r"\1\2", git("show", TERMS_REVIEWED + ":" + name).decode())
                 if privacy:
-                    # Held to the text of 25 December 2026, byte for byte, with the same page furniture taken off both.
+                    # Held to the text of 29 December 2026, byte for byte, with the same page furniture taken off both.
                     before = git("show", PRIVACY_REVIEWED + ":" + name).decode()
                     before = content_hash.without_windows_box(without_offer_code(before)).replace(landing_pages.WINDOWS_HEAD + "\n", "", 1)
                     before = before.replace('class="windows-download"', 'class="win-link"')
