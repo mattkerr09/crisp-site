@@ -153,7 +153,7 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
 
   <h2 id="denoiser">How to judge a video denoiser</h2>
   <h3>What denoising costs</h3>
-  <p>Fine texture and fine noise can look alike to a filter, so stronger denoising can take away both. A simple blur hides noise by smearing everything, softening the whole frame. Crisp uses a denoising model to restore edges and texture. For heavier noise it also applies a cleaning pass that works within and across frames.</p>
+  <p>Fine texture and fine noise can look alike to a filter, so stronger denoising can take away both. A simple blur hides noise by smearing everything, softening the whole frame. With Denoise at Medium or Strong, Crisp first runs a cleaning pass that works within and across frames, then a denoising model that sharpens edges as it upscales.</p>
 
   <h3>Start with Off, then try Medium</h3>
   <p>To judge a video denoiser, compare the same short stretch of your noisiest clip. In Crisp&rsquo;s Enhance tool, choose the <strong>Enhance</strong> preset and set <strong>Denoise</strong> to <strong>Off</strong> for a baseline. Try <strong>Medium</strong>, then try <strong>Strong</strong> if the noise still distracts you. Keep the other settings the same so you can see what Denoise changes.</p>
