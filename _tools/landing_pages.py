@@ -326,6 +326,7 @@ def facts_body(f: dict) -> str:
         ("Goes online", "License activation and a check about once a week (Pro), update checks and downloads, a price check on a "
                         "copy that is not Pro, up to six anonymous counts sent once each, and on a Mac the optional Max download. "
                         "On Windows the installer downloads Microsoft&rsquo;s WebView2 if the PC does not have it. "
+                        "On Windows, Microsoft&rsquo;s WebView2, which draws the window, can also contact Microsoft on its own. "
                         f'<a href="{llms_txt.BASE}/legal/privacy/">Privacy policy</a>.'),
     )
     asked = (
