@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2637",
-  "notes": "Pro now turns on behind antivirus programs and office networks that check secure connections. Installing a new version by hand takes one page and keeps your file list, settings and Pro. If a video can\u2019t be read all the way to its end, Crisp now says at what second it stopped and offers to save the part that works. A clip you split or trim while a tool is running keeps your edit.",
-  "pub_date": "2026-12-27T15:53:56Z",
+  "version": "1.0.2687",
+  "notes": "With Pro, drop several clips in and upscale them all with one press. Choose \u201cEnhance \u2192 4K\u201d and small, old clips, like 360p phone videos, are now saved as true 4K. Before you press Upscale, Crisp says which size your clips will be. Auto keeps the light of your picture, and Brighten is a switch you can see. The built-in sample stays out of the clips you upscale.",
+  "pub_date": "2026-12-29T13:04:11Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYU1HVHVsM2U5dnZ1bjR6SWZpOFJDQlpxQ25kUlZXbWdwT3c1VmtzMnVEWFBRMmJrT0d0RDZEYnl1dXFlWndKRzQwUStEZU9JQTVSNGJaTDNGeHJNNlFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4Mzg1MTYyCWZpbGU6Q3Jpc3AtMS4wLjI2MzcteDY0LXNldHVwLmV4ZQp4eWhlOW51NTJzU2VEM0MyNS9yb21VSVlDUGlZRzltMWdrM3RvVzB3K3h2dVhlUk9PcklFNmRoV0ZXZk5ORU1Jdm9rc0lTSFlWNCszdkZvbC9GYUNCdz09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2637-x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUhVSEJxT3VHK2R0ZXUzQnNIRDRiTlBiYXFXcUJkNGpNY1Bqbld3aE85ZEpBbzR3cGtSR1QwS2VHTmdOcnk2MUFndmFDRUowcEtpZXplVTBPVitRWEFFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NTAwNjcwCWZpbGU6Q3Jpc3AtMS4wLjI2ODcteDY0LXNldHVwLmV4ZQp5ZG1CU1ZLSzVZZE5UMzFkWVcyR0VGK1lTK2JjN0hUdkNHNmliYTBtSFo1eVJNNlRsNHhWdWJwbVFRWmVmc1M4RStUNHdkdk4za21aM1NiUWc5UE5BZz09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2687-x64-setup.exe"
     }
   }
 }
