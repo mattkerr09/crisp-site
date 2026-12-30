@@ -7,7 +7,7 @@ timeline when it's done.
 Crisp is closed-source commercial software with a free version. This repo holds its website and installer downloads, not
 the app's source code.
 
-**Crisp Pro: 27% off, only $13.87 until January 31.** One payment. The free version needs no account.
+**Crisp Pro: Only $9.99 until January 31. Then $29.99.** One payment. The free version needs no account.
 
 **Download:** [crispvideo.app/download](https://crispvideo.app/download/?utm_source=github)
 

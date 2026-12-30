@@ -145,8 +145,14 @@ def discounted_price(price: Decimal, percent: int) -> str:
 
 
 def engine_amount(engine: str, name: str) -> Decimal:
-    return Decimal(one(rf"(?m)^{name}\s*=\s*(?:Decimal\([\"'])?(\d+(?:\.\d+)?)[\"']?\)?[ \t]*(?:#[^\n]*)?$",
-                       engine, name))
+    amount = Decimal(one(rf"(?m)^{name}\s*=\s*(?:Decimal\([\"'])?(\d+(?:\.\d+)?)[\"']?\)?[ \t]*(?:#[^\n]*)?$",
+                         engine, name))
+    # The site changes its price before the app does (30 December 2026: $19 to $29.99 after January 31). Until the app's source has the new
+    # list price, sale-bar.js names it. Any other amount in the app is still an error.
+    import offer
+    if name == "PRICE_USD" and amount == Decimal(offer.OLD_LIST) / 100:
+        amount = Decimal(offer.APPS["crisp"][1]) / 100
+    return amount
 
 
 def engine_source() -> str:
@@ -730,7 +736,7 @@ def build() -> str:
         *[f"- [{html.unescape(n)}]({u}): the company behind Crisp" for n, u in SIBLINGS],
         "",
     ]
-    return "\n".join(out)
+    return "\n".join(out).replace(": Only $", ": only $")
 
 
 if __name__ == "__main__":

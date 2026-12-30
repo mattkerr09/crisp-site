@@ -15,7 +15,7 @@
   ];
 
   var APPS = {
-    crisp:          ["Crisp Pro", 1900],
+    crisp:          ["Crisp Pro", 2999],
     outlier:        ["Outlier", 3900],
     checkengine:    ["Check Engine SEO", 3900],
     gridhound:      ["Grid Hound Pro", 2900],
@@ -32,6 +32,10 @@
   };
 
   var NOT_ON_SALE = { stitchograph: true, grammarnest: true, adplaybook: true, mindtheminutes: true };
+
+  // One fixed price for the sale, in cents, by app (Matthew, 2026-12-30): "Only $9.99 until January 31. Then $29.99."
+  // Such an app has no percent and no code: the checkout's own price is this price. An app not named here takes its sale's percent.
+  var FIXED = { crisp: 999 };
 
   function money(cents) { return "$" + (cents / 100).toFixed(2); }
   function priceWith(cents, bp) { return cents - Math.round(cents * bp / 10000); }
@@ -57,9 +61,17 @@
   function state(now, app) {
     var s = current(now), a = APPS[app];
     if (!s || !a || NOT_ON_SALE[app]) { return null; }
-    var price = money(priceWith(a[1], s.bp));
+    var fixed = FIXED[app], price = money(fixed || priceWith(a[1], s.bp));
     var pct = Math.round(s.bp / 100) + "%";
     var o = OPENS[app], soon = !!(o && now < o[0]);
+    if (fixed) {
+      return {
+        name: s.name, code: "", app: a[0], pct: "", price: price, ends: s.ends,
+        endsText: s.endsText, endsShort: s.endsShort, soon: soon, then: money(a[1]).replace(/\.00$/, ""),
+        lead: "Only " + price + " until " + s.endsText + ". Then " + money(a[1]).replace(/\.00$/, "") + ".",
+        tail: soon ? "On sale " + o[1] + "." : "", left: leftText(endEdge(s) - now)
+      };
+    }
     return {
       name: s.name, code: s.code, app: a[0], pct: pct, price: price, ends: s.ends,
       endsText: s.endsText, endsShort: s.endsShort, soon: soon,
@@ -69,7 +81,7 @@
     };
   }
 
-  function offerText(st) { return st ? st.pct + " off, only " + st.price + " until " + st.endsShort : ""; }
+  function offerText(st) { return st ? (st.pct ? st.pct + " off, only " : "Only ") + st.price + " until " + st.endsShort : ""; }
 
   function offer(now, app) { return offerText(state(now, app)); }
 
@@ -81,7 +93,9 @@
     var app = tag && tag.getAttribute("data-app");
     var bar = null, timer = null, shownSoon;
 
-    function hiddenKey(code) { return "kc-sale-hidden-" + code; }
+    function hiddenKey(id) { return "kc-sale-hidden-" + id; }
+    // A visitor who hid the bar of an older price sees the bar of this one.
+    function barId(st) { return st.code || st.name + " " + st.price; }
 
     function ownBars(show) {
       var own = doc.querySelectorAll("[data-sale-bar]");
@@ -166,7 +180,7 @@
       var text = offerText(st);
       var offers = doc.querySelectorAll("[data-sale-offer]");
       for (var i = 0; i < offers.length; i++) {
-        offers[i].textContent = text ? ", " + text : "";
+        offers[i].textContent = text ? ", " + text.replace(/^Only/, "only") : "";
         offers[i].hidden = !text;
       }
       if (bar) { bar.parentNode && bar.parentNode.removeChild(bar); bar = null; }
@@ -177,8 +191,8 @@
         if (!pending && timer !== null) { win.clearInterval(timer); timer = null; }
         return;
       }
-      if (dismissed === st.code) { return; }
-      try { if (win.sessionStorage.getItem(hiddenKey(st.code))) { return; } } catch (e) {}
+      if (dismissed === barId(st)) { return; }
+      try { if (win.sessionStorage.getItem(hiddenKey(barId(st)))) { return; } } catch (e) {}
 
       bar = css(doc.createElement("div"), {
         background: "#111827", color: "#ffffff", font: "15px/1.45 system-ui, -apple-system, Segoe UI, sans-serif",
@@ -222,8 +236,8 @@
       close.textContent = "\u00d7";
       close.setAttribute("aria-label", "Hide the sale bar");
       close.addEventListener("click", function () {
-        dismissed = st.code;
-        try { win.sessionStorage.setItem(hiddenKey(st.code), "1"); } catch (e) {}
+        dismissed = barId(st);
+        try { win.sessionStorage.setItem(hiddenKey(barId(st)), "1"); } catch (e) {}
         if (bar && bar.parentNode) { bar.parentNode.removeChild(bar); }
         bar = null;
         pinStack();
@@ -232,12 +246,13 @@
       });
 
       if (compact && compact.matches) {
-        lead.textContent = offerText(st) + ". ";
+        lead.textContent = offerText(st) + ". " + (st.then ? "Then " + st.then + ". " : "");
         tail.textContent = st.soon ? " " + st.tail : "";
         left.style.display = "none";
         css(bar, { padding: "5px 38px 5px 8px", fontSize: "13px" });
       }
-      bar.appendChild(lead); bar.appendChild(code); bar.appendChild(copy);
+      bar.appendChild(lead);
+      if (st.code) { bar.appendChild(code); bar.appendChild(copy); }
       bar.appendChild(tail); bar.appendChild(left); bar.appendChild(close);
       doc.body.insertBefore(bar, doc.body.firstChild);
     }
@@ -264,6 +279,6 @@
     if (doc.readyState === "loading") { doc.addEventListener("DOMContentLoaded", start); } else { start(); }
   }
 
-  return { SALES: SALES, APPS: APPS, OPENS: OPENS, NOT_ON_SALE: NOT_ON_SALE, state: state, leftText: leftText, priceWith: priceWith, money: money, mount: mount,
+  return { SALES: SALES, APPS: APPS, OPENS: OPENS, NOT_ON_SALE: NOT_ON_SALE, FIXED: FIXED, state: state, leftText: leftText, priceWith: priceWith, money: money, mount: mount,
     offer: offer };
 });

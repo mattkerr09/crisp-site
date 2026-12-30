@@ -205,6 +205,7 @@ def strip(page: str, html: str = "") -> str:
         actions = (f'{win}<a class="btn" data-track="pbox-strip" href="{llms_txt.dl_url(src)}" rel="nofollow">Download free for Mac</a> '
                    f'{buy}')
     import site_score_fixes
+    line = offer.MARK.sub(lambda m: offer.marker(m, "en", offer.index(sale_clock.now())), line)  # "Crisp Pro: only $9.99 until ..."
     return site_score_fixes.label_box('<div class="first-buy" data-first-buy role="group" aria-label="Crisp Pro: price, free download and buy">'
                                       f'<p class="first-buy-line">{line}</p><p class="first-buy-actions">{actions}</p></div>\n', "strip")
 

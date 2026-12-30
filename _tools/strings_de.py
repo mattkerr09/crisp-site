@@ -33,6 +33,7 @@ KONTAKT_H = "Kontakt"
 
 BOX = {
     "name": "<strong>Crisp Video</strong> stellt Videos wieder her, entfernt Rauschen und skaliert sie bis auf 4K hoch, offline auf Ihrem Mac oder PC.",
+    "only": "Nur {price} bis {day}. {month}, einmalig.",
     "offer": "{pct} % Rabatt, {price} bis {day}. {month}, einmalig.",
     "then": "Danach {price}.",
     "once": "einmalig",

@@ -5,6 +5,7 @@ import argparse
 import calendar
 from datetime import datetime, timezone
 from decimal import Decimal
+from contextlib import contextmanager
 from functools import lru_cache
 import json
 from pathlib import Path
@@ -70,10 +71,22 @@ def parse_master(source):
         raise SystemExit(f"sale-bar.js: {exc}") from exc
 
 
+def parse_fixed(source, apps, excluded):
+    """The sale price in cents of each app that has one fixed price, from sale-bar.js: no percent and no code belong to it."""
+    hits = re.findall(r'\bvar\s+FIXED\s*=\s*\{(.*?)\}\s*;', source, re.S)
+    if len(hits) != 1:
+        raise SystemExit("sale-bar.js: missing or ambiguous FIXED")
+    fixed = json.loads('{' + re.sub(r'(\w+)\s*:', r'"\1":', hits[0]) + '}')
+    if any(app not in apps or app in excluded or type(n) is not int or not 0 < n < apps[app][1] for app, n in fixed.items()):
+        raise SystemExit("sale-bar.js: invalid FIXED")
+    return fixed
+
+
 try:
     BAR_SOURCE = (SITE / 'sale-bar.js').read_bytes()
     BAR_STAMP = sale_space.stamp(BAR_SOURCE)
     SALES, APPS, NOT_ON_SALE = parse_master(BAR_SOURCE.decode())
+    FIXED = parse_fixed(BAR_SOURCE.decode(), APPS, NOT_ON_SALE)
 except OSError as exc:
     raise SystemExit(f"sale-bar.js: {exc}") from exc
 TIMES = [SALES[0]['starts'] - 1] + [s['starts'] for s in SALES]
@@ -95,7 +108,9 @@ def window(now):
 def cents(app, now):
     price = APPS[app][1]
     s = window(now)
-    return price if not s or app in NOT_ON_SALE else price - (price * s['bp'] + 5000) // 10000
+    if not s or app in NOT_ON_SALE:
+        return price
+    return FIXED.get(app) or price - (price * s['bp'] + 5000) // 10000
 
 
 def amount(now, app='crisp'):
@@ -116,6 +131,8 @@ def offer_text(app, now):
     s = window(now)
     if not s or app in NOT_ON_SALE:
         return ''
+    if app in FIXED:
+        return f"Only {money(amount(now, app))} until {s['endsShort']}"
     return sale_terms(s, f'${amount(now, app):.2f}')
 
 
@@ -126,9 +143,9 @@ def sentence(now, lang='en', *, total=None):
     if not s or 'crisp' in NOT_ON_SALE:
         return (w.PRICE_ONCE if w else '{price} once.').format(price=price)
     if not w:
-        return sale_terms(s, price) + ', paid once.'
+        return (offer_text('crisp', now) if total is None else sale_terms(s, price)) + ', paid once.'
     month, day = s['endsShort'].split()
-    return w.BOX['offer'].format(pct=(s['bp'] + 50) // 100, price=price,
+    return w.BOX['only' if total is None and 'crisp' in FIXED else 'offer'].format(pct=(s['bp'] + 50) // 100, price=price,
                                  month=w.MONTHS[list(calendar.month_name).index(month) - 1], day=day)
 
 
@@ -172,6 +189,24 @@ def comparison_line(now):
     return f"{money(amount(now))} until {s['endsShort']}, then {next_price}"
 
 
+def lowered(text):
+    return re.sub(r'^Only\b', 'only', text)
+
+
+# Text that runs on inside a sentence takes a small "only": it follows words, not a full stop or the start of a block.
+INLINE_TAGS = {'span', 'a', 'b', 'strong', 'em', 'i', 'small', 'sup', 'q', 'code'}
+
+
+def cased(text, before):
+    if not text.startswith('Only '):
+        return text
+    tail = re.search(r'(?:<[^<>]*>|\s|&nbsp;)*$', before[-600:])[0]
+    if any(t.lower() not in INLINE_TAGS for t in re.findall(r'</?([A-Za-z][A-Za-z0-9]*)', tail)):
+        return text
+    last = before[-600:][:len(before[-600:]) - len(tail)][-1:]
+    return text if not last or last in '.!?>"' else lowered(text)
+
+
 def once(now):
     """The price inside a sentence that goes on: "..., $9.50 until December 24, paid once, with ..."."""
     s = window(now)
@@ -199,13 +234,17 @@ def bundle_sale(now):
     return s and dict(s, bp=BUNDLE_BP.get(s['code'], s['bp']))
 
 
+# The bundle is its own offer (Matthew, 2026-12-30: no change to it), so it keeps the three prices it was made from: $19, $39 and $39.
+BUNDLE_LIST = (1900, 3900, 3900)
+
+
 def allthree(total):
     return total - Decimal(ALLTHREE_CENTS_OFF) / 100
 
 
 def bundle_amount(now):
     s = bundle_sale(now)
-    prices = [APPS[app][1] for app in ('crisp', 'checkengine', 'outlier')]
+    prices = BUNDLE_LIST
     if not s:
         return allthree(Decimal(sum(prices)) / 100)
     return Decimal(sum(p - (p * s['bp'] + 5000) // 10000 for p in prices)) / 100
@@ -216,7 +255,7 @@ def bundle_text(now, lang='en'):
     price = money(total, lang)
     s = bundle_sale(now)
     own = s and s['code'] in BUNDLE_BP
-    then = own and money(allthree(Decimal(sum(APPS[app][1] for app in ('crisp', 'checkengine', 'outlier'))) / 100), lang)
+    then = own and money(allthree(Decimal(sum(BUNDLE_LIST)) / 100), lang)
     if lang in WORDS:
         w = WORDS[lang]
         prefix = w.BUNDLE_FULL_PRICE.removesuffix(w.PRICE_ONCE)
@@ -243,7 +282,8 @@ HOME_META = re.compile(r'(<meta (?:name="description"|property="og:description"|
 def home_description(now):
     s = window(now) if 'crisp' not in NOT_ON_SALE else None
     price = money(amount(now))
-    return HOME_LEAD + (f"Pro is {(s['bp'] + 50) // 100}% off, only {price} once until {s['endsShort']}. {after(now)}" if s else f'Pro is {price} once.')
+    off = '' if 'crisp' in FIXED or not s else f"{(s['bp'] + 50) // 100}% off, "
+    return HOME_LEAD + (f"Pro is {off}only {price} once until {s['endsShort']}. {after(now)}" if s else f'Pro is {price} once.')
 
 
 def home_descriptions():
@@ -257,6 +297,8 @@ def sale_line(now):
     if not s or 'crisp' in NOT_ON_SALE:
         return ''
     sales = [f"{offer_text('crisp', t['starts'])}, {day(t['ends'])[:4]}." for t in SALES[SALES.index(s):]]
+    if 'crisp' in FIXED:
+        return f"Crisp Pro sale: {lowered(sales[-1])} Then {money(amount(TIMES[0]))}."
     return 'Crisp Pro sale: ' + ' Then '.join(sales) + f" Code {s['code']} is applied when you press Buy."
 
 
@@ -264,9 +306,16 @@ def day(ms):
     return datetime.fromtimestamp(ms / 1000, EASTERN).date().isoformat()
 
 
+# The day the $9.99 began: structured data names it as the first day of this price.
+FIXED_SINCE = '2026-12-30'
+
+
 def pro(node, now, lang='en'):
     s = window(now) if 'crisp' not in NOT_ON_SALE else None
-    node = dict(node, price=f'{amount(now):.2f}', validFrom=day((s or SALES[0])['starts']))
+    since = day((s or SALES[0])['starts'])
+    if s and s is SALES[-1] and 'crisp' in FIXED:
+        since = max(since, FIXED_SINCE)
+    node = dict(node, price=f'{amount(now):.2f}', validFrom=since)
     node.pop('priceValidUntil', None)
     node.pop('description', None)
     if s:
@@ -304,7 +353,7 @@ def variants(attrs, kind, lang):
     def one(t):
         s = window(t)
         if kind == 'sale-offer':
-            return ', ' + offer_text('crisp', t) if s else ''
+            return ', ' + lowered(offer_text('crisp', t)) if s else ''
         if kind == 'sale-bar':
             return ', ' + money(amount(TIMES[0])) + ' once'
         if kind == 'crisp-offer-line':
@@ -357,7 +406,7 @@ def marker(m, lang, i):
     if kind == 'bundle-price' or '/buy/bundle?' in attrs:
         full = bundle_text(TIMES[0], lang)
         attrs = re.sub(r' data-full-price="[^"]*"', lambda _: f' data-full-price="{full}"', attrs)
-    text = variants(attrs, kind, lang)[i]
+    text = cased(variants(attrs, kind, lang)[i], m.string[max(0, m.start() - 600):m.start()])
     hidden = bool(i) if kind == 'sale-bar' else not text
     return f'<{tag}{attrs}{" hidden" if hidden else ""}>{text}</{tag}>'
 
@@ -497,7 +546,8 @@ def checkout_cents():
 
 def inline_script(source, now, lang=None):
     lang = lang or language(source)
-    rows = [variants(m[2].replace(' hidden', ''), m[3], lang) for m in MARK.finditer(source)]
+    rows = [[cased(text, source[max(0, m.start() - 600):m.start()]) for text in variants(m[2].replace(' hidden', ''), m[3], lang)]
+            for m in MARK.finditer(source)]
     if not rows:
         return ''
 
@@ -537,12 +587,21 @@ def inline_script(source, now, lang=None):
             .replace('ROWS', encode(rows)))
 
 
+def in_place(text, old, new):
+    """Swap one wording for another. A sentence start is a quote mark or the end of a sentence; anything else goes on in small letters."""
+    def put(m):
+        before = m.string[:m.start()].rstrip(' ')
+        return new if before[-1:] in '.!?"。' or not before else lowered(new)
+    return re.sub(r'(?<![A-Za-z])' + re.escape(old), put, text)
+
+
 def copies(text, now, lang):
     for t in TIMES:
         for fn in (sentence, terms):
             old = fn(t, lang)
-            if old and old in text:
-                text = text.replace(old, fn(now, lang))
+            for form in dict.fromkeys((old, lowered(old))):
+                if form and form in text:
+                    text = in_place(text, form, fn(now, lang))
         joined = 'one-time purchase for Mac and Windows: '
         if joined + once(t) in text:
             text = text.replace(joined + once(t), joined + once(now))
@@ -593,7 +652,7 @@ def render_text(source, now):
         return source
     for t in TIMES:
         source = re.sub(r'^(?:> Crisp Video |- \[(?:Pricing|Aiarty Video Enhancer[^\]]*)\]).*$',
-                        lambda m: m[0].replace(sentence(t), sentence(now)), source, flags=re.M)
+                        lambda m: in_place(in_place(m[0], sentence(t), sentence(now)), lowered(sentence(t)), sentence(now)), source, flags=re.M)
         if sale_line(t):
             source = source.replace(sale_line(t) + '\n', '')
     if sale_line(now):
@@ -601,11 +660,89 @@ def render_text(source, now):
     return source
 
 
+# Until 30 December 2026 Crisp was $19 once with 27% off. A page of that time and today's page differ only in the price, so carry() writes
+# the old marks and sentences as today's: a page's date and its reviewed copy don't move with a price (mask below), and the pages were
+# turned once with it (Matthew's $9.99 until January 31, then $29.99).
+OLD_LIST = 1900
+
+
+@contextmanager
+def old_prices():
+    global APPS, FIXED
+    kept = APPS, FIXED
+    APPS, FIXED = dict(APPS, crisp=(APPS['crisp'][0], OLD_LIST)), {}
+    try:
+        yield
+    finally:
+        APPS, FIXED = kept
+
+
+@lru_cache(None)
+def old_variants(attrs, kind, lang):
+    with old_prices():
+        return tuple(variants.__wrapped__(attrs, kind, lang))
+
+
+@lru_cache(None)
+def old_words(lang):
+    """Full-price attributes, and sentences in structured data and llms.txt: old wording to the wording before any sale."""
+    full, words = {}, {}
+    new = {name: fn(TIMES[0]) for name, fn in (('sentence', lambda t: sentence(t, lang)), ('once', once), ('line', sale_line))}
+    price, full_now = money(amount(TIMES[0]), lang), amount(TIMES[0])
+    with old_prices():
+        was = money(amount(TIMES[0]), lang)
+        for old, now in ((was, price), (f'${amount(TIMES[0]):.2f}', '$' + f'{full_now:.2f}'), (sentence(TIMES[0], lang), new['sentence'])):
+            full[old] = now
+        if lang == 'en':
+            for tail in (' once', '.', ', paid once'):
+                full[was + tail] = price + tail
+        for t in TIMES:
+            words[sentence(t, lang)] = new['sentence']
+            if lang == 'en':
+                words['one-time purchase for Mac and Windows: ' + once(t)] = 'one-time purchase for Mac and Windows: ' + new['once']
+                words['Yes, Crisp is a one-time purchase for Mac at ' + money(amount(t)) + '.'] = (
+                    'Yes, Crisp is a one-time purchase for Mac at ' + price + '.')
+    return full, words
+
+
+def carry(source, lang=None):
+    if FIXED.get('crisp') is None:
+        return source
+    lang = lang or language(source)
+    full, words = old_words(lang)
+
+    def mark(m):
+        tag, attrs, kind, text = m.groups()
+        was, rival = attr(attrs, 'full-price'), attr(attrs, 'rival')
+        if kind != 'launch-price' or '/buy/bundle?' in attrs:
+            return m[0]
+        now = money(Decimal(rival) - amount(TIMES[0])) if rival and was == money(Decimal(rival) - Decimal(OLD_LIST) / 100) else full.get(was)
+        if not now:
+            return m[0]
+        if text != was and text not in old_variants(attrs.replace(' hidden', ''), kind, lang):
+            return m[0]
+        return f'<{tag}{attrs.replace(chr(34) + was + chr(34), chr(34) + now + chr(34))}>{now}</{tag}>'
+
+    def sentences(text):
+        for old, now in words.items():
+            text = text.replace(old, now)
+        return text
+    if '## Product and pricing' in source:
+        with old_prices():
+            lines = [sale_line(t) + '\n' for t in TIMES if sale_line(t)]
+        for old in lines:
+            source = source.replace(old, '')
+        return re.sub(r'^(?:> Crisp Video |- \[(?:Pricing|Aiarty Video Enhancer[^\]]*)\]).*$', lambda m: sentences(m[0]), source, flags=re.M)
+    source = LD.sub(lambda m: sentences(m[0]), source)
+    return MARK.sub(mark, source)
+
+
 def mask(source):
     # US spelling, 2026-12-23: the same words, so neither a page's date nor its reviewed copy moves with them.
     # Only these phrases, and only in comparisons: nothing masked is ever published.
     for old, new in (('colour exports', 'color exports'), ('perpetual licence', 'perpetual license'), ('one-time licence', 'one-time license')):
         source = source.replace(old, new)
+    source = carry(source)
     # The pre-cutoff snapshots are still read by the content-date walker.
     # Normalize only their exact old offer, never a stray date in current copy.
     if 'src="/sale-bar.js?v=94927211"' in source:
@@ -639,7 +776,7 @@ def mask(source):
                 return marker(m, lang, 0)
         if kind == 'launch-price' and text != attr(attrs, 'full-price'):
             try:
-                if text not in variants(attrs.replace(' hidden', ''), kind, lang):
+                if re.sub('^only', 'Only', text) not in variants(attrs.replace(' hidden', ''), kind, lang) and text not in variants(attrs.replace(' hidden', ''), kind, lang):
                     return m[0]
             except ValueError:
                 return m[0]
