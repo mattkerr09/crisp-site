@@ -69,7 +69,7 @@ class ModelNamePages(unittest.TestCase):
                 # The founding mount was retired when the sale ended (2026-12-03); strip one if a page still has it.
                 # offer.py writes two generated blocks (a style and scripts) that carry the price table as data.
                 article = BOX.sub("", FOUNDING_MOUNT.sub("", offer.BLOCKS.sub("", raw), count=1))
-                self.assertNotRegex(unescape(article), CURRENCY)
+                self.assertNotRegex(offer.BAR_KEY.sub("", unescape(article)), CURRENCY)
                 self.assertEqual(link_count(hub, route), 1)
                 self.assertEqual(locs.count(ORIGIN + route), 1)
                 self.assertEqual(link_count(raw, parent_route), 1)

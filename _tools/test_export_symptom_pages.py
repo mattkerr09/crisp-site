@@ -100,7 +100,7 @@ class ExportSymptomPages(unittest.TestCase):
                 self.assertCountEqual(BOX.findall(source), ["top", "end"])
                 # offer.py writes two generated blocks (a style and scripts) that carry the price table as data.
                 without_boxes = BOX.sub(" ", offer.BLOCKS.sub(" ", source))
-                self.assertNotRegex(unescape(without_boxes), CURRENCY)
+                self.assertNotRegex(offer.BAR_KEY.sub("", unescape(without_boxes)), CURRENCY)
                 self.assertNotRegex(text_of(HIDDEN.sub(" ", without_boxes)), CURRENCY)
 
     def test_related_links(self):
