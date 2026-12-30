@@ -180,6 +180,14 @@ html { scroll-padding-top: 84px; }
 .crisp-layout .family { margin-top: 14px; font-size: min(var(--intro), 1.62vw); line-height: 1.3; letter-spacing: -.022em; color: #bfe7ff; max-width: 27em; }
 @media (max-width: 1165px) { .crisp-layout .family { font-size: min(var(--intro), 2.03vw); } }
 @media (max-width: 760px) { .crisp-layout .family { margin-top: 10px; font-size: 1.125rem; } }
+@media (max-width: 389px) {
+  .crisp-layout .hero > .wrap { display: flex; flex-direction: column; }
+  .crisp-layout .hero :is(.opening, .hero-head, .hero-say) { display: contents; }
+  .crisp-layout .hero-say .intro { margin-top: 10px; }
+  .crisp-layout .hero :is(.family, .trust, .maker) { order: 1; }
+  .crisp-layout .hero .family { margin-top: 16px; }
+  .crisp-layout .hero .trust { margin-top: 8px; }
+}
 .crisp-layout :where(.hero, #download, .end) [data-track$="-windows"],
 .crisp-layout .hero [data-track="hero-windows"] { order: 1; }
 .crisp-layout .hero-buy-btn { order: 2; }
