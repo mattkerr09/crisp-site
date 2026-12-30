@@ -738,6 +738,9 @@ def carry(source, lang=None):
     return MARK.sub(mark, source)
 
 
+BAR_KEY = re.compile(r'(\["(?:New Year|Holiday) sale )(\$9\.99)(",\d{13},\d{13}\])')
+
+
 def mask(source):
     # US spelling, 2026-12-23: the same words, so neither a page's date nor its reviewed copy moves with them.
     # Only these phrases, and only in comparisons: nothing masked is ever published.
@@ -792,7 +795,8 @@ def mask(source):
         if kind == 'bundle-price':
             return '<span data-bundle-price>' + attr(attrs, 'full-price') + '</span>'
         return marker(m, lang, 0)
-    return MARK.sub(neutral, source)
+    # The reserved-space script in every head knows a closed bar by its first words, "New Year sale $9.99": a key no visitor reads.
+    return BAR_KEY.sub(lambda m: m[1] + " " * len(m[2]) + m[3], MARK.sub(neutral, source))
 
 
 def files(site):
