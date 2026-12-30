@@ -28,6 +28,11 @@
 #
 # Bypass with --no-verify if you genuinely mean it.
 
+# A push from a linked worktree hands this hook GIT_DIR, and every check below that starts git in another folder then looked at
+# this repository instead (30 Dec 2026: three checks refused a good site; the names are those of _tools/own_git.py). Git finds
+# this checkout from the folder it runs in, as it does in the main folder, where these are never set.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_PREFIX
+
 # The refs being pushed, read ONCE here (git hands them on stdin) — the price gate below asks whether this
 # push is a RELEASE (it moves latest.json), and nothing later may consume stdin first.
 PUSH_REFS="$(cat)"
