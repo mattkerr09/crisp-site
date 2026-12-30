@@ -54,7 +54,9 @@ def parse_master(source):
         excluded = read('{' + table('NOT_ON_SALE', '{', '}') + '}')
         previous = -1
         for s in sales:
-            if (set(s) != set("name code bp starts ends endsText endsShort".split())
+            # codeEnds: the instant a discount code dies, when that is before the sale's end (the kit, 2026-12-30).
+            if (set(s) - {'codeEnds'} != set("name code bp starts ends endsText endsShort".split())
+                    or ('codeEnds' in s and (type(s['codeEnds']) is not int or s['codeEnds'] <= s['starts'] or s['ends'] - s['codeEnds'] < 0))
                     or any(type(s[k]) is not int for k in ('bp', 'starts', 'ends'))
                     or not 0 < s['bp'] < 10000 or previous > s['starts'] or s['ends'] - s['starts'] <= 0
                     or not all(isinstance(s[k], str) and s[k] for k in ('name','code','endsText','endsShort'))
@@ -77,9 +79,10 @@ def parse_fixed(source, apps, excluded):
     if len(hits) != 1:
         raise SystemExit("sale-bar.js: missing or ambiguous FIXED")
     fixed = json.loads('{' + re.sub(r'(\w+)\s*:', r'"\1":', hits[0]) + '}')
-    if any(app not in apps or app in excluded or type(n) is not int or not 0 < n < apps[app][1] for app, n in fixed.items()):
+    if any(app not in apps or type(n) is not int or not 0 < n < apps[app][1] for app, n in fixed.items()):
         raise SystemExit("sale-bar.js: invalid FIXED")
-    return fixed
+    # The kit keeps a price ready for an app that is not on sale yet; no page reads it until the kit opens that app.
+    return {app: n for app, n in fixed.items() if app not in excluded}
 
 
 try:
@@ -100,14 +103,17 @@ def edges():
     return sorted({t for pair in WINDOWS for t in pair})
 
 
-def window(now):
+def window(now, app=None):
+    """The sale running now. An app sold with a discount code is on sale only while that code works (codeEnds, as the kit's endEdge());
+    a fixed price, the bundle and the sale itself run to its end. No app this site sells has a code today: Bedside Reader does."""
     ms = millis(now)
-    return next((s for s, (start, end) in zip(SALES, WINDOWS) if start <= ms < end), None)
+    coded = app is not None and app not in FIXED
+    return next((s for s, (start, end) in zip(SALES, WINDOWS) if start <= ms < (s.get('codeEnds', end) if coded else end)), None)
 
 
 def cents(app, now):
     price = APPS[app][1]
-    s = window(now)
+    s = window(now, app)
     if not s or app in NOT_ON_SALE:
         return price
     return FIXED.get(app) or price - (price * s['bp'] + 5000) // 10000
@@ -128,7 +134,7 @@ def sale_terms(s, price):
 
 
 def offer_text(app, now):
-    s = window(now)
+    s = window(now, app)
     if not s or app in NOT_ON_SALE:
         return ''
     if app in FIXED:
@@ -158,7 +164,7 @@ def terms(now, lang='en'):
 
 def after(now, lang='en', app='crisp'):
     """What the app costs the moment this sale ends: the next sale's price if one starts within a day, else full price (as the kit's after())."""
-    s = window(now)
+    s = window(now, app)
     if not s or app in NOT_ON_SALE:
         return ''
     end = WINDOWS[SALES.index(s)][1]
@@ -224,15 +230,9 @@ def paragraph(now, lang='en', cls='pbox-change'):
 # ALLTHREE is a standing discount on the three list prices. The seasonal
 # discounts instead apply to each app separately, with per-app rounding.
 ALLTHREE_CENTS_OFF = 2800
-# The three-app bundle keeps the New Year rate it had when Matthew made each app's own sale 27% (2026-12-25): 33%, $64.99, which is
-# what its checkout charges. Its line names that price without a percent, so 27% is the only percent on the page (CEO, 2026-12-25).
-# Every other sale takes the shared rate.
-BUNDLE_BP = {'NEWYEAR27': 3300}
-
-
-def bundle_sale(now):
-    s = window(now)
-    return s and dict(s, bp=BUNDLE_BP.get(s['code'], s['bp']))
+# In the New Year window the three-app bundle has its own price, not a rate: $34.99, what its checkout has charged since 17:40Z
+# (CEO, 2026-12-30). Its line names that price without a percent. Every other sale takes the shared rate.
+BUNDLE_SET = {'NEWYEAR27': Decimal('34.99')}
 
 
 # The bundle is its own offer (Matthew, 2026-12-30: no change to it), so it keeps the three prices it was made from: $19, $39 and $39.
@@ -244,7 +244,9 @@ def allthree(total):
 
 
 def bundle_amount(now):
-    s = bundle_sale(now)
+    s = window(now)
+    if s and s['code'] in BUNDLE_SET:
+        return BUNDLE_SET[s['code']]
     prices = BUNDLE_LIST
     if not s:
         return allthree(Decimal(sum(prices)) / 100)
@@ -254,8 +256,8 @@ def bundle_amount(now):
 def bundle_text(now, lang='en'):
     total = bundle_amount(now)
     price = money(total, lang)
-    s = bundle_sale(now)
-    own = s and s['code'] in BUNDLE_BP
+    s = window(now)
+    own = s and s['code'] in BUNDLE_SET
     then = own and money(allthree(Decimal(sum(BUNDLE_LIST)) / 100), lang)
     if lang in WORDS:
         w = WORDS[lang]
@@ -297,7 +299,7 @@ def sale_line(now):
     s = window(now)
     if not s or 'crisp' in NOT_ON_SALE:
         return ''
-    sales = [f"{offer_text('crisp', t['starts'])}, {day(t['ends'])[:4]}." for t in SALES[SALES.index(s):]]
+    sales = [f"{offer_text('crisp', t['starts'])}, {day(t['ends'] - 1)[:4]}." for t in SALES[SALES.index(s):]]
     if 'crisp' in FIXED:
         return f"Crisp Pro sale: {lowered(sales[-1])} Then {money(amount(TIMES[0]))}."
     return 'Crisp Pro sale: ' + ' Then '.join(sales) + f" Code {s['code']} is applied when you press Buy."
@@ -320,7 +322,7 @@ def pro(node, now, lang='en'):
     node.pop('priceValidUntil', None)
     node.pop('description', None)
     if s:
-        node.update(priceValidUntil=day(s['ends']), description=terms(now, lang))
+        node.update(priceValidUntil=day(s['ends'] - 1), description=terms(now, lang))
     elif 'availability' in node:
         node['description'] = 'One-time purchase. No subscription, no recurring fee.'
     return node
@@ -363,8 +365,9 @@ def variants(attrs, kind, lang):
             if not s:
                 return attr(attrs, 'regular-price')
             app = {'docket': 'checkengine', 'outlier': 'outlier'}[attr(attrs, 'product')]
-            return (f"{offer_text(app, t)}{s['endsText'][len(s['endsShort']):]}. "
-                    f"Code {s['code']} is applied at checkout.")
+            text = f"{offer_text(app, t)}{s['endsText'][len(s['endsShort']):]}."
+            # A fixed price is the product's own price at checkout: no code is applied to it.
+            return text if app in FIXED else f"{text} Code {s['code']} is applied at checkout."
         if not full:
             raise ValueError('missing data-full-price: ' + attrs)
         if kind == 'bundle-price' or '/buy/bundle?' in attrs:

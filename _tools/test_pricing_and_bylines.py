@@ -39,7 +39,7 @@ assert chrome.has_founding_markup('<script src="/founding.js" defer></script>')
 
     def test_checkout_clock(self):
         # Dodo 20 Dec 04:36Z and CEO handoff 22. The last discounted
-        # millisecond precedes the code's expiry, including for NEWYEAR27.
+        # millisecond precedes the sale's end. A fixed price has no code that dies a second early: it runs to midnight Eastern (30 Dec).
         for instant, code, cents in (
             ("2026-12-06T08:16:44Z", "HOLIDAY", 999),
             ("2026-12-25T04:59:58.999Z", "HOLIDAY", 999),
@@ -48,7 +48,9 @@ assert chrome.has_founding_markup('<script src="/founding.js" defer></script>')
             ("2027-01-01T04:59:59.999Z", "NEWYEAR27", 999),
             ("2027-01-01T05:00:00Z", "NEWYEAR27", 999),
             ("2027-02-01T04:59:58.999Z", "NEWYEAR27", 999),
-            ("2027-02-01T04:59:59Z", None, 2999),
+            ("2027-02-01T04:59:59Z", "NEWYEAR27", 999),
+            ("2027-02-01T04:59:59.999Z", "NEWYEAR27", 999),
+            ("2027-02-01T05:00:00Z", None, 2999),
         ):
             with self.subTest(instant=instant):
                 t = sale_clock.parse(instant)

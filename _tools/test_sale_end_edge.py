@@ -23,6 +23,9 @@ BEFORE = re.compile(rf"(?P<end>{END}){PLUS}\s*{OP}(?!\s*[\w$]*\s*=>)")
 # Match executable helpers, including the old one-line endEdge function.
 # A quoted copy of that function in the boundary test is fixture data.
 OFFSET_RETURN = re.compile(rf"^\s*(?:function\s+\w+\([^)]*\)\s*\{{\s*)?return\s+{END}\s*\+\s*(?:1000|1_000)\b", re.M)
+# The kit's "does the next sale start within a day of this one's end": a length of time between two dates, not a comparison with now.
+# Only this exact shape; now - endEdge(s), or any other number, is still read as a cutoff.
+GAP = re.compile(r"\.starts\s*-\s*endEdge\(\w+\)\s*<\s*86400000\b")
 SCRIPT = re.compile(r"<script(?P<attrs>[^>]*)>(?P<body>.*?)</script>", re.S | re.I)
 SUFFIXES = {".html", ".js", ".cjs", ".mjs", ".py"}
 DORMANT = "founding.js"
@@ -67,8 +70,11 @@ def code_of(name, text):
 def problems(name, text):
     found = []
     code = code_of(name, text)
+    gaps = [gap.span() for gap in GAP.finditer(code)]
     for pattern in (AFTER, BEFORE, OFFSET_RETURN):
         for match in pattern.finditer(code):
+            if any(start <= match.start() and match.end() <= end for start, end in gaps):
+                continue
             if pattern is not OFFSET_RETURN:
                 valid_ops = ("<", ">=") if pattern is AFTER else (">", "<=")
                 legacy = match["end"] in LAST_SECOND.get(name, ())
@@ -110,6 +116,9 @@ class SaleEndEdge(unittest.TestCase):
             "if end_ms >= now_ms:",
             "function endEdge(s) { return s.ends + 1000; }",
             "return now <= endEdge(s)",
+            "if (now - endEdge(s) < 86400000) {",
+            "if (SALES[i].starts - endEdge(s) < 1000) {",
+            "if (SALES[i].starts - endEdge(s) < 86400000 && now <= endEdge(s)) {",
         ]
         for line in bad:
             with self.subTest(line=line):
@@ -132,6 +141,7 @@ class SaleEndEdge(unittest.TestCase):
             "now >= entry.starts && now < entry.ends",
             "return ms >= s.starts && ms < endEdge(s)",
             "function endEdge(s) { return s.ends; }",
+            "if (SALES[i].starts > s.starts && SALES[i].starts - endEdge(s) < 86400000) { return next; }",
             "const ok = ends > now;",
             "return ends > Date.now()",
             "live = now < sale.ends;",

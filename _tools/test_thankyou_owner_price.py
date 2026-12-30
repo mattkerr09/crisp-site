@@ -232,20 +232,20 @@ async function shownApps(at, cents) {
 }
 
 async function checkGuard() {
-  const slot = (at, app) => quotes[at][app];
+  // Each app is held against its own public price: the two differ since 30 December 2026.
   for (const at of Object.keys(quotes)) {
+    const quote = offer => quotes[at][offer.app];
     for (const app of ['docket', 'outlier']) {
-      const quote = slot(at, app);
       const other = app === 'docket' ? 'outlier' : 'docket';
-      const cents = good.offers.map(offer => offer.app === app ? quote - 1 : quote);
+      const cents = good.offers.map(offer => offer.app === app ? quote(offer) - 1 : quote(offer));
       assert.deepEqual(await shownApps(at, cents), [app], at + ' one cent under the quoted price shows only ' + app);
-      const equal = good.offers.map(() => quote);
+      const equal = good.offers.map(quote);
       assert.deepEqual(await shownApps(at, equal), [], at + ' the quoted price itself shows nothing');
-      const near = good.offers.map(() => quote - 0.4);
+      const near = good.offers.map(offer => quote(offer) - 0.4);
       assert.deepEqual(await shownApps(at, near), [], at + ' a price that rounds to the quoted price shows nothing');
-      const over = good.offers.map(() => quote + 1);
+      const over = good.offers.map(offer => quote(offer) + 1);
       assert.deepEqual(await shownApps(at, over), [], at + ' above the quoted price shows nothing');
-      const one = good.offers.map(offer => offer.app === app ? quote - 1 : 99999);
+      const one = good.offers.map(offer => offer.app === app ? quote(offer) - 1 : 99999);
       assert.equal((await shownApps(at, one)).includes(other), false, at);
     }
   }
@@ -382,14 +382,18 @@ def main():
                   "2027-02-01T04:59:59Z", "2027-02-01T04:59:59.999Z", "2027-02-01T05:00:00Z", NO_SALE]
     quotes = {at: {app: offer.cents(OFFER_APP[app], int(datetime.fromisoformat(at.replace("Z", "+00:00")).timestamp() * 1000))
                    for app in OFFER_APP} for at in sale_times}
-    assert quotes["2026-12-06T08:16:43.999Z"]["docket"] == 3900 and quotes["2026-12-20T12:00:00Z"]["docket"] == 1950
-    assert quotes["2027-01-20T12:00:00Z"]["outlier"] == 2847 and quotes[NO_SALE]["outlier"] == 3900
+    new_year = {"docket": 1999, "outlier": 1699}
+    assert quotes["2027-01-20T12:00:00Z"]["outlier"] == 1699 and quotes[NO_SALE]["outlier"] == 3900
     for at in ("2026-12-25T05:00:00Z", "2027-01-01T04:59:59.999Z"):
-        assert quotes[at] == {"docket": 2847, "outlier": 2847}
-    for date, discounted in (("2026-12-25", 1950), ("2027-02-01", 2847)):
-        for app in OFFER_APP:
-            assert quotes[date + "T04:59:58.999Z"][app] == discounted
-            assert quotes[date + "T04:59:59Z"][app] == 3900
+        assert quotes[at] == new_year
+    for at in ("2027-02-01T04:59:58.999Z", "2027-02-01T04:59:59Z", "2027-02-01T04:59:59.999Z"):
+        assert quotes[at] == new_year
+    assert quotes["2027-02-01T05:00:00Z"] == {"docket": 3900, "outlier": 3900}
+    # The Holiday window is over; its edges stay checked, with the one fixed sale price each app has now.
+    assert quotes["2026-12-06T08:16:43.999Z"]["docket"] == 3900 and quotes["2026-12-20T12:00:00Z"]["docket"] == 1999
+    for app in OFFER_APP:
+        assert quotes["2026-12-25T04:59:58.999Z"][app] == new_year[app]
+        assert quotes["2026-12-25T04:59:59Z"][app] == 3900
     payload = dict(owner=owner, track=track, endpoint=ENDPOINT, sisterRows=sister_rows, quotes=quotes, noSale=NO_SALE)
     subprocess.run([str(NODE), "-e", PROBE], input=json.dumps(payload),
                    cwd=SITE, env={**os.environ, "TZ": "America/Detroit"}, text=True, check=True, timeout=20)

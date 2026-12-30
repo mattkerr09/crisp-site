@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline checkout regression. A conflict with the independently captured book is a failure."""
 import base64
-from collections import Counter
+from collections import Counter, namedtuple
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from functools import lru_cache
@@ -45,13 +45,18 @@ PRODUCTS = ("crisp", "checkengine", "outlier")
 # own price is that price. The bundle's lines stay as they were made: from $19, $39 and $39, with ALLTHREE's $28 off outside a sale.
 CRISP_SALE, CRISP_LIST = 999, 2999
 BUNDLE_LINES = {"crisp": 1900, "checkengine": 3900, "outlier": 3900}
+# The CEO, the same day: Outlier and Check Engine SEO have one fixed sale price each as well, and the bundle is $34.99, then $69.
+LIST_PRICES = {"crisp": CRISP_LIST, "checkengine": 3900, "outlier": 3900}
+SALE_PRICES = {"crisp": CRISP_SALE, "checkengine": 1999, "outlier": 1699}
+BUNDLE_SALE, ALLTHREE_OFF = 3499, 2800
+Window = namedtuple("Window", "code bp starts_at ends_at")
 EDGES = [sale_clock.parse(stamp) for stamp in (
-    "2026-12-25T04:59:59Z", "2026-12-25T05:00:00Z", "2027-02-01T04:59:59Z")]
+    "2026-12-25T04:59:59Z", "2026-12-25T05:00:00Z", "2027-02-01T05:00:00Z")]
 # 5f1d86a9 section 1 requires correcting both layouts. Section 5 reproduces
 # the stale resume. Retain the prior site bytes in the cache replay too.
 # 66af6c32 section 1 and test_astra_1143.test_banner_after_each_task:
 # 08f22424 can still display the expired discount after the hero changes.
-CURRENT_BAR = "3251edb9"
+CURRENT_BAR = "1438776d"
 
 
 def instants(now):
@@ -389,16 +394,21 @@ def carried(source, shown=None):
 
 
 def quote(book, reader, t):
-    active = [s for s in book.discounts if set(s.products).intersection(PRODUCTS)
-              and reader.is_active(s, t)]
-    assert len(active) <= 1, "conflicting discounts"
-    sale = active[0] if active else None
-    lines = {p: book.prices[p] for p in PRODUCTS}
-    if sale:
-        assert set(PRODUCTS) <= set(sale.products) and sale.ends_at
-        lines = {p: CRISP_SALE if p == "crisp" else reader.discounted_price(c, sale.bp) for p, c in lines.items()}
-        # The bundle keeps the 33% it had: the hub gives its unmarked press the older code (Matthew, 2026-12-25, launch/ORG/NEW-YEAR-27.md).
-        total = sum(reader.discounted_price(BUNDLE_LINES[p], 3300 if sale.code == "NEWYEAR27" else sale.bp) for p in PRODUCTS)
+    active = {p: [s for s in book.discounts if p in s.products and reader.is_active(s, t)] for p in PRODUCTS}
+    assert all(len(found) == 1 for found in active.values()) or not any(active.values()), "conflicting discounts"
+    holiday, = [s for s in book.discounts if s.code == "HOLIDAY"]
+    sale, lines = None, {p: book.prices[p] for p in PRODUCTS}
+    if any(active.values()):
+        # Checkout's own price for each app, for the same days for all three. The sale's code belongs to other apps.
+        (starts, ends), = {(found[0].starts_at, found[0].ends_at) for found in active.values()}
+        sale = Window("NEWYEAR27", 2700, starts, ends)
+        lines = {p: book.sale_price(p, found[0]) for p, found in active.items()}
+        total = BUNDLE_SALE
+    elif reader.is_active(holiday, t):
+        # This sale is over, and checkout holds no price of these three for it any more. The site says the fixed prices there too (as the
+        # kit does) and the bundle's own rate of those days.
+        sale, lines = Window("HOLIDAY", holiday.bp, holiday.starts_at, holiday.ends_at), dict(SALE_PRICES)
+        total = sum(reader.discounted_price(c, holiday.bp) for c in BUNDLE_LINES.values())
     else:
         assert book.bundle_code and reader.is_active(book.bundle_code, t), "missing ALLTHREE"
         total = sum(BUNDLE_LINES.values()) - book.bundle_code.cents_off
@@ -410,8 +420,13 @@ def usd(cents):
     return ("$%d.%02d" % divmod(cents, 100)).removesuffix(".00")
 
 
+def last_day(sale):
+    """The Eastern date of the sale's last moment: a sale that ends as 1 February begins runs until January 31."""
+    return (sale.ends_at - timedelta(milliseconds=1)).astimezone(EASTERN)
+
+
 def end_day(sale):
-    return sale.ends_at.astimezone(EASTERN).strftime("%B %d")
+    return last_day(sale).strftime("%B %d")
 
 
 def ms(t):
@@ -443,6 +458,7 @@ def interactions(pages, reader, book, now):
             "b92b8871": git("show", "7c9d2ea3:sale-bar.js").decode(),  # before the line said "only"
             "9eb49826": git("show", "e57859e6b:sale-bar.js").decode(),  # before New Year was 27%
             "a5e0556a": git("show", "a476ea25a:sale-bar.js").decode(),  # before Crisp had one fixed price
+            "3251edb9": git("show", "73bb79417:sale-bar.js").decode(),  # before Outlier and Check Engine SEO had theirs
             CURRENT_BAR: (SITE / "sale-bar.js").read_text()}
     assert "94927211" in old["tag"][0]
     clocks = []
@@ -464,13 +480,17 @@ def load_book():
     book = reader.load()
     assert set(PRODUCTS) <= book.prices.keys() and all(book.prices[p] > 0 for p in PRODUCTS)
     assert book.bundle_code and sum(book.prices[p] for p in PRODUCTS) > book.bundle_code.cents_off > 0
-    # The checkout asks $9.99 for Crisp since 30 December 2026 15:09Z; a price list read before that still says $19.
-    assert book.prices["crisp"] in (CRISP_SALE, 1900) and book.bundle_code.cents_off == 2800
-    assert {p: book.prices[p] for p in ("checkengine", "outlier")} == {p: BUNDLE_LINES[p] for p in ("checkengine", "outlier")}
+    assert {p: book.prices[p] for p in PRODUCTS} == LIST_PRICES
     assert sum(BUNDLE_LINES.values()) == 9700
-    book = book._replace(prices=dict(book.prices, crisp=CRISP_LIST, bundle=9700))
+    # What checkout asked for the bundle when the price list was read: $34.99 while the apps' sale runs (its three lines and ALLTHREE both
+    # moved, 30 December 2026 17:40Z), $69 outside it. From here on the book holds the bundle's own $97 less $28, as after the sale.
+    running = any(s.products == ["crisp"] and reader.is_active(s, book.read_at) for s in book.discounts)
+    assert book.prices["bundle"] - book.bundle_code.cents_off == (BUNDLE_SALE if running else 9700 - ALLTHREE_OFF)
+    book = book._replace(prices=dict(book.prices, bundle=9700), bundle_code=book.bundle_code._replace(cents_off=ALLTHREE_OFF))
     for t, expected in zip([EDGES[0] - timedelta(days=5), *EDGES], ["HOLIDAY", None, "NEWYEAR27", None]):
-        _, sale = quote(book, reader, t)
+        asked, sale = quote(book, reader, t)
+        assert asked == (dict(crisp=999, docket=1999, outlier=1699, bundle=4850 if expected == "HOLIDAY" else 3499) if expected else
+                         dict(crisp=2999, docket=3900, outlier=3900, bundle=6900)), (t, asked)
         assert (sale.code if sale else None) == expected, "incomplete or conflicting windows"
         if sale:
             assert sale.bp == {"HOLIDAY": 5000, "NEWYEAR27": 2700}[expected]
@@ -498,7 +518,7 @@ def terms(text, sale, lang, *, percent=False):
         assert re.search(str(sale.bp // 100) + r"\s*%", text), text[:140]
     else:     # Crisp's own words: no percent and no code
         assert not re.search(r"(?:50|33|27)\s*%|HOLIDAY|NEWYEAR", text), text[:140]
-    d = sale.ends_at.astimezone(EASTERN)
+    d = last_day(sale)
     if lang == "ja":
         assert f"{d.month}月{d.day}日" in text, text[:140]
     else:
@@ -549,7 +569,7 @@ def inspect_page(name, source, amounts, sale, counts, book, known):
                         assert cents == amounts["crisp"] and obj["priceCurrency"] == "USD", (name, cents)
                         start = "2026-12-30" if sale and sale.code == "NEWYEAR27" else "2026-12-06"     # the first day of this price
                         assert obj.get("validFrom") == start, name
-                        until = sale.ends_at.astimezone(EASTERN).date().isoformat() if sale else None
+                        until = last_day(sale).date().isoformat() if sale else None
                         assert obj.get("priceValidUntil") == until, (name, obj)
                         if sale:
                             terms(obj["description"], sale, lang)
@@ -624,9 +644,9 @@ def inspect_page(name, source, amounts, sale, counts, book, known):
             regular = book.prices["checkengine" if product == "docket" else product]
             assert int(attrs["data-xsell-cents"]) == regular and currency(attrs["data-regular-price"]) == [regular]
             if sale:
-                terms(text, sale, "en", percent=True)
-                assert sale.code in text and "midnight Eastern" in text
-                assert text.startswith(f"{sale.bp // 100}% off, only {usd(expected)} until {end_day(sale)}")
+                # One fixed price, as Crisp: no percent and no code, in exactly these words.
+                terms(text, sale, "en")
+                assert text == f"Only {usd(expected)} until {end_day(sale)} at midnight Eastern.", (name, text)
         elif "data-rival" in attrs:
             expected = int(Decimal(attrs["data-rival"]) * 100) - expected
         elif kind == "launch-price" and attrs.get("data-full-price") == "$29.99, paid once":
@@ -1252,6 +1272,47 @@ ONE_PRICE = (
 )
 
 
+# sale-bar.js: this site's own lines on top of the shared kit (ops ef07e841cd). The line says only the price and its day, without the sale's
+# and the app's name; the page's price script and the bar read one clock sample (crispUpdateOffer, crispRenderSale: without the second,
+# /pricing/ loses "Sale ends in ..." after load); and a page that comes back from sleep or the back button looks at the clock at once.
+# The kit's three new notes stay out: shipped_comments.py keeps notes off this site.
+CRISP_LINES = (
+    (b"""  // Product prices in cents during the offer. APPS holds the prices afterwards.
+""", b""),
+    (b"""  // What the app costs the moment this sale ends: the next sale's price if one starts within a day, else full price.
+""", b""),
+    (b"""    // A visitor who hid the bar of an older price sees the bar of this one.
+""", b""),
+    (b"""        lead: s.name + ": " + a[0] + ", only " + price""", b"""        lead: "Only " + price"""),
+    (b"""      lead: s.name + ": " + pct + " off " + a[0] + ", only " + price""", b"""      lead: pct + " off, only " + price"""),
+    (b"""        ? (st.pct ? st.pct + " off " : "") + st.app + ", only " + st.price + " until " + (st.endsShort || st.endsText) + ". " +
+""", b"""        ? offerText(st) + ". " +
+"""),
+    (b"""    function render() {
+      renderOffer();""", b"""    function render(now) {
+      if (typeof now !== "number") {
+        now = Date.now();
+        if (win.crispUpdateOffer) { win.crispUpdateOffer(now); }
+      }
+      renderOffer(now);"""),
+    (b"""    function renderOffer() {
+      var now = Date.now();
+""", b"""    function renderOffer(now) {
+"""),
+    (b"""    function start() {
+""", b"""    function start() {
+      if (app === "crisp") { win.crispRenderSale = render; }
+"""),
+    (b"""      timer = win.setInterval(tick, 30000);
+""", b"""      if (win.addEventListener) {
+        win.addEventListener("pageshow", tick);
+        win.addEventListener("visibilitychange", tick, true);
+      }
+      timer = win.setInterval(tick, 30000);
+"""),
+)
+
+
 def snapshots(pages, reader, book, now):
     import sitewide_chrome
     import thankyou_xsell
@@ -1316,9 +1377,15 @@ def snapshots(pages, reader, book, now):
     assert (b'["Crisp Pro", 1900]' in quiet and with_next.count(b'["Crisp Pro", 2999]') == with_next.count(b"var FIXED = { crisp: 999 };") == 1)
     for row in (b'["Outlier", 3900]', b'["Check Engine SEO", 3900]'):
         assert quiet.count(row) == with_next.count(row) == 1, row
-    assert rows(with_next) == rows(live)
-    for old, new in ((b'["Crisp Pro", 2999]', b'["Crisp Pro", 2800]'), (b"crisp: 999", b"crisp: 899"), (b"s.ends;", b"s.ends + 1;"), (b"bp: 2700", b"bp: 3000")):
-        assert live.count(old) == 1 and rows(live.replace(old, new)) != rows(with_next), "the kit comparison lost its teeth"
+    # Ops ef07e841cd (CEO, 30 Dec): one fixed price for five apps, a code's own last second, the bundle's price. From there on, that commit's own bytes.
+    five = subprocess.check_output(["git", "-C", str(OPS), "show", "ef07e841cd:kit/sale-bar/sale-bar.js"])
+    for row in (b'["Crisp Pro", 2999]', b'["Outlier", 3900]', b'["Check Engine SEO", 3900]', b"crisp: 999, outlier: 1699, checkengine: 1999,",
+                b"var BUNDLE = { sale: 3499, after: 6900 };", b"ends: Date.UTC(2027, 1, 1, 5, 0, 0), codeEnds: Date.UTC(2027, 1, 1, 4, 59, 59),"):
+        assert five.count(row) == 1, row
+    assert rows(five) == rows(live)
+    for old, new in ((b'["Crisp Pro", 2999]', b'["Crisp Pro", 2800]'), (b"crisp: 999", b"crisp: 899"), (b"outlier: 1699", b"outlier: 1799"),
+                     (b"fixed ? s.ends :", b"fixed ? s.ends + 1 :"), (b"bp: 2700", b"bp: 3000")):
+        assert live.count(old) == 1 and rows(live.replace(old, new)) != rows(five), "the kit comparison lost its teeth"
     # Astra 5f1d86a9 sections 1 and 5. Only wording and wake-up may differ.
     expected = shared.replace(b's.name + ": " + pct + " off " + a[0] + ", "', b'pct + " off, "')
     expected = expected.replace(b'st.pct + " off " + st.app + ", " + st.price + " until " + (st.endsShort || st.endsText)', b'offerText(st)')
@@ -1349,6 +1416,12 @@ def snapshots(pages, reader, book, now):
     expected = expected.replace(old_sale, new_sale)
     # Owner, 30 December 2026: Crisp has one fixed price, no percent and no code. These places, and nothing else.
     for old, new in ONE_PRICE:
+        assert expected.count(old) == 1, old
+        expected = expected.replace(old, new)
+    assert git("show", "73bb79417:sale-bar.js") == expected
+    # 30 December 2026: the site takes the kit of that day whole, with the lines this site had of its own before it, and nothing else.
+    expected = five
+    for old, new in CRISP_LINES:
         assert expected.count(old) == 1, old
         expected = expected.replace(old, new)
     assert bar == expected

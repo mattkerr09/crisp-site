@@ -117,19 +117,23 @@ class PricingBuySaleOffer(unittest.TestCase):
                     await advance('2026-12-25T05:00:00Z');
                     await check('$9.99', ', only $9.99 until January 31',
                         'Only $9.99 until January 31. Then $29.99.',
-                        'only $64.99 until January 31. Then $69');
+                        'only $34.99 until January 31. Then $69');
                     await advance('2027-01-01T05:00:00Z');
                     await check('$9.99', ', only $9.99 until January 31',
                         'Only $9.99 until January 31. Then $29.99.',
-                        'only $64.99 until January 31. Then $69');
+                        'only $34.99 until January 31. Then $69');
                     await advance('2027-02-01T04:59:58.999Z');
                     await check('$9.99', ', only $9.99 until January 31',
                         'Only $9.99 until January 31. Then $29.99.',
-                        'only $64.99 until January 31. Then $69');
+                        'only $34.99 until January 31. Then $69');
                     await advance('2027-02-01T04:59:59Z');
-                    await check('$29.99', '', '', '$69 once');
+                    await check('$9.99', ', only $9.99 until January 31',
+                        'Only $9.99 until January 31. Then $29.99.',
+                        'only $34.99 until January 31. Then $69');
                     await advance('2027-02-01T04:59:59.999Z');
-                    await check('$29.99', '', '', '$69 once');
+                    await check('$9.99', ', only $9.99 until January 31',
+                        'Only $9.99 until January 31. Then $29.99.',
+                        'only $34.99 until January 31. Then $69');
                     await advance('2027-02-01T05:00:00Z');
                     await check('$29.99', '', '', '$69 once');
 

@@ -129,7 +129,7 @@ class HomeHeroBuyButton(unittest.TestCase):
                             copy ? copy.slice(copy.indexOf(price), -1) + ', then ' + next : price + ' once.');
                         assert.equal(await card.innerText(), price + ' once');
                         assert.equal(await page.locator('[data-bundle-price]').innerText(), !copy ? '$69 once' : copy.includes('December')
-                            ? '50% off, only $48.50 until December 24' : 'only $64.99 until January 31. Then $69');
+                            ? '50% off, only $48.50 until December 24' : 'only $34.99 until January 31. Then $69');
                         assert.equal(await note.count(), copy ? 1 : 0);
                         if (copy) assert.equal(await note.innerText(), copy + ' Then ' + next + '.');
                         assert.equal(await confirmation.textContent(), 'Free exports carry a small mark. Pro removes it' + (copy ? ': ' + low.slice(0, -1) : '') + '.');

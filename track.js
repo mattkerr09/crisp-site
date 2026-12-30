@@ -1,6 +1,6 @@
 window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
 (function () {
-  var checkoutTable = {"windows":[[1796545004000,1798174799000],[1798174800000,1801457999000]],"cents":{"crisp":[2999,999,999],"docket":[3900,1950,2847],"outlier":[3900,1950,2847],"bundle":[6900,4850,6499]}};
+  var checkoutTable = {"windows":[[1796545004000,1798174799000],[1798174800000,1801458000000]],"cents":{"crisp":[2999,999,999],"docket":[3900,1999,1999],"outlier":[3900,1699,1699],"bundle":[6900,4850,3499]}};
   function checkoutQuote(product, url, ownerBuy) {
     var now = Date.now();
     var slot = checkoutTable.windows.findIndex(function (w) { return now >= w[0] && now < w[1]; }) + 1;

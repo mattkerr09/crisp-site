@@ -1,7 +1,7 @@
 (function () {
   var bar = document.getElementById("year-sale");
   if (!bar) return;
-  var sale = { ends: Date.UTC(2027, 1, 1, 4, 59, 59) }, timer; 
+  var sale = { ends: Date.UTC(2027, 1, 1, 5, 0, 0) }, timer;
   function add(parent, tag, text) {
     var el = document.createElement(tag);
     el.textContent = text;

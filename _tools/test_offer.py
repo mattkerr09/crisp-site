@@ -16,12 +16,13 @@ INSTANTS = tuple(map(sale_clock.parse, (
     "2026-12-25T04:59:59.500Z", "2026-12-25T05:00:00Z", "2027-02-01T04:59:59.999Z",
     "2027-02-01T05:00:00Z")))
 I1, I2, I3, G1, I4, G2, I5 = INSTANTS
+CODE_END = offer.millis(sale_clock.parse("2027-02-01T04:59:59Z"))
 
 
 class Offer(unittest.TestCase):
     def test_master(self):
         times = sorted({offer.millis(t) for t in INSTANTS} |
-                       {edge + d for edge in offer.edges() for d in (-1, 0, 1)})
+                       {edge + d for edge in (*offer.edges(), CODE_END) for d in (-1, 0, 1)})
         script = """
         const m=require('./sale-bar.js'), times=JSON.parse(process.argv[1]);
         console.log(JSON.stringify([m.SALES,m.APPS,m.NOT_ON_SALE,times.map(t =>
@@ -55,7 +56,8 @@ class Offer(unittest.TestCase):
             "Nur 9,99\xa0$ bis 31. Januar, einmalig. Danach 29,99\xa0$.",
             "Solo 9,99 US$ hasta el 31 de enero, en un solo pago. Después, 29,99 US$.",
             "Só US$ 9,99 até 31 de janeiro, em pagamento único. Depois, US$ 29,99.",
-            "1月31日まで$9.99の買い切りです。その後は$29.99です。"], G2: [""] * 5, I5: [""] * 5}
+            "1月31日まで$9.99の買い切りです。その後は$29.99です。"], I5: [""] * 5}
+        want[G2] = want[I4]  # The last millisecond before midnight Eastern still has the fixed price.
         plain = lambda text: text.replace("\xa0", " ")
         for now, lines in want.items():
             for lang, text in zip(("en", "de", "es", "pt-br", "ja"), lines):

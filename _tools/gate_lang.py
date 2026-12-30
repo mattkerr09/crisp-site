@@ -901,6 +901,10 @@ class LanguageGate:
         def xsell_at(ms):
             with sale_clock.at(datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(milliseconds=ms)):
                 return _spans.findall(self.generator.thankyou_xsell.block())
+        def on_sale(rows, sale):
+            # Each app has one fixed price in a sale since 30 December 2026: its line names the sale's day, and no code or percent.
+            return rows and all(shown != regular and f"until {sale['endsShort']}" in shown and sale["code"] not in shown and "%" not in shown
+                                for regular, shown in rows)
         # CEO handoff 2026-12-20 item 22: checkout stops at ends, including
         # the gap between HOLIDAY and NEWYEAR. Exercise both sides in ms.
         assert offer.SALES[0]["ends"] + 1000 == offer.SALES[1]["starts"]
@@ -908,15 +912,14 @@ class LanguageGate:
         assert rows and all(shown == regular for regular, shown in rows), "sale before the first window"
         for sale in offer.SALES:
             for ms in (sale["starts"], sale["ends"] - 1):
-                rows = xsell_at(ms)
-                assert rows and all(shown != regular and sale["code"] in shown for regular, shown in rows), \
+                assert on_sale(xsell_at(ms), sale), \
                     f'{sale["code"]} cross-sell missing at {ms}'
             following = [s for s in offer.SALES if s["starts"] == sale["ends"] + 1000]
             for ms in (sale["ends"], sale["ends"] + 1, sale["ends"] + 999, sale["ends"] + 1000):
                 rows = xsell_at(ms)
                 # New Year starts one second after HOLIDAY ends.
                 if following and ms == following[0]["starts"]:
-                    assert rows and all(shown != regular and following[0]["code"] in shown for regular, shown in rows), \
+                    assert on_sale(rows, following[0]), \
                         f'{following[0]["code"]} cross-sell missing at {ms}'
                     continue
                 assert rows and all(shown == regular for regular, shown in rows), \

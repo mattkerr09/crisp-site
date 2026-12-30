@@ -292,9 +292,9 @@ def bar_checks(site, sale):
 
 def open_sale_line_checks(sale):
     """A page's own current sale line is not leftover copy, and only that: whole, exact, and only while that sale runs."""
-    crisp, bundle = "Only $9.99 until January 31. Then $29.99.", "only $64.99 until January 31. Then $69"
+    crisp, bundle = "Only $9.99 until January 31. Then $29.99.", "only $34.99 until January 31. Then $69"
 
-    de = ("Alle drei Apps, Crisp, Check Engine SEO und Outlier. 64,99 $ einmalig bis 31. Januar. Danach 69 $.",
+    de = ("Alle drei Apps, Crisp, Check Engine SEO und Outlier. 34,99 $ einmalig bis 31. Januar. Danach 69 $.",
           "Alle drei Apps, Crisp, Check Engine SEO und Outlier. 69 $ einmalig.")
 
     def flagged(text, when, lang="en"):
@@ -304,15 +304,15 @@ def open_sale_line_checks(sale):
             update = Rewrite(sale, Path("pricing/index.html"), f'<html lang="{lang}"><body><p>{text}</p></body></html>')
             update.run()
             return bool(update.unknown)
-    for when in ("2026-12-25T05:00:00Z", "2027-02-01T04:59:58Z"):
+    for when in ("2026-12-25T05:00:00Z", "2027-02-01T04:59:58Z", "2027-02-01T04:59:59.999Z"):
         assert not flagged(crisp, when) and not flagged(bundle, when), when
         for wrong in (crisp.replace("9.99 until", "12.73 until"), "27% off, only $13.87 until January 31. Then $19.", crisp.replace("29.99", "19"), crisp.replace("January 31", "February 28"), "Now " + crisp,
-                      crisp + " Hurry.", "Then $29.99.", bundle.replace("64.99", "48.50")):
+                      crisp + " Hurry.", "Then $29.99.", bundle.replace("34.99", "48.50")):
             assert flagged(wrong, when), (wrong, when)
         assert not flagged(de[0], when, "de"), when
-        for wrong in (de[0].replace("64,99", "48,50"), de[0].replace("31. Januar", "28. Februar"), de[0] + " Nur jetzt."):
+        for wrong in (de[0].replace("34,99", "48,50"), de[0].replace("31. Januar", "28. Februar"), de[0] + " Nur jetzt."):
             assert flagged(wrong, when, "de"), (wrong, when)
-    for when in ("2026-12-24T12:00:00Z", "2026-12-25T04:59:59Z", "2027-02-01T04:59:59Z"):
+    for when in ("2026-12-24T12:00:00Z", "2026-12-25T04:59:59Z", "2027-02-01T05:00:00Z"):
         assert flagged(crisp, when) and flagged(bundle, when) and flagged(de[0], when, "de"), when
 
 

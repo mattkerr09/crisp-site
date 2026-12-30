@@ -14,7 +14,7 @@ from gate_lang import Document
 # 04:36Z Dodo amounts recorded in 5f1d86a9:CHECK-VERDICT.md section 1.
 PRICES = [
     dict(crisp="$29.99", bundle="$69", docket="$39", outlier="$39"),
-    dict(crisp="$9.99", bundle="$64.99", docket="$28.47", outlier="$28.47"),
+    dict(crisp="$9.99", bundle="$34.99", docket="$19.99", outlier="$16.99"),
     dict(crisp="$29.99", bundle="$69", docket="$39", outlier="$39"),
 ]
 
@@ -128,9 +128,10 @@ class Astra(unittest.TestCase):
         self.replay(BAR)
 
     def test_sale_words(self):
-        # The bundle keeps $64.99 in the New Year sale and names no percent; each app on its own is 27% (Matthew and the CEO, 2026-12-25).
-        for i, (percent, price, own, sister, date) in enumerate([
-            (50, "48.50", 50, "19.50", "December 24"), (None, "64.99", 27, "28.47", "January 31")
+        # The bundle is $34.99 in the New Year sale (CEO, 2026-12-30) and names no percent. Check Engine SEO and Outlier have one fixed
+        # price each while a sale runs, so their line names no percent and no code in any window.
+        for i, (percent, price, date) in enumerate([
+            (50, "48.50", "December 24"), (None, "34.99", "January 31")
         ], 1):
             counts = Counter()
             for name, src in self.pages.items():
@@ -142,7 +143,8 @@ class Astra(unittest.TestCase):
                     if kind == "xsell-cents":
                         counts["sister"] += 1
                         with self.subTest(page=name, offer=text):
-                            self.assertIn(f"{own}% off, only ${sister} until {date}", text)
+                            sister = {"docket": "19.99", "outlier": "16.99"}[offer.attr(attrs, "product")]
+                            self.assertEqual(text, f"Only ${sister} until {date} at midnight Eastern.")
                     elif kind == "bundle-price" or "/buy/bundle?" in attrs:
                         counts[lang] += 1
                         with self.subTest(page=name, offer=text):
@@ -151,10 +153,10 @@ class Astra(unittest.TestCase):
                                                  f"only ${price} until {date}. Then $69")
                             elif not percent:
                                 self.assertTrue(text.endswith({
-                                    "de": " 64,99 $ einmalig bis 31. Januar. Danach 69 $.",
-                                    "es": " 64,99 US$ en un solo pago hasta el 31 de enero. Después, 69 US$.",
-                                    "ja": "。$64.99の買い切り。1月31日まで。その後は$69.00です。",
-                                    "pt-br": " US$ 64,99 em pagamento único até 31 de janeiro. Depois, US$ 69."}[lang].replace("\xa0", " ")), text)
+                                    "de": " 34,99 $ einmalig bis 31. Januar. Danach 69 $.",
+                                    "es": " 34,99 US$ en un solo pago hasta el 31 de enero. Después, 69 US$.",
+                                    "ja": "。$34.99の買い切り。1月31日まで。その後は$69.00です。",
+                                    "pt-br": " US$ 34,99 em pagamento único até 31 de janeiro. Depois, US$ 69."}[lang].replace("\xa0", " ")), text)
                                 self.assertNotIn("%", text)
                             else:
                                 # The bundle had its percent then; Crisp's own line, with one fixed price, has none.

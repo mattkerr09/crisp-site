@@ -172,8 +172,8 @@ class PriceChangeTest(unittest.TestCase):
             texts = (COPY, NOTE, *(local_copy(gen, f["change"]) for gen in self.languages))
         now = sale_clock.now()
         window = offer.window(now)
-        # priceValidUntil is allowed only while a master window is open, and then only as that window's end date.
-        valid_until = {offer.day(window["ends"])} if window else set()
+        # priceValidUntil names the Eastern date of the last millisecond at the sale price.
+        valid_until = {offer.day(window["ends"] - 1)} if window else set()
         price = offer.amount(now)
         local_prices = {gen.folder: gen.words.money(price) for gen in self.languages}
         boxes = 0

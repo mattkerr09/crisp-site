@@ -48,6 +48,11 @@ ALLOWLIST = [
     ("learn/why-topaz-ended-perpetual-licences/index.html", "Enhance to 4K", "preset name"),
     ("learn/why-video-looks-worse-after-uploading/index.html", "1080p timeline upscaled to 4K", "HD-specific upload advice"),
     ("llms.txt", "1080p to 4K", "HD-specific guide title and description"),
+    ("llms.txt", "ten seconds of 1080p video to 4K on one M1 Ultra", "HD-specific measured time"),
+    ("learn/index.html", "ten seconds of 1080p video to 4K on one M1 Ultra", "HD-specific measured time"),
+    ("learn/m1-ultra-enhance-footage-vs-test-pattern/index.html", "ten seconds of 1080p video to 4K on one M1 Ultra", "HD-specific measured time"),
+    ("learn/m1-ultra-enhance-footage-vs-test-pattern/index.html", "ten seconds of 1080p iPhone video to 4K", "HD-specific measured time"),
+    ("best/free-video-upscaler-mac/index.html", "ten seconds of 1080p video to 4K, measured on 29 December 2026", "HD-specific measured time"),
     ("vs/avclabs-video-enhancer-alternative-mac/index.html", "1080p clip to 4K", "HD-specific memory measurement"),
     # 3d587ef0 added the two comparisons and rewrote the UniFab answer.
     ("best/video-enhancer-one-time-purchase/index.html", "Upscaling to 4K or 8K, colorizing and batches", "rival: AVCLabs table row"),

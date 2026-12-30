@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <style data-crisp-offer-stale>html.crisp-stale :is([data-launch-price],[data-bundle-price],[data-crisp-offer-line],[data-sale-offer],[data-sale-bar],[data-xsell-cents]){visibility:hidden!important}</style>
-<script data-crisp-offer-stale>(function(t){if([[1796545004000,1798174799000],[1798174800000,1801457999000]].findIndex(function(w){return t>=w[0]&&t<w[1]})+1!==2)document.documentElement.classList.add("crisp-stale")})(Date.now())</script>
+<script data-crisp-offer-stale>(function(t){if([[1796545004000,1798174799000],[1798174800000,1801458000000]].findIndex(function(w){return t>=w[0]&&t<w[1]})+1!==2)document.documentElement.classList.add("crisp-stale")})(Date.now())</script>
 <script>document.documentElement.classList.add('js');
 (function (n) { var u = n.userAgent || ''; if (/iPhone|iPad|iPod|Android|Mobi/i.test(u) || (/Macintosh/.test(u) && n.maxTouchPoints > 1)) document.documentElement.classList.add('handheld');
   else if (/Windows NT/.test(u)) document.documentElement.classList.add('win'); })(navigator);</script>
@@ -46,7 +46,7 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
 <script data-kc-sale-space>
 (function () {
   var root = document.documentElement, now = Date.now();
-  var sales = [["Holiday sale $9.99",1796545004000,1798174799000],["New Year sale $9.99",1798174800000,1801457999000]];
+  var sales = [["Holiday sale $9.99",1796545004000,1798174799000],["New Year sale $9.99",1798174800000,1801458000000]];
   for (var i = 0; i < sales.length; i++) {
     var sale = sales[i], cutoff = sale[2];
     if (i > 0 && now >= sales[i-1][2] && now < sale[1]) {
@@ -72,7 +72,7 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
   });
 })();
 </script>
-<script src="/sale-bar.js?v=3251edb9" data-app="crisp" integrity="sha256-MlHtuZndmr3uOr85upfKhVGGPoEEvOOaG/iaFZiQcN4=" defer></script>
+<script src="/sale-bar.js?v=1438776d" data-app="crisp" integrity="sha256-FDh3bV0KgmbABgf13+1ZuKC7/Rb1HPpLutsVoRecswU=" defer></script>
 </head>
 <body>
 <p class="app-language">O app em si está em inglês; estas páginas o explicam em português.</p>
@@ -161,10 +161,10 @@ html.crisp-reserved body>.kc-sale{position:fixed!important;left:0;right:0;box-si
 <p>&#9670; <strong style="color:var(--text-mid)">Crisp</strong>: IA offline para aumentar a resolução de vídeos e fotos e editar automaticamente no Mac, e para aumentar a resolução e editar vídeos no Windows. <a href="https://crispvideo.app/pt-br/" aria-label="crispvideo.app, Portuguese site">crispvideo.app</a> &middot; <a href="https://crispvideo.app/about/">Sobre nós</a></p>
 <div class="kco" data-kco><ul class="kco-list"><li><a href="https://kerrandcompanyholdings.com/">Feito por Kerr &amp; Company</a></li><li><a href="https://crispvideo.app/pt-br/precos/">Preços</a></li><li><a href="https://crispvideo.app/pt-br/download/">Baixar</a></li><li><a href="https://crispvideo.app/facts/">Dados</a></li><li><a href="https://crispvideo.app/support/">Suporte</a></li></ul></div>
 </div></footer>
-<script src="/track.js?v=2ea58f34" defer></script>
+<script src="/track.js?v=aaa51144" defer></script>
 <script data-crisp-offer>
 (function(){
-  var windows=[[1796545004000,1798174799000],[1798174800000,1801457999000]], rows=[["US$ 29,99","US$ 9,99","US$ 9,99"],["","Só US$ 9,99 até 24 de dezembro, em pagamento único. Depois, US$ 29,99.","Só US$ 9,99 até 31 de janeiro, em pagamento único. Depois, US$ 29,99."],["US$ 29,99","US$ 9,99","US$ 9,99"],["","Só US$ 9,99 até 24 de dezembro, em pagamento único. Depois, US$ 29,99.","Só US$ 9,99 até 31 de janeiro, em pagamento único. Depois, US$ 29,99."]], nodes=document.querySelectorAll("[data-launch-price],[data-bundle-price],[data-crisp-offer-line],[data-sale-offer],[data-sale-bar],[data-xsell-cents]");
+  var windows=[[1796545004000,1798174799000],[1798174800000,1801458000000]], rows=[["US$ 29,99","US$ 9,99","US$ 9,99"],["","Só US$ 9,99 até 24 de dezembro, em pagamento único. Depois, US$ 29,99.","Só US$ 9,99 até 31 de janeiro, em pagamento único. Depois, US$ 29,99."],["US$ 29,99","US$ 9,99","US$ 9,99"],["","Só US$ 9,99 até 24 de dezembro, em pagamento único. Depois, US$ 29,99.","Só US$ 9,99 até 31 de janeiro, em pagamento único. Depois, US$ 29,99."]], nodes=document.querySelectorAll("[data-launch-price],[data-bundle-price],[data-crisp-offer-line],[data-sale-offer],[data-sale-bar],[data-xsell-cents]");
   var current, timer;
   function checkout(e){
     var link=e.target&&e.target.closest&&e.target.closest("a[href]");

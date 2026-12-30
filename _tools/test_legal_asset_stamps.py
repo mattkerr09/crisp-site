@@ -71,7 +71,8 @@ class LegalAssetStamps(unittest.TestCase):
             reviewed = reviewed_page(name)
             reviewed = reviewed.replace('["NEWYEAR",1798779600000,', '["New Year sale $9.99",1798174800000,').replace(
                 '["HOLIDAY",', '["Holiday sale $9.99",').replace('["NEWYEAR27",', '["New Year sale $9.99",').replace(
-                '[1798779600000,1801457999000]', '[1798174800000,1801457999000]')
+                '[1798779600000,1801457999000]', '[1798174800000,1801457999000]').replace(
+                '1801457999000', '1801458000000')     # and, since 30 December, its end: midnight Eastern, not the second before
             generated = boundary.carried(chrome.add_sale_bar(chrome.TRACK_RE.sub(chrome.TRACK, reviewed)), SNAPSHOT)     # Crisp's price of 30 December
             reviewed = boundary.carried(reviewed, SNAPSHOT)
             self.assertEqual(sale_space.TAG.sub("", chrome.TRACK_RE.sub("", reviewed)),

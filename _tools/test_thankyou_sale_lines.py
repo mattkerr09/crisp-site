@@ -29,9 +29,9 @@ BANNED = re.compile(
     r"|\bonly\s+\d+\s+left\b|</?(?:s|del)\b|line-through|\.\s*\.", re.I
 )
 
-LIST = "$39 once."
-HOLIDAY = "50% off, only $19.50 until December 24 at midnight Eastern. Code HOLIDAY is applied at checkout."
-NEW_YEAR = "27% off, only $28.47 until January 31 at midnight Eastern. Code NEWYEAR27 is applied at checkout."
+LIST = ("$39 once.", "$39 once.")  # Check Engine SEO, then Outlier, as the page lists them
+HOLIDAY = ("Only $19.99 until December 24 at midnight Eastern.", "Only $16.99 until December 24 at midnight Eastern.")
+NEW_YEAR = ("Only $19.99 until January 31 at midnight Eastern.", "Only $16.99 until January 31 at midnight Eastern.")
 CASES = {
     "2026-12-06T08:16:43Z": LIST,
     "2026-12-06T08:16:44Z": HOLIDAY,
@@ -46,8 +46,8 @@ CASES = {
     "2027-01-01T05:00:00Z": NEW_YEAR,
     "2027-02-01T04:59:58Z": NEW_YEAR,
     "2027-02-01T04:59:58.999Z": NEW_YEAR,
-    "2027-02-01T04:59:59Z": LIST,
-    "2027-02-01T04:59:59.999Z": LIST,
+    "2027-02-01T04:59:59Z": NEW_YEAR,
+    "2027-02-01T04:59:59.999Z": NEW_YEAR,
     "2027-02-01T05:00:00Z": LIST,
 }
 
@@ -57,8 +57,9 @@ def offers(root, expected=LIST):
         if row.tag != "li":
             continue
         price, = (node for node in row.walk() if node.tag == "span")
-        assert price.text() == expected, f"incorrect no-JavaScript price: {price.text()!r}"
-        before, after = row.text().split(expected)
+        want = expected[len(rows)]
+        assert price.text() == want, f"incorrect no-JavaScript price: {price.text()!r}"
+        before, after = row.text().split(want)
         rows.append(dict(text=price.text(), attrs=price.attrs, before=before, after=after))
     assert len(rows) == 2, "expected two cross-sell offers"
     return rows
@@ -116,9 +117,9 @@ def main():
     for time, rendered in run_script(source.decode(), CASES):
         _, markup, _ = BLOCK.split(rendered.encode())
         rows = offers(Document(markup.decode()).root, CASES[time])
-        for row, original in zip(rows, base_offers):
+        for row, original, want in zip(rows, base_offers, CASES[time]):
             actual = row["before"] + row["text"] + row["after"]
-            assert actual == original["before"] + CASES[time] + original["after"], (time,actual)
+            assert actual == original["before"] + want + original["after"], (time,actual)
             check_copy(actual)
     print("Thank-you sale lines passed all date, copy, master table, and link checks")
 

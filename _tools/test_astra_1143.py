@@ -9,11 +9,14 @@ import test_price_boundaries_1220 as boundary
 
 # Both Dodo windows, including the start before the verdict's three future edges.
 EDGES = ["2026-12-06T08:16:44Z", "2026-12-25T04:59:59Z",
-         "2026-12-25T05:00:00Z", "2027-02-01T04:59:59Z"]
+         "2026-12-25T05:00:00Z", "2027-02-01T05:00:00Z"]
 
 SETUP = r"""
 const apps=["docket","outlier"];
-const amounts=["$29.25","$19.50","$29.25","$28.47","$29.25"];
+// One fixed sale price per app, in every sale window (kit, 30 December 2026). $29.25 is the owner's price, below $39 and above both.
+const sale={docket:"$19.99",outlier:"$16.99"};
+const amounts=["$29.25",sale,"$29.25",sale,"$29.25"];
+const crossedCents={docket:[1999,2925,1999,2925],outlier:[1699,2925,1699,2925]};
 async function fixture(at,reverse,blocked=false,price=29.25,expiry={expires_at:"2027-03-01T04:59:00.000Z"},quotedByHub=false){
   const s=load(pages.ty,at-1,false,true,blocked);
   const mount=new Element({hidden:""}), rows={};
@@ -48,9 +51,10 @@ async function fixture(at,reverse,blocked=false,price=29.25,expiry={expires_at:"
     link.href=link.getAttribute("href");
     return {link,price:(owners[0]||row.children[0]).textContent.match(/\$[\d.]+/)?.[0]};
   }
-  function verify(amount,label){
+  function verify(expected,label){
     assert.equal(calls,1);
     for(const app of apps){
+      const amount=typeof expected==="string"?expected:expected[app];
       const {link,price}=visible(app);
       check(price===amount&&link.href.includes(amount==="$29.25"||amount==="$12"?"/owner/go?":"/buy/"+app),
             label+" "+app+" expected "+amount+" got "+price);
@@ -102,7 +106,7 @@ for(const blocked of [false,true])for(const reverse of [false,true]){
   s.fire(down,a);s.set(at);
   if(key)s.fire("pageshow");else s.fire("pointerup",a);
   click(a);
-  opened(s,blocked?a.href:quote(s,app,[1950,2925,2847,2925][i]),
+  opened(s,blocked?a.href:quote(s,app,crossedCents[app][i]),
          "crossed press "+i+" "+app+" key="+key+" blocked="+blocked,blocked?0:1);
   s.verify(amounts[i+1],"after the click "+i);
 }
@@ -133,7 +137,7 @@ for(const [i,at] of edges.entries())for(const reverse of [false,true]){
   const shown=s.mount.children.slice(1,-1).filter(row=>!row.hidden);
   const order=s.offers.filter(o=>o.app==="docket"||amounts[i+1]==="$29.25");
   assert.deepEqual(shown.map(row=>row.children[0].getAttribute("href")),order.map(o=>o.buy_url+"&q="+Math.round(o.price_usd*100)));
-  assert.equal(s.visible("outlier").price,amounts[i+1]);
+  assert.equal(s.visible("outlier").price,amounts[i+1].outlier||amounts[i+1]);
   s.fire("click",a,false,false,-1,0);
   assert.deepEqual(s.nav,[a.href]);
 }
@@ -194,7 +198,7 @@ for(const reverse of [true,false]){
       open.timeouts.delete(id);
       now+=d;open.set(now);f();
     }
-    open.verify(edge===end?"$39":edge===edges[2]?"$28.47":"$29.25","timer only");
+    open.verify(edge===end?"$39":edge===edges[2]?sale:"$29.25","timer only");
   }
   assert.equal(open.timeouts.size,0);
   for(const event of ["resume","visibilitychange","pageshow"]){

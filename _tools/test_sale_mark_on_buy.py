@@ -67,13 +67,18 @@ class SaleMark(unittest.TestCase):
         ours = [link != BUY for link in marked([[text, BUY] for text in pages.values()])]
         for (key, text), said, mine in zip(pages.items(), shared(list(pages.values())), ours):
             self.assertFalse(mine or said, ("a page with Crisp's one price is marked", key, text))
-        # The apps that still have the percent: both scripts mark them in the New Year sale, and only then.
+        # Both scripts leave Outlier's fixed price unmarked and still recognize the old percentage copy.
         for t in offer.TIMES:
             newyear = (offer.window(t) or {}).get("code") == "NEWYEAR27"
+            buy = HUB + "/buy/outlier"
             text = offer.offer_text("outlier", t)
-            self.assertEqual([shared([text])[0], marked([[text, HUB + "/buy/outlier"]])[0] != HUB + "/buy/outlier"], [newyear] * 2, (t, text))
+            self.assertEqual([shared([text])[0], marked([[text, buy]])[0] != buy], [False] * 2, (t, text))
+            with offer.old_prices():
+                text = offer.offer_text("outlier", t)
+            self.assertEqual([shared([text])[0], marked([[text, buy]])[0] != buy], [newyear] * 2, (t, text))
         # A lower price anywhere on the page wins: the press is not marked, so nobody pays more than the page says.
-        now = offer.offer_text("outlier", offer.TIMES[-1])
+        with offer.old_prices():
+            now = offer.offer_text("outlier", offer.TIMES[-1])
         self.assertEqual(shared([now + " 33% off", now + " $12.73", now + " $9.50", "27% faster"]), [False] * 4)
 
     def test_a_page_whose_text_cannot_be_read_still_opens_the_checkout(self):
@@ -83,6 +88,9 @@ class SaleMark(unittest.TestCase):
         text = offer.offer_text("outlier", offer.TIMES[-1])
         both = [HUB + "/buy/docket?src=ty", HUB + "/buy/outlier"]
         never = [HUB + "/buy/bundle?src=ty", HUB + "/owner/go?app=outlier&q=2847", "https://crispvideo.app/download/"]
+        self.assertEqual(marked([[text, u] for u in both]), both)
+        with offer.old_prices():
+            text = offer.offer_text("outlier", offer.TIMES[-1])
         self.assertEqual(marked([[text, u] for u in both]), [HUB + "/buy/docket?src=ty&sb=27", HUB + "/buy/outlier?sb=27"])
         self.assertEqual(marked([[text, u] for u in never]), never)
         self.assertEqual(marked([[text, BUY + "&sb=27"]]), [BUY + "&sb=27"])
@@ -90,10 +98,10 @@ class SaleMark(unittest.TestCase):
     def test_the_bundle_keeps_its_own_price(self):
         year = offer.TIMES[-1]
         self.assertEqual(offer.window(year)["code"], "NEWYEAR27")
-        self.assertEqual(offer.bundle_text(year), "only $64.99 until January 31. Then $69")
-        self.assertEqual(offer.checkout_cents()["bundle"], [6900, 4850, 6499])
+        self.assertEqual(offer.bundle_text(year), "only $34.99 until January 31. Then $69")
+        self.assertEqual(offer.checkout_cents()["bundle"], [6900, 4850, 3499])
         self.assertEqual(offer.checkout_cents()["crisp"], [2999, 999, 999])
-        self.assertEqual(offer.checkout_cents()["outlier"], [3900, 1950, 2847])
+        self.assertEqual(offer.checkout_cents()["outlier"], [3900, 1699, 1699])
 
 
 if __name__ == "__main__":
