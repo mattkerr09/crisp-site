@@ -495,6 +495,13 @@ def inspect_page(name, source, amounts, sale, counts, book, known):
         if node.tag in ("title", "meta"):
             text = attrs.get("content", "") if node.tag == "meta" else node.text()
             counts["head"] += 1
+            following = re.fullmatch(r"(.+\.) Then (\$[\d.]+)\.", text) if name == "index.html" and node.tag == "meta" else None
+            if following:
+                # The home description ends with the price after this sale (CEO, 2026-12-30): what checkout asks a minute after the end.
+                assert sale, (name, text)
+                later = [book.sale_price("crisp", s) for s in book.active_discounts(sale.ends_at + timedelta(minutes=1))]
+                assert following[2] == usd(min([p for p in later if p is not None] or [book.prices["crisp"]])), (name, text)
+                text = following[1]
             # Competitor quotes in comparison headlines must stay verbatim.
             if currency(text) and any(v != amounts["crisp"] for v in currency(text)):
                 assert text in historical_head(name), (name, text)
@@ -553,14 +560,15 @@ def inspect_page(name, source, amounts, sale, counts, book, known):
         else:
             assert "hidden" not in attrs, (name, text)
         expected = amounts["crisp"]
-        if kind == "launch-price" and attrs.get("data-price-format") in {"with-next", "comparison"}:
+        if kind == "launch-price" and attrs.get("data-price-format") in {"with-next", "with-next-once", "comparison"}:
             assert name == "index.html" and lang == "en"
             assert currency(attrs["data-full-price"]) == [book.prices["crisp"]]
             if sale:
                 later = [book.sale_price("crisp", s) for s in book.active_discounts(sale.ends_at + timedelta(minutes=1))]
                 following = min([price for price in later if price is not None] or [book.prices["crisp"]])
-                lead = f"{usd(expected)} until {end_day(sale)}"
-                if attrs["data-price-format"] == "with-next":
+                once = " once" if attrs["data-price-format"] == "with-next-once" else ""  # the first screen (Matthew, 2026-12-30)
+                lead = f"{usd(expected)}{once} until {end_day(sale)}"
+                if attrs["data-price-format"] != "comparison":
                     assert text == f"{sale.bp // 100}% off, only {lead}. Then {usd(following)}.", (name, text)
                 else:
                     assert text == f"{lead}, then {usd(following)}", (name, text)
@@ -794,6 +802,9 @@ TOPAZ_WINDOWS_LINK = "/dl/crisp?src=vs-topaz-alternative-mac-windows&to="
 # The new home moves the content and controls. These are the exact anchor
 # changes from the old nav, dropped comparison rows, guides and new footer.
 HOME_LINKS_REMOVED = '''
+<a data-track="hero" href="https://crispvideo.app/dl/crisp?src=home-hero&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow" aria-label="Download for Mac, main section"></a>
+<a data-track="hero-windows" href="https://crispvideo.app/dl/crisp?src=home-hero-win&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.N-x64-setup.exe" rel="nofollow"></a>
+<a data-track="pricing-free-windows" href="https://crispvideo.app/dl/crisp?src=home-pricing-free-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.N-x64-setup.exe" rel="nofollow"></a>
 <a href="#compare"></a>
 <a href="#what"></a>
 <a href="/legal/terms/"></a>
@@ -819,9 +830,13 @@ HOME_LINKS_REMOVED = '''
 '''
 HOME_SHARE_MAILTO = ("mailto:?subject=Crisp%20Video%20for%20Mac%20and%20Windows"
                      "&amp;body=https%3A%2F%2Fcrispvideo.app%2F%3Futm_source%3Dphone-share%26utm_medium%3Dshare")
+# "Download free for Mac" and "Download free for Windows" came back to the first screen on 30 December 2026 (Matthew); same addresses.
 # The first ten came on 29 December 2026 with the facts an assistant quotes: the makers' pages the table was read on, the home movie
 # the reel was cut from, and the support address beside who makes Crisp.
 HOME_LINKS_ADDED = f'''
+<a data-track="hero" href="https://crispvideo.app/dl/crisp?src=home-hero&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow" aria-label="Download free for Mac, main section"></a>
+<a data-track="hero-windows" href="https://crispvideo.app/dl/crisp?src=home-hero-win&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.N-x64-setup.exe" rel="nofollow" aria-label="Download free for Windows, main section"></a>
+<a data-track="pricing-free-windows" href="https://crispvideo.app/dl/crisp?src=home-pricing-free-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.N-x64-setup.exe" rel="nofollow" aria-label="Download free for Windows, pricing section"></a>
 <a href="https://www.topazlabs.com/pricing" rel="nofollow" aria-label="Topaz Video, topazlabs.com"></a>
 <a href="https://www.videoproc.com/video-converting-software/buy.htm" rel="nofollow"></a>
 <a href="https://www.videoproc.com/video-converting-software/feature-free-vs-full.htm" rel="nofollow"></a>

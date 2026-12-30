@@ -24,12 +24,13 @@
       var link = document.createElement("a");
       link.href = "#pricing";
       add(link, "b", "New Year sale:");
-      add(link, "span", "27% off, only $13.87 until January 31. Then $19.");
+      add(link, "span", "27% off, only $13.87 once until January 31. Then $19.");
       add(link, "i", left);
       bar.appendChild(link);
     }
     var note = bar.querySelector("i");
     if (note.textContent !== left) note.textContent = left;
+    note.hidden = sale.ends - now > 7 * 86400000;
     bar.hidden = false;
     timer = setTimeout(show, Math.min(sale.ends - now, 3600000));
   }

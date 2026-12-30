@@ -105,8 +105,8 @@ def planted_faults():
     """The card check must fail when the card is damaged, or it proves nothing."""
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     faults = {
-        "mac label loses its system": html.replace("Download free for Mac<", "Download free<", 1),
-        "windows label loses its system": html.replace("Download free for Windows<", "Download free<", 1),
+        "mac label loses its system": re.sub(r'(data-track="pricing-free"[^>]*>)Download free for Mac<', r"\1Download free<", html),
+        "windows label loses its system": re.sub(r'(data-track="pricing-free-windows"[^>]*>)Download free for Windows<', r"\1Download free<", html),
         "windows button gated by a platform class":
             html.replace('<a class="btn btn-ghost" data-track="pricing-free-windows"',
                          '<a class="btn win-btn" data-track="pricing-free-windows"', 1),

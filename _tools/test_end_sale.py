@@ -158,6 +158,9 @@ def static_checks(site, sale, before, when):
         if relative == Path("index.html"):
             for t in prices.TIMES[1:]:
                 text = text.replace(f'"{prices.comparison_line(t)}"', '""')
+                text = text.replace(f'"{prices.once_line(t)}"', '""')  # the first screen's own entry (30 December 2026)
+                # offer.py writes the home description and rewrites it at the switch: test_home_description_price.py proves that.
+                text = text.replace(prices.home_description(t), "")
         if path.suffix == ".html":
             assert not sitewide_chrome.has_founding_markup(text), f"{relative} still carries founding markup"
             doc = Document(text)

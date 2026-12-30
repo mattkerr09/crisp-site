@@ -41,8 +41,8 @@ def main():
     home = Document((SITE / "index.html").read_text(encoding="utf-8")).root
     hero, = (node for node in home.walk() if "hero" in (node.attrs.get("class") or "").split())
     buttons = {node.attrs.get("data-track"): normal(node.text()) for node in hero.walk() if node.tag == "a"}
-    assert buttons.get("hero") == "Download for Mac", "Mac hero button label changed"
-    assert buttons.get("hero-windows") == "Download for Windows", "Windows hero button label changed"
+    assert buttons.get("hero") == "Download free for Mac", "Mac hero button label changed"
+    assert buttons.get("hero-windows") == "Download free for Windows", "Windows hero button label changed"
     print("Coupon wording and both home hero buttons passed")
 
 

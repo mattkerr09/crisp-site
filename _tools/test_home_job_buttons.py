@@ -72,7 +72,7 @@ def run_cases():
 class JobButtons(unittest.TestCase):
     def test_home_has_the_lines_and_the_job_row(self):
         self.assertEqual(HOME.count('>Free saves 15 seconds of restored video, with a small mark.</p>'), 1)
-        self.assertEqual(HOME.count('30-day refund on Pro.'), 1)
+        self.assertEqual(HOME.count('30-day refund on Pro.'), 2)  # the first screen again since 2026-12-30, and the price card
         for moved in MOVED:
             self.assertEqual(PRICING.count(moved), 1, moved)
         self.assertNotIn("See a phone clip restored", HOME)

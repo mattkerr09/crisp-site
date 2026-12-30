@@ -60,6 +60,8 @@ OFFER_LINES = (
     "50 % Rabatt, 48,50 $ bis 24. Dezember",
     "50 % de descuento, 48,50 US$ hasta el 24 de diciembre",
     "50% de desconto, US$ 48,50 até 24 de dezembro",
+    "50% off, only $9.50 once until December 24",       # the home page's first screen (Matthew, 2026-12-30)
+    "27% off, only $13.87 once until January 31",
 )
 OFFER_LINES_JA = (
     "50%オフ、12月24日まで$9.50",

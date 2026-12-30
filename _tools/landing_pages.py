@@ -590,7 +590,7 @@ def home(s: str) -> str:
         s, count = re.subn(pattern, lambda m: indent(block, m[1]), s, flags=re.M | re.S)
         assert count == 1, f"index.html: expected one marked {name} block, found {count}"
     s = WIN_HOME.sub(lambda _m: "<!-- windows-download:begin -->" + windows_line("home-hero", gpu_note=False) + "<!-- windows-download:end -->", s, count=1)
-    s = WIN_HERO.sub(lambda _m: "<!-- windows-hero:begin -->" + llms_txt.windows_hero_button("home-hero-win") + "<!-- windows-hero:end -->", s, count=1)
+    s = WIN_HERO.sub(lambda _m: "<!-- windows-hero:begin -->" + llms_txt.windows_hero_button("home-hero-win", "Download free for Windows") + "<!-- windows-hero:end -->", s, count=1)
     s = WIN_STEP.sub(lambda _m: "<!-- windows-step:begin -->" + windows_line("home-download-section", gpu_note=False) + "<!-- windows-step:end -->", s, count=1)
     import picture_address
     s = HOME_FILE.sub(lambda m: m[1] + picture_address.address(m[2]), s)

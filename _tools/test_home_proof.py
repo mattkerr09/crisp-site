@@ -43,7 +43,8 @@ def home_checks():
     assert visible.count(LIMIT) == 1
     heading, = page.elements("h1")
     assert heading.text() == "Old, low-res video, made sharp. On your computer."
-    assert re.search(r'<p class="lede-price">[^\n]+</p>\s*<p class="small limit">' + re.escape(LIMIT), visible)
+    assert re.search(r'<p class="lede-price">[^\n]+</p>\s*<p class="small trust">'
+                     r'No account\. Real exports, not previews\. 30-day refund on Pro\.</p>\s*<p class="small limit">' + re.escape(LIMIT), visible)
     assert '30-day refund on Pro.' in visible
     assert 'About 12 GB of free disk space' in visible and 'support Vulkan' in visible
     shown = faq_jsonld.visible_faq(source)

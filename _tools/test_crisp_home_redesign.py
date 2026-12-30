@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check the Crisp home sale, actions, anchor targets and local assets offline."""
 from collections import Counter
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -67,7 +68,8 @@ class CrispHome(unittest.TestCase):
                 once = "27% off, only $13.87 until January 31. Then $19." if sale else "$19 once."
                 notes = [p.text().strip() for p in doc.elements("p")
                          if p.attrs.get("class") in {"lede-price", "sale"}]
-                self.assertEqual(notes, [once, once])
+                # The first screen says "once" beside the price (Matthew, 2026-12-30).
+                self.assertEqual(notes, [once.replace("$13.87 until", "$13.87 once until"), once])
                 table = region(doc, "compare")
                 amount, = [node for node in table.walk() if "data-launch-price" in node.attrs]
                 self.assertEqual(amount.text(), "$13.87 until January 31, then $19" if sale else "$19 once.")
@@ -169,6 +171,31 @@ class CrispHome(unittest.TestCase):
         caption, = [node for node in proof.walk() if node.tag == "figcaption"]
         self.assertEqual(caption.text(), "We shrank this photo to 80 pixels at low quality, then ran it through Photo Max twice "
                                          "(Pro, on Mac). Cat by Erik-Jan Leusink, CC0.")
+
+    def test_the_sale_bar_counts_days_only_in_the_last_week(self):
+        """"32 days left" tells a buyer to wait (Matthew, 2026-12-30). The words are the page's own price line."""
+        end = offer.WINDOWS[-1][1]
+        day = 86400000
+        script = """
+          const vm = require('vm'), code = require('fs').readFileSync(process.argv[1], 'utf8');
+          const node = tag => ({tag, children: [], textContent: '', hidden: false, get firstChild() { return this.children[0]; },
+            appendChild(c) { this.children.push(c); return c; },
+            querySelector(t) { for (const c of this.children) { if (c.tag === t) return c; const f = c.querySelector && c.querySelector(t); if (f) return f; } return null; }});
+          console.log(JSON.stringify(JSON.parse(process.argv[2]).map(now => {
+            const bar = node('p'); bar.hidden = true;
+            vm.runInNewContext(code, {document: {getElementById: () => bar, createElement: node, createTextNode: t => ({textContent: t})},
+              Date: {now: () => now, UTC: Date.UTC}, setTimeout() {}, clearTimeout() {}, addEventListener() {}});
+            const span = bar.querySelector('span'), left = bar.querySelector('i');
+            return [bar.hidden, span && span.textContent, left && !left.hidden ? left.textContent : null];
+          })));"""
+        moments = [end - 32 * day, end - 8 * day, end - 7 * day - 1000, end - 5 * day, end - day - 1000, end - 5000, end + 1000]
+        rows = json.loads(subprocess.check_output(["node", "-e", script, str(SITE / "home/year-sale.js"), json.dumps(moments)]))
+        words = offer.once_line(end - 1)
+        self.assertEqual(rows[:3], [[False, words, None]] * 3)
+        self.assertEqual([row[:2] for row in rows[3:6]], [[False, words]] * 3)
+        self.assertRegex(rows[3][2], r"^[45] days left$")
+        self.assertEqual([row[2] for row in rows[4:6]], ["1 day left", "Last day"])
+        self.assertEqual(rows[6], [True, None, None])
 
     def test_max_clip_is_lazy_and_says_how_it_was_made(self):
         section = region(PAGE, "ba4")  # four pages link here and promise the clip

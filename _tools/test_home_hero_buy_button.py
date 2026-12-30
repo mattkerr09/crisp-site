@@ -26,7 +26,7 @@ class HomeHeroBuyButton(unittest.TestCase):
         with sale_clock.at(sale_clock.parse("2027-02-01T05:00:00Z")):
             page = offer.render_html(page, sale_clock.now())
         rows = re.findall(r'<div class="cta">(.*?)</div>', page, re.S)
-        hero_rows = [row for row in rows if 'data-track="hero"' in row and "Download for Mac" in row]
+        hero_rows = [row for row in rows if 'data-track="hero"' in row and "Download free for Mac" in row]
         self.assertEqual(len(hero_rows), 1, "expected one Mac download row")
         anchors = ANCHOR.findall(hero_rows[0])
         buy = [i for i, (attrs, _) in enumerate(anchors) if 'data-track="hero-buy-btn"' in attrs]
@@ -124,7 +124,7 @@ class HomeHeroBuyButton(unittest.TestCase):
                         assert.equal(await page.locator('.hero-buy-btn').innerText(), label);
                         const next = {'$9.50': '$13.87', '$13.87': '$19'}[price];
                         assert.equal(await page.locator('.lede-price [data-launch-price]').innerText(),
-                            copy ? copy + ' Then ' + next + '.' : price + ' once.');
+                            copy ? copy.replace(' until', ' once until') + ' Then ' + next + '.' : price + ' once.');
                         assert.equal(await page.locator('#compare [data-launch-price]').innerText(),
                             copy ? copy.slice(copy.indexOf(price), -1) + ', then ' + next : price + ' once.');
                         assert.equal(await card.innerText(), price + ' once');

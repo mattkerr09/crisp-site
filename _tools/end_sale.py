@@ -19,7 +19,7 @@ from gate_lang import BLOCKS, COPY_ATTRS, Document
 from lang_pages import LanguagePages
 import landing_pages
 import llms_txt
-from offer import LEFT_LINE, TIMES, allthree, bundle_text, comparison_line, line, window
+from offer import LEFT_LINE, TIMES, allthree, bundle_text, comparison_line, home_descriptions, line, once_line, window
 import page_dates
 import sale_clock
 import sale_space
@@ -131,6 +131,9 @@ def early_checkout(site, now, end):
         return True
     git_dir = checkout(site)
     return git_dir is not None and git_dir == checkout(SITE)
+
+#: how the home page writes the Crisp price in its three marked places
+FORMATS = {"with-next": line, "with-next-once": once_line, "comparison": comparison_line}
 
 
 class Sale:
@@ -298,8 +301,8 @@ class Rewrite:
                                                          future=local.future_day(f["ends"]))
                 regular = local.words.BUNDLE_FULL_PRICE.format(price=money(f["price"]))
             options = {old: regular, money(f["now"]): money(f["price"])}
-            if lang == "en" and slug == "crisp" and attrs.get("data-price-format") in {"comparison", "with-next"}:
-                render = comparison_line if attrs["data-price-format"] == "comparison" else line
+            if lang == "en" and slug == "crisp" and attrs.get("data-price-format") in FORMATS:
+                render = FORMATS[attrs["data-price-format"]]
                 options.update({render(t): regular for t in TIMES[1:]})
             if options.get(unescape(raw).strip()) == full:
                 return full
@@ -313,7 +316,7 @@ class Rewrite:
             return set()
         texts = {line(now, self.lang), bundle_text(now, self.lang)}
         if self.path == Path("index.html") and self.lang == "en":
-            texts.add(comparison_line(now))
+            texts |= {comparison_line(now), once_line(now)}
         return texts
 
     def html(self):
@@ -351,7 +354,7 @@ class Rewrite:
                         words = [line(t, self.lang) for t in TIMES[1:]]
                         words.append(bundle_text(TIMES[2], self.lang))
                         if self.path == Path("index.html") and self.lang == "en":
-                            words.extend(comparison_line(t) for t in TIMES[1:])
+                            words.extend(render(t) for t in TIMES[1:] for render in (comparison_line, once_line))
                         for own in (LEFT_LINE, *(f'"{text}"' for text in words)):
                             raw = raw.replace(own, " " * len(own))
                     self.check(raw, node.open_end)
@@ -368,6 +371,8 @@ class Rewrite:
 
             def attribute(match):
                 value = match.group(3)
+                if node.tag == "meta" and self.path == Path("index.html") and unescape(value) in home_descriptions():
+                    return match.group(0)  # offer.py writes the home description, and rewrites it when the sale ends
                 fixed = self.copy(value, "head copy" if in_head else "page copy")
                 self.check(fixed, node.start + match.start(3))
                 return match.group(1) + match.group(2) + fixed + match.group(2)

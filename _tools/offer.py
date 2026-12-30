@@ -156,6 +156,13 @@ def line(now, lang='en'):
     return text and text + ('' if lang == 'ja' else ' ') + after(now, lang)
 
 
+def once_line(now, lang='en'):
+    """The home page's first screen says "once" beside the price again, as it did until 27 December (Matthew, 2026-12-30):
+    "27% off, only $13.87 once until January 31. Then $19." """
+    price = money(amount(now), lang)
+    return line(now, lang).replace(f'{price} until', f'{price} once until', 1)
+
+
 def comparison_line(now):
     """The English home comparison cell uses a compact one-time price."""
     s = window(now)
@@ -236,7 +243,7 @@ HOME_META = re.compile(r'(<meta (?:name="description"|property="og:description"|
 def home_description(now):
     s = window(now) if 'crisp' not in NOT_ON_SALE else None
     price = money(amount(now))
-    return HOME_LEAD + (f"Pro is {(s['bp'] + 50) // 100}% off, only {price} once until {s['endsShort']}." if s else f'Pro is {price} once.')
+    return HOME_LEAD + (f"Pro is {(s['bp'] + 50) // 100}% off, only {price} once until {s['endsShort']}. {after(now)}" if s else f'Pro is {price} once.')
 
 
 def home_descriptions():
@@ -316,6 +323,8 @@ def variants(attrs, kind, lang):
             return full
         if price_format == 'with-next':
             return line(t, lang) or full
+        if price_format == 'with-next-once':
+            return once_line(t, lang) or full
         if price_format == 'comparison':
             return comparison_line(t) or full
         if rival:

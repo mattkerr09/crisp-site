@@ -596,14 +596,14 @@ def windows_line(src: str, *, gpu_note: bool = True) -> str:
             + (f' <span class="win-gpu">{WIN_AI}.</span></p>' if gpu_note else '</p>'))
 
 
-def windows_hero_button(src: str) -> str:
+def windows_hero_button(src: str, label: str = "Download for Windows") -> str:
     """The home hero's Windows button (CEO, 2026-11-05: on a Windows desktop the Windows download leads, the Mac one is second).
     Hidden by CSS unless the head script marked the page .win; empty until a Windows release exists. The hub counts it as src=<src>."""
     if not windows():
         return ""
     return (f'<a class="btn btn-primary win-btn" data-track="hero-windows" href="{dl_win_url(src)}" rel="nofollow">'
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" '
-            'style="width:17px;height:17px"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>Download for Windows</a>')
+            'style="width:17px;height:17px"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>' + label + '</a>')
 
 
 #: Crisp's live Microsoft Store listing (read 2026-11-07: live, 1.0.1853)
