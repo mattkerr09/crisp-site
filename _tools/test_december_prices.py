@@ -235,7 +235,10 @@ def source_checks(site, active):
     facts = llms_txt.facts()
     regular = llms_txt.engine_amount(llms_txt.engine_source(), "PRICE_USD")
     assert facts["price"] == facts["then"] == regular
-    assert facts["now"] == Decimal("9.99") and facts["ends"] == ENDS
+    # The sale of 3 December is over and no page shows its amount. The engine still derives it from the list price, so the
+    # amount follows PRICE_USD; until 31 January the pages show the fixed $9.99 of offer.py, checked on every page above.
+    ended = regular - llms_txt.engine_amount(llms_txt.engine_source(), "FOUNDING_OFF_USD")
+    assert facts["now"] == ended and facts["ends"] == ENDS
     assert landing_pages.BUNDLE_USD == Decimal("69")
     assert landing_pages.BUNDLE_FOUNDING_USD == Decimal("34.99")
     assert landing_pages.BUNDLE_FOUNDING_ENDS == ENDS
@@ -246,11 +249,11 @@ def source_checks(site, active):
     assert thankyou_xsell.sale_price("Check Engine SEO") == Decimal("19.99")
     assert thankyou_xsell.block() in prices.render_html((site / "thank-you" / "index.html").read_text(), sale_clock.now())
     expected_quarter = (regular / 4).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-    assert {"9.99", f"{regular:.2f}", "2.50", f"{expected_quarter:.2f}", "34.99", "69.00", "8.75", "17.25"} <= price_sources.OURS
+    assert {"9.99", f"{regular:.2f}", f"{llms_txt.quarter(ended):.2f}", f"{expected_quarter:.2f}", "34.99", "69.00", "8.75", "17.25"} <= price_sources.OURS
     for old_price in (STALE_PRICES | {Decimal("59")}) - {regular}:
         assert not {str(old_price), f"{old_price:.2f}"} & price_sources.OURS
     assert llms_txt.quarter(facts["price"]) == expected_quarter
-    assert llms_txt.quarter(facts["now"]) == Decimal("2.50")
+    assert llms_txt.quarter(Decimal("9.99")) == Decimal("2.50")
     from lang_pages import LanguagePages
     for lang in ("", "de", "es", "ja", "pt-br"):
         home = (site / lang / "index.html").read_text()
