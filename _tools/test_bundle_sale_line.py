@@ -15,6 +15,7 @@ sys.dont_write_bytecode = True
 from gate_price_words import Document  # noqa: E402
 import faq_jsonld
 import landing_pages
+import llms_txt
 import offer
 import sale_clock
 import sitewide_chrome
@@ -92,13 +93,13 @@ def schema(page):
 
 
 def check_home(source, tag):
-    # The redesign moves the link and adds new navigation. Check the bundle's
-    # own markup and keep the non-FAQ JSON-LD fields pinned to the reviewed home.
-    reviewed = subprocess.check_output(["git", "show", "989f620f:index.html"], cwd=SITE, text=True)
+    # CEO, 30 December: the December 2 page controls copy and structured data.
+    reviewed = subprocess.check_output(["git", "show", "396d8b0591:index.html"], cwd=SITE, text=True)
     masked, base = [offer.mask(value).encode() for value in (source, reviewed)]
     own = b'buy/crisp?src=home-pricing"'
     links_now, _ = links(masked, tag)
-    links_before, _ = links(base, tag)
+    bundle_base = subprocess.check_output(["git", "show", "31fa10ac6:index.html"], cwd=SITE, text=True)
+    links_before, _ = links(offer.mask(bundle_base).encode(), tag)
     link, = [link for link in links_now if tag in link]
     old_link, = [link for link in links_before if tag in link]
     assert link == old_link
@@ -113,13 +114,18 @@ def check_home(source, tag):
         return {node["@type"]: node for node in nodes}
 
     new_graph, old_graph = graph(masked), graph(base)
-    description = new_graph["WebPage"].pop("description")
-    assert description == ("Old, low-res video, made sharp. On your computer. An offline video enhancer for Mac and Windows. "
-                           "Free to try, no account. Free saves 15 seconds of restored video, with a small mark.")
-    old_graph["WebPage"].pop("description")
-    app, was = new_graph["SoftwareApplication"].pop("description"), old_graph["SoftwareApplication"].pop("description")
-    opening = "Crisp restores and upscales video offline on Mac and Windows. "  # also the meta description's (CEO, 2026-12-28)
-    assert app.startswith(opening) and app.split("split clips,", 1)[1] == was.split("split clips,", 1)[1]
+    regular = offer.TIMES[0]
+    old_graph["WebPage"]["description"] = offer.RESTORED_HOME_LEAD + offer.sentence(regular)
+    app = old_graph["SoftwareApplication"]
+    archive = "Black Friday sale: $9.99 once through December 2. Then $29."
+    assert app["description"].endswith(archive)
+    app["description"] = app["description"].removesuffix(archive) + offer.sentence(regular)
+    current_offers = new_graph["SoftwareApplication"]["offers"]
+    assert len(current_offers) == 2 and current_offers[0] == app["offers"][0]
+    app["offers"] = [app["offers"][0], offer.pro({
+        "@type": "Offer", "name": "Pro", "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock", "url": llms_txt.BASE + "/#buy",
+    }, regular)]
     assert new_graph == old_graph, "home's other structured data changed"
     assert faq_jsonld.rebuild(source)[0] == source
 

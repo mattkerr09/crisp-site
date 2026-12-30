@@ -31,6 +31,7 @@ import sale_clock
 import sitemap_dates
 import site_score_fixes
 import sitewide_chrome
+from gate_lang import Document
 from utc_date import utc_today_iso
 
 SITE = Path(__file__).resolve().parents[1]
@@ -41,7 +42,7 @@ DESCRIPTION = ("I make Crisp and tested Enhance against a plain resize on archiv
                "and a degraded phone demo. See every score, the timings and a real before and after.")
 LABELS = {"sharpness": "sharpness", "added_flicker": "added flicker",
           "flat_steps_pct": "banding", "color_drift": "color drift", "noise": "noise"}
-# Market Street left the home page on 22 December 2026, so its credit stands here without a link. The phone demo left it too, so its credit links the footage.
+# Market Street's home credit was removed on 22 December 2026. The phone demo credit links directly to the footage.
 CLIPS = {"market-street": ("Market Street", None), "phone": ("Phone demo", "https://commons.wikimedia.org/wiki/File:Die_Ewige_Welle_und_Surfers_in_Augsburg.ogv")}
 VIEWS = {"source": "Source", "lanczos": "Plain resize", "crisp": "Crisp"}
 RIVALS = {"Topaz Video AI": ("topaz-alternative-mac", "the Topaz page"),
@@ -161,9 +162,15 @@ def summary(name, rows):
 def clip_notes(clip, home):
     name, anchor = CLIPS[clip["id"]]
     quote = clip["quoted_from_site"]
-    # Neither tested clip plays on the home page now; a credit link must go to the footage's own page.
-    if anchor and (quote in home or not anchor.startswith("https://commons.wikimedia.org/wiki/File:")):
-        raise ValueError("The phone demo is back on the home page, or its credit does not link the footage")
+    # The approved 2 December home plays this clip at #ba4. The review still
+    # credits the footage directly, independently of the home comparison.
+    if anchor and not anchor.startswith("https://commons.wikimedia.org/wiki/File:"):
+        raise ValueError("The phone demo credit does not link the footage")
+    if anchor and quote in home:
+        panels = [node for node in Document(home).elements("div") if node.attrs.get("id") == "ba4"]
+        note = re.match(r'\s*<p class="ba-note">(.*?)</p>', home[panels[0].end:], re.S) if len(panels) == 1 else None
+        if not note or quote not in note[1] or home.count(quote) != 1:
+            raise ValueError("The phone demo credit is outside its restored comparison")
     record = clip["provenance"]
     if clip["degraded_on_purpose"] is True:
         # The record is an entire build call. Only the final credit describes the reduction.

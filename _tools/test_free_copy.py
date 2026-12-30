@@ -52,7 +52,7 @@ def main() -> None:
         for column, (title, items) in zip(columns, llms_txt.free_pro_lists(cap)):
             name = landing_pages.HOME_TIER_LISTS[title]
             if name == "free-list":
-                items = (landing_pages.HOME_FREE_LEDE, *items[1:])
+                items = (landing_pages.RESTORED_FREE_LEDE, *items[1:])
             block = re.search(rf'<!-- {name}:begin -->\n(.*?)<!-- {name}:end -->', column, re.S)
             expected = llms_txt.free_pro_items_html(items)
             assert block and dedent(block[1]).strip() == expected, f"home {title} list is missing or stale"
@@ -65,7 +65,7 @@ def main() -> None:
         # The question is back on the home page, once, with the limit from the app (CEO, 2026-12-28).
         assert home.count("<summary>Is Crisp free?</summary>") == 1
         answer, = [item["acceptedAnswer"]["text"] for item in faq_schema["mainEntity"] if item["name"] == "Is Crisp free?"]
-        assert f"stop at {cap} seconds" in answer and "carry a small mark" in answer, answer
+        assert f"stop at {cap} seconds" in answer and 'carry a small "crispvideo.app" mark' in answer, answer
         # Article Studio, 20 November 2026: compare the text, not one escaping of it; the page writes the
         # apostrophe raw and the quotes as &quot;, which html.escape (quote=True) spells differently.
         assert expected_faq in html.unescape(free)

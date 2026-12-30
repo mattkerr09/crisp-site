@@ -438,8 +438,8 @@ def interactions(pages, reader, book, now):
     # Pages added after the pin bring their own Buy links; original_controls holds each of those by rule.
     added = {f"{slug}/index.html" for slug in ADDED_SLUGS}
     counts = Counter(urlsplit(a["href"]).path for name, item in inputs.items() if name not in added for a in item["links"])
-    # /facts/ (2026-12-22) added one Buy link and three Download links.
-    assert counts == {"/buy/crisp": 393 + 1, "/buy/bundle": 6, "/buy/outlier": 1,
+    # /facts/ added one Buy and three Downloads. The restored home adds two platform-specific hero Buy links.
+    assert counts == {"/buy/crisp": 393 + 1 + 2, "/buy/bundle": 6, "/buy/outlier": 1,
                       "/buy/docket": 1, "/dl/crisp": 788 + 3 + windows_buttons(pages, added)}, counts
     for p, item in inputs.items():
         if item["links"]:
@@ -846,88 +846,72 @@ WINDOWS_FIRST_TRACKS = {"pbox-top-windows", "pbox-end-windows", "cta-windows", "
 LANG_WINDOWS_TRACK = re.compile(r"(?:de|es|pt-br|ja)-[a-z0-9-]+-windows")
 TOPAZ_WINDOWS_LINK = "/dl/crisp?src=vs-topaz-alternative-mac-windows&to="
 
-# The new home moves the content and controls. These are the exact anchor
-# changes from the old nav, dropped comparison rows, guides and new footer.
-HOME_LINKS_REMOVED = '''
-<a data-track="hero" href="https://crispvideo.app/dl/crisp?src=home-hero&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow" aria-label="Download for Mac, main section"></a>
-<a data-track="hero-windows" href="https://crispvideo.app/dl/crisp?src=home-hero-win&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.N-x64-setup.exe" rel="nofollow"></a>
-<a data-track="pricing-free-windows" href="https://crispvideo.app/dl/crisp?src=home-pricing-free-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.N-x64-setup.exe" rel="nofollow"></a>
-<a href="#compare"></a>
-<a href="#what"></a>
-<a href="/legal/terms/"></a>
-<a href="/legal/terms/"></a>
-<a href="https://blog.adobe.com/en/publish/2026/09/23/adobe-completes-acquisition-of-topaz-labs" rel="nofollow"></a>
-<a href="https://www.videoproc.com/video-converting-software/" rel="nofollow"></a>
-<a href="https://www.videoproc.com/video-converting-software/" rel="nofollow"></a>
-<a href="https://www.videoproc.com/video-converting-software/buy-mac.htm" rel="nofollow"></a>
-<a href="https://www.topazlabs.com/pricing" rel="nofollow" aria-label="pricing, topazlabs.com"></a>
-<a href="https://www.topazlabs.com/pricing" rel="nofollow noopener"></a>
-<a href="https://www.topazlabs.com/pricing" rel="nofollow"></a>
-<a href="https://docs.topazlabs.com/topaz-video/filters" rel="nofollow"></a>
-<a href="https://docs.topazlabs.com/topaz-video/project-starlight-series/starlight-mini" rel="nofollow"></a>
-<a href="https://docs.topazlabs.com/topaz-video/filters/frame-interpolation" rel="nofollow"></a>
-<a href="https://docs.topazlabs.com/topaz-video/reference-guide/user-interface" rel="nofollow"></a>
-<a href="https://www.avclabs.com/faq-video-enhancer-ai.html" rel="nofollow" aria-label="FAQ, avclabs.com"></a>
-<a href="https://www.hitpaw.com/purchase/buy-hitpaw-vikpea-mac.html" rel="nofollow"></a>
-<a href="/for/family-archivists/#faces"></a>
-<button type="button" data-send-mac-link="nav" data-send-box="hero-send"></button>
-<button type="button" data-send-mac-link="hero-send"></button>
-<button type="button" data-send-mac-link></button>
-<button type="button" data-send-mac-link></button>
-'''
+# CEO, 30 December 2026: restore the 2 December anchors. Exact additions and removals
+# update the origin, tracking, system labels, legal links, language links and phone fallback.
+HOME_OLD_ORIGIN = "https://kerr-affiliate-hub.kerrco.workers.dev"
 HOME_SHARE_MAILTO = ("mailto:?subject=Crisp%20Video%20for%20Mac%20and%20Windows"
                      "&amp;body=https%3A%2F%2Fcrispvideo.app%2F%3Futm_source%3Dphone-share%26utm_medium%3Dshare")
-# "Download free for Mac" and "Download free for Windows" came back to the first screen on 30 December 2026 (Matthew); same addresses.
-# The first ten came on 29 December 2026 with the facts an assistant quotes: the makers' pages the table was read on, the home movie
-# the reel was cut from, and the support address beside who makes Crisp.
-HOME_LINKS_ADDED = f'''
-<a data-track="hero" href="https://crispvideo.app/dl/crisp?src=home-hero&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow" aria-label="Download free for Mac, main section"></a>
-<a data-track="hero-windows" href="https://crispvideo.app/dl/crisp?src=home-hero-win&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.N-x64-setup.exe" rel="nofollow" aria-label="Download free for Windows, main section"></a>
-<a data-track="pricing-free-windows" href="https://crispvideo.app/dl/crisp?src=home-pricing-free-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.N-x64-setup.exe" rel="nofollow" aria-label="Download free for Windows, pricing section"></a>
-<a href="https://www.topazlabs.com/pricing" rel="nofollow" aria-label="Topaz Video, topazlabs.com"></a>
-<a href="https://www.videoproc.com/video-converting-software/buy.htm" rel="nofollow"></a>
-<a href="https://www.videoproc.com/video-converting-software/feature-free-vs-full.htm" rel="nofollow"></a>
-<a href="https://www.aiarty.com/ai-video-enhancer/buy.htm" rel="nofollow"></a>
-<a href="https://www.avclabs.com/purchase-video-enhancer-ai-mac.html" rel="nofollow" aria-label="prices, avclabs.com"></a>
+HOME_LINKS_REMOVED = f'''
+<a data-crisp-checkout data-track="buy-card" href="{HOME_OLD_ORIGIN}/buy/crisp?src=home-buy-card" rel="nofollow"></a>
+<a data-crisp-checkout data-track="pricing" href="{HOME_OLD_ORIGIN}/buy/crisp?src=home-pricing" rel="nofollow"></a>
+<a data-track="download-section" href="{HOME_OLD_ORIGIN}/dl/crisp?src=home-download-section&amp;to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow"></a>
+<a data-track="final" href="{HOME_OLD_ORIGIN}/dl/crisp?src=home-final&amp;to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow"></a>
+<a data-track="hero" href="{HOME_OLD_ORIGIN}/dl/crisp?src=home-hero&amp;to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow"></a>
+<a data-track="hero-buy" href="{HOME_OLD_ORIGIN}/buy/crisp?src=home-hero" rel="nofollow"></a>
+<a data-track="hero-buy-windows" href="{HOME_OLD_ORIGIN}/buy/crisp?src=home-hero-win" rel="nofollow"></a>
+<a data-track="hero-windows" href="{HOME_OLD_ORIGIN}/dl/crisp?src=home-hero-win&amp;to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.N-x64-setup.exe" rel="nofollow"></a>
+<a data-track="home-download-section-windows" href="{HOME_OLD_ORIGIN}/dl/crisp?src=home-download-section-windows&amp;to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.N-x64-setup.exe" rel="nofollow"></a>
+<a data-track="home-hero-windows" href="{HOME_OLD_ORIGIN}/dl/crisp?src=home-hero-windows&amp;to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.N-x64-setup.exe" rel="nofollow"></a>
+<a data-track="nav-download" href="{ORIGIN}/download/?src=nav-download"></a>
+<a data-track="pricing-free" href="{HOME_OLD_ORIGIN}/dl/crisp?src=home-pricing-free&amp;to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow"></a>
+<a href="#ba4"></a>
+<a href="/how-to/restore-old-home-videos-mac/"></a>
 <a href="https://www.avclabs.com/faq-video-enhancer-ai.html" rel="nofollow"></a>
-<a href="https://www.hitpaw.com/purchase/buy-hitpaw-vikpea-mac.html" rel="nofollow"></a>
-<a href="https://www.blackmagicdesign.com/products/davinciresolve/studio" rel="nofollow"></a>
-<a href="https://commons.wikimedia.org/wiki/File:1927-1928_Home_movies_of_Belle_Isle,_New_Years_Day_snow,_and_New_Mexico.webm" rel="nofollow"></a>
-<a href="mailto:support@crispvideo.app"></a>
-<a href="#versus"></a>
-<a href="/legal/privacy/"></a>
 <a href="https://www.topazlabs.com/pricing" rel="nofollow"></a>
-<a href="https://www.topazlabs.com/topaz-video" rel="nofollow"></a>
-<a href="https://docs.topazlabs.com/topaz-video/quick-start" rel="nofollow"></a>
-<a href="https://docs.topazlabs.com/topaz-video/system-requirements" rel="nofollow"></a>
-<a href="https://blog.adobe.com/en/publish/2026/09/23/adobe-completes-acquisition-of-topaz-labs" rel="nofollow"></a>
-<a href="https://www.videoproc.com/video-converting-software/buy.htm" rel="nofollow"></a>
-<a href="https://www.videoproc.com/video-converting-software/" rel="nofollow"></a>
-<a href="https://www.videoproc.com/support/faq-converter/sale.htm" rel="nofollow"></a>
-<a href="/vs/topaz-alternative-mac/"></a>
+<button data-send-box="hero-send" data-send-mac-link="nav" type="button"></button>
+<button data-send-mac-link="hero-send" type="button"></button>
+<button data-send-mac-link type="button"></button>
+<button data-send-mac-link type="button"></button>
+'''
+HOME_LINKS_ADDED = f'''
 <a href="#main"></a>
-<a href="/"></a>
-<a href="/for/family-archivists/"></a>
-<a href="/for/family-archivists/"></a>
-<a href="/how-to/convert-vhs-to-digital-mac/"></a>
-<a href="/windows/"></a>
-<a href="#download"></a>
-<a href="mailto:support@crispvideo.app"></a>
-<a href="https://commons.wikimedia.org/wiki/File:Cat_resting_on_a_couch_(Unsplash).jpg" rel="nofollow"></a>
-<a href="https://archive.org/details/Chevrole1936_3" rel="nofollow"></a>
-<a href="https://www.aiarty.com/ai-video-enhancer/" rel="nofollow"></a>
-<a href="https://www.avclabs.com/user-guide/video-enhancer/system-requirements.html" rel="nofollow"></a>
-<a href="/" lang="en" hreflang="en" aria-current="page"></a>
-<a href="/de/" lang="de" hreflang="de"></a>
-<a href="/es/" lang="es" hreflang="es"></a>
-<a href="/pt-br/" lang="pt-BR" hreflang="pt-BR"></a>
-<a href="/ja/" lang="ja" hreflang="ja"></a>
-<a data-phone-link="nav" href="{HOME_SHARE_MAILTO}"></a>
-<a data-phone-link="hero-send" href="{HOME_SHARE_MAILTO}"></a>
-<a data-phone-link="hero-line" href="{HOME_SHARE_MAILTO}"></a>
-<a data-phone-link="page" href="{HOME_SHARE_MAILTO}"></a>
+<a aria-current="page" href="/" hreflang="en" lang="en"></a>
+<a aria-label="Buy Crisp Pro, price card" data-crisp-checkout data-track="buy-card" href="{ORIGIN}/buy/crisp?src=home-buy-card" rel="nofollow"></a>
+<a aria-label="Buy Crisp Pro, pricing section" data-crisp-checkout data-track="pricing" href="{ORIGIN}/buy/crisp?src=home-pricing" rel="nofollow"></a>
+<a aria-label="Buy Pro, main section" data-crisp-checkout data-track="hero-buy" href="{ORIGIN}/buy/crisp?src=home-hero" rel="nofollow"></a>
+<a aria-label="Buy Pro, main section" data-crisp-checkout data-track="hero-buy-windows" href="{ORIGIN}/buy/crisp?src=home-hero-win" rel="nofollow"></a>
+<a aria-label="Download Crisp 1.0.N for Windows, download section" data-track="home-download-section-windows" href="{ORIGIN}/dl/crisp?src=home-download-section-windows&amp;to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.N-x64-setup.exe" rel="nofollow"></a>
+<a aria-label="Download Crisp 1.0.N for Windows, main section" data-track="home-hero-windows" href="{ORIGIN}/dl/crisp?src=home-hero-windows&amp;to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.N-x64-setup.exe" rel="nofollow"></a>
+<a aria-label="Download for Mac, download section" data-track="download-section" href="{ORIGIN}/dl/crisp?src=home-download-section&amp;to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow"></a>
+<a aria-label="Download for Mac, end of the page" data-track="final" href="{ORIGIN}/dl/crisp?src=home-final&amp;to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow"></a>
+<a aria-label="Download for Windows, download section" data-track="download-section-windows" href="{ORIGIN}/dl/crisp?src=home-download-section-windows&amp;to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.N-x64-setup.exe" rel="nofollow"></a>
+<a aria-label="Download for Windows, end of the page" data-track="final-windows" href="{ORIGIN}/dl/crisp?src=home-final-windows&amp;to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.N-x64-setup.exe" rel="nofollow"></a>
+<a aria-label="Download free for Mac, main section" data-track="hero" href="{ORIGIN}/dl/crisp?src=home-hero&amp;to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow"></a>
+<a aria-label="Download free for Windows, main section" data-track="hero-windows" href="{ORIGIN}/dl/crisp?src=home-hero-win&amp;to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.N-x64-setup.exe" rel="nofollow"></a>
+<a aria-label="Download free for Windows, pricing section" data-track="pricing-free-windows" href="{ORIGIN}/dl/crisp?src=home-pricing-free-windows&amp;to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.N-x64-setup.exe" rel="nofollow"></a>
+<a aria-label="FAQ, avclabs.com" href="https://www.avclabs.com/faq-video-enhancer-ai.html" rel="nofollow"></a>
+<a aria-label="pricing, topazlabs.com" href="https://www.topazlabs.com/pricing" rel="nofollow"></a>
+<a data-crisp-checkout data-track="hero-buy-btn" href="{ORIGIN}/buy/crisp?src=home-hero-btn" rel="nofollow"></a>
 <a data-email-link href="{HOME_SHARE_MAILTO}"></a>
-<button type="button" data-copy-link></button>
+<a data-job="family" href="/how-to/restore-old-home-videos-mac/"></a>
+<a data-job="phone" href="#ba4"></a>
+<a data-phone-link="hero-line" href="{HOME_SHARE_MAILTO}"></a>
+<a data-phone-link="hero-send" href="{HOME_SHARE_MAILTO}"></a>
+<a data-phone-link="nav" href="{HOME_SHARE_MAILTO}"></a>
+<a data-phone-link="page" href="{HOME_SHARE_MAILTO}"></a>
+<a data-track="nav-download" href="{ORIGIN}/download/"></a>
+<a data-track="pricing-free" href="{ORIGIN}/dl/crisp?src=home-pricing-free&amp;to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow"></a>
+<a href="/de/" hreflang="de" lang="de"></a>
+<a href="/es/" hreflang="es" lang="es"></a>
+<a href="/ja/" hreflang="ja" lang="ja"></a>
+<a href="/legal/privacy/"></a>
+<a href="/legal/refunds/"></a>
+<a href="/pt-br/" hreflang="pt-BR" lang="pt-BR"></a>
+<a href="{ORIGIN}/download/"></a>
+<a href="{ORIGIN}/facts/"></a>
+<a href="{ORIGIN}/pricing/"></a>
+<a href="{ORIGIN}/support/"></a>
+<button data-copy-link type="button"></button>
 '''
 
 
@@ -982,11 +966,7 @@ def original_controls(pages):
         return controls
 
     if "index.html" in pages:
-        approved = git("show", "989f620f:index.html").decode()
-        for track, label in (("pricing", "Buy Crisp Pro, pricing section"), ("buy-card", "Buy Crisp Pro, price card")):
-            approved, count = re.subn(f'(<a [^>]*data-track="{track}"[^>]*)(>)',
-                                      rf'\1 aria-label="{label}"\2', approved)
-            assert count == 1
+        approved = git("show", "396d8b0591:index.html").decode()
         old_links = home_links_and_buttons(approved)
         gone, new = map(home_links_and_buttons, (HOME_LINKS_REMOVED, HOME_LINKS_ADDED))
         assert not gone - old_links
@@ -1176,7 +1156,8 @@ def original_controls(pages):
             if parts.path == "/dl/crisp":
                 assert href.endswith("&to=" + params["to"][0])
                 assert params["to"][0].endswith(("Crisp.dmg", "-x64-setup.exe"))
-    assert routes == {"/buy/crisp": 393 + extra["/buy/crisp"], "/dl/crisp": 788 + extra["/dl/crisp"]}, (routes, extra)
+    # CEO, 30 December 2026: the restored hero adds its two platform-specific Buy text links.
+    assert routes == {"/buy/crisp": 395 + extra["/buy/crisp"], "/dl/crisp": 788 + extra["/dl/crisp"]}, (routes, extra)
     print("Original first-party destinations and src", routes)
     # Use the supplied same-host, trusted-click, retry and download fixtures.
     # All provider requests in these tests go to the local recorder.

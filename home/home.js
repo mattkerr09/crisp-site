@@ -193,7 +193,7 @@
       return;
     }
     if (!link?.dataset.phoneLink) return;
-    const host = link.closest(".phone-link") || document.querySelector(".hero .cta");
+    const host = link.closest(".phone-link") || document.querySelector(".hero .send-first") || document.querySelector(".hero .cta");
     const draft = new URL(link.href);
     const body = draft.searchParams.get("body");
     if (!host || !body) return;
@@ -214,7 +214,8 @@
       status.textContent = "";
       host.after(panel);
       panel.hidden = false;
-      copy.focus();
+      copy.focus({preventScroll: true});
+      panel.scrollIntoView({block: "nearest", behavior: "instant"});
     }
     count("Send Mac Link Result", {result});
   });

@@ -204,8 +204,8 @@ def lowered(text):
 INLINE_TAGS = {'span', 'a', 'b', 'strong', 'em', 'i', 'small', 'sup', 'q', 'code'}
 
 
-def cased(text, before):
-    if not text.startswith('Only '):
+def cased(text, before, attrs):
+    if not text.startswith('Only ') or attr(attrs, 'price-format') == 'with-next-once':
         return text
     tail = re.search(r'(?:<[^<>]*>|\s|&nbsp;)*$', before[-600:])[0]
     if any(t.lower() not in INLINE_TAGS for t in re.findall(r'</?([A-Za-z][A-Za-z0-9]*)', tail)):
@@ -278,20 +278,26 @@ def bundle_text(now, lang='en'):
 # It opens with the sentence that was live from 20 November to 17 December 2026 (CEO, 2026-12-28); the opening of 23 December is only read.
 HOME_LEAD = 'Crisp restores and upscales video offline on Mac and Windows. An AI video upscaler, free to try. '
 HOME_LEAD_1223 = 'Crisp is an offline AI video upscaler and enhancer for Mac and Windows. Free to try, no account. '
-HOME_META = re.compile(r'(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")(?:'
-                       + re.escape(HOME_LEAD) + '|' + re.escape(HOME_LEAD_1223) + r')[^"]*(">)')
+RESTORED_HOME_LEAD = 'Crisp restores and upscales video offline on Mac and Windows. Free, with no account. '
+HOME_META = re.compile(r'(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")('
+                       + '|'.join(map(re.escape, (HOME_LEAD, HOME_LEAD_1223, RESTORED_HOME_LEAD))) + r')[^"]*(">)')
 
 
-def home_description(now):
+def home_description(now, lead=HOME_LEAD):
     s = window(now) if 'crisp' not in NOT_ON_SALE else None
     price = money(amount(now))
     off = '' if 'crisp' in FIXED or not s else f"{(s['bp'] + 50) // 100}% off, "
-    return HOME_LEAD + (f"Pro is {off}only {price} once until {s['endsShort']}. {after(now)}" if s else f'Pro is {price} once.')
+    return lead + (f"Pro is {off}only {price} once until {s['endsShort']}. {after(now)}" if s else f'Pro is {price} once.')
 
 
 def home_descriptions():
     """Every wording the home description may carry, one per window: the price gates allow these lines, on that page, and no other."""
-    return tuple(home_description(t) for t in TIMES)
+    return tuple(home_description(t, lead) for lead in (HOME_LEAD, RESTORED_HOME_LEAD) for t in TIMES)
+
+
+def home_meta(match, now):
+    lead = RESTORED_HOME_LEAD if match[2] == RESTORED_HOME_LEAD else HOME_LEAD
+    return match[1] + home_description(now, lead) + match[3]
 
 
 def sale_line(now):
@@ -410,7 +416,7 @@ def marker(m, lang, i):
     if kind == 'bundle-price' or '/buy/bundle?' in attrs:
         full = bundle_text(TIMES[0], lang)
         attrs = re.sub(r' data-full-price="[^"]*"', lambda _: f' data-full-price="{full}"', attrs)
-    text = cased(variants(attrs, kind, lang)[i], m.string[max(0, m.start() - 600):m.start()])
+    text = cased(variants(attrs, kind, lang)[i], m.string[max(0, m.start() - 600):m.start()], attrs)
     hidden = bool(i) if kind == 'sale-bar' else not text
     return f'<{tag}{attrs}{" hidden" if hidden else ""}>{text}</{tag}>'
 
@@ -550,7 +556,7 @@ def checkout_cents():
 
 def inline_script(source, now, lang=None):
     lang = lang or language(source)
-    rows = [[cased(text, source[max(0, m.start() - 600):m.start()]) for text in variants(m[2].replace(' hidden', ''), m[3], lang)]
+    rows = [[cased(text, source[max(0, m.start() - 600):m.start()], m[2]) for text in variants(m[2].replace(' hidden', ''), m[3], lang)]
             for m in MARK.finditer(source)]
     if not rows:
         return ''
@@ -638,7 +644,7 @@ def render_html(source, now, lang=None):
     lang = lang or language(source)
     i = index(now)
     clean = BLOCKS.sub('', source)
-    clean = HOME_META.sub(lambda m: m[1] + home_description(now) + m[2], clean)
+    clean = HOME_META.sub(lambda m: home_meta(m, now), clean)
     clean = LD.sub(lambda m: schema(m, TIMES[i], lang), clean)
     if not MARK.search(clean):
         return clean
@@ -764,7 +770,7 @@ def mask(source):
     if re.search(r'src="/sale-bar\.js\?v=(?:94927211|8ff8d38e)"', source):
         source = source.replace('data-bundle-price data-full-price="$79 once"',
                                 f'data-bundle-price data-full-price="{bundle_text(TIMES[0])}"')
-    source = HOME_META.sub(lambda m: m[1] + home_description(TIMES[0]) + m[2], source)
+    source = HOME_META.sub(lambda m: home_meta(m, TIMES[0]), source)
     source = BLOCKS.sub('', source)
     source = re.sub(r"<script>\(function\(\)\{var n=Date.now\(\);document.querySelectorAll\('\[data-price-ends\]'\).*?</script>", "", source)
     if 'data-' not in source and '$' not in source and '"Offer"' not in source:

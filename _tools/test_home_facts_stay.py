@@ -14,24 +14,22 @@ import faq_jsonld
 
 SITE = Path(__file__).resolve().parents[1]
 SOURCE = (SITE / "index.html").read_text(encoding="utf-8")
-#: Words a reader without scripts gets inside <main>. It had 3,279 on 29 December 2026 (2,176 the day before).
-FLOOR = 3200
-#: section id: (its heading, facts that must be readable in it)
+#: CEO, 30 December: 396d8b0591 is the approved copy. Keep its comparisons, proofs and FAQ.
+FLOOR = 5500
 SECTIONS = {
-    "versus": ("How does it compare?", ("Topaz Video AI", "VideoProc Converter AI", "Five years at that price")),
-    "compare": ("Two more you can pay for once", ("Aiarty Video Enhancer", "AVCLabs Video Enhancer AI")),
-    "price-table": ("What seven video apps cost", ("Topaz Video", "VideoProc Converter AI", "Aiarty Video Enhancer", "AVCLabs Video Enhancer AI",
-                                                   "HitPaw VikPea", "DaVinci Resolve Studio", "How you pay", "Offline or cloud",
-                                                   "Runs on", "Free version")),
-    "five-years": ("Five years at the yearly price", ("Year 1", "Year 5", "Topaz Video", "Nothing more to pay")),
-    "measured": ("Measured, not claimed.", ("Crisp 1.0.", "M1 Ultra", "64 GB", "1080p", "4K", "10,240 x 7,680")),
-    "long-film": ("Thirteen minutes in. Thirty seconds out.", ("13 minutes and 18 seconds", "11 shots")),
-    "steps": ("Open. Drop. Done.", ("no account", "Dodo Payments", "Activate")),
-    "needs": ("What your computer needs", ("macOS 14 or later", "Apple silicon", "Windows 10 or 11, 64-bit", "Vulkan", "12 GB")),
-    "maker": ("Who makes Crisp", ("Matthew Kerr", "Kerr & Company LLC", "Grand Rapids, Michigan")),
+    "compare": ("Crisp vs Topaz vs VideoProc Converter AI", ("Topaz Video AI", "VideoProc Converter AI",
+                "Five-year cost at today’s price", "The other one-time licences",
+                "Aiarty Video Enhancer", "AVCLabs Video Enhancer AI", "HitPaw VikPea")),
+    "five-years": ("Five years at the regular annual price", ("Year 1", "Year 5", "Topaz Video")),
+    "restore": ("Measured, not claimed.", ("M1 Ultra", "30 minutes 22 seconds", "58 frames")),
+    "how": ("Open. Drop. Done.", ("Drop your clip in", "Pick the job", "Export")),
+    "download": ("Try it first. Buy it if it earns it.", ("no account", "Dodo Payments", "Activate",
+                 "macOS 14 or later", "Apple silicon", "Windows 10 or 11, 64-bit", "Vulkan", "12 GB",
+                 "Kerr & Company LLC, Grand Rapids, Michigan")),
 }
-QUESTIONS = ("How many computers does one licence cover?", "Who is Crisp for?", "Does it do photos and editing too?",
-             "How big a photo can Photo Max take?", "How is Crisp different from Topaz Video AI?", "What does it cost?")
+QUESTIONS = ("How many Macs does one licence cover?", "Is Crisp Video the Crisp phone app?",
+             "Does it do photos and editing too?", "Do I need a powerful Mac?",
+             "How is Crisp different from Topaz Video AI?", "What does it cost?")
 DAY = r"\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d"
 
 
@@ -78,7 +76,7 @@ class HomeFactsStay(unittest.TestCase):
         for ident in SECTIONS:
             with self.subTest(gone=ident):
                 self.assertTrue(any(f"#{ident} " in line for line in missing(SOURCE.replace(f'id="{ident}"', f'id="x-{ident}"'))))
-        thin = re.sub(r'(<section[^>]* id="price-table">).*?</section>', r"\1</section>", SOURCE, flags=re.S)
+        thin = re.sub(r'(<section[^>]* id="compare">).*?</section>', r"\1</section>", SOURCE, flags=re.S)
         self.assertTrue(any("HitPaw" in line for line in missing(thin)))
         self.assertTrue(any("the floor" in line for line in missing(re.sub(r"<p\b.*?</p>", "", SOURCE, flags=re.S))))
 
@@ -88,35 +86,40 @@ class HomeFactsStay(unittest.TestCase):
             self.assertGreater(region(doc, ident).start, region(doc, "pricing").end, ident + " must not push the prices down")
 
     def test_price_table_is_whole_and_dated(self):
-        table = region(Document(SOURCE), "price-table")
-        head, *body = rows(table)
-        self.assertEqual(len(head), 6)
-        self.assertEqual([row[0] for row in body][0], "Crisp Video")
-        self.assertTrue(all(len(row) == 6 and all(row) for row in body), body)
-        for row in body[1:]:
-            self.assertRegex(row[1], r"^\$\d+(?:\.\d\d)?(?: a year)?$", row[0])
-        self.assertRegex(table.text(), r"Read " + DAY + r" on the makers’ own pages")
-        self.assertNotRegex(table.text(), r"(?i)\bwas\b|\bsave\b|better than|\bbest\b")
+        compare = region(Document(SOURCE), "compare")
+        tables = [node for node in compare.walk() if node.tag == "table"]
+        self.assertEqual(len(tables), 2)
+        for table, headers in zip(tables, (
+            ("Crisp", "Topaz Video AI", "VideoProc Converter AI"),
+            ("Crisp", "Aiarty Video Enhancer", "AVCLabs Video Enhancer AI", "HitPaw VikPea"),
+        )):
+            head, price, *body = rows(table)
+            self.assertEqual(head[1:], list(headers))
+            self.assertTrue(all(len(row) == len(head) and all(row) for row in (price, *body)))
+            self.assertRegex(price[1], r"\$\d+(?:\.\d\d)?")
+            self.assertNotRegex(table.text(), r"(?i)\bwas\b|\bsave\b|better than|\bbest\b")
+        self.assertRegex(compare.text(), r"re-read " + DAY + r" on each vendor's own pages")
+        self.assertIn("1 December 2026", compare.text())
 
     def test_five_years_add_up(self):
         doc = Document(SOURCE)
-        _, ours, *yearly = rows(region(doc, "five-years"))
-        self.assertEqual(len(ours), 3)
-        self.assertGreaterEqual(len(yearly), 3)
-        for name, *paid in yearly:
-            cents = round(float(re.search(r"\$([\d.]+) a year", name)[1]) * 100)
-            self.assertEqual([round(float(cell.strip("$").replace(",", "")) * 100) for cell in paid], [cents * n for n in range(1, 6)], name)
-        prices = region(doc, "price-table").text()
-        for name, *_ in yearly:
-            self.assertIn(re.search(r"\$[\d.]+ a year", name)[0], prices, "the yearly price is the one in the table above")
+        chart = region(doc, "five-years")
+        yearly = [node for node in chart.walk() if node.attrs.get("class") == "cost-row"]
+        self.assertEqual(len(yearly), 4)
+        self.assertEqual([next(node.text() for node in row.walk() if node.attrs.get("class") == "yr")
+                          for row in yearly], ["Year 1", "Year 2", "Year 3", "Year 5"])
+        amounts = [re.search(r"Topaz Video: \$([\d,]+)", row.text())[1] for row in yearly]
+        self.assertEqual([int(value.replace(",", "")) for value in amounts], [299 * n for n in (1, 2, 3, 5)])
+        self.assertIn("$299/yr", region(doc, "compare").text())
+        prices = [next(node for node in row.walk() if "data-launch-price" in node.attrs) for row in yearly]
+        self.assertEqual(len({node.text() for node in prices}), 1)
 
     def test_measured_times_name_the_version_the_mac_and_the_day(self):
-        node = region(Document(SOURCE), "measured")
-        self.assertRegex(node.text(), r"Crisp 1\.0\.\d{4} on " + DAY)
-        body = rows(node)[1:]
-        self.assertGreaterEqual(len(body), 4)
-        for row in body:
-            self.assertRegex(row[2], r"^(?:\d+ min )?\d+ (?:s|seconds)$", row)
+        answer = dict(faq_jsonld.visible_faq(SOURCE))["Do I need a powerful Mac?"]
+        self.assertRegex(answer, r"M1 Ultra with Crisp 1\.0\.\d{4} on " + DAY)
+        for measured in ("ten seconds of 1080p took about a minute", "480p about 23 seconds",
+                         "36 seconds per megapixel", "33 seconds a frame at 720p", "74 at 1080p"):
+            self.assertIn(measured, answer)
 
 
 if __name__ == "__main__":

@@ -17,10 +17,12 @@ import sitewide_chrome
 QUESTION = "Is Crisp Video the Crisp phone app?"
 ANSWER = ("No. Crisp Video is a Mac and Windows app from Kerr & Company, paid once. "
           "The Crisp photo and video app on phones is a different product from a different company.")
-INTRO = ("Crisp is an offline AI video upscaler and enhancer for Mac and Windows.",
-         "Crisp is an AI video upscaler and enhancer for Mac and Windows, not phones.",
-         "Up to 4K.", "Free to try, no account.")
-LIMIT = "Free saves 15 seconds of restored video, with a small mark."
+INTRO = (
+    "AI video upscaler and enhancer for Mac and PC, offline",
+    "Crisp runs on a Mac or a Windows PC. Send yourself the link for later.",
+    "Crisp Video restores, denoises and upscales footage up to 4K offline, then lets you edit it on a real timeline.",
+)
+LIMIT = "upscaling, restoring and colour exports up to 15 seconds, everything else at full length"
 PAGES = ["/best/image-upscaler-mac/", "/best/photo-enhancer-mac/", "/how-to/restore-old-photos-mac/",
          "/tools/fit-video-to-size/", "/learn/is-it-safe-to-upload-family-videos-to-an-ai-upscaler/"]
 
@@ -35,18 +37,16 @@ def home_checks():
     source = llms_txt.read("/")
     visible = re.sub(r'<script\b[^>]*>.*?</script>|<style\b[^>]*>.*?</style>', '', source, flags=re.S)
     page = Document(visible)
-    hero, = [node for node in page.elements("div") if node.attrs.get("class") == "hero dark"]
-    intro, = [node for node in hero.walk() if node.tag == "p" and node.attrs.get("class") == "intro"]
-    assert intro.text() == " ".join(INTRO)
-    copy = page.root.text()
+    hero, = [node for node in page.elements("div") if node.attrs.get("class") == "hero"]
+    copy = " ".join(hero.text().split())
     assert all(copy.count(line) == 1 for line in INTRO)
-    assert visible.count(LIMIT) == 1
+    assert LIMIT in copy and "crispvideo.app" in copy
     heading, = page.elements("h1")
     assert heading.text() == "Old, low-res video, made sharp. On your computer."
-    assert re.search(r'<p class="lede-price">[^\n]+</p>\s*<p class="small trust">'
-                     r'No account\. Real exports, not previews\. 30-day refund on Pro\.</p>\s*<p class="small limit">' + re.escape(LIMIT), visible)
+    assert re.search(r'<p class="hero-proof">Free download, about 107 MB on Mac, no email or account\. '
+                     r'Real exports, not previews\. 30-day refund on Pro\.</p>', visible)
     assert '30-day refund on Pro.' in visible
-    assert 'About 12 GB of free disk space' in visible and 'support Vulkan' in visible
+    assert 'about 12 GB free disk space' in visible and 'support Vulkan' in visible
     shown = faq_jsonld.visible_faq(source)
     assert shown.count((QUESTION, ANSWER)) == 1
     assert visible.count(QUESTION) == 1

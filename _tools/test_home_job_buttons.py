@@ -16,8 +16,8 @@ PRICING = (SITE / "pricing" / "index.html").read_text(encoding="utf-8")
 MOVED = ("Your license key arrives by email right after you pay and works on up to 3 computers.",
          "Its thank-you page shows an owner code for your second, good for 60 days. "
          "During a sale you pay whichever price is lower.")
-JOBS = (("family", "/how-to/restore-old-home-videos-mac/", "Old family videos"),
-        ("phone", "#ba4", "Small, blurry clips"))
+JOBS = (("family", "/how-to/restore-old-home-videos-mac/", "Old home videos"),
+        ("phone", "#ba4", "See a phone clip restored"))
 HARNESS = r"""
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
@@ -71,20 +71,16 @@ def run_cases():
 
 class JobButtons(unittest.TestCase):
     def test_home_has_the_lines_and_the_job_row(self):
-        self.assertEqual(HOME.count('>Free saves 15 seconds of restored video, with a small mark.</p>'), 1)
+        self.assertIn('upscaling, restoring and colour exports up to 15 seconds', HOME)
         self.assertEqual(HOME.count('30-day refund on Pro.'), 2)  # the first screen again since 2026-12-30, and the price card
         for moved in MOVED:
             self.assertEqual(PRICING.count(moved), 1, moved)
-        self.assertNotIn("See a phone clip restored", HOME)
         self.assertEqual(len(re.findall(r"\bdata-job=", HOME)), len(JOBS))
-        jobs = HOME[HOME.index('<div class="jobs">'):HOME.index('</div>', HOME.index('<div class="jobs">'))]
-        self.assertLess(HOME.index('id="how"'), HOME.index('<div class="jobs">'))
-        last = -1
+        page = Document(HOME)
         for job, href, text in JOBS:
-            tag = f'<a class="btn btn-ghost" data-job="{job}" href="{href}">{text}</a>'
-            self.assertEqual(jobs.count(tag), 1, tag)
-            self.assertGreater(jobs.index(tag), last)
-            last = jobs.index(tag)
+            link, = (a for a in page.elements("a") if a.attrs.get("data-job") == job)
+            self.assertEqual((link.attrs["href"], link.text()), (href, text))
+            self.assertEqual(link.start > HOME.index('id="how"'), job == "family")
 
     def test_each_job_button_lands_somewhere(self):
         for _, href, _ in JOBS:
@@ -96,12 +92,12 @@ class JobButtons(unittest.TestCase):
     def test_the_main_buttons_stay_in_the_first_row(self):
         doc = Document(HOME)
         row = next(node for node in doc.elements("div") if node.attrs.get("class") == "cta")
-        actions = [{key: value for key, value in node.attrs.items() if key in ("data-track", "data-phone-link")}
+        actions = [{key: value for key, value in node.attrs.items() if key in ("data-track", "data-job")}
                    for node in row.walk() if node.tag == "a"]
         self.assertEqual(actions, [{"data-track": "hero-windows"}, {"data-track": "hero"},
-                                   {"data-track": "hero-buy-btn"}, {"data-phone-link": "hero-send"}])
+                                   {"data-track": "hero-buy-btn"}, {"data-job": "phone"}])
         self.assertFalse(any(node.tag == "button" for node in row.walk()))
-        self.assertFalse(any("data-job" in node.attrs for node in row.walk()))
+        self.assertEqual(sum("data-job" in node.attrs for node in row.walk()), 1)
 
     def test_a_job_click_counts_once_and_only_a_plain_click(self):
         got = run_cases()

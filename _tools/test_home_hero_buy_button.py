@@ -125,8 +125,13 @@ class HomeHeroBuyButton(unittest.TestCase):
                         const next = '$29.99', low = copy.replace(/^Only /, 'only ');
                         assert.equal(await page.locator('.lede-price [data-launch-price]').innerText(),
                             copy ? copy.replace(' until', ' once until') + ' Then ' + next + '.' : price + ' once.');
-                        assert.equal(await page.locator('#compare [data-launch-price]').innerText(),
-                            copy ? copy.slice(copy.indexOf(price), -1) + ', then ' + next : price + ' once.');
+                        assert.equal(await page.locator('#compare table').first().locator('tr').filter({hasText: /^Price/})
+                            .locator('[data-launch-price]').innerText(),
+                            copy ? copy + ' Then ' + next + '.' : price + ' once.');
+                        assert.equal(await page.locator('#compare table').first().locator('tr')
+                            .filter({hasText: /^Five-year cost at today’s price/}).locator('[data-launch-price]').innerText(), price);
+                        assert.deepEqual(await page.locator('#five-years .cost-bar.us [data-launch-price]').allTextContents(),
+                            [price, price, price, price]);
                         assert.equal(await card.innerText(), price + ' once');
                         assert.equal(await page.locator('[data-bundle-price]').innerText(), !copy ? '$69 once' : copy.includes('December')
                             ? '50% off, only $48.50 until December 24' : 'only $34.99 until January 31. Then $69');
@@ -185,7 +190,7 @@ class HomeHeroBuyButton(unittest.TestCase):
                                 const url = new URL(route.request().url()), file = '.' + url.pathname;
                                 if (url.origin !== 'https://crisp.test') return route.abort();
                                 if (url.pathname === '/') return route.fulfill({contentType: 'text/html', body: source});
-                                if (/^\/river-.*\.mp4$/.test(url.pathname)) media.push(url.pathname);
+                                if (/^\/phone-.*\.mp4$/.test(url.pathname)) media.push(url.pathname);
                                 return existsSync(file) ? route.fulfill({path: file}) : route.abort();
                             });
                             await layout.goto('https://crisp.test/');
@@ -204,45 +209,59 @@ class HomeHeroBuyButton(unittest.TestCase):
                             }));
                             assert.equal(dimensions.width, width, 'page fits horizontally');
                             if (!phone) {
-                                assert.ok(dimensions.height < 11700, // 6200 on 27 December (Matthew); 7600 on 28 December (CEO: privacy, the Topaz table, four questions); 11700 on 29 December (CEO: the facts an assistant quotes, all under the prices; test_home_facts_stay.py). It was 20650 on 17 December
-                                          `home is ${dimensions.height}px tall`);
-                                assert.ok(await layout.locator('.max-note').evaluate(note =>
-                                    note.getBoundingClientRect().height <= parseFloat(getComputedStyle(note).lineHeight) + 1),
+                                // Matthew's order 346d3071 (30 Dec 2026): the whole selling way of the good weeks goes
+                                // back live. The long page was up while people bought; after the short one of 27 December
+                                // almost nobody pressed Buy. So the page goes back whole, nothing folded.
+                                assert.ok(dimensions.height < 20700, `home is ${dimensions.height}px tall`);
+                                assert.ok(await layout.locator('.tier.pro li').filter({hasText: 'On Mac, Pro includes Photo Max and Video Max.'})
+                                    .evaluate(note => note.getBoundingClientRect().height <= parseFloat(getComputedStyle(note).lineHeight) + 1),
                                     'What Max adds takes one line');
                             }
-                            for (const selector of ['.hero .cta', '.tier-dl', '.step-dl', '#buy .cta']) {
+                            for (const [selector, desktopDownloads, desktopBuys] of [
+                                ['.hero .cta', 2, 1], ['.tier-dl', 1, 0], ['.step-dl', 1, 0], ['.final .cta', 1, 0],
+                            ]) {
                                 const group = layout.locator(selector);
-                                assert.equal(await group.locator('a[href*="/dl/crisp"]:visible').count(), phone ? 0 : selector.endsWith('.cta') ? 2 : 1,
-                                    selector + ' offers both computers beside Buy, and only the own one in the details');
-                                assert.ok(await group.locator('a[data-crisp-checkout]:visible').count() <= 1,
-                                    selector + ' offers at most one Buy button');
+                                assert.equal(await group.locator('a[href*="/dl/crisp"]:visible').count(), phone ? 0 : desktopDownloads,
+                                    selector + ' offers both computers in the hero and the visitor’s own installer in the details');
+                                assert.equal(await group.locator('a[data-crisp-checkout]:visible').count(), desktopBuys,
+                                    selector + ' preserves the checkout button placement');
                             }
+                            assert.equal(await layout.locator('#buy [data-track="buy-card"]:visible').count(), 1);
                             await layout.clock.setFixedTime(new Date(january.ends));
                             await layout.evaluate(() => window.dispatchEvent(new Event('pageshow')));
                             const after = await buy.boundingBox();
                             for (const key of ['x', 'y', 'width', 'height'])
                                 assert.ok(Math.abs(after[key] - before[key]) < .5, 'the price edge moved Buy');
-                            assert.deepEqual(media, [], 'river videos were requested above the fold');
-                            const river = layout.locator('#river-demo');
-                            const box = await river.boundingBox();
-                            assert.ok(phone ? Math.abs(box.width - width) < 1 : box.width >= 530 && box.width <= 560,
-                                `river wipe measures ${box.width}px at ${width}px`);
-                            await river.scrollIntoViewIfNeeded();
+                            assert.deepEqual(media, [], 'phone comparison videos were requested above the fold');
+                            const comparison = layout.locator('#ba4');
+                            const box = await comparison.boundingBox();
+                            const container = await comparison.locator('xpath=..').boundingBox();
+                            assert.ok(Math.abs(box.width - Math.min(704, container.width)) < 1,
+                                `phone comparison measures ${box.width}px at ${width}px`);
+                            await comparison.scrollIntoViewIfNeeded();
+                            const videos = comparison.locator('video');
+                            const controls = comparison.locator('[aria-controls="ba4"]');
                             if (phone) {
-                                await river.locator('video[poster]').first().waitFor({state: 'attached'});
+                                await videos.first().locator('xpath=self::video[@poster]').waitFor({state: 'attached'});
                                 assert.deepEqual(media, [], 'reduced motion bypassed Play');
-                                await layout.locator('[aria-controls="river-demo"]').click();
+                                await controls.click();
                             }
+                            await layout.waitForFunction(() => [...document.querySelectorAll('#ba4 video')]
+                                .every(video => video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA));
                             await layout.waitForFunction(() => {
-                                const [before, after] = document.querySelectorAll('#river-demo video');
+                                const [after, before] = document.querySelectorAll('#ba4 video');
                                 return before.muted && after.muted && before.currentTime > .2 && after.currentTime > .2
                                     && Math.abs(before.currentTime - after.currentTime) <= .12;
                             });
-                            assert.deepEqual([...new Set(media)].sort(), ['/river-after.mp4', '/river-before.mp4']);
-                            await river.getByRole('slider').press('ArrowRight');
-                            assert.equal(await river.getByRole('slider').getAttribute('aria-valuetext'), '51% before, 49% Crisp Free');
-                            await layout.locator('[aria-controls="river-demo"]').click();
-                            assert.ok(await river.locator('video').evaluateAll(videos => videos.every(video => video.paused)));
+                            assert.deepEqual([...new Set(media)].sort(), ['/phone-after.mp4', '/phone-before.mp4']);
+                            const slider = comparison.getByRole('slider');
+                            await slider.press('ArrowRight');
+                            assert.equal(await slider.inputValue(), '42.1');
+                            assert.equal(await slider.getAttribute('aria-valuetext'), '42.1% before, 57.9% Crisp Max');
+                            assert.equal(await comparison.evaluate(node => node.style.getPropertyValue('--x')), '42.1%');
+                            await controls.click();
+                            await layout.waitForFunction(() => [...document.querySelectorAll('#ba4 video')]
+                                .every(video => video.paused));
                         } finally {
                             await layout.close();
                         }

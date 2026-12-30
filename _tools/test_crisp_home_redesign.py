@@ -19,13 +19,16 @@ SITE = Path(__file__).resolve().parents[1]
 ORIGIN = "https://crispvideo.app"
 SOURCE = (SITE / "index.html").read_text(encoding="utf-8")
 PAGE = Document(SOURCE)
-CSS = (SITE / "home/home.css").read_text(encoding="utf-8")
+CSS = re.search(r"<style>(.*?)</style>", SOURCE, re.S)[1]
 JS = (SITE / "home/home.js").read_text(encoding="utf-8")
 ACTIONS = {
     "nav-download": ("/download/", None),
     "hero": ("/dl/crisp", "home-hero"),
     "hero-windows": ("/dl/crisp", "home-hero-win"),
     "hero-buy-btn": ("/buy/crisp", "home-hero-btn"),
+    "hero-buy": ("/buy/crisp", "home-hero"),
+    "hero-buy-windows": ("/buy/crisp", "home-hero-win"),
+    "hero-ms-store": ("/detail/xpdngln859ct8m", None),
     "home-hero-windows": ("/dl/crisp", "home-hero-windows"),
     "pricing-free": ("/dl/crisp", "home-pricing-free"),
     "pricing-free-windows": ("/dl/crisp", "home-pricing-free-windows"),
@@ -44,7 +47,7 @@ EXTERNAL_LOADS = {
 }
 PRE_REDESIGN_IDS = {
     "ba4", "buy", "common-jobs", "compare", "demo", "download", "faq", "how", "montage",
-    "oldmac-dl-email", "oldmac-faq-email", "pricing", "restore", "sub-email",
+    "oldmac-dl-email", "oldmac-hero-email", "pricing", "restore", "sub-email",
     "sub-form", "sub-go", "sub-heading", "sub-msg", "what",
 }
 
@@ -67,17 +70,15 @@ class CrispHome(unittest.TestCase):
                 doc = Document(rendered)
                 once = "Only $9.99 until January 31. Then $29.99." if sale else "$29.99 once."
                 notes = [p.text().strip() for p in doc.elements("p")
-                         if p.attrs.get("class") in {"lede-price", "sale"}]
+                         if p.attrs.get("class") in {"lede-price", "cost-offer"}]
                 # The first screen says "once" beside the price (Matthew, 2026-12-30).
-                self.assertEqual(notes, [once.replace("$9.99 until", "$9.99 once until"), once])
+                self.assertEqual(notes, ["Free to use. Crisp Pro: " + once.replace("$9.99 until", "$9.99 once until"), once])
                 table = region(doc, "compare")
-                amount, = [node for node in table.walk() if "data-launch-price" in node.attrs]
-                self.assertEqual(amount.text(), "$9.99 until January 31, then $29.99" if sale else "$29.99 once.")
-                self.assertNotIn("hidden", amount.attrs)
-                rows = [row.text() for row in table.walk() if row.tag == "th" and row.attrs.get("scope") == "row"]
-                self.assertEqual(rows, ["One-time price", "Multi-clip timeline", "Computers per licence",
-                                        "Minimum macOS", "Processes video locally"])
-                self.assertNotIn("Not stated", table.text())
+                amounts = [node for node in table.walk() if "data-launch-price" in node.attrs]
+                self.assertEqual([amount.text() for amount in amounts], [once, "$9.99" if sale else "$29.99", once])
+                self.assertTrue(all("hidden" not in amount.attrs for amount in amounts))
+                self.assertEqual([cell.text() for cell in table.walk() if cell.tag == "td" and cell.text() == "Not stated"],
+                                 ["Not stated"])
                 self.assertNotRegex(rendered, r"sale-bar\.js|data-kc-sale-space|data-sale-countdown")
                 if not sale:
                     for node in doc.root.walk():
@@ -96,6 +97,8 @@ class CrispHome(unittest.TestCase):
             target = urlsplit(link.attrs["href"])
             path, src = ACTIONS[key]
             origin = "kerr-affiliate-hub.kerrco.workers.dev" if key == "pricing-bundle" else "crispvideo.app"
+            if key == "hero-ms-store":
+                origin = "apps.microsoft.com"
             self.assertEqual((target.scheme, target.netloc, target.path), ("https", origin, path))
             query = parse_qs(target.query)
             self.assertEqual(query.pop("src", []), [src] if src else [])
@@ -108,7 +111,7 @@ class CrispHome(unittest.TestCase):
                 self.assertEqual(link.attrs["rel"], "nofollow")
             else:
                 self.assertEqual(query, {})
-                self.assertEqual(link.attrs.get("rel"), "nofollow" if src else None)
+                self.assertEqual(link.attrs.get("rel"), "nofollow" if src or key == "hero-ms-store" else None)
             checked.add(link.start)
 
         for link in PAGE.elements("a"):
@@ -138,7 +141,7 @@ class CrispHome(unittest.TestCase):
     def test_no_new_outside_loads_and_media_dimensions(self):
         loads = set(re.findall(r'url\(["\']?([^"\')]+)', CSS))
         for node in PAGE.root.walk():
-            for attr in ("src", "poster", "data-src", "data-poster"):
+            for attr in ("src", "poster", "data-src", "data-poster", "data-src-1x", "data-src-2x"):
                 if node.attrs.get(attr):
                     loads.add(node.attrs[attr])
             for value in (node.attrs.get("srcset", "") or "").split(","):
@@ -152,25 +155,25 @@ class CrispHome(unittest.TestCase):
                     self.assertGreater(int(node.attrs[attr]), 0)
         outside = {url for url in loads if urlsplit(url).netloc}
         self.assertEqual(outside, EXTERNAL_LOADS)
-        for url in loads - outside:
+        for url in sorted(loads - outside):
             self.assertTrue((SITE / urlsplit(url).path.lstrip("/")).is_file(), url)
         scripts = [node.attrs["src"] for node in PAGE.elements("script") if "src" in node.attrs]
         self.assertEqual({urlsplit(url).path for url in scripts if url.startswith("/")},
                          {"/assistant.js", "/track.js", "/notify.js", "/home/home.js", "/home/year-sale.js"})
         self.assertNotRegex(JS, r'\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\b|https?://')
-        preload, = [node for node in PAGE.elements("link") if node.attrs.get("rel") == "preload"]
-        self.assertEqual((preload.attrs["as"], preload.attrs["href"]),
-                         ("font", "/assets/crisp-home/archivo/archivo.woff2"))
-        self.assertEqual(CSS.count("font-display: swap"), 2)
-
-        proof = region(PAGE, "cat")
-        self.assertEqual([urlsplit(node.attrs["src"]).path for node in proof.walk() if node.tag == "img"],
-                         ["/assets/crisp-home/cats-eye-before.jpg", "/assets/crisp-home/cats-eye-after.jpg"])
-        self.assertTrue(all(node.attrs["alt"] and "loading" not in node.attrs for node in proof.walk() if node.tag == "img"))
-        self.assertFalse([node for node in proof.walk() if node.tag in ("video", "input")])
-        caption, = [node for node in proof.walk() if node.tag == "figcaption"]
-        self.assertEqual(caption.text(), "We shrank this photo to 80 pixels at low quality, then ran it through Photo Max twice "
-                                         "(Pro, on Mac). Cat by Erik-Jan Leusink, CC0.")
+        preloads = [(node.attrs["as"], node.attrs["href"]) for node in PAGE.elements("link")
+                    if node.attrs.get("rel") == "preload"]
+        self.assertEqual(preloads, [
+            ("font", "/fonts/dmsans-latin.woff2"), ("font", "/fonts/bricolage-500.woff2"),
+            ("font", "/fonts/bricolage-700.woff2"), ("image", "/home-before-after-poster.jpg"),
+        ])
+        # The December 2 stylesheet also has local DM Sans italics in two ranges.
+        faces = re.findall(r"@font-face\{[^}]*src:url\([^}]+}", CSS)
+        self.assertEqual(len(faces), 6)
+        self.assertTrue(all("font-display:swap" in face for face in faces))
+        app, = [node for node in PAGE.elements("img") if node.attrs.get("src") == "/img-editor@2x.jpg"]
+        self.assertEqual(app.attrs["srcset"], "/img-editor.jpg 1100w, /img-editor@2x.jpg 2200w")
+        self.assertIn("Crisp on macOS", app.attrs["alt"])
 
     def test_the_sale_bar_counts_days_only_in_the_last_week(self):
         """"32 days left" tells a buyer to wait (Matthew, 2026-12-30). The words are the page's own price line."""
@@ -198,102 +201,107 @@ class CrispHome(unittest.TestCase):
         self.assertEqual(rows[6], [True, None, None])
 
     def test_max_clip_is_lazy_and_says_how_it_was_made(self):
-        section = region(PAGE, "ba4")  # four pages link here and promise the clip
-        self.assertIn(section, list(region(PAGE, "what").walk()))
+        section = region(PAGE, "ba4")
+        self.assertIn(section, list(region(PAGE, "restore").walk()))
         clips = [node for node in section.walk() if node.tag == "video"]
-        self.assertEqual([clip.attrs["data-src"] for clip in clips], ["/asters-before.mp4", "/asters-after.mp4"])
+        self.assertEqual([clip.attrs["data-src-1x"] for clip in clips], ["/phone-after.mp4", "/phone-before.mp4"])
         for clip in clips:
             self.assertFalse({"src", "poster", "autoplay"} & clip.attrs.keys())
             self.assertTrue({"muted", "playsinline", "loop"} <= clip.attrs.keys())
+            self.assertEqual(clip.attrs["preload"], "none")
+        self.assertEqual(clips[0].attrs["data-poster"], "/phone-poster.jpg")
         swipe, = [node for node in section.walk() if node.tag == "input"]
-        self.assertEqual(swipe.attrs["value"], "50")
+        self.assertEqual(swipe.attrs["value"], "42")
         self.assertTrue(swipe.attrs.get("aria-label"))
-        caption, = [node for node in section.walk() if node.tag == "figcaption"]
-        self.assertEqual(caption.text(), "We shrank this clip to 240 x 180 before restoring it. Restored with Max "
-                                         "(Pro, on Mac). Bees on flowers, J. M. Pearson, CC0.")
+        caption = next(node for node in PAGE.elements("p") if node.start > section.end)
+        for proof in ("a sharp CC0 clip", "Wikimedia Commons", "176×144", "1.93×"):
+            self.assertIn(proof, caption.text())
 
     def test_style_and_script_carry_their_own_files_number(self):
-        for name in ("home/home.css", "home/home.js"):
-            self.assertEqual(re.findall(re.escape("/" + name) + r"[^\"]*", SOURCE), ["/" + picture_address.address(name)])
-        for name in ("cats-eye-before.jpg", "cats-eye-after.jpg", "cats-eye-after-small.jpg"):
-            name = "assets/crisp-home/" + name
-            self.assertEqual(set(re.findall(re.escape("/" + name) + r"[^\"\s,]*", SOURCE)), {"/" + picture_address.address(name)})
+        for name in ("home/home.js", "home/year-sale.js", "track.js"):
+            self.assertEqual(re.findall(re.escape("/" + name) + r'[^"]*', SOURCE), ["/" + picture_address.address(name)])
+        self.assertNotIn('href="/home/home.css', SOURCE)
+        self.assertEqual(CSS.count(".hero-top{display:grid"), 1)
 
-    def test_one_older_mac_form_per_visitor(self):
-        panels = [node.attrs["class"] for node in PAGE.elements("details") if "oldmac-panel" in node.attrs.get("class", "")]
-        self.assertEqual(panels, ["oldmac-panel oldmac-for-desktop", "oldmac-panel oldmac-for-phone"])
+    def test_the_restored_older_mac_forms_have_unique_labels(self):
+        forms = [node for node in PAGE.elements("form") if "data-oldmac" in node.attrs]
+        self.assertEqual([node.attrs["data-oldmac"] for node in forms], ["hero", "download"])
+        for form in forms:
+            self.assertEqual(form.attrs["method"], "post")
+            label, = [node for node in form.walk() if node.tag == "label"]
+            self.assertEqual(ids(Document(SOURCE))[label.attrs["for"]], 1)
 
     def test_max_is_named_as_mac_only_wherever_it_is_offered(self):
-        note, = [node for node in PAGE.root.walk() if node.attrs.get("class") == "max-note"]
-        self.assertIn("Pro, on Mac", note.text())
-        memory, = [node for node in PAGE.elements("p") if "48 GB of memory" in node.text() and "model download" in node.text()]
-        self.assertEqual(memory.attrs.get("class"), "mac-only")
+        pricing = region(PAGE, "pricing")
+        self.assertIn("On Mac, Pro includes Photo Max and Video Max.", pricing.text())
+        self.assertIn("on a Mac the Photo Max and Video Max", region(PAGE, "buy").text())
+        memory = dict(faq_jsonld.visible_faq(SOURCE))["Do I need a powerful Mac?"]
+        self.assertIn("48 GB Mac", memory)
+        self.assertIn("16 GB Air", memory)
 
-    def test_river_media_is_local_lazy_and_credited(self):
-        proof = region(PAGE, "river-demo")
-        clips = [node for node in proof.walk() if node.tag == "video"]
-        self.assertEqual(len(clips), 2)
-        for clip, side in zip(clips, ("before", "after")):
-            self.assertFalse({"src", "poster", "autoplay"} & clip.attrs.keys())
-            self.assertTrue({"muted", "loop", "playsinline"} <= clip.attrs.keys())
-            self.assertEqual(clip.attrs["data-src"], f"/river-{side}.mp4")
-            self.assertEqual(urlsplit(clip.attrs["data-poster"]).path, f"/river-{side}-poster.jpg")
-            self.assertEqual((clip.attrs["width"], clip.attrs["height"], clip.attrs["preload"]), ("1280", "960", "none"))
-        tape = region(PAGE, "how")
-        caption, = (node for node in tape.walk() if node.tag == "figcaption")
-        self.assertEqual(caption.text(), "1936 newsreel, reduced to 320 x 240, then restored with Crisp Free in one click. "
-                                         "Public domain, Prelinger Archives.")
-        link, = (node for node in caption.walk() if node.tag == "a")
-        self.assertEqual(link.attrs["href"], "https://archive.org/details/Chevrole1936_3")
+    def test_newsreel_media_is_local_lazy_and_credited(self):
+        proof = region(PAGE, "demo")
+        clip, = [node for node in proof.walk() if node.tag == "video"]
+        self.assertEqual(clip.attrs["src"], "/home-before-after.mp4")
+        self.assertEqual(clip.attrs["poster"], "/home-before-after-poster.jpg")
+        self.assertNotIn("autoplay", clip.attrs)
+        self.assertTrue({"muted", "loop", "playsinline"} <= clip.attrs.keys())
+        self.assertEqual((clip.attrs["width"], clip.attrs["height"], clip.attrs["preload"]), ("1280", "720", "none"))
+        caption, = (node for node in proof.walk() if node.tag == "figcaption")
+        self.assertIn("a short piece of a 1936 newsreel reduced to 320×240", " ".join(caption.text().split()))
+        # The picture shows no version, so neither the caption nor the label names one (CEO, 30 December).
+        self.assertIn("The real app, recorded running. Crisp has just restored the sample clip it ships with", " ".join(caption.text().split()))
+        for said in ("Real time, nothing sped up", "the pointer is drawn in", "Free copies carry the small mark"):
+            self.assertIn(said, " ".join(caption.text().split()))
+        self.assertIsNone(re.search(r"\d+\.\d+\.\d+", caption.text() + clip.attrs["aria-label"]))
 
     def test_questions_and_footer_guides(self):
         self.assertEqual([question for question, _ in faq_jsonld.visible_faq(SOURCE)], [
-            "Can I upscale video with AI without uploading it?", "How is Crisp different from Topaz Video AI?",
-            "Is Crisp free?",
-            # Two questions here and two below came back with the facts of 29 December 2026 (CEO): an assistant quotes them.
-            "How many computers does one licence cover?", "Who is Crisp for?", "What does it cost?",
-            "Is it really 100% offline?", "Will it change my family's faces?", "Do I need a powerful Mac?",
-            "Will it strip my audio or drift out of sync?", "What about damaged, dark, or noisy footage?",
-            "I bought Pro. Where do I enter my key?", "Does it do photos and editing too?",
-            "How big a photo can Photo Max take?", "Is Crisp Video the Crisp phone app?",
+            "Can I upscale video with AI without uploading it?",
+            "Is Crisp Video the Crisp phone app?", "Is Crisp free?", "How many Macs does one licence cover?",
+            "I bought Pro. Where do I enter my key?", "Is it really 100% offline?", "How is Crisp different from Topaz Video AI?",
+            "Do I need a powerful Mac?", "Will it strip my audio or drift out of sync?",
+            "What about damaged, dark, or noisy footage?", "Will it change my family's faces?",
+            "Does it do photos and editing too?", "What does it cost?",
         ])
         self.assertEqual(faq_jsonld.rebuild(SOURCE)[0], SOURCE)
         footer, = PAGE.elements("footer")
-        self.assertIn(region(PAGE, "common-jobs"), list(footer.walk()))
+        self.assertLess(region(PAGE, "faq").end, region(PAGE, "common-jobs").start)
+        self.assertLess(region(PAGE, "common-jobs").end, footer.start)
         self.assertTrue(any(node.attrs.get("class") == "footer-assistant" for node in footer.walk()))
 
-    def test_the_upload_question_stands_under_the_first_screen(self):
-        # ChatGPT named Crisp for this question on 8 December 2026 and stopped after the page no longer answered it (CEO, 28 December).
-        block = region(PAGE, "private")
-        self.assertLess(region(PAGE, "cat").end, block.start)
-        self.assertLess(block.end, region(PAGE, "how").start)
-        self.assertEqual([node.text() for node in block.walk() if node.tag == "h2"], ["Your videos stay on your computer"])
-        opened = [node for node in PAGE.elements("details") if "open" in node.attrs]
-        self.assertEqual(len(opened), 4)
-        self.assertIn(opened[0], list(block.walk()))
-        answer = dict(faq_jsonld.visible_faq(SOURCE))["Can I upscale video with AI without uploading it?"]
-        for words in ("Crisp Video is an AI video upscaler and enhancer for Mac and Windows", "never uploaded",
-                      "Topaz Video AI alternative you pay for once", "no account", "15 seconds"):
+    def test_the_upload_answer_is_in_the_hero_and_faq(self):
+        hero, = [node for node in PAGE.elements("div") if node.attrs.get("class") == "hero"]
+        self.assertIn("Your videos never leave your computer.", hero.text())
+        faq = region(PAGE, "faq")
+        self.assertLess(hero.end, faq.start)
+        self.assertFalse([node for node in PAGE.elements("details") if "open" in node.attrs])
+        answer = dict(faq_jsonld.visible_faq(SOURCE))["Is it really 100% offline?"]
+        for words in ("Crisp runs entirely on your own computer, Mac or PC.", "No upload", "no account",
+                      "Never your footage.", "Read the privacy policy."):
             self.assertIn(words, answer)
+        self.assertTrue(any(node.attrs.get("href") == "/legal/privacy/" for node in faq.walk()))
 
     def test_the_faq_data_names_no_price_or_sale_date(self):
         block, = [m for m in faq_jsonld.LD.findall(SOURCE) if '"FAQPage"' in m]
-        self.assertNotRegex(block, r"\$|% off\b|January|\bsale\b")
+        self.assertNotRegex(block, r"\$|% off\b|January|\bBlack Friday\b|\bNew Year sale\b")
         cost, = [node for node in PAGE.elements("details") if node.children[0].text() == "What does it cost?"]
         self.assertIn("Only $9.99 until January 31. Then $29.99." if offer.window(sale_clock.now()) else "$29.99 once.", cost.text())
         changed = SOURCE.replace(' data-faq="page-only"', "")
         self.assertNotEqual(faq_jsonld.rebuild(changed)[0], changed, "a price in the answer must reach the check")
 
     def test_topaz_and_videoproc_table(self):
-        table = region(PAGE, "versus")
-        heads = [node.text() for node in table.walk() if node.tag == "th" and node.attrs.get("scope") == "col"]
-        self.assertEqual(heads, ["Mac and Windows", "Crisp Video", "Topaz Video AI", "VideoProc Converter AI"])
+        sections = region(PAGE, "compare")
+        table = next(node for node in sections.walk() if node.tag == "table")
+        self.assertEqual([node.text() for node in table.walk() if node.tag == "th" and node.attrs.get("scope") != "row"],
+                         ["Crisp", "Topaz Video AI", "VideoProc Converter AI"])
         rows = [[cell.text() for cell in row.walk() if cell.tag in ("th", "td")] for row in table.walk() if row.tag == "tr"][1:]
-        self.assertEqual([row[0] for row in rows], ["How you pay", "Price", "Five years at that price", "Account needed",
-                                                    "Works on your own computer", "Systems", "Editing", "AI models", "Who makes it"])
+        self.assertEqual([row[0] for row in rows], ["Price", "Who makes it", "Five-year cost at today’s price",
+                         "How you pay", "Runs fully offline", "Multi-clip timeline", "Auto-montage to music",
+                         "Audio when interpolating", "Model choice"])
         self.assertTrue(all(len(row) == 4 and all(row) for row in rows))
-        self.assertRegex(table.text(), r"Read \d{1,2} \w+ 20\d\d on the makers’ own pages\.")
-        yearly = int(re.fullmatch(r"\$(\d+) a year", rows[1][2])[1])
+        self.assertIn("Topaz and VideoProc rows re-read 30 November 2026 on each vendor's own pages", sections.text())
+        yearly = int(re.match(r"\$(\d+)/yr", rows[0][2])[1])
         self.assertEqual(rows[2][2], f"${yearly * 5:,}")
         self.assertNotRegex(table.text(), r"(?i)\bwas\b|\bsave\b|better than")
 

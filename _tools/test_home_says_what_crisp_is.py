@@ -30,12 +30,13 @@ def test_the_home_page_says_what_crisp_is():
     assert first.startswith("> Crisp Video is an offline AI video upscaler and enhancer for Mac and Windows."), first
 
 
-def test_both_hero_intros_name_the_ai_video_upscaler():
+def test_the_restored_hero_names_the_ai_video_enhancer():
     page = Document((SITE / "index.html").read_text(encoding="utf-8"))
-    hero, = [node for node in page.elements("div") if node.attrs.get("class") == "hero dark"]
-    intro, = [node for node in hero.walk() if node.tag == "p" and node.attrs.get("class") == "intro"]
-    lines = {node.attrs.get("class"): node.text() for node in intro.walk() if node.tag == "span"}
-    assert all("AI video upscaler" in lines.get(kind, "") for kind in ("intro-desktop", "intro-phone")), lines
+    hero, = [node for node in page.elements("div") if node.attrs.get("class") == "hero"]
+    lines = {node.attrs.get("class"): " ".join(node.text().split()) for node in hero.walk() if node.tag == "p"}
+    assert lines["hero-eyebrow"] == "AI video upscaler and enhancer for Mac and PC, offline", lines
+    assert "upscales footage up to 4K offline" in lines["lede"], lines
+    assert "Mac or a Windows PC" in lines["send-say"], lines
 
 
 def test_the_line_that_was_live_from_18_december_fails():
@@ -49,6 +50,6 @@ def test_the_line_that_was_live_from_18_december_fails():
 
 if __name__ == "__main__":
     test_the_home_page_says_what_crisp_is()
-    test_both_hero_intros_name_the_ai_video_upscaler()
+    test_the_restored_hero_names_the_ai_video_enhancer()
     test_the_line_that_was_live_from_18_december_fails()
     print("the home page says what Crisp is")

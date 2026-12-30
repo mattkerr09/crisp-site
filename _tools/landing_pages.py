@@ -508,6 +508,7 @@ FREE_DOWNLOADS = re.compile(r"(?m)^( *)<!-- free-downloads:begin -->.*?^\1<!-- f
 HOME_TIER_LISTS = {"Free": "free-list", "Pro adds": "pro-list"}
 # Not "and no time limit": enhanced videos stop at 15 seconds on Free (CEO order 2026-12-18 removed that phrase everywhere).
 HOME_FREE_LEDE = "Free forever on your computer: edit, preview and export, offline on Mac and Windows, with no account."
+RESTORED_FREE_LEDE = "The whole app on Mac and Windows, offline, with no account."
 
 
 def home_bundle_sale(source: str) -> str:
@@ -556,6 +557,7 @@ HOME_FILE = re.compile(r'((?:href|src)="/)(home/home\.(?:css|js))(?:\?v=[0-9a-f]
 
 def home(s: str) -> str:
     import offer
+    restored = RESTORED_FREE_LEDE in s
     # The two Windows buttons outside the marked blocks are typed, so a Windows release left them on the old installer (2026-12-25).
     s = llms_txt.current_windows(s)
     for rx, name in ((WIN_HOME, "windows-download"), (WIN_HERO, "windows-hero"), (WIN_STEP, "windows-step")):
@@ -584,14 +586,14 @@ def home(s: str) -> str:
     for title, items in llms_txt.free_pro_lists(cap):
         name = HOME_TIER_LISTS[title]
         if name == "free-list":
-            items = (HOME_FREE_LEDE, *items[1:])
+            items = (RESTORED_FREE_LEDE if restored else HOME_FREE_LEDE, *items[1:])
         pattern = rf"^( *)<!-- {name}:begin -->\n.*?^\1<!-- {name}:end -->"
         block = f"<!-- {name}:begin -->\n{llms_txt.free_pro_items_html(items)}\n<!-- {name}:end -->"
         s, count = re.subn(pattern, lambda m: indent(block, m[1]), s, flags=re.M | re.S)
         assert count == 1, f"index.html: expected one marked {name} block, found {count}"
-    s = WIN_HOME.sub(lambda _m: "<!-- windows-download:begin -->" + windows_line("home-hero", gpu_note=False) + "<!-- windows-download:end -->", s, count=1)
+    s = WIN_HOME.sub(lambda _m: "<!-- windows-download:begin -->" + windows_line("home-hero", gpu_note=restored) + "<!-- windows-download:end -->", s, count=1)
     s = WIN_HERO.sub(lambda _m: "<!-- windows-hero:begin -->" + llms_txt.windows_hero_button("home-hero-win", "Download free for Windows") + "<!-- windows-hero:end -->", s, count=1)
-    s = WIN_STEP.sub(lambda _m: "<!-- windows-step:begin -->" + windows_line("home-download-section", gpu_note=False) + "<!-- windows-step:end -->", s, count=1)
+    s = WIN_STEP.sub(lambda _m: "<!-- windows-step:begin -->" + windows_line("home-download-section", gpu_note=restored) + "<!-- windows-step:end -->", s, count=1)
     import picture_address
     s = HOME_FILE.sub(lambda m: m[1] + picture_address.address(m[2]), s)
     import site_score_fixes

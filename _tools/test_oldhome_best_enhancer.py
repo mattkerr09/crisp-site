@@ -109,11 +109,12 @@ class OldHomeAndEnhancer(unittest.TestCase):
             self.assertEqual(canonical, 'https://crispvideo.app/for/family-archivists/')
 
     def test_example_and_proof_match_home(self):
-        # The app recording left all three pages on 22 December 2026 (owner: every example must show a plain difference).
-        self.assertNotIn('demo-run', self.home)
-        clip, = [node for node in nodes(self.home, 'figure') if node.attrs.get('id') == 'ba4']
-        before, after = [node for node in clip.walk() if node.tag == 'video']
-        self.assertEqual([before.attrs['data-src'], after.attrs['data-src']], ['/asters-before.mp4', '/asters-after.mp4'])
+        # CEO, 30 December: the recording and degraded phone clip return on the home page.
+        demo, = [node for node in nodes(self.home, 'figure') if node.attrs.get('id') == 'demo']
+        self.assertEqual([node.attrs['src'] for node in demo.walk() if node.tag == 'video'], ['/home-before-after.mp4'])
+        clip, = [node for node in nodes(self.home, 'div') if node.attrs.get('id') == 'ba4']
+        after, before = [node for node in clip.walk() if node.tag == 'video']
+        self.assertEqual([before.attrs['data-src-1x'], after.attrs['data-src-1x']], ['/phone-before.mp4', '/phone-after.mp4'])
         for source in (self.family, self.best):
             self.assertEqual(nodes(source, 'video'), [])
             for name in ('/squirrel-crisp-max.jpg', '/squirrel-crisp-max-tall.jpg'):
@@ -176,7 +177,7 @@ class OldHomeAndEnhancer(unittest.TestCase):
         for rel in ('index.html', 'best/index.html', 'vs/index.html'):
             targets = links(read(rel))
             self.assertTrue({URL, 'https://crispvideo.app' + URL} & targets, rel)
-        compare = self.home[self.home.index('<section class="band compare" id="compare">'):]
+        compare = self.home[self.home.index('<section id="compare">'):]
         self.assertIn(URL, links(compare.split('</section>', 1)[0]))
         self.assertEqual(llms_txt.BEST.count(URL), 1)
         desc = next(n.attrs['content'] for n in nodes(self.best, 'meta') if n.attrs.get('name') == 'description')

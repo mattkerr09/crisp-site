@@ -55,7 +55,8 @@ for(const [name,page] of Object.entries(pages))for(const attrs of page.links){
   }
 }
 console.log({crossed,early,native,errors});
-assert.equal(crossed,(401+1+1+2*ADDED)*3*2);  // + the one Buy link on /facts/ (2026-12-22) and the first-screen strip's on /best/video-upscaler-for-windows/ (2026-12-23)
+// Facts and Windows first-screen strip each add one link. CEO, 30 December: the restored home adds two.
+assert.equal(crossed,(401+1+1+2*ADDED+2)*3*2);
 // Cross between the offer capture listener and analytics.
 for(const [i,at] of edges.entries()){
   const s=silent(load(fresh,at-1)), a=new Element(fresh.links.find(a=>a["data-track"]==="hero-buy-btn"));

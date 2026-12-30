@@ -14,7 +14,7 @@ import llms_txt
 from test_end_sale import copy_site, run
 from test_first_party_links_1207 import BUY, DOWNLOAD, HUB, ORIGIN
 
-BASE = "b213e217"
+BASE = "396d8b0591"  # CEO, 30 December: restore the 2 December page.
 LINK_ATTRS = ("href", "data-track", "data-crisp-checkout", "rel")
 
 
@@ -75,11 +75,12 @@ def check_card(source, base, cap):
     page = one(doc.elements("main"), "main")
     hero = one((node for node in page.children if has_class(node, "hero")), "hero")
     first_section = next(node for node in page.walk() if node.tag == "section")
-    assert hero.end < first_section.start and first_section.attrs["id"] == "how"
+    assert hero.end < first_section.start and first_section.attrs["id"] == "pricing"
     card, base_card = pricing(doc), pricing(original)
-    assert card.tag == "section" and first_section.end < card.start
-    limit = one((node for node in hero.walk() if has_class(node, "limit")), "hero limit")
-    assert limit.text() == f"Free saves {cap} seconds of restored video, with a small mark."
+    assert card is first_section
+    limit = one((node for node in hero.walk() if has_class(node, "fine")), "hero limit")
+    assert f"up to {cap} seconds, everything else at full length" in limit.text()
+    assert "mark" in limit.text()
 
     grid = one((node for node in card.walk() if has_class(node, "tiers")), "pricing grid")
     columns = [node for node in grid.children if node.tag != "#text"]
@@ -87,22 +88,23 @@ def check_card(source, base, cap):
     assert [has_class(node, "pro") for node in columns] == [False, True]
     for column, title, (_, items) in zip(columns, ("Free", "Crisp Pro"), llms_txt.free_pro_lists(cap)):
         name = one((node for node in column.children if has_class(node, "name")), "column name")
-        assert name.tag == "h2" and name.text() == title
+        assert name.tag == "div" and name.text() == title
         buttons = [node for node in column.walk() if node.tag == "a" and has_class(node, "btn")]
         if title == "Free":
-            from landing_pages import HOME_FREE_LEDE
-            items = (HOME_FREE_LEDE, *items[1:])
+            from landing_pages import RESTORED_FREE_LEDE
+            items = (RESTORED_FREE_LEDE, *items[1:])
             assert [node.text() for node in buttons] == ["Download free for Mac", "Download free for Windows"]
             button = buttons[0]
             assert buttons[1].attrs["href"] == llms_txt.dl_win_url("home-pricing-free-windows")
         else:
             button = one(buttons, f"{title} button")
             content = [node for node in column.children if node.tag != "#text"]
-            price, offer_line, buy, refund = content[1:5]
+            price, offer_line = content[1:3]
+            buy, refund = content[content.index(button):content.index(button) + 2]
             assert has_class(price, "price") and "data-crisp-offer-line" in offer_line.attrs
             assert buy is button and has_class(refund, "tier-refund") and refund.text() == "30-day refund on Pro."
         base_button = one((node for node in base_card.walk() if node.tag == "a" and has_class(node, "btn")
-                           and node.text() == button.text()), f"base {title} button")
+                           and node.attrs.get("data-track") == button.attrs.get("data-track")), f"base {title} button")
         assert all(button.attrs.get(attr, "") == base_button.attrs.get(attr, "") for attr in LINK_ATTRS), \
             f"{title} button attributes changed"
         ul = one((node for node in column.children if node.tag == "ul"), f"{title} list")
@@ -111,16 +113,15 @@ def check_card(source, base, cap):
             one((node for node in doc.elements("li") if node.text() == item), f"list point {item!r}")
     assert not any(has_class(node, "tier-refund") for node in columns[0].walk())
 
-    fine = one((node for node in card.walk() if has_class(node, "price-currency")), "pricing fine print")
-    assert fine.tag == "p" and "US dollars" in fine.text() and any(
-        node.tag == "a" and node.attrs.get("href") == "#download" for node in fine.walk())
+    download = one((node for node in doc.elements("section") if node.attrs.get("id") == "download"), "#download")
+    assert "Priced in US dollars. Checkout shows your currency and any local tax." in download.text()
     return base_card
 
 
 def check_requirements(source):
     """Beside Download, each visitor reads the full computer needs: Mac, Windows, and both on a phone."""
     section = one((node for node in Document(source).root.walk() if node.attrs.get("id") == "download"), "#download")
-    mac = ("M1 chip or later", "macOS 14 or later", "12 GB free disk space")
+    mac = ("M1 or later", "macOS 14 or later", "12 GB free disk space")
     windows = ("Windows 10 or 11, 64-bit", "12 GB free disk space", "graphics that support Vulkan")
     for name, needs in (("req-desk", mac), ("win-only", windows),
                         ("req-phone", ("Apple silicon", "macOS 14 or later", *windows))):
@@ -165,7 +166,7 @@ def main():
     prepare_facts()
     base_card = check_card(source, base, llms_txt.facts()["cap"])
     check_requirements(source)
-    for need in ("M1 chip or later", "macOS 14 or later", "64-bit", "12 GB", "Vulkan"):
+    for need in ("M1 or later", "macOS 14 or later", "64-bit", "12 GB", "Vulkan"):
         try:
             check_requirements(source.replace(need, "some computer"))
         except AssertionError:

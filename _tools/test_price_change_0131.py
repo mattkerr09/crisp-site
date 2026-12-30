@@ -152,10 +152,10 @@ class PriceChangeTest(unittest.TestCase):
         doc = Document(home)
         hero = next(node for node in doc.root.walk() if "hero" in (node.attrs.get("class") or "").split())
         lede = next(node for node in hero.walk() if node.attrs.get("class") == "lede-price")
-        self.assertEqual(normal(lede.text()), offer.once_line(now) or plain)
+        self.assertEqual(normal(lede.text()), "Free to use. Crisp Pro: " + (offer.once_line(now) or plain))
         countdown = [node for node in lede.walk() if "data-sale-countdown" in node.attrs]
         self.assertEqual(countdown, [])
-        card = re.search(r'<div class="price grad-price">([^\n]+)</div>', home)
+        card = re.search(r'<div class="price grad-price">([^\n]+?)</div>', home)
         self.assertIsNotNone(card, "Crisp Pro price card missing")
         self.assertEqual(card[1], f'<span data-launch-price data-full-price="{price}">{shown}</span> <small>once</small>')
         cost, = [node for node in doc.elements("details") if node.children[0].text() == "What does it cost?"]

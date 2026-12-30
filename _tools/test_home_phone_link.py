@@ -186,9 +186,9 @@ const result = value => ["Send Mac Link Result", {result: value}];
 class HomePhoneLink(unittest.TestCase):
     def test_first_screen_and_plain_mailto(self):
         page = Document((SITE / "index.html").read_text())
-        hero, = [node for node in page.root.walk() if node.attrs.get("class") == "hero dark"]
-        intro, = [node for node in hero.walk() if node.attrs.get("class") == "intro-phone"]
-        self.assertEqual(intro.text(), "Crisp is an AI video upscaler and enhancer for Mac and Windows, not phones.")
+        hero, = [node for node in page.root.walk() if node.attrs.get("class") == "hero"]
+        intro, = [node for node in hero.walk() if node.attrs.get("class") == "send-say"]
+        self.assertEqual(intro.text(), "Crisp runs on a Mac or a Windows PC. Send yourself the link for later.")
         links = [node for node in page.root.walk() if "data-phone-link" in node.attrs]
         self.assertEqual([node.attrs["data-phone-link"] for node in links],
                          ["nav", "hero-send", "hero-line", "page"])

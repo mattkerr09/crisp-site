@@ -17,7 +17,7 @@ class BrandMacNearWins(unittest.TestCase):
         self.assertEqual(heading, "Old, low-res video, made sharp. On your computer.")
         brand, = (link for link in page.elements("header")[0].walk()
                   if link.tag == "a" and link.attrs.get("class") == "brand")
-        self.assertEqual(brand.text(), "Crisp Video")
+        self.assertEqual(" ".join(brand.text().split()), "Crisp Video")
         self.assertRegex(heading, r"\b(?:videos?|sharp)\b")
         self.assertLess(len(heading), 70)
         title = page.elements("title")[0].text()

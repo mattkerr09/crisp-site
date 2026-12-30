@@ -12,25 +12,32 @@ import faq_jsonld
 
 SITE = Path(__file__).resolve().parent.parent
 HOME = (SITE / "index.html").read_text(encoding="utf-8")
-FOOTER_GUIDES = re.search(r'<section[^>]* id="common-jobs">.*?</section>', HOME, re.S)[0]
-AUDIENCE = re.search(r'<p class="small">(.*?)</p>', FOOTER_GUIDES, re.S)[1]
+GUIDES = re.search(r'<section id="common-jobs">.*?</section>', HOME, re.S)[0]
+AUDIENCE = re.search(r'<p class="hero-future">(.*?)</p>', HOME, re.S)[1]
 
 
 class WhoIsItFor(unittest.TestCase):
-    def test_the_audience_copy_is_in_the_footer_guide_section(self):
-        self.assertLess(HOME.index("<footer>"), HOME.index(FOOTER_GUIDES))
+    # CEO, 30 December: the hero names the audience; the original Common jobs
+    # section follows the FAQ and links to the guides for that audience.
+    def test_the_audience_copy_and_guides_are_in_their_restored_sections(self):
         self.assertEqual(HOME.count(AUDIENCE), 1)
+        self.assertLess(HOME.index(AUDIENCE), HOME.index('id="pricing"'))
+        self.assertLess(HOME.index('id="faq"'), HOME.index(GUIDES))
+        self.assertLess(HOME.index(GUIDES), HOME.index("<footer>"))
+        self.assertIn('Old home videos', GUIDES)
+        self.assertIn('Old film', GUIDES)
 
-    def test_the_question_is_back_closed_and_below_the_prices(self):
-        question = "<details><summary>Who is Crisp for?</summary>"
+    def test_the_closed_family_question_is_below_the_prices(self):
+        question = "<details><summary>Will it change my family's faces?</summary>"
         self.assertEqual(HOME.count(question), 1)
         self.assertGreater(HOME.index(question), HOME.index('id="faq"'))
         self.assertGreater(HOME.index('id="faq"'), HOME.index('id="pricing"'))
 
     def test_the_copy_names_the_people_and_both_computers_and_keeps_videos_local(self):
-        for needed in ("family", "old phone clips", "older cameras", "Mac", "Windows",
-                       "videos stay on your computer"):
-            self.assertIn(needed, AUDIENCE)
+        self.assertIn("family’s old videos", AUDIENCE)
+        self.assertIn("Your videos never leave your computer", AUDIENCE)
+        self.assertIn("AI video upscaler and enhancer for Mac and PC, offline", HOME)
+        self.assertIn("See a phone clip restored", HOME)
 
     def test_the_copy_states_no_price_or_discount_words(self):
         self.assertIsNone(re.search(r"\$|\d\s*%|\bsale\b|\boff\b|\bfree\b|\bprice\b", AUDIENCE, flags=re.I))

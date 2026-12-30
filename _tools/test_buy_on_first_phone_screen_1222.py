@@ -46,7 +46,7 @@ async function checkHome(userAgent, width, height, javaScriptEnabled) {
     await page.clock.setFixedTime(new Date(moments[1]));
     await page.goto(origin + '/', {waitUntil: 'load'});
     await page.evaluate(() => document.fonts.ready.then(() => {}));
-    const intro = page.locator('.intro-phone');
+    const intro = page.locator('.hero .send-say');
     const send = page.locator('[data-phone-link="hero-send"]');
     const buy = page.locator('[data-track="hero-buy-btn"]');
     const sale = page.locator('.hero .lede-price [data-launch-price]');
@@ -54,11 +54,11 @@ async function checkHome(userAgent, width, height, javaScriptEnabled) {
     const href = new URL(await send.getAttribute('href'));
     let ok = boxes.every(box => box && box.x >= 0 && box.y >= 0 && box.x + box.width <= width &&
       box.y + box.height <= height) &&
-      await intro.textContent() === 'Crisp is an AI video upscaler and enhancer for Mac and Windows, not phones.' &&
+      await intro.textContent() === 'Crisp runs on a Mac or a Windows PC. Send yourself the link for later.' &&
       await sale.isVisible() &&
       href.protocol === 'mailto:' && href.pathname === '' &&
       href.searchParams.get('body') === origin + '/?utm_source=phone-share&utm_medium=share' &&
-      !await page.locator('.intro-desktop').isVisible();
+      await page.locator('.hero .cta a[href*="/dl/crisp"]:visible').count() === 0;
     if (ok && javaScriptEnabled) {
       await page.evaluate(() => window.addEventListener('click', event => {
         // Keep a broken fixture from opening the machine's mail app.

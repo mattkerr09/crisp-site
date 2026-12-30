@@ -69,7 +69,9 @@ class Offer(unittest.TestCase):
         for page in ("index.html", "pricing/index.html", "download/index.html"):
             source = offer.render_html((offer.SITE / page).read_text(encoding="utf-8"), I2)
             visible = offer.BLOCKS.sub("", source)
-            extra, tables = (6, 4) if page == "index.html" else (0, 0)  # the three descriptions, the first screen, the FAQ, the last buttons; four tables
+            # CEO, 30 December: the restored home has its three descriptions, hero, FAQ,
+            # two comparison sale cells, five-year introduction and the last Buy card, which says it once.
+            extra, tables = (9, 0) if page == "index.html" else (0, 0)
             self.assertEqual(visible.count("Then $29.99"), source.count("data-crisp-offer-line>") + extra, page)
             self.assertEqual(visible.count("$9.99 until December 24, then $29.99"), tables, page)
 

@@ -83,14 +83,17 @@ def check_card(document):
         errors.append("index.html: Free card must have exactly the two labeled, tracked installer buttons")
     fine_print = [
         node for section in static_nodes(document.root) if section.attrs.get("id") == "download"
-        for node in static_nodes(section) if node.tag == "p" and node.attrs.get("class") == "pricing-fine"
+        for node in static_nodes(section) if node.tag == "p" and node.attrs.get("class") == "step-req"
     ]
+    # CEO, 30 December: the restored download section keeps the three current requirements in its step.
     expected_requirements = [
-        ("mac-only req-desk", "Needs a Mac with an M1 chip or later, macOS 14 or later and about 12 GB free disk space (more for long videos)."),
-        ("win-only", "Needs Windows 10 or 11, 64-bit, and about 12 GB free disk space (more for long videos). AI upscaling needs graphics that support Vulkan; "
-                     "other PCs get a standard upscale, not AI."),
-        ("req-phone", "Runs on a Mac with Apple silicon and macOS 14 or later, or on Windows 10 or 11, 64-bit, with about 12 GB free disk space (more for long videos). "
-                      "AI upscaling on Windows needs graphics that support Vulkan; other PCs get a standard upscale, not AI."),
+        ("mac-only req-desk", "107 MB · macOS 14 or later (upscaling takes about 1.5× as long on 14) · "
+                              "Apple Silicon (M1 or later) · notarized by Apple · about 12 GB free disk space (more for long videos)."),
+        ("win-only", "Windows 10 or 11, 64-bit · about 12 GB free disk space (more for long videos). "
+                     "AI upscaling needs graphics that support Vulkan; other PCs get a standard upscale, not AI."),
+        ("req-phone", "Mac with Apple silicon and macOS 14 or later, or Windows 10 or 11, 64-bit · "
+                      "about 12 GB free disk space (more for long videos). "
+                      "On Windows, AI upscaling needs graphics that support Vulkan; other PCs get a standard upscale, not AI."),
     ]
     actual_requirements = [
         (node.attrs.get("class"), label(node))
@@ -114,7 +117,7 @@ def planted_faults():
             re.sub(r'(data-track="pricing-free-windows" href=")[^"]+', lambda m: m[1] + llms_txt.dl_url("home-pricing-free"),
                    html, count=1),
         "windows requirement missing from the shared fine print":
-            re.sub(r'(<p class="pricing-fine">.*?)<span class="win-only">[^<]+</span>',
+            re.sub(r'(<p class="step-req">.*?)<span class="win-only">[^<]+</span>',
                    r'\1', html, count=1),
     }
     for name, broken in faults.items():
