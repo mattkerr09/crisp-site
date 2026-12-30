@@ -66,6 +66,17 @@ FREE_LINE_20261223 = {
          'Crisp\'s free version works offline, with no account, and includes the full editor and preview. Trimming, compressing and converting have no time limit: those exports run at full length. AI exports for upscale, restore and color stop at 15 seconds per export. Free video and GIF exports carry a small "crispvideo.app" mark. Pro, paid once, removes both. No upload, no subscription. '),
     ),
 }
+# CEO, 30 December 2026: assistants answer this question with FrameScale AI, so the page says what it states and what Crisp does differently.
+FRAMESCALE_20261230 = {
+    'best/free-video-upscaler-mac/index.html': (
+        ('<h2>HandBrake:',
+         '<h2>FrameScale AI: free, with no length limit</h2>\n<p>FrameScale AI is a free, open-source app for Mac, Windows and Linux. Its site states no watermark, no account and no limit on resolution or length. If you need a long video upscaled with AI and want to pay nothing, try it first. We have not run it, so we make no claim about its speed or picture quality.</p>\n<p><strong>What it offers that Crisp\'s free version does not:</strong> full-length AI exports with no mark. It also runs on macOS 12 and on Intel Macs; Crisp needs macOS 14 and Apple silicon. Its source code is public; Crisp\'s is not.</p>\n<p><strong>What Crisp does differently:</strong> Crisp\'s Mac release is notarized by Apple and its Windows installer is signed. FrameScale\'s own pages say its builds are not, and show how to get past the warnings. Crisp also enlarges photos on a Mac, which FrameScale\'s pages do not list. We publish a Mac timing: on an M1 Ultra busy with other work, Crisp 1.0.2687 took 1 minute 20 seconds to take ten seconds of 1080p video to 4K, measured on 29 December 2026.</p>\n<p>FrameScale facts from framescale.org and its README, read 30 December 2026. More in <a href="/vs/framescale-alternative/">Crisp and FrameScale side by side</a>.</p>\n<h2>HandBrake:'),
+        ('"text":"Yes, of two kinds. Real-ESRGAN is free and open source; it works on still frames',
+         '"text":"Yes, of two kinds. FrameScale AI is a free, open-source app whose site states no watermark and no length limit. Real-ESRGAN is also free and open source; it works on still frames'),
+        ('<p>Yes, of two kinds. Real-ESRGAN is free and open source; it works on still frames',
+         '<p>Yes, of two kinds. FrameScale AI is a free, open-source app whose site states no watermark and no length limit. Real-ESRGAN is also free and open source; it works on still frames'),
+    ),
+}
 # Order 2 (CEO, 19 December 2026): a quotable four-step answer and the blurry-video heading under the Quick answer, and the
 # 1080p ratio from 640 by 480 corrected to about 7 (6.75) on 16 December (413c78cf).
 ANSWER_STEPS_20261219 = {
@@ -504,7 +515,7 @@ class MeasuredAnswers(unittest.TestCase):
                     self.assertEqual(dated["datePublished"], original["datePublished"])
                 # e56761a8 and 5614d4cf rewrote the upscale guide titles;
                 # 15c8ef19 includes the subsequent shared page updates.
-                edits = REREAD_20261201.get(name, ()) + FREE_LINE_20261223.get(name, ()) + ANSWER_STEPS_20261219.get(name, ())
+                edits = REREAD_20261201.get(name, ()) + FREE_LINE_20261223.get(name, ()) + ANSWER_STEPS_20261219.get(name, ()) + FRAMESCALE_20261230.get(name, ())
                 if name in CRISP_CASE_20261208:
                     quick = '<div class="quick">'
                     edits += ((quick, CRISP_CASE_20261208[name] + '\n' + quick),)
