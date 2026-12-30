@@ -155,6 +155,15 @@ def engine_amount(engine: str, name: str) -> Decimal:
     return amount
 
 
+def founding_amount(engine: str) -> Decimal:
+    """The founding price that ended on 2 December 2026, from the app's own two numbers. A later list price doesn't move it."""
+    import offer
+    listed = engine_amount(engine, "PRICE_USD")
+    if re.search(rf"(?m)^PRICE_USD\s*=\D*{offer.OLD_LIST // 100}(?:\.0+)?\D*$", engine):
+        listed = Decimal(offer.OLD_LIST) / 100
+    return listed - engine_amount(engine, "FOUNDING_OFF_USD")
+
+
 def engine_source() -> str:
     try:
         return ENGINE.read_text()
@@ -180,7 +189,7 @@ def founding_mount_from_facts(site: Path, engine: str | None = None) -> str:
     if recorded_end != ends:
         raise SystemExit(f"llms_txt: the reviewed sale ends at {recorded_end}, but LAUNCH_ENDS is {ends}")
     price = engine_amount(engine, "PRICE_USD")
-    now = price - engine_amount(engine, "FOUNDING_OFF_USD")
+    now = founding_amount(engine)
     first = f' data-first="{state["total"]}"' if state.get("total") is not None else ""
     return (f'<div data-founding data-code="{code}" data-now="{money(now)}" data-then="{money(price)}"'
             f'{first} data-ends="{ends}"></div>')
@@ -468,7 +477,7 @@ def facts() -> dict:
     home = read("/")
     engine = engine_source()
     regular = engine_amount(engine, "PRICE_USD")
-    now = regular - engine_amount(engine, "FOUNDING_OFF_USD")
+    now = founding_amount(engine)
     price = regular
     mount = read_founding_mount(home, SITE, engine)
     published = mount_prices(mount)

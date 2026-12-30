@@ -100,8 +100,12 @@ def main():
   }
 """)
     price = llms_txt.facts()["price"]
-    base_after = (base_after.replace(b"purchase(19)", f"purchase({price})".encode())
-                  .replace(b"amt <= 19 ? amt : 19);   ", f"amt <= {price} ? amt : {price});".encode()))
+    # What a purchase counts for when the hub can't name the amount: the sale's price until it ends, then the list price (30 December 2026).
+    end = offer.WINDOWS[-1][1]
+    for old, new, times in ((b"purchase(19);", b"purchase(price);", 3), (b"amt <= 19 ? amt : 19)", f"amt <= {price} ? amt : price)".encode(), 1),
+                            (b"var fired = false;", f"var fired = false, price = Date.now() < {end} ? {offer.amount(end - 1)} : {price};".encode(), 1)):
+        assert base_after.count(old) == times, old
+        base_after = base_after.replace(old, new)
     assert tuple(offer.mask(part.decode()) for part in (before,after)) == tuple(offer.mask(part.decode()) for part in (base_before,base_after)), "page changed outside the offer block"
 
     html = block.decode("utf-8")

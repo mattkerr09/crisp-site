@@ -26,6 +26,7 @@ import re
 import sys
 from contextlib import contextmanager
 from datetime import timedelta
+from decimal import Decimal
 from functools import cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -64,6 +65,7 @@ def _ours() -> set:
     f = _price_facts()
     prices = {f["price"], f["now"], landing_pages.BUNDLE_USD, landing_pages.BUNDLE_FOUNDING_USD}
     figs = prices | {llms_txt.quarter(price) for price in prices}
+    figs |= {Decimal(cents) / 100 for app, cents in offer.FIXED.items() if app == "crisp"}     # the sale's one fixed price
     out = {"0"}
     for d in figs:
         out |= {f"{d:.2f}", f"{d.normalize()}", f"{d:.2f}".rstrip("0").rstrip(".")}

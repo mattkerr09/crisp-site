@@ -73,7 +73,8 @@ class ReviewedPagesSurviveSaleEnd(unittest.TestCase):
                             self.assertFalse(text in expected, f"{name}: still contains {text!r}")
                         # The tool removes the hidden mount and its script once the sale ends.
                         self.assertEqual(re.findall(MOUNT, expected), [], name)
-                        self.assertNotIn("$9.99", expected, name)
+                        # $9.99 is a price of today's sale again: it may stand in the shared price script's table, nowhere else.
+                        self.assertNotIn("$9.99", re.sub(r"<script data-crisp-offer>.*?</script>", "", expected, flags=re.S), name)
                         self.assertNotIn("/founding.js", expected, name)
                         self.assertNotIn("FOUNDINGCRISP", expected, name)
 

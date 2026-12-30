@@ -15,9 +15,9 @@ from gate_one_price import unmarked
 SITE = Path(__file__).resolve().parents[1]
 META = re.compile(r'<meta (?:name="description"|property="og:description"|name="twitter:description") content="([^"]*)">')
 FIRST = "Crisp restores and upscales video offline on Mac and Windows."
-MOMENTS = {"2026-12-24T04:59:00Z": ("$9.50", "December 24", "$13.87"), "2026-12-25T04:59:00Z": ("$9.50", "December 24", "$13.87"),
-           "2026-12-25T05:00:00Z": ("$13.87", "January 31", "$19"), "2027-01-31T12:00:00Z": ("$13.87", "January 31", "$19"),
-           "2027-02-01T04:58:00Z": ("$13.87", "January 31", "$19"), "2027-02-01T05:00:00Z": ("$19", None, None)}
+MOMENTS = {"2026-12-24T04:59:00Z": ("$9.99", "December 24", "$29.99"), "2026-12-25T04:59:00Z": ("$9.99", "December 24", "$29.99"),
+           "2026-12-25T05:00:00Z": ("$9.99", "January 31", "$29.99"), "2027-01-31T12:00:00Z": ("$9.99", "January 31", "$29.99"),
+           "2027-02-01T04:58:00Z": ("$9.99", "January 31", "$29.99"), "2027-02-01T05:00:00Z": ("$29.99", None, None)}
 
 
 def problems(page, price, last_day, following):
@@ -58,6 +58,10 @@ def main():
     # A typed price is the fault this test is for.
     before, after = pages["2026-12-25T04:59:00Z"], pages["2026-12-25T05:00:00Z"]
     stale = after.replace(META.search(after)[1], META.search(before)[1])
+    assert len(problems(stale, *MOMENTS["2026-12-25T05:00:00Z"])) == 1  # the day: price and next price are the same in both sales
+    with offer.old_prices():       # the line this page had until 30 December 2026: "27% off, only $13.87 ... Then $19."
+        older = offer.render_html(source, sale_clock.parse("2026-12-20T05:00:00Z"))
+    stale = after.replace(META.search(after)[1], META.search(older)[1])
     assert len(problems(stale, *MOMENTS["2026-12-25T05:00:00Z"])) == 3  # the price, the day and the next price
     # Only the home page's description carries a price from here.
     others = [str(p.relative_to(SITE)) for p in offer.files(SITE) if p.suffix == ".html" and p != SITE / "index.html"
@@ -69,11 +73,11 @@ def main():
     meta = lambda text: f'<meta name="description" content="{text}">'
     assert not [f for f in unmarked("index.html", meta(line)) if f.startswith("meta")]
     planted = {"another page": ("pricing/index.html", line), "a word added": ("index.html", line + " Hurry."),
-               "another price": ("index.html", line.replace("$9.50", "$19")), "a price alone": ("index.html", FIRST + " Only $9.50.")}
+               "another price": ("index.html", line.replace("$9.99", "$29.99")), "a price alone": ("index.html", FIRST + " Only $9.99.")}
     for what, (name, text) in planted.items():
         assert [f for f in unmarked(name, meta(text)) if f.startswith("meta")], what
-    for wrong in ("$9.50 or $29", "$7", "$14.50"):
-        assert problems(page.replace("only $9.50 once", f"only {wrong} once"), "$9.50", "December 24", "$13.87"), wrong
+    for wrong in ("$9.99 or $29", "$7", "$14.50"):
+        assert problems(page.replace("only $9.99 once", f"only {wrong} once"), "$9.99", "December 24", "$29.99"), wrong
     print(f"the home description names the page's own price and date at {len(MOMENTS)} moments")
 
 

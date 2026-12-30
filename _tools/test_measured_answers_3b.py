@@ -162,9 +162,9 @@ REREAD_20261201['vs/topaz-alternative-mac/index.html'] += [
 
 
 round_one.LATER_EDITS['vs/topaz-alternative-mac/index.html'] = [
-    ('"text":"' + FAQ_1_OLD + '$19.', '"text":"' + FAQ_1_NEW + '$19, paid once, with no subscription.'),
-    ('<p>' + FAQ_1_OLD + '$19.',
-     '<p>' + FAQ_1_NEW + '<span data-launch-price data-full-price="$19, paid once">$19, paid once</span>, with no subscription.'),
+    ('"text":"' + FAQ_1_OLD + '$29.99.', '"text":"' + FAQ_1_NEW + '$29.99, paid once, with no subscription.'),
+    ('<p>' + FAQ_1_OLD + '$29.99.',
+     '<p>' + FAQ_1_NEW + '<span data-launch-price data-full-price="$29.99, paid once">$29.99, paid once</span>, with no subscription.'),
     # 22 December 2026: the December replay edits these lines, so the change is pinned after it.
     (" What it <em>won't</em> do is replace Topaz's deep pro restoration pipeline: on the hardest archival work, or when you want per-artifact sliders, Topaz's broader lineup wins. ",
      '  '),

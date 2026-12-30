@@ -44,14 +44,14 @@ CODE_DISCOUNT = re.compile(
     r"(?<![\w.,+%-])(?:50% off(?: Crisp Pro)? with code HOLIDAY|27% off(?: Crisp Pro)? with code NEWYEAR27)(?![\w-])"
 )
 OFFER_LINES = (
-    "50% off, only $9.50 until December 24",
-    "27% off, only $13.87 until January 31",
-    "50 % Rabatt, 9,50 $ bis 24. Dezember",
-    "27 % Rabatt, 13,87 $ bis 31. Januar",
-    "50 % de descuento, 9,50 US$ hasta el 24 de diciembre",
-    "27 % de descuento, 13,87 US$ hasta el 31 de enero",
-    "50% de desconto, US$ 9,50 até 24 de dezembro",
-    "27% de desconto, US$ 13,87 até 31 de janeiro",
+    "Only $9.99 until December 24",
+    "Only $9.99 until January 31",
+    "Nur 9,99 $ bis 24. Dezember",
+    "Nur 9,99 $ bis 31. Januar",
+    "Solo 9,99 US$ hasta el 24 de diciembre",
+    "Solo 9,99 US$ hasta el 31 de enero",
+    "Só US$ 9,99 até 24 de dezembro",
+    "Só US$ 9,99 até 31 de janeiro",
     # RULES 101, 5f1d86a9 section 1 (20 Dec 04:36Z Dodo snapshot).
     # Bundles and both sister apps must include amount and end date too.
     "50% off, only $48.50 until December 24",
@@ -60,12 +60,12 @@ OFFER_LINES = (
     "50 % Rabatt, 48,50 $ bis 24. Dezember",
     "50 % de descuento, 48,50 US$ hasta el 24 de diciembre",
     "50% de desconto, US$ 48,50 até 24 de dezembro",
-    "50% off, only $9.50 once until December 24",       # the home page's first screen (Matthew, 2026-12-30)
-    "27% off, only $13.87 once until January 31",
+    "Only $9.99 once until December 24",       # the home page's first screen (Matthew, 2026-12-30)
+    "Only $9.99 once until January 31",
 )
 OFFER_LINES_JA = (
-    "50%オフ、12月24日まで$9.50",
-    "27%オフ、1月31日まで$13.87",
+    "12月24日まで$9.99",
+    "1月31日まで$9.99",
     "50%オフ、12月24日まで$48.50",
 )
 OFFER_LINE = re.compile(

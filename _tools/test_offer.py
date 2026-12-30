@@ -35,7 +35,7 @@ class Offer(unittest.TestCase):
             for app, state, text in states:
                 self.assertEqual(offer.offer_text(app, now), text)
                 if app == 'crisp':
-                    self.assertEqual((offer.window(now) or {}).get('code'), (state or {}).get('code'))
+                    self.assertEqual('' if offer.window(now) else None, (state or {}).get('code'))     # one fixed price: no code
                 self.assertEqual(offer.cents(app, now),
                                  int(state['price'][1:].replace('.', '')) if state else apps[app][1])
         src = (offer.SITE / 'sale-bar.js').read_text()
@@ -46,16 +46,16 @@ class Offer(unittest.TestCase):
     def test_the_price_box_line_names_the_next_price(self):
         """The next price is worked out from the sale dates wherever the page names it."""
         want = {I1: [""] * 5, I2: [
-            "50% off, only $9.50 until December 24. Then $13.87.",
-            "50\xa0% Rabatt, 9,50\xa0$ bis 24. Dezember, einmalig. Danach 13,87\xa0$.",
-            "50 % de descuento, 9,50 US$ hasta el 24 de diciembre, en un solo pago. Después, 13,87 US$.",
-            "50% de desconto, US$ 9,50 até 24 de dezembro, em pagamento único. Depois, US$ 13,87.",
-            "50%オフ、12月24日まで$9.50の買い切りです。その後は$13.87です。"], I4: [
-            "27% off, only $13.87 until January 31. Then $19.",
-            "27\xa0% Rabatt, 13,87\xa0$ bis 31. Januar, einmalig. Danach 19\xa0$.",
-            "27 % de descuento, 13,87 US$ hasta el 31 de enero, en un solo pago. Después, 19 US$.",
-            "27% de desconto, US$ 13,87 até 31 de janeiro, em pagamento único. Depois, US$ 19.",
-            "27%オフ、1月31日まで$13.87の買い切りです。その後は$19.00です。"], G2: [""] * 5, I5: [""] * 5}
+            "Only $9.99 until December 24. Then $29.99.",
+            "Nur 9,99\xa0$ bis 24. Dezember, einmalig. Danach 29,99\xa0$.",
+            "Solo 9,99 US$ hasta el 24 de diciembre, en un solo pago. Después, 29,99 US$.",
+            "Só US$ 9,99 até 24 de dezembro, em pagamento único. Depois, US$ 29,99.",
+            "12月24日まで$9.99の買い切りです。その後は$29.99です。"], I4: [
+            "Only $9.99 until January 31. Then $29.99.",
+            "Nur 9,99\xa0$ bis 31. Januar, einmalig. Danach 29,99\xa0$.",
+            "Solo 9,99 US$ hasta el 31 de enero, en un solo pago. Después, 29,99 US$.",
+            "Só US$ 9,99 até 31 de janeiro, em pagamento único. Depois, US$ 29,99.",
+            "1月31日まで$9.99の買い切りです。その後は$29.99です。"], G2: [""] * 5, I5: [""] * 5}
         plain = lambda text: text.replace("\xa0", " ")
         for now, lines in want.items():
             for lang, text in zip(("en", "de", "es", "pt-br", "ja"), lines):
@@ -68,8 +68,8 @@ class Offer(unittest.TestCase):
             source = offer.render_html((offer.SITE / page).read_text(encoding="utf-8"), I2)
             visible = offer.BLOCKS.sub("", source)
             extra, tables = (6, 4) if page == "index.html" else (0, 0)  # the three descriptions, the first screen, the FAQ, the last buttons; four tables
-            self.assertEqual(visible.count("Then $13.87"), source.count("data-crisp-offer-line>") + extra, page)
-            self.assertEqual(visible.count("$9.50 until December 24, then $13.87"), tables, page)
+            self.assertEqual(visible.count("Then $29.99"), source.count("data-crisp-offer-line>") + extra, page)
+            self.assertEqual(visible.count("$9.99 until December 24, then $29.99"), tables, page)
 
     def test_the_next_price_is_the_kits(self):
         kit = Path("/Users/matthewkerr/ops/kit/sale-bar/sale-bar.js")
@@ -92,16 +92,15 @@ class Offer(unittest.TestCase):
                                 ', em pagamento único.', 'の買い切りです。')[j]
                         self.assertEqual(offer.sentence(t, lang), prefix + tail)
                         self.assertIn(offer.money(offer.amount(t), lang), prefix)
-                        self.assertTrue(prefix.startswith(str(offer.window(t)['bp']//100)))
+                        self.assertNotIn('%', prefix)     # Crisp has one fixed price and no percent
                         (site / 'index.html').write_text(f'<p>{offer.sentence(t, lang)}</p><p>{offer.line(t, lang)}</p>')
                         self.assertEqual(words.problems(site, allowlist=()), [])
 
     def test_the_llms_line_names_this_sale_and_the_next(self):
-        new_year = "27% off, only $13.87 until January 31, 2027."
-        holiday = "Crisp Pro sale: 50% off, only $9.50 until December 24, 2026. Then " + new_year
+        new_year = "only $9.99 until January 31, 2027. Then $29.99."
         first, second = offer.WINDOWS
-        self.assertEqual(offer.sale_line(first[1] - 1), holiday + " Code HOLIDAY is applied when you press Buy.")
-        self.assertEqual(offer.sale_line(second[0]), "Crisp Pro sale: " + new_year + " Code NEWYEAR27 is applied when you press Buy.")
+        self.assertEqual(offer.sale_line(first[1] - 1), "Crisp Pro sale: " + new_year)
+        self.assertEqual(offer.sale_line(second[0]), "Crisp Pro sale: " + new_year)
         self.assertEqual(offer.sale_line(second[1]), "")
 
     def test_templates(self):

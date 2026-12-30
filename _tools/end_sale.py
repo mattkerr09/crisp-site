@@ -19,7 +19,7 @@ from gate_lang import BLOCKS, COPY_ATTRS, Document
 from lang_pages import LanguagePages
 import landing_pages
 import llms_txt
-from offer import LEFT_LINE, TIMES, allthree, bundle_text, comparison_line, home_descriptions, line, once_line, window
+from offer import APPS, FIXED, LEFT_LINE, MARK, OLD_LIST, TIMES, allthree, bundle_amount, bundle_text, comparison_line, home_descriptions, line, once_line, sale_line, window
 import page_dates
 import sale_clock
 import sale_space
@@ -34,6 +34,8 @@ BUY_NOTE = "The Buy button applies the sale price."
 COMMENT = re.compile(r"<!--.*?-->", re.S)
 ATTRIBUTE = re.compile(r'''(\s(?:''' + "|".join(sorted(COPY_ATTRS | {"content"})) +
                        r''')\s*=\s*)(["'])(.*?)\2''', re.S | re.I)
+OFFER_OWN = re.compile(MARK.pattern + r"|<(?P<skip>script|style|head)\b.*?</(?P=skip)>", re.S)     # the marks offer.py writes, and what no visitor reads
+TODAYS = {Decimal(cents) / 100 for cents in FIXED.values()}
 JSON_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
 OFFERS = re.compile(r'"(?:offers|makesOffer)"\s*:\s*(?=\[)')
 SALE_LABEL = r"Black[\s\-\u2010-\u2015]+Friday|ブラックフライデー"
@@ -158,8 +160,11 @@ class Sale:
                                 for _, slug, _ in thankyou_xsell.APPS})
         # Replay the list prices in the checkout being cleaned, including
         # older founding mounts that predate the current Crisp list price.
+        # Today's pages: the bundle is its own offer (offer.BUNDLE_LIST). An older site's bundle came from that site's own three prices.
         apart = sum(f["price"] for key, f in self.products.items() if key != "bundle")
-        self.products["bundle"].update(price=allthree(apart), ends=self.state["ends"])
+        today = crisp["price"] * 100 == APPS["crisp"][1]
+        self.todays, self.todays_numbers = TODAYS if today else set(), []
+        self.products["bundle"].update(price=bundle_amount(TIMES[0]) if today else allthree(apart), ends=self.state["ends"])
         self.languages = {lang: LanguagePages(lang, site) for lang in LOCALES}
         self.sentences = {}
         self.crisp_sentences = {}
@@ -199,8 +204,13 @@ class Sale:
                 spaced_offer = re.escape(offer).replace(r"\ ", r"\s*")
                 if offer.startswith(("$", "US$")):
                     spaced_offer = spaced_offer.replace(r"\$", r"\$\s*")
-                fragments.extend((rf"(?<![\d.,]){spaced_offer}(?!\d)",
-                                  rf"(?:Then\s+|Danach\s+|Después,\s*|Depois,\s*|その後は){re.escape(full)}(?!\d)"))
+                # The founding price of 2 December, $9.99, is a price of today's sale again: offer.py's own marks may show it, a typed line may not.
+                number = rf"(?<![\d.,]){spaced_offer}(?!\d)"
+                (self.todays_numbers if f["now"] in self.todays else fragments).append(number)
+                fragments.append(rf"(?:Then\s+|Danach\s+|Después,\s*|Depois,\s*|その後は){re.escape(full)}(?!\d)")
+                if f is self.products["crisp"]:     # Crisp's sale lines until 30 December 2026 ended with the old full price
+                    old_full = re.escape(money(Decimal(OLD_LIST) / 100))
+                    fragments.append(rf"(?:Then\s+|Danach\s+|Después,\s*|Depois,\s*|その後は){old_full}(?![\d]|[.,]\d)")
                 q1, q2 = (money(llms_txt.quarter(f[key])) for key in ("now", "price"))
                 self.splits[lang][split.format(amount=q1)] = split.format(amount=q2)
                 if lang == "en":
@@ -323,6 +333,12 @@ class Rewrite:
         doc = Document(self.source)
         self.lang = self.sale.lang_for(doc)
         open_lines = self.open_sale_lines()
+        if self.sale.todays_numbers:
+            typed = re.compile("|".join(self.sale.todays_numbers))
+            shown = OFFER_OWN.sub(lambda m: " " * len(m[0]), self.source)
+            for text in re.finditer(r"(?<=>)[^<>]+", shown):
+                if unescape(text[0]).strip() not in open_lines and typed.search(mask_not_our_sale(self.path, unescape(text[0]))):
+                    self.flag(text[0].strip(), text.start())
 
         def remove_bar_node(node, kind):
             line_end = re.match(r"\r?\n", self.source[node.end:node.end + 2])
@@ -485,7 +501,7 @@ class Rewrite:
             return match.group(0) if fixed == value else json.dumps(fixed, ensure_ascii=r"\u" in match.group())
 
         result = JSON_STRING.sub(string, source)
-        sale_amounts = {p["now"] for p in self.sale.products.values()}
+        sale_amounts = {p["now"] for p in self.sale.products.values()} - self.sale.todays
         for match in re.finditer(r'"(?:price|minPrice|maxPrice)"\s*:\s*("?[\d.]+)', result):
             if Decimal(match[1].strip('"')) in sale_amounts:
                 self.flag(match.group(), offset + match.start())
@@ -502,6 +518,8 @@ class Rewrite:
         for line in self.source.splitlines(keepends=True):
             if line.rstrip() == sale_link:
                 self.count("sale-only text line")
+            elif self.path == Path("llms.txt") and line.rstrip() in {sale_line(t) for t in TIMES[1:]}:
+                lines.append(line)     # offer.py writes this line, and takes it out when the sale ends
             else:
                 fixed = self.copy(line, "served text copy")
                 self.check(fixed, at)

@@ -178,16 +178,16 @@ def selftest():
                 raise ValueError(f"selftest changed file bytes: {name}")
 
         import sale_clock
-        fixture = '<meta charset="utf-8"><body><span data-launch-price data-full-price="$19">$19</span></body>'
+        fixture = '<meta charset="utf-8"><body><span data-launch-price data-full-price="$29.99">$29.99</span></body>'
         (root / "index.html").write_text(fixture)
-        for when, price in (("2026-12-15T12:00:00Z", "$9.50"), ("2026-12-25T05:00:00Z", "$13.87")):
+        for when, price in (("2026-12-15T12:00:00Z", "$9.99"), ("2026-12-25T05:00:00Z", "$9.99"), ("2027-02-01T05:00:00Z", "$29.99")):
             shutil.rmtree(out)
             with sale_clock.at(sale_clock.parse(when)):
                 assert stage(root, out) == 0
             assert f">{price}</span>" in (out / "index.html").read_text()
             assert (root / "index.html").read_text() == fixture
         shutil.rmtree(out)
-        (root / "index.html").write_text(fixture.replace('data-full-price="$19"', 'data-full-price="$18"'))
+        (root / "index.html").write_text(fixture.replace('data-full-price="$29.99"', 'data-full-price="$18"'))
         result = subprocess.run(check_command, capture_output=True, text=True)
         if result.returncode != 1 or "unknown price template" not in result.stderr:
             raise ValueError("selftest: a price mark that stops the publish passed the check before the push")

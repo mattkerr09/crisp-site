@@ -22,7 +22,7 @@ def reviewed_page(name):
     """The reviewed copy, with the two shared links that moved since: the nav Download link (21 December) and
     the share picture's version (22 December), and the sale line's one new word, "only" (22 December). Nothing else may differ."""
     if name == "legal/privacy/index.html":      # its words were agreed again on 29 December 2026, after those three changes
-        return offer.render_html(boundary.git("show", boundary.PRIVACY_REVIEWED + ":" + name).decode(), SNAPSHOT)
+        return offer.render_html(boundary.carried(boundary.git("show", boundary.PRIVACY_REVIEWED + ":" + name).decode()), SNAPSHOT)
     reviewed = boundary.git("show", boundary.TERMS_REVIEWED + ":" + name).decode()
     reviewed = chrome.NAV_QUERY.sub(r"\1\2", reviewed)
     reviewed = re.sub(r"(\d% off, )(?=\$\d+\.\d\d until [A-Z])", r"\1only ", reviewed)
@@ -69,18 +69,23 @@ class LegalAssetStamps(unittest.TestCase):
             # The reviewed copy predates the New Year start moving to 25 December and the sale
             # becoming 27%; allow only that one instant and that code in its sale-space block.
             reviewed = reviewed_page(name)
-            reviewed = reviewed.replace('["NEWYEAR",1798779600000,', '["NEWYEAR27",1798174800000,').replace(
+            reviewed = reviewed.replace('["NEWYEAR",1798779600000,', '["New Year sale $9.99",1798174800000,').replace(
+                '["HOLIDAY",', '["Holiday sale $9.99",').replace('["NEWYEAR27",', '["New Year sale $9.99",').replace(
                 '[1798779600000,1801457999000]', '[1798174800000,1801457999000]')
-            generated = chrome.add_sale_bar(chrome.TRACK_RE.sub(chrome.TRACK, reviewed))
+            generated = boundary.carried(chrome.add_sale_bar(chrome.TRACK_RE.sub(chrome.TRACK, reviewed)), SNAPSHOT)     # Crisp's price of 30 December
+            reviewed = boundary.carried(reviewed, SNAPSHOT)
             self.assertEqual(sale_space.TAG.sub("", chrome.TRACK_RE.sub("", reviewed)),
                              sale_space.TAG.sub("", chrome.TRACK_RE.sub("", generated)), name)
             # offer.py binds the shared clock only after the new bar is stamped.
             pages[name] = offer.render_html(generated, SNAPSHOT)
             # Since 23 December the price box's line ends with the next price (Matthew: "Yes, on every app"); the reviewed copy predates it.
-            old_line, new_line = f"data-crisp-offer-line>{offer.terms(SNAPSHOT)}<", f"data-crisp-offer-line>{offer.line(SNAPSHOT)}<"
+            # On 30 December the price became one fixed price: both older lines are the pinned page's.
+            with offer.old_prices():
+                old_line, dated_line = (f"data-crisp-offer-line>{words(SNAPSHOT)}<" for words in (offer.terms, offer.line))
+            new_line = f"data-crisp-offer-line>{offer.line(SNAPSHOT)}<"
             # The privacy page's agreed copy is newer than that and already ends with it.
-            self.assertEqual(generated.count(old_line) + generated.count(new_line), pages[name].count(new_line), name)
-            generated = generated.replace(old_line, new_line)
+            self.assertEqual(sum(generated.count(own) for own in {old_line, dated_line, new_line}), pages[name].count(new_line), name)
+            generated = generated.replace(old_line, new_line).replace(dated_line, new_line)
             old_script, = boundary.scripts(generated)
             new_script, = boundary.scripts(pages[name])
             self.assertEqual(generated.replace(old_script, new_script, 1), pages[name], name)
@@ -91,7 +96,7 @@ class LegalAssetStamps(unittest.TestCase):
 
     @sale_clock.at(SNAPSHOT)
     def test_terms_reject_stale_assets_and_wording_edits(self):
-        reviewed = reviewed_page(TERMS)
+        reviewed = boundary.carried(reviewed_page(TERMS), SNAPSHOT)
         tracked = chrome.TRACK_RE.sub(chrome.TRACK, reviewed)
         generated = chrome.add_sale_bar(tracked)
         for case, source in (

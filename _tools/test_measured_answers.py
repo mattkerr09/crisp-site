@@ -101,31 +101,31 @@ REDESCRIBED_20261222 = {
 CRISP_CASE_20261208 = {
     "best/ai-video-enhancer-mac/index.html": (
         '<p data-crisp-case>Crisp runs offline on your own Mac or Windows computer, sharpens video and '
-        'uses AI to upscale it on supported hardware, and offers a free version or Pro for $19 once.</p>'
+        'uses AI to upscale it on supported hardware, and offers a free version or Pro for $29.99 once.</p>'
     ),
     "best/free-video-upscaler-mac/index.html": (
         '<p data-crisp-case>Crisp upscales video offline on your own Mac or Windows computer and has a '
-        'free version with Pro available for $19 once.</p>'
+        'free version with Pro available for $29.99 once.</p>'
     ),
     "best/image-upscaler-mac/index.html": (
         '<p data-crisp-case>Crisp works offline to enlarge photos and upscale video on Mac, and to '
-        'upscale video, not photos, on Windows, with a free version and Pro for $19 once.</p>'
+        'upscale video, not photos, on Windows, with a free version and Pro for $29.99 once.</p>'
     ),
     "best/index.html": (
         '<p data-crisp-case>Crisp restores, denoises and upscales video up to 4K offline on your own '
-        'Mac or Windows computer, and it has a free version with Pro available for $19 once.</p>'
+        'Mac or Windows computer, and it has a free version with Pro available for $29.99 once.</p>'
     ),
     "best/photo-enhancer-mac/index.html": (
         '<p data-crisp-case>Crisp works offline to sharpen photos, reduce their grain and upscale '
-        'video on Mac, and to upscale video, not photos, on Windows, with a free version and Pro for $19 once.</p>'
+        'video on Mac, and to upscale video, not photos, on Windows, with a free version and Pro for $29.99 once.</p>'
     ),
     "best/video-compressor-for-mac/index.html": (
         '<p data-crisp-case>Crisp compresses videos offline on your own Mac or Windows computer and has '
-        'a free version with Pro available for $19 once.</p>'
+        'a free version with Pro available for $29.99 once.</p>'
     ),
     "best/video-converter-for-mac/index.html": (
         '<p data-crisp-case>Crisp converts videos offline on your own Mac or Windows computer and has '
-        'a free version with Pro available for $19 once.</p>'
+        'a free version with Pro available for $29.99 once.</p>'
     ),
 }
 CASE = re.compile(r'<p data-crisp-case>.*?</p>', re.S)

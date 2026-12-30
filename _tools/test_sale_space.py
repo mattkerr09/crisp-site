@@ -10,7 +10,7 @@ from shipped_comments import SITE, shipped
 from sitewide_chrome import add_sale_bar
 
 SOURCE = (SITE / "sale-bar.js").read_bytes()
-SALES = sale_space.windows(SOURCE.decode("ascii"))
+SALES = sale_space.bar_ids(SOURCE.decode("ascii"))
 BLOCK = sale_space.block(SALES)
 HEAD, CUTOFF = sale_space.generate(SOURCE)
 
@@ -82,8 +82,11 @@ class SaleSpace(unittest.TestCase):
 const assert = require("node:assert/strict"), vm = require("node:vm");
 const kit = require("./sale-bar.js");
 const script = require("node:fs").readFileSync(0, "utf8");
+// What the bar itself remembers a closed bar under, from its own code.
+const own = require("node:fs").readFileSync("./sale-bar.js", "utf8").match(/function barId\(st\) \{.*?\}/)[0];
+const barId = now => vm.runInNewContext(own + "; barId(st)", {st: kit.state(now, "crisp")});
 assert.deepEqual(JSON.parse(script.match(/var sales = (.*);/)[1]),
-                 kit.SALES.map(s => [s.code, s.starts, s.ends]));
+                 kit.SALES.map(s => [barId(s.starts), s.starts, s.ends]));
 for (const {starts, ends} of kit.SALES) {
   for (const now of [starts - 1, starts, ends - 1000, ends - 1, ends, ends + 999, ends + 1000]) {
     const sale = kit.state(now, "crisp");
@@ -105,7 +108,7 @@ for (const {starts, ends} of kit.SALES) {
           if (mode === "storage denied") throw Error();
           return mode === "hidden" ? "1" : null;
         }}});
-      assert.deepEqual(keys, sale ? ["kc-sale-hidden-" + sale.code] : []);
+      assert.deepEqual(keys, sale ? ["kc-sale-hidden-" + barId(now)] : []);
       const reserved = () => classes.has("kc-sale-space");
       assert.equal(reserved(), !!sale && mode !== "hidden");
       events.DOMContentLoaded?.();

@@ -162,7 +162,8 @@ def after(now, lang='en', app='crisp'):
     if not s or app in NOT_ON_SALE:
         return ''
     end = WINDOWS[SALES.index(s)][1]
-    following = next((t for t in SALES if 0 <= t['starts'] - end < 86400000), None)
+    # An app with one fixed price names its full price, as the kit's bar does.
+    following = None if app in FIXED else next((t for t in SALES if 0 <= t['starts'] - end < 86400000), None)
     price = money(amount(following['starts'], app) if following else Decimal(APPS[app][1]) / 100, lang)
     return WORDS[lang].BOX['then'].format(price=price) if lang in WORDS else f'Then {price}.'
 

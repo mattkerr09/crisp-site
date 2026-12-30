@@ -120,7 +120,7 @@ async function press(page, how, selector = CRISP) {
   return page.mouse.click(x, y);
 }
 
-const edges = [[Date.parse('2026-12-25T05:00:00Z'), '$9.50', '$13.87'], [Date.parse('2027-02-01T04:59:59Z'), '$13.87', '$19']];
+const edges = [[Date.parse('2026-12-25T05:00:00Z'), '$9.99', '$9.99'], [Date.parse('2027-02-01T04:59:59Z'), '$9.99', '$29.99']];
 const report = [];
 for (const name of ['chromium', 'webkit']) {
   const browser = await quiet[name].launch({headless: true, proxy: {server: 'http://127.0.0.1:' + proxyPort},
@@ -139,8 +139,8 @@ for (const name of ['chromium', 'webkit']) {
       await press(page, how);
       await waitFor(() => hits.checkout.length && buys().length && hits.events.some(e => e.n === 'seen'), label);
       await settle();
-      // The New Year page says 27% off, so its press carries the mark for that code. No other sale's page does.
-      assert.deepEqual(hits.checkout.map(c => c.url), [origin(name) + '/buy/crisp?src=pricing-page' + (after === '$13.87' ? '&sb=27' : '')], label);
+      // One fixed price is the checkout's own price: no page's press carries the mark of a sale code.
+      assert.deepEqual(hits.checkout.map(c => c.url), [origin(name) + '/buy/crisp?src=pricing-page'], label);
       assert.equal(buys().length, 1, label + ' counts');
       assert.deepEqual(asked, [], label + ' asked a question');
       const seen = hits.events.find(e => e.n === 'seen').price;

@@ -238,7 +238,7 @@ function crispNextSaleWords() {
     if (words && !offers[i].hidden) return words;
   }
   var note = document.querySelector('.pbox-change') || document.querySelector('.tier.pro .price-change');
-  return note && !note.hidden ? (note.textContent || '').replace(/\s+/g, ' ').trim().split('. ')[0].replace(/\.$/, '') : '';
+  return note && !note.hidden ? (note.textContent || '').replace(/\s+/g, ' ').trim().split('. ')[0].replace(/\.$/, '').replace(/^Only /, 'only ') : '';
 }
 
 function crispNextProLine(words) {

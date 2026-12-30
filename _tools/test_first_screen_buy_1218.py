@@ -55,7 +55,7 @@ def main():
         if page == "vs/topaz-alternative-mac":
             # The CEO's first sentence for this page (21 Dec 2026), then the dated Topaz fact: these words exactly.
             price = llms_txt.money(FACTS["price"])
-            words = llms_txt.price_copy(FACTS).removesuffix(".")
+            words = offer.lowered(llms_txt.price_copy(FACTS)).removesuffix(".")
             fact = re.search(product_box.TOPAZ_READS[page], product_box.STRIP.sub("", s))
             assert fact, f"{page}: the page does not state Topaz's price and read date itself"
             assert (f'<p class="first-buy-line"><strong>Crisp is a Topaz Video alternative for Mac and Windows: '
@@ -79,9 +79,9 @@ def main():
                 outside = product_box.STRIP.sub("", s)
                 assert f"${figure[1]} a year, read {figure[2]}" in outside, f"{page}: the page does not state {figure[0]!r} itself"
             assert line[1] == llms_txt.PRICE_ONCE.format(price=llms_txt.money(FACTS["price"])), f"{page}: full price attribute {line[1]!r}"
-            assert line[2] == llms_txt.price_copy(FACTS), f"{page}: sale sentence {line[2]!r}"
+            assert line[2] == offer.lowered(llms_txt.price_copy(FACTS)), f"{page}: sale sentence {line[2]!r}"
             if offer.offer_text("crisp", NOW):
-                assert line[2].startswith(offer.offer_text("crisp", NOW)), f"{page}: not the live sale line: {line[2]!r}"
+                assert line[2].startswith(offer.lowered(offer.offer_text("crisp", NOW))), f"{page}: not the live sale line: {line[2]!r}"
         # Download and Buy go through the hub, counted under this page's own strip tag
         assert f'data-track="pbox-strip-buy" href="{product_box.BUY}?src={slug}"' in strip, f"{page}: Buy link"
         assert ">Buy Pro</a>" in strip, f"{page}: button label"

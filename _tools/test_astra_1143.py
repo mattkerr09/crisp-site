@@ -300,7 +300,7 @@ for(const app of apps)for(const reverse of [true,false]){
 """
 
 BANNER = r"""
-const hero=["$19","$9.50","$19","$13.87","$19"];
+const hero=["$29.99","$9.99","$29.99","$9.99","$29.99"];
 for(const page of [pages.home,pages.pricing])for(const [i,at] of edges.entries())
 for(const compact of [false,true])for(const reverse of [false,true]){
   const s=load(page,at-1,compact), withBanner=page===pages.pricing;

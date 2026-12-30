@@ -13,9 +13,9 @@ from gate_lang import Document
 
 # 04:36Z Dodo amounts recorded in 5f1d86a9:CHECK-VERDICT.md section 1.
 PRICES = [
-    dict(crisp="$19", bundle="$69", docket="$39", outlier="$39"),
-    dict(crisp="$13.87", bundle="$64.99", docket="$28.47", outlier="$28.47"),
-    dict(crisp="$19", bundle="$69", docket="$39", outlier="$39"),
+    dict(crisp="$29.99", bundle="$69", docket="$39", outlier="$39"),
+    dict(crisp="$9.99", bundle="$64.99", docket="$28.47", outlier="$28.47"),
+    dict(crisp="$29.99", bundle="$69", docket="$39", outlier="$39"),
 ]
 
 # Routes added after the pinned 93ec779429 sitemap, in sitemap order: the single list lives in the boundary test.
@@ -83,7 +83,7 @@ for(const compact of [false,true])for(const [i,at] of edges.entries()){
     vm.runInContext(bars[currentBar],s.ctx);
     s.fire("DOMContentLoaded");
     const lead=()=>s.body.querySelector(".kc-sale")?.children[0].textContent||"";
-    const offers=["50% off, only $9.50 until December 24","","27% off, only $13.87 until January 31",""];
+    const offers=["Only $9.99 until December 24","","Only $9.99 until January 31",""];
     check(offers[i]?lead().includes(offers[i]):!lead(),"bad lead "+lead());
     s.set(at+offset);s.fire(event);
     const next=i===0&&offset===10000?offers[2]:offers[i+1];
@@ -115,7 +115,7 @@ class Astra(unittest.TestCase):
 
     def test_tracker_generation(self):
         source = (offer.SITE / "track.js").read_text()
-        edited = source.replace("[1900,950,1387]", "[1900,801,1387]")
+        edited = source.replace("[2999,999,999]", "[2999,801,999]")
         self.assertNotEqual(edited, source)
         self.assertEqual(offer.render_tracker(edited), source)
         with self.assertRaises(ValueError):
@@ -157,9 +157,11 @@ class Astra(unittest.TestCase):
                                     "pt-br": " US$ 64,99 em pagamento único até 31 de janeiro. Depois, US$ 69."}[lang].replace("\xa0", " ")), text)
                                 self.assertNotIn("%", text)
                             else:
-                                expected = offer.sentence(offer.TIMES[i], lang).replace(
-                                    offer.money(offer.amount(offer.TIMES[i]), lang),
-                                    offer.money(Decimal(price), lang))
+                                # The bundle had its percent then; Crisp's own line, with one fixed price, has none.
+                                with offer.old_prices():
+                                    expected = offer.sentence(offer.TIMES[i], lang).replace(
+                                        offer.money(offer.amount(offer.TIMES[i]), lang),
+                                        offer.money(Decimal(price), lang))
                                 self.assertIn(expected, text)
             self.assertEqual(counts, dict(en=2, de=1, es=1, ja=1, **{"pt-br": 1}, sister=2))
 

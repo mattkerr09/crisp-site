@@ -24,6 +24,7 @@ from pathlib import Path
 
 from gate_price_words import Document
 from llms_txt import MOUNT_OPEN, founding_mount_from_facts
+import offer
 import sale_clock
 from sitewide_chrome import has_bar, is_founding_script
 
@@ -120,6 +121,11 @@ def problems(site: Path, now: dt.datetime, state: dict | None) -> tuple[list[str
     needles = [n for n in (code, price and f"{price}", "Founding price", "founding buyers", "founding price",
                            "Black Friday", "Launch price", "launch price", "Einführungspreis", "発売記念価格",
                            "Preço de lançamento", "Precio de lanzamiento") if n]
+    if price and price == offer.money(offer.amount(now)):
+        # Since 30 December 2026 the founding amount is today's own price until January 31: the number alone is no leftover
+        # until then (end_sale.py still finds it typed outside offer.py's marks). From February 1 it is one again.
+        needles.remove(price)
+        price = None
     amount = re.escape(price.lstrip("$")).replace(r'\.', '[.,]') if price else None
     sale_amount = re.compile(rf"(?<![\d.,]){amount}(?!\d|[.,]\d)") if amount else None
     for p in pages(site):

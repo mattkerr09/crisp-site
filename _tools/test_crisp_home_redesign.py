@@ -65,14 +65,14 @@ class CrispHome(unittest.TestCase):
             with self.subTest(moment=moment):
                 rendered = offer.render_html(SOURCE, moment)
                 doc = Document(rendered)
-                once = "27% off, only $13.87 until January 31. Then $19." if sale else "$19 once."
+                once = "Only $9.99 until January 31. Then $29.99." if sale else "$29.99 once."
                 notes = [p.text().strip() for p in doc.elements("p")
                          if p.attrs.get("class") in {"lede-price", "sale"}]
                 # The first screen says "once" beside the price (Matthew, 2026-12-30).
-                self.assertEqual(notes, [once.replace("$13.87 until", "$13.87 once until"), once])
+                self.assertEqual(notes, [once.replace("$9.99 until", "$9.99 once until"), once])
                 table = region(doc, "compare")
                 amount, = [node for node in table.walk() if "data-launch-price" in node.attrs]
-                self.assertEqual(amount.text(), "$13.87 until January 31, then $19" if sale else "$19 once.")
+                self.assertEqual(amount.text(), "$9.99 until January 31, then $29.99" if sale else "$29.99 once.")
                 self.assertNotIn("hidden", amount.attrs)
                 rows = [row.text() for row in table.walk() if row.tag == "th" and row.attrs.get("scope") == "row"]
                 self.assertEqual(rows, ["One-time price", "Multi-clip timeline", "Computers per licence",
@@ -82,7 +82,7 @@ class CrispHome(unittest.TestCase):
                 if not sale:
                     for node in doc.root.walk():
                         if node.tag not in {"script", "style", "#text"} and "data-launch-price" in node.attrs:
-                            self.assertNotIn("$13.87", node.text())
+                            self.assertNotIn("$9.99", node.text())
 
         self.assertEqual(SOURCE, offer.render_html(SOURCE, sale_clock.now()),
                          "today's source must be correct with JavaScript disabled")
@@ -280,7 +280,7 @@ class CrispHome(unittest.TestCase):
         block, = [m for m in faq_jsonld.LD.findall(SOURCE) if '"FAQPage"' in m]
         self.assertNotRegex(block, r"\$|% off\b|January|\bsale\b")
         cost, = [node for node in PAGE.elements("details") if node.children[0].text() == "What does it cost?"]
-        self.assertIn("27% off, only $13.87 until January 31. Then $19." if offer.window(sale_clock.now()) else "$19 once.", cost.text())
+        self.assertIn("Only $9.99 until January 31. Then $29.99." if offer.window(sale_clock.now()) else "$29.99 once.", cost.text())
         changed = SOURCE.replace(' data-faq="page-only"', "")
         self.assertNotEqual(faq_jsonld.rebuild(changed)[0], changed, "a price in the answer must reach the check")
 

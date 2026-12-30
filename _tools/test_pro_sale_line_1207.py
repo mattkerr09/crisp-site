@@ -11,25 +11,25 @@ import offer
 import sale_clock
 from gate_price_words import Document
 SITE = offer.SITE
-HOLIDAY = "50% off, only $9.50 until December 24"
-NEW_YEAR = "27% off, only $13.87 until January 31"
+HOLIDAY = "Only $9.99 until December 24"
+NEW_YEAR = "Only $9.99 until January 31"
 
 
 CASES = {
     "2026-12-06T08:16:43Z": "",
-    "2026-12-10T12:00:00Z": HOLIDAY + ". Then $13.87.",
-    "2026-12-25T04:59:58Z": HOLIDAY + ". Then $13.87.",
-    "2026-12-25T04:59:58.999Z": HOLIDAY + ". Then $13.87.",
+    "2026-12-10T12:00:00Z": HOLIDAY + ". Then $29.99.",
+    "2026-12-25T04:59:58Z": HOLIDAY + ". Then $29.99.",
+    "2026-12-25T04:59:58.999Z": HOLIDAY + ". Then $29.99.",
     "2026-12-25T04:59:59Z": "",
     "2026-12-25T04:59:59.999Z": "",
-    "2026-12-25T05:00:00Z": NEW_YEAR + ". Then $19.",
-    "2027-01-01T04:59:59.999Z": NEW_YEAR + ". Then $19.",
-    "2027-01-01T05:00:00Z": NEW_YEAR + ". Then $19.",
-    "2027-02-01T04:59:58Z": NEW_YEAR + ". Then $19.",
-    "2027-02-01T04:59:58.999Z": NEW_YEAR + ". Then $19.",
+    "2026-12-25T05:00:00Z": NEW_YEAR + ". Then $29.99.",
+    "2027-01-01T04:59:59.999Z": NEW_YEAR + ". Then $29.99.",
+    "2027-01-01T05:00:00Z": NEW_YEAR + ". Then $29.99.",
+    "2027-02-01T04:59:58Z": NEW_YEAR + ". Then $29.99.",
+    "2027-02-01T04:59:58.999Z": NEW_YEAR + ". Then $29.99.",
     "2027-02-01T04:59:59Z": "",
     "2027-02-01T04:59:59.999Z": "",
-    "2027-01-15T12:00:00Z": NEW_YEAR + ". Then $19.",
+    "2027-01-15T12:00:00Z": NEW_YEAR + ". Then $29.99.",
     "2027-02-01T05:00:00Z": "",
 }
 
@@ -87,10 +87,10 @@ for (const {path, script, nodes, amountIndex, noteIndex, checkout, amountSelecto
     let proSaid = '';
     if (expected) {
       const said = words.length ? words[0].textContent.replace(/\s+/g, ' ').replace(/^[\s,]+/, '').trim()
-        : note.textContent.replace(/\. Then \$[\d.]+\.$/, '');  // the button and this note keep the sale alone, not the price after it
+        : note.textContent.replace(/\. Then \$[\d.]+\.$/, '').replace(/^Only /, 'only ');  // the button and this note keep the sale alone, not the price after it
       assert.equal(buy.textContent, 'Buy Crisp Pro, ' + said, where);
       proSaid = said;
-      assert(buy.textContent.includes(expectedPrice) && /^Buy Crisp Pro, \d+% off, /.test(buy.textContent), where + ': ' + buy.textContent);
+      assert(buy.textContent.includes(expectedPrice) && /^Buy Crisp Pro, only \$/.test(buy.textContent), where + ': ' + buy.textContent);
     } else {
       assert.equal(words.length, 0, where + ': sale words outside a sale');
       assert.equal(buy.textContent, 'Buy Crisp Pro, ' + expectedPrice + ' once', where);

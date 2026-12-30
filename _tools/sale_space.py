@@ -41,6 +41,18 @@ def windows(source):
     return result
 
 
+def bar_ids(source):
+    """The name the bar remembers "hidden" under, per sale, and its times: the sale's code, or for one fixed price the sale's name and price."""
+    fixed = re.search(r'\bvar FIXED\s*=\s*\{[^{}]*\bcrisp:\s*(\d+)[^{}]*\};', source)
+    rows = windows(source)
+    if not fixed:
+        return rows
+    names = re.findall(r'\bname:\s*"([^"]+)"', re.search(r'\bvar SALES\s*=\s*\[(.*?)\];', source, re.S)[1])
+    if len(names) != len(rows):
+        raise ValueError("sale-bar.js: a sale without a name")
+    return [[f"{name} ${int(fixed[1]) / 100:.2f}", *row[1:]] for name, row in zip(names, rows)]
+
+
 def stamp(source):
     return sha256(source).hexdigest()[:8]
 
@@ -94,7 +106,7 @@ html.crisp-reserved body>.kc-sale{{position:fixed!important;left:0;right:0;box-s
 
 def generate(source):
     """Return the entire head insertion and the first millisecond after the last sale."""
-    sales = windows(source.decode("ascii"))
+    sales = bar_ids(source.decode("ascii"))
     last = max(row[2] for row in sales)
     cutoff = datetime.fromtimestamp(last / 1000, timezone.utc)
     # A versioned URL alone cannot stop a stale response from rewriting the hero.

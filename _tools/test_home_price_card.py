@@ -139,7 +139,7 @@ def check_cutover(site, sale):
         import offer
         import sale_clock
         # During a sale, and after the last one, when the card shows the full price.
-        for when, expected in (("2026-12-15T12:00:00Z", "$9.50"), ("2027-02-02T12:00:00Z", "$19")):
+        for when, expected in (("2026-12-15T12:00:00Z", "$9.99"), ("2027-02-02T12:00:00Z", "$29.99")):
             with sale_clock.at(sale_clock.parse(when)):
                 source = offer.render_html(source, sale_clock.now())
                 assert llms_txt.money(offer.amount(sale_clock.now())) == expected, when

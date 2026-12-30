@@ -33,8 +33,6 @@
 
   var NOT_ON_SALE = { stitchograph: true, grammarnest: true, adplaybook: true, mindtheminutes: true };
 
-  // One fixed price for the sale, in cents, by app (Matthew, 2026-12-30): "Only $9.99 until January 31. Then $29.99."
-  // Such an app has no percent and no code: the checkout's own price is this price. An app not named here takes its sale's percent.
   var FIXED = { crisp: 999 };
 
   function money(cents) { return "$" + (cents / 100).toFixed(2); }
@@ -94,7 +92,6 @@
     var bar = null, timer = null, shownSoon;
 
     function hiddenKey(id) { return "kc-sale-hidden-" + id; }
-    // A visitor who hid the bar of an older price sees the bar of this one.
     function barId(st) { return st.code || st.name + " " + st.price; }
 
     function ownBars(show) {
