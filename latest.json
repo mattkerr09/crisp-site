@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2687",
-  "notes": "With Pro, drop several clips in and upscale them all with one press. Choose \u201cEnhance \u2192 4K\u201d and small, old clips, like 360p phone videos, are now saved as true 4K. Before you press Upscale, Crisp says which size your clips will be. Auto keeps the light of your picture, and Brighten is a switch you can see. Pressing Command-Q twice no longer ends your renders without your answer. The built-in sample stays out of the clips you upscale.",
-  "pub_date": "2026-12-29T12:52:22Z",
+  "version": "1.0.2688",
+  "notes": "After a free export is cut to 15 seconds, Unlock now opens on your own video again. The box also shows again what Pro gives and what happens after you enter your key.",
+  "pub_date": "2026-12-30T11:10:16Z",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUVyUmhXMUFFQmp6VTEyR2VvbjkwT0k1UzJ6LzlEL2JxVUpzTVM3aUh0aHNNV2ZEcU1OektiQkdqUDhrWEVEcXdaOUdXVnFEdEtwNU1oL1RXRTlDb0FjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDk4MTAyCWZpbGU6Q3Jpc3AuYXBwLnRhci5negpoVVQvTVIzU3lnVUZYNFdoVGZJODd5Y2Q1UjR6Vm9kU051elVqRzYrR2pRaVdDT0kwcmlsYjZaSXB0RGhvYVUyNmFhV2VKNkVMSU9xNDk2bUZ5K2FCUT09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2687.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUhOU2hhcEczb1pvbDg4em0vSUtMOWxPYUJyUDNKRmx6T1pheVBrUitnZnNlbFZyczA0QTRtSzhXdGRGdGlZSHo4SGVIcEF1bmhRTkkxb3crUkRmQ3dRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NTY4NjAzCWZpbGU6Q3Jpc3AuYXBwLnRhci5negpweDlsSWxuMFlDbEh4Yk8xcGtrRmZQVU1iWkRmZ0NjQURCbmpvM3VNM2NQQ2VaRnFSUG5CT2FXRDhyOGVDRWlCWEN1Sld2SURvS281Q3FLVGhzdlJDdz09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2688.app.tar.gz"
     }
   }
 }
