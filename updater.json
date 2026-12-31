@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2688",
-  "notes": "After a free export is cut to 15 seconds, Unlock now opens on your own video again. The box also shows again what Pro gives and what happens after you enter your key.",
-  "pub_date": "2026-12-30T11:10:16Z",
+  "version": "1.0.2695",
+  "notes": "The Buy button is now short and the same everywhere: Unlock Pro and the price.",
+  "pub_date": "2026-12-31T05:02:59Z",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUhOU2hhcEczb1pvbDg4em0vSUtMOWxPYUJyUDNKRmx6T1pheVBrUitnZnNlbFZyczA0QTRtSzhXdGRGdGlZSHo4SGVIcEF1bmhRTkkxb3crUkRmQ3dRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NTY4NjAzCWZpbGU6Q3Jpc3AuYXBwLnRhci5negpweDlsSWxuMFlDbEh4Yk8xcGtrRmZQVU1iWkRmZ0NjQURCbmpvM3VNM2NQQ2VaRnFSUG5CT2FXRDhyOGVDRWlCWEN1Sld2SURvS281Q3FLVGhzdlJDdz09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2688.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUhteEM0TkU3ckw3UTFZMHE1am1HeFU5OW1aSHFDZjlzUXpFUFpCK2dWc0FGUVcvTkgxbWw1TEhjQ2s3bHE2OU5yN1I5cHNYVlFLQ1hBRWs2QmRycHcwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NjgyMDc3CWZpbGU6Q3Jpc3AuYXBwLnRhci5negp2b1VNTFhzaEkyWkJ3Ty9VUFRwTHdUdm9MTlUveE80em4zSWpRYmlPY2t6czNVbHNhS2lQL0wvVTZXTElhT0xzeG56NHJPQ1lJdkNxdG5ON25JdUhCdz09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2695.app.tar.gz"
     }
   }
 }
