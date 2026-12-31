@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2695",
-  "notes": "The Buy button is now short and the same everywhere: Unlock Pro and the price.",
-  "pub_date": "2026-12-31T05:02:59Z",
+  "version": "1.0.2709",
+  "notes": "The first file you drop now shows one Upscale button. Auto brightens underexposed film transfers again, and the preview shows the light the saved film will have. Restored films keep their pauses, so picture and sound stay together. On small screens the key box keeps Activate, its answer and the price in view.",
+  "pub_date": "2026-12-31T19:26:36Z",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUhteEM0TkU3ckw3UTFZMHE1am1HeFU5OW1aSHFDZjlzUXpFUFpCK2dWc0FGUVcvTkgxbWw1TEhjQ2s3bHE2OU5yN1I5cHNYVlFLQ1hBRWs2QmRycHcwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NjgyMDc3CWZpbGU6Q3Jpc3AuYXBwLnRhci5negp2b1VNTFhzaEkyWkJ3Ty9VUFRwTHdUdm9MTlUveE80em4zSWpRYmlPY2t6czNVbHNhS2lQL0wvVTZXTElhT0xzeG56NHJPQ1lJdkNxdG5ON25JdUhCdz09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2695.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUt0Z2JEL1ZLMXR5QmlZTnlJV1h1MHV2UkJ1NjVjNXl3cloxRjVHanV4NlFQSCtCWE1IdlNoSjB1YVN1THNXRGZGSllaTkRiOFRKbitiMDdjQ2hVcWdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NzMzOTE2CWZpbGU6Q3Jpc3AuYXBwLnRhci5negp2aDF2dW51NGZkNGZ0cllXaStHSWFTL2JuMWJ2ZWRNeE5nQStQaGN4U0hINWJvRnF2MmJGdjYyUlFjZGZEdEw3Z1VlNWRrMWNwWUZJbGs1dkRybTZDQT09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2709.app.tar.gz"
     }
   }
 }
