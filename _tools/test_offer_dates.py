@@ -69,6 +69,7 @@ CHANGED_PAGES = [
     'how-to/remove-background-noise-video-mac/index.html',
     'how-to/remove-noise-from-video-mac/index.html',
     'how-to/restore-old-film-footage-mac/index.html',
+    'how-to/restore-old-home-videos-mac/index.html',
     'how-to/restore-old-photos-mac/index.html',
     'how-to/restore-vhs-tapes-with-ai-windows/index.html',
     'how-to/reverse-video-mac/index.html',

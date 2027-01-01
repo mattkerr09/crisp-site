@@ -729,6 +729,12 @@ SEARCH_LINKS_ADDED = {
         "/how-to/batch-upscale-videos-mac/",
         "/how-to/convert-vhs-to-digital-mac/",
     ),
+    # 1 January 2027: the buying answer, Diamond's product page, and the link from the restoration guide.
+    "how-to/convert-vhs-to-digital-mac/index.html": (
+        "#which-converter",
+        "https://www.diamondmm.com/products/vc500/",
+    ),
+    "how-to/restore-old-home-videos-mac/index.html": ("/how-to/convert-vhs-to-digital-mac/",),
     "learn/is-topaz-video-ai-free/index.html": (
         "/vs/topaz-alternative-windows/",
         "/vs/hitpaw-vikpea-alternative-mac/",
