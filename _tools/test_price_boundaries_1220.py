@@ -1046,6 +1046,14 @@ def original_controls(pages):
             # Four translated bundle anchors carry the full quote on the link.
             # Require exactly the approved substitution, retaining all other bytes.
             expected = anchors(before)
+            if name == "vs/topaz-alternative-windows/index.html":
+                # 1 January 2027: the Adobe and Topaz sources and licence history precede the first receipt.
+                receipt = expected.index({"href": "/vs/topaz-alternative-mac/"})
+                expected[receipt:receipt] = [
+                    {"href": "https://blog.adobe.com/en/publish/2026/09/23/adobe-completes-acquisition-of-topaz-labs", "rel": "nofollow"},
+                    {"href": "https://www.topazlabs.com/pricing", "rel": "nofollow"},
+                    {"href": "/learn/why-topaz-ended-perpetual-licences/"},
+                ]
             for a in expected:
                 if "/buy/bundle?" in a.get("href", "") and "data-full-price" in a:
                     old = a["data-full-price"]
