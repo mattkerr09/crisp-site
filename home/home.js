@@ -23,6 +23,7 @@
     const transport = proof.querySelector(".proof-control");
     const stage = proof.querySelector(".proof-stage");
     const videos = [before, after];
+    const manualOnly = proof.classList.contains("flower-proof");
     enableWipe(proof.querySelector(".wipe"), ["before", proof.dataset.afterLabel]);
     transport.hidden = false;
 
@@ -43,7 +44,8 @@
       after.pause();
       setLabel();
     }
-    async function play() {
+    async function play(explicit = false) {
+      if (manualOnly && !explicit) return;
       if (starting || requested) return;
       showPosters();
       requested = starting = true;
@@ -75,7 +77,7 @@
     transport.addEventListener("click", () => {
       userPaused = requested;
       if (userPaused) pause();
-      else play();
+      else play(true);
     });
     document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
     motion.addEventListener("change", () => { if (motion.matches) pause(); });

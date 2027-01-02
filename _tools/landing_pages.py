@@ -51,10 +51,18 @@ WINDOWS_HEAD = """<script>document.documentElement.classList.add('js');
 (function (n) { var u = n.userAgent || ''; if (/iPhone|iPad|iPod|Android|Mobi/i.test(u) || (/Macintosh/.test(u) && n.maxTouchPoints > 1)) document.documentElement.classList.add('handheld');
   else if (/Windows NT/.test(u)) document.documentElement.classList.add('win'); })(navigator);</script>"""
 
+# Pricing and Download use the same platform classes as Home. The other doors
+# and guide generators still use WINDOWS_HEAD for their Windows-first controls.
+BUYER_PLATFORM_HEAD = """<script>document.documentElement.classList.add('js');
+(function (n) { var u = n.userAgent || ''; if (/iPhone|iPad|iPod|Android|Mobi/i.test(u) || (/Macintosh/.test(u) && n.maxTouchPoints > 1)) document.documentElement.classList.add('handheld');
+  else if (/Windows NT/.test(u) || n.userAgentData?.platform === 'Windows') document.documentElement.classList.add('win');
+  else if (/Macintosh/.test(u) || n.userAgentData?.platform === 'macOS') document.documentElement.classList.add('mac'); })(navigator);</script>"""
+
 
 NOINDEX = '<meta name="robots" content="noindex, follow">\n'
 #: the English doors a search engine may index (CEO, 2026-12-21); /w/, /restored/ and every other door stay hidden
 OPEN_DOORS = ("download", "pricing")
+BUYER_BOX_SOURCES = ("download-page", "pricing-page")
 #: the plain facts page, for buyers and AI assistants: indexable, English only, not a door (no translations, no hreflang)
 FACTS_SLUG = "facts"
 FACTS_TITLE = "Crisp Video facts: price, requirements and formats"
@@ -112,6 +120,80 @@ def prepare_facts() -> None:
             llms_txt.ENGINE = engine
 
 
+PRICING_PROOF_ASSETS = (
+    "assets/crisp-home/cats-eye-before.jpg",
+    "assets/crisp-home/cats-eye-after-small.jpg",
+    "assets/crisp-home/cats-eye-after.jpg",
+)
+
+
+def pricing_proof() -> str:
+    from picture_address import address
+
+    before, small, after = map(address, PRICING_PROOF_ASSETS)
+    return f"""<figure class="pricing-proof">
+  <div class="pricing-proof-pair">
+    <div><img src="/{before}" width="640" height="720" alt="Before: a cat’s eye in a tiny photo, blocky and blurred">
+      <span aria-hidden="true">Before: small photo</span></div>
+    <div><img src="/{after}" srcset="/{small} 640w, /{after} 960w" sizes="(min-width: 760px) 9.5rem, (max-width: 519px) and (max-height: 680px) 5.5rem, 6.5rem" width="960" height="1080" alt="After Photo Max: the same cat’s eye with a clear iris and fine fur">
+      <span aria-hidden="true">After: Photo Max</span></div>
+  </div>
+  <figcaption>We shrank this photo to 80 pixels at low quality, then ran it through Photo Max twice (Pro, on Mac). <a href="https://commons.wikimedia.org/wiki/File:Cat_resting_on_a_couch_(Unsplash).jpg" rel="nofollow">Cat by Erik-Jan Leusink, CC0</a>.</figcaption>
+</figure>
+"""
+
+
+# Keep the controls still while web fonts load. The export line needs the
+# compact layout on Download too, where the installer comes before Buy.
+PURCHASE_STYLE = """
+.pbox .pbox-export-limit { flex: 0 0 100%; font-size: 1em; line-height: 1.3; }
+.mac [data-purchase-requirements] .pc-requirements { display: none; }
+nav, h1, [data-landing-box] { --head: system-ui, sans-serif; font-family: var(--head); }
+@media (max-width: 519px) {
+  h1 { font-size: 1.5rem; line-height: 1.1; margin: .55rem 0 .65rem; }
+  .pbox[data-landing-box] { margin-top: .65rem; padding: .65rem .75rem; }
+  .pbox .pbox-name { line-height: 1.25; margin-bottom: .4rem; }
+  .pbox .pbox-actions { margin: .45rem 0; gap: .45rem; }
+  .pbox .pbox-actions .btn { min-width: 0; max-width: 100%; line-height: 1.25; min-height: 44px; padding: .55rem .8rem; }
+}
+"""
+
+PRICING_STYLE = PURCHASE_STYLE + """
+article .pricing-proof { margin: 0 0 .45rem; animation: none; }
+.pricing-proof-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; width: min(100%, 13rem); }
+.pricing-proof-pair > div { position: relative; }
+.pricing-proof-pair img { width: 100%; aspect-ratio: 8 / 9; border-radius: 0; }
+.pricing-proof-pair span { position: absolute; inset: auto 0 0; background: rgba(0,0,0,.8); color: var(--white);
+  font-size: .68rem; line-height: 1.2; text-align: center; padding: .2rem 0; }
+.pricing-proof figcaption { font-size: .75rem; line-height: 1.3; color: var(--grey); margin: .25rem 0 0; }
+.pricing-offer .pbox-cur { margin: .45rem 0; }
+@media (min-width: 760px) {
+  [data-landing-box] { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; align-items: start; column-gap: 1.25rem; }
+  [data-landing-box] > * { grid-column: 1 / -1; }
+  [data-landing-box] > .pricing-proof { grid-column: 2; grid-row: 2; }
+  [data-landing-box] > .pricing-offer { grid-column: 1; grid-row: 2; }
+  .pricing-proof-pair { width: 100%; }
+}
+@media (max-width: 519px) and (max-height: 680px) {
+  article .pricing-proof { display: grid; grid-template-columns: min(11rem, 60%) minmax(0, 1fr);
+    gap: .45rem; align-items: center; }
+  .pricing-proof figcaption { margin: 0; font-size: .7rem; line-height: 1.25; }
+}
+"""
+
+
+def purchase_requirements(f: dict, windows: bool, *, link: bool) -> str:
+    mac = (f'Mac with {f["chip"]} and {f["os"]}. Optional Max model pack download on Mac: '
+           f'about {MAX_PACK_DOWNLOAD}. Video Max needs a Mac with at least {VIDEO_MAX_MEMORY} of memory. ')
+    if windows:
+        mac = f'<span class="mac-only">{mac}</span>'
+    pc = f'<span class="pc-requirements">{llms_txt.WIN_REQ}. </span>' if windows else ""
+    graphics = f'<span class="pc-requirements"> {llms_txt.WIN_AI}.</span>' if windows else ""
+    full = ' <a href="/download/">Full requirements</a>.' if link else ""
+    return (f'<p class="pbox-fine" data-purchase-requirements>'
+            f'{mac}{pc}Allow {llms_txt.DISK_FREE}.{graphics}{full}</p>')
+
+
 def box(src: str, buy_first: bool, platform_swap: bool = False, *, sale_offer: bool = False) -> str:
     import offer
     f = llms_txt.facts()
@@ -146,12 +228,23 @@ def box(src: str, buy_first: bool, platform_swap: bool = False, *, sale_offer: b
     # "Sale ends in 1 day 16 hours", right under the price (CEO, 2026-12-23). offer.py's script fills it; without the script it is not there.
     left = ('<div data-sale-countdown hidden style="margin:.1rem 0 .3rem;font-size:.9rem;font-weight:600;color:var(--white)"></div>'
             if src == "pricing-page" else "")
+    export_limit = ""
+    buyer_page = src in BUYER_BOX_SOURCES
+    if buyer_page:
+        export_limit = (f'<span class="pbox-export-limit">Free saves up to {f["cap"]} seconds of upscaled video, '
+                        'with a small mark. Pro saves the whole video, no mark.</span> ')
+    actions = f'{win_dl}{export_limit}{buy} {dl}' if buy_first else f'{win_dl}{dl} {export_limit}{buy}'
+    action_row = f'<p class="pbox-actions">{actions}</p>'
+    currency = '<p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p>'
+    purchase = f'<p class="pbox-price">{price_span} once{split}</p>{left}{change}{found}'
+    requirements = purchase_requirements(f, win, link=src == "pricing-page") if buyer_page else ""
+    if src == "pricing-page":
+        purchase = f'\n{pricing_proof()}<div class="pricing-offer">{purchase}{action_row}{requirements}{currency}</div>\n'
+    else:
+        purchase += currency + action_row + requirements
     return (f'<aside class="pbox" data-landing-box>'
             f'<p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p>'
-            f'<p class="pbox-price">{price_span} once{split}</p>'
-            f'{left}{change}{found}'
-            f'<p class="pbox-cur">Priced in US dollars. Checkout shows your currency and any local tax.</p>'
-            f'<p class="pbox-actions">{win_dl}{buy + " " + dl if buy_first else dl + " " + buy}</p>'
+            f'{purchase}'
             f'{windows_line(src)}'
             f'<p class="pbox-fine{" mac-only" if win else ""}">Free to use: {llms_txt.free_tier(f["cap"], "&ldquo;", "&rdquo;")} · {f["os"]}{llms_txt.speed_note(f["os"])} · '
             f'{f["chip"]}{disk} · {f["refund_days"]}-day refund, no reason needed.</p>'
@@ -216,11 +309,13 @@ def pricing_questions(f: dict) -> str:
 
 # The Free versus Pro lists keep Max to one plain line (CEO, 2026-11-20, from Quality Desk's stranger walk: "48 GB of memory"
 # on the main path made ordinary Mac owners think Pro would not fit). What Max needs lives here, with the other requirements.
+MAX_PACK_DOWNLOAD = "4.6 GB"
+VIDEO_MAX_MEMORY = "48 GB"
 MAX_NEEDS = (
     '  <h2 id="max">What Max needs (Pro, Mac only)</h2>\n'
     f"  <p>{llms_txt.MAX_STATUS} Max needs "
-    "a one-time model pack of about 4.6 GB, and for video a Mac "
-    "with 48 GB of memory or more. Everything else in Crisp runs on any Mac that meets the requirements at the top of this page.</p>\n")
+    f"a one-time model pack of about {MAX_PACK_DOWNLOAD}, and for video a Mac "
+    f"with {VIDEO_MAX_MEMORY} of memory or more. Everything else in Crisp runs on any Mac that meets the requirements at the top of this page.</p>\n")
 
 
 def macos_speed_section(os_line: str) -> str:
@@ -364,11 +459,12 @@ def page(slug: str, title: str, desc: str, h1: str, lede: str, src: str, buy_fir
     intro = f'  <p class="lede">{lede}</p>\n{byline_line}{maker_line}'
     buy_box = f'  {box(src, buy_first, platform_swap=True, sale_offer=(src == "pricing-page"))}'
     top = buy_box + intro if slug in OPEN_DOORS else intro + buy_box
+    platform_head = BUYER_PLATFORM_HEAD if src in BUYER_BOX_SOURCES else WINDOWS_HEAD
     return sitewide_chrome.add_sale_bar(f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-{WINDOWS_HEAD if llms_txt.windows() else ""}
+{platform_head if llms_txt.windows() else ""}
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
 <title>{title}</title>
@@ -411,7 +507,9 @@ def pages() -> dict[Path, str]:
     bundle_price = llms_txt.price_markup(bundle) if founding_bundle else BUNDLE_PRICE
     download_intro = f'The current release, notarized by Apple: {f["os"]}, {f["chip"]}, {llms_txt.DISK_FREE}.'
     speed = macos_speed_section(f["os"])
+    max_needs = MAX_NEEDS
     if llms_txt.windows():
+        max_needs = f'<div class="mac-only">\n{max_needs}</div>\n'
         download_intro = (f'<span class="mac-only">{download_intro}</span> '
                           f'<span class="win-only">{llms_txt.WIN_REQ}, {llms_txt.DISK_FREE}. {llms_txt.WIN_AI}.</span>')
         if speed:
@@ -432,13 +530,14 @@ def pages() -> dict[Path, str]:
             "pricing-page", True,
             "  <h2>What you get free, and what Pro adds</h2>\n" + llms_txt.free_pro_html(f["cap"]) + "\n" + PRICING_FACTS
             + f"  <p>To spend the free {f['cap']} seconds on the part you care about, trim the clip to it, then run Enhance on it or "
-              "export with Upscale on export.</p>\n" + pricing_questions(f) + RIVAL_PRICES, show_maker=True),
+              "export with Upscale on export.</p>\n" + pricing_questions(f) + RIVAL_PRICES, show_maker=True,
+            inline_style=PRICING_STYLE),
         SITE / "download" / "index.html": page(
             "download", "Download Crisp for Mac and Windows",
             f"Download Crisp Video for Mac and Windows. Free to use: enhanced exports up to {f['cap']} seconds, everything else at full length.",
             "Download Crisp for Mac and Windows",
             f"{download_intro} Free to use: {llms_txt.free_tier(f['cap'], '&ldquo;', '&rdquo;')}; Pro removes the mark and the limit.",
-            "download-page", False, speed + MAX_NEEDS, show_maker=True),
+            "download-page", False, speed + max_needs, show_maker=True, inline_style=PURCHASE_STYLE),
         SITE / FACTS_SLUG / "index.html": page(
             FACTS_SLUG, FACTS_TITLE, FACTS_DESC, "Crisp Video facts",
             "Crisp Video is an app for Mac and Windows that restores and upscales video on your own computer. "
@@ -618,7 +717,7 @@ def selftest() -> int:
     import new_pages
     import shipped_comments
 
-    assert WINDOWS_HEAD in (SITE / "index.html").read_text(), "keep platform detection the same as the home page"
+    assert BUYER_PLATFORM_HEAD in (SITE / "index.html").read_text(), "keep buyer platform detection the same as the home page"
     engine = Mock()
     engine.read_text.return_value = (f'PRICE_USD = {new_pages.PRICE_USD}\n'
                                    f'FOUNDING_OFF_USD = Decimal("{new_pages.PRICE_USD - Decimal("9.99")}")\n'
@@ -630,7 +729,8 @@ def selftest() -> int:
         rendered = pages()
         for slug, src in (("download", "download-page"), ("pricing", "pricing-page"), ("w", "watermark"), ("restored", "restored")):
             s = rendered[SITE / slug / "index.html"]
-            assert s.index(WINDOWS_HEAD) < s.index('<link rel="stylesheet"')
+            platform_head = BUYER_PLATFORM_HEAD if src in BUYER_BOX_SOURCES else WINDOWS_HEAD
+            assert s.index(platform_head) < s.index('<link rel="stylesheet"')
             assert f'<link rel="canonical" href="{llms_txt.BASE}/{slug}/">' in s
             actions = re.search(r'<p class="pbox-actions">(.*?)</p>', s).group(1)
             assert actions.startswith('<a class="btn win-btn"')
@@ -656,7 +756,7 @@ def selftest() -> int:
         assert 'win-btn' not in box("404", False)
         with patch.object(llms_txt, "windows", return_value=None):
             for s in pages().values():
-                assert WINDOWS_HEAD not in s
+                assert WINDOWS_HEAD not in s and BUYER_PLATFORM_HEAD not in s
                 assert 'win-btn' not in s and 'fine-win' not in s and 'mac-only' not in s
                 assert 'Download free for Mac' in s and 'macOS' in s
         for src, buy_first in (("download-page", False), ("pricing-page", True)):
@@ -664,18 +764,19 @@ def selftest() -> int:
             mac = re.search(r'<a class="([^"]+)"[^>]*>Download free for Mac</a>', actions).group(1)
             assert ("btn-ghost" in mac) == buy_first
 
-    script = WINDOWS_HEAD.removeprefix("<script>").removesuffix("</script>")
+    scripts = [head.removeprefix("<script>").removesuffix("</script>") for head in (WINDOWS_HEAD, BUYER_PLATFORM_HEAD)]
     cases = {"Windows NT 10.0; Win64; x64": True, "Windows NT 10.0; Mobi": False, "Macintosh; Intel Mac OS X": False,
              "Linux x86_64": False, "iPhone": False, "Android": False, "": False}
     probe = """const vm = require('node:vm');
-const {script, cases} = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
-for (const [userAgent, expected] of Object.entries(cases)) {
+const {scripts, cases} = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+for (const script of scripts) for (const [userAgent, expected] of Object.entries(cases)) {
   const classes = new Set();
   vm.runInNewContext(script, {navigator: {userAgent}, document: {documentElement: {classList: {add: c => classes.add(c)}}}});
   if (classes.has('win') !== expected) throw new Error(userAgent);
 }
 """
-    subprocess.run(["node", "-e", probe], input=json.dumps({"script": script, "cases": cases}), text=True, check=True)
+    subprocess.run(["node", "-e", probe], input=json.dumps({"scripts": scripts, "cases": cases}),
+                   text=True, check=True, timeout=10)
     print("OK: three landing templates, platform links and requirements, titles, Mac fallback and seven user agents; no pages written")
     return 0
 

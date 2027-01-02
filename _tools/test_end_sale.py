@@ -31,6 +31,7 @@ import sitemap_dates
 import sitewide_chrome
 
 TEXT_SUFFIXES = {".html", ".txt", ".json", ".js", ".xml", ".css"}
+SITE_IMAGES = {"og.png", *landing_pages.PRICING_PROOF_ASSETS}
 PRICE_TESTS = ("test_december_prices.py", "test_free_copy.py", "test_launch_prices.py", "test_home_proof.py")
 clonefile = getattr(CDLL(None), "clonefile", None) if sys.platform == "darwin" else None
 if clonefile is not None:
@@ -63,7 +64,7 @@ def copy_site(source, target):
             continue
         vendor_licence = relative.parent.parent.name == "vendor" and path.name in VENDOR_LICENCES
         if parts[0] not in {"_tools", ".githooks"} and (
-                parts[0].startswith(".") or (path.suffix not in TEXT_SUFFIXES and not vendor_licence and str(relative) != "og.png")):
+                parts[0].startswith(".") or (path.suffix not in TEXT_SUFFIXES and not vendor_licence and relative.as_posix() not in SITE_IMAGES)):
             continue
         out = target / relative
         out.parent.mkdir(parents=True, exist_ok=True)

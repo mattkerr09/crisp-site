@@ -881,6 +881,7 @@ HOME_LINKS_REMOVED = f'''
 <button data-send-mac-link type="button"></button>
 '''
 HOME_LINKS_ADDED = f'''
+<a href="https://kerrandcompanyholdings.com/affiliates/" rel="nofollow noopener"></a>
 <a href="#main"></a>
 <a aria-current="page" href="/" hreflang="en" lang="en"></a>
 <a aria-label="Buy Crisp Pro, price card" data-crisp-checkout data-track="buy-card" href="{ORIGIN}/buy/crisp?src=home-buy-card" rel="nofollow"></a>
@@ -1068,6 +1069,13 @@ def original_controls(pages):
                 bundle, = [a for a in expected if "/buy/bundle?" in a.get("href", "")]
                 expected.remove(bundle)
                 expected.insert([a.get("href") for a in expected].index(following), bundle)
+            if name == "pricing/index.html":
+                windows, = (i for i, a in enumerate(expected)
+                            if a.get("data-track") == "pricing-page-windows" and a.get("class") == "btn win-btn")
+                expected.insert(windows, {"href": "https://commons.wikimedia.org/wiki/File:Cat_resting_on_a_couch_(Unsplash).jpg",
+                                          "rel": "nofollow"})
+                download, = (i for i, a in enumerate(expected) if a.get("data-track") == "pricing-page")
+                expected.insert(download + 1, {"href": "/download/"})
             if name == "review/index.html":
                 # Market Street left the home page on 22 December 2026, and its credit link with it.
                 expected.remove(next(a for a in expected if a.get("href") == "/#ba3"))

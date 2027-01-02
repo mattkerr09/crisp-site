@@ -116,6 +116,13 @@ def arms() -> set[str]:
 BUY = "https://crispvideo.app/buy/crisp"
 
 
+def buy_context(page: str, link: str) -> str:
+    if page.strip("/") == "best/free-video-upscaler-mac":
+        return (f'<span style="display:inline-flex;align-items:center;gap:.45rem;flex-wrap:wrap">'
+                f'{link} for the whole video</span>')
+    return link
+
+
 def box(where: str, page: str = "") -> str:
     f = llms_txt.facts()
     src = (page.strip("/").replace("/", "-") + "-" if page.strip("/") else "") + f"pbox-{where}"
@@ -153,6 +160,7 @@ def box(where: str, page: str = "") -> str:
     needs = f'Mac: {f["os"]}{llms_txt.speed_note(f["os"])} · {f["chip"]}'
     if not win and llms_txt.windows():
         needs = f'<span class="mac-only">{needs}</span><span class="win-only">{llms_txt.WIN_REQ}. {llms_txt.WIN_AI}</span>'
+    buy = f'<a class="btn btn-ghost" data-track="pbox-{where}-buy" href="{BUY}?src={src}" rel="nofollow">Buy Pro</a>'
     import site_score_fixes
     return site_score_fixes.label_box(f'<aside class="pbox" data-pbox="{where}">'
             f'<p class="pbox-name"><strong>Crisp Video</strong> restores, denoises and upscales video up to 4K on your Mac or PC, offline.</p>'
@@ -164,7 +172,7 @@ def box(where: str, page: str = "") -> str:
             # BUY BESIDE THE FREE DOWNLOAD (content standard, 2026-10-05). The box used to send Pro to the
             # homepage's pricing section, so a guide had no Buy link at all; the hub's /buy opens the checkout
             # with the founding code applied and counts it under this page's src, as /dl does for downloads.
-            f'<a class="btn btn-ghost" data-track="pbox-{where}-buy" href="{BUY}?src={src}" rel="nofollow">Buy Pro</a></p>'
+            f'{buy_context(page, buy)}</p>'
             # THE WINDOWS DOWNLOAD (CEO, 2026-11-05): the box says "Mac or PC", so a PC visitor needs their button too. One definition,
             # shared with the home page and the door pages, so the version and the Vulkan line cannot differ between them.
             f'{second}'
@@ -182,7 +190,7 @@ def strip(page: str, html: str = "") -> str:
     src = page.strip("/").replace("/", "-") + "-pbox-strip"
     full = llms_txt.PRICE_ONCE.format(price=llms_txt.money(f["price"]))
     price = f'<span data-launch-price data-full-price="{full}">{llms_txt.price_copy(f)}</span>'
-    buy = f'<a class="btn btn-ghost" data-track="pbox-strip-buy" href="{BUY}?src={src}" rel="nofollow">Buy Pro</a>'
+    buy = buy_context(page, f'<a class="btn btn-ghost" data-track="pbox-strip-buy" href="{BUY}?src={src}" rel="nofollow">Buy Pro</a>')
     if page.strip("/") in WINDOWS_FIRST_PAGES and llms_txt.windows():
         line = f'<strong>Windows 10 or 11, offline, one-time Pro.</strong> Free to use. Crisp Pro: {price}'
         actions = (f'<a class="btn" data-track="pbox-strip-windows" href="{llms_txt.dl_win_url(src + "-windows")}" rel="nofollow">'

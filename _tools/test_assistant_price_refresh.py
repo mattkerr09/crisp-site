@@ -10,11 +10,17 @@ from pathlib import Path
 SCRIPT = Path(os.environ.get("ASSISTANT_JS") or Path(__file__).resolve().parent.parent / "assistant.js")
 NODE = r"""
 const assert = require('node:assert/strict'), fs = require('node:fs'), vm = require('node:vm');
-const source = fs.readFileSync(process.argv[1], 'utf8');
+let source = fs.readFileSync(process.argv[1], 'utf8');
+const selected = process.argv[2];
+if (selected === 'planted_timer') {
+  const guard = ' || (facts.validUntil && facts.validUntil <= Date.now())';
+  assert.ok(source.includes(guard), 'planted expiry fault must be applied');
+  source = source.replace(guard, '');
+}
 const SALE = 'Crisp: 50% off, only $9.50 until December 24.', FULL = 'Crisp: $19 once.', DETAIL = '3 computers per licence.';
 const END = 1798174799000;
 
-function page({reply, facts, links = [], phone = false, price = '$13.87'}) {
+function page({reply, facts, links = [], phone = false, price = '$13.87', AbortController}) {
   let now = END - 60000, timers = [], calls = [], heroCallback = null, hero = {top: 0, bottom: 800};
   const node = tag => ({tag, style: {}, hidden: false, listeners: {}, children: [], textContent: '', value: '',
     setAttribute() {}, focus() {}, addEventListener(n, f) { (this.listeners[n] ||= []).push(f); },
@@ -35,22 +41,32 @@ function page({reply, facts, links = [], phone = false, price = '$13.87'}) {
     matchMedia: () => ({matches: phone, addEventListener() {}}),
     IntersectionObserver: class { constructor(f) { heroCallback = f; } observe() {} }};
   const answer = body => Promise.resolve({json: () => Promise.resolve(body)});
-  const fetch = (url, options = {}) => { calls.push({url, options});
-    if (options.method === 'POST') return answer(reply);
-    return facts instanceof Error ? Promise.reject(facts) : answer(facts); };
-  vm.runInNewContext(source, {window, document, fetch, Date: Clock, IntersectionObserver: window.IntersectionObserver, Promise, JSON, Math,
-    setTimeout: (run, wait) => timers.push({run, at: now + (wait || 0)})});
+  const fetch = (url, options = {}) => {
+    calls.push({url, options});
+    if (options.method === 'POST') return answer(typeof reply === 'function' ? reply() : reply);
+    if (typeof facts === 'function') return facts();
+    return facts instanceof Error ? Promise.reject(facts) : answer(facts);
+  };
+  vm.runInNewContext(source, {window, document, fetch, Date: Clock, IntersectionObserver: window.IntersectionObserver, Promise, JSON, Math, AbortController,
+    setTimeout(run, wait) {
+      const delay = wait > 2147483647 ? 1 : Math.max(0, Math.trunc(wait || 0));
+      const timer = {run, at: now + delay};
+      timers.push(timer);
+      return timer;
+    },
+    clearTimeout(timer) { timers = timers.filter(t => t !== timer); }});
   const settle = async () => { for (let i = 0; i < 20; i++) await null; await new Promise(r => setImmediate(r)); };
   return {calls, log, document, windowListeners, settle, shadow,
     hero(seen) { heroCallback([{isIntersecting: seen}]); },
     async ask(text) { button.listeners.click[0](); input.value = text; form.listeners.submit[0]({preventDefault() {}}); await settle(); },
-    async advance(to) { for (;;) { const due = timers.filter(t => t.at <= to).sort((a, b) => a.at - b.at)[0];
-        if (!due) break; timers.splice(timers.indexOf(due), 1); now = Math.max(now, due.at); due.run(); await settle(); }
+    pending() { return timers.length; },
+    async advance(to) { for (let count = 0;; count++) { const due = timers.filter(t => t.at <= to).sort((a, b) => a.at - b.at)[0];
+        if (!due) break; assert.ok(count < 80, 'quote timer did not settle'); timers.splice(timers.indexOf(due), 1); now = Math.max(now, due.at); due.run(); await settle(); }
       now = to; await settle(); },
     last() { return log.children[log.children.length - 1].textContent; }};
 }
 
-(async () => {
+async function existingCases() {
   const reply = {reply: SALE + '\nold clients only', quote: SALE, checkedDetail: DETAIL, validUntil: END};
   let p = page({reply, facts: {quote: FULL}});
   assert.equal(p.calls.length, 0, 'nothing is sent on load');
@@ -89,12 +105,103 @@ function page({reply, facts, links = [], phone = false, price = '$13.87'}) {
   assert.match(p.shadow.innerHTML, /@media \(max-width:640px\)\{\.kcw-btn\{width:48px;height:48px;/);
   assert.match(p.shadow.innerHTML, /A cloud AI model answers this box/);
   console.log('OK: the chat box drops an ended price at the cutoff and keeps clear of Buy links');
+}
+
+async function stalledQuote() {
+  const stale = {quote: SALE, validUntil: END, checkedDetail: DETAIL};
+  const fallback = 'Crisp Pro is $13.87, paid once.\n' + DETAIL;
+  for (const abort of [false, true]) {
+    let lateBody;
+    let aborted = 0;
+    class Controller {
+      signal = {};
+      abort() { aborted++; }
+    }
+    const oldBody = new Promise(resolve => { lateBody = resolve; });
+    const replacement = 'Current verified price.';
+    let request = 0;
+    const replies = [stale, stale, stale, stale, {reply: 'Plain answer.'}];
+    const p = page({
+      AbortController: abort ? Controller : undefined,
+      reply: () => replies.shift(),
+      facts: () => {
+        request++;
+        if (request === 1) return Promise.resolve({json: () => oldBody});
+        if (request === 2) return Promise.reject(new Error('offline'));
+        return Promise.resolve({json: () => Promise.resolve({quote: replacement})});
+      }
+    });
+    const bubbles = () => p.log.children.filter(n => n.className === 'kcw-msg kcw-a').slice(1)
+      .map(n => n.textContent);
+    await p.ask('First price?');
+    await p.ask('Second price?');
+    await p.advance(END);
+    assert.deepEqual(bubbles(), Array(2).fill('Checking the current price.\n' + DETAIL));
+    assert.equal(request, 1, 'two expired bubbles share one request');
+    assert.equal(p.calls[2].url, 'https://kerr-lead-agent.kerrco.workers.dev/facts');
+    assert.equal(p.calls[2].options.cache, 'no-store');
+    assert.equal(p.calls[2].options.body, undefined);
+    await p.advance(END + 15000);
+    assert.deepEqual(bubbles(), Array(2).fill(fallback), 'hung body must release both waiters');
+    assert.equal(aborted, Number(abort), 'abort the expired request if supported');
+    await p.ask('Can you retry?');
+    assert.equal(p.last(), fallback, 'rejected retry reaches the same fallback');
+    await p.ask('What is it now?');
+    assert.equal(p.last(), replacement + '\n' + DETAIL, 'retry after rejection succeeds');
+    lateBody({quote: SALE, validUntil: END + 60000});
+    await p.settle();
+    assert.deepEqual(bubbles(), [fallback, fallback, fallback, replacement + '\n' + DETAIL]);
+    await p.ask('Does this work offline?');
+    const sent = JSON.parse(p.calls[p.calls.length - 1].options.body).messages;
+    assert.deepEqual(sent.filter(t => t.role === 'assistant').map(t => t.content),
+      [fallback, fallback, fallback, replacement + '\n' + DETAIL], 'transcript agrees after late completion');
+    assert.equal(request, 3);
+    assert.equal(p.pending(), 0);
+  }
+  const p = page({reply: stale, facts: () => new Promise(() => {})});
+  await p.ask('Price with an unresponsive connection?');
+  await p.advance(END + 15000);
+  assert.equal(p.last(), fallback, 'hung fetch must also settle');
+}
+
+async function timerDoesNotSpin() {
+  const far = END + 2147483648;
+  const reply = {quote: SALE, validUntil: far};
+  let refreshes = 0;
+  const p = page({reply, facts: () => {
+    assert.equal(++refreshes, 1, 'repeated refresh at a stale cutoff');
+    return Promise.resolve({json: () => Promise.resolve(reply)});
+  }});
+  await p.ask('Price?');
+  await p.advance(far - 1);
+  assert.equal(p.last(), SALE);
+  assert.equal(refreshes, 0, 'long timer cannot overflow and fire early');
+  await p.advance(far + 60000);
+  assert.equal(p.last(), 'Crisp Pro is $13.87, paid once.');
+  assert.equal(refreshes, 1, 'ended quote triggered another refresh');
+  assert.equal(p.pending(), 0);
+}
+
+(async () => {
+  const cases = {
+    existing: existingCases, stalled: stalledQuote, timer: timerDoesNotSpin, planted_timer: timerDoesNotSpin
+  };
+  for (const name of selected ? [selected] : ['existing', 'stalled', 'timer']) {
+    await cases[name]();
+  }
 })().catch(error => { console.error('FAIL: ' + error.message); process.exit(1); });
 """
 
 
+def run_probe(case=None):
+    return subprocess.run(["node", "-e", NODE, str(SCRIPT), *([case] if case else [])],
+                          capture_output=True, text=True, timeout=15)
+
+
 def main():
-    return subprocess.run(["node", "-e", NODE, str(SCRIPT)]).returncode
+    result = run_probe()
+    print(result.stdout + result.stderr, end="")
+    return result.returncode
 
 
 if __name__ == "__main__":

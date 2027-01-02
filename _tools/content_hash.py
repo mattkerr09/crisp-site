@@ -84,6 +84,12 @@ WINDOWS_FINE = re.compile(r'<span class="mac-only">(Mac: (?:(?!</span>).)*)</spa
 WINDOWS_BUTTON_LANG = re.compile(r'<a class="btn win-btn" data-track="(?:de|es|ja|pt-br)-[^"]*-windows"[^>]*>[^<]*</a>\s*')
 WINDOWS_FINE_LANG = re.compile(r'<span class="mac-only">(macOS (?:(?!</span>).)*)</span><span class="win-only">Windows 10[^<]*</span>')
 WINDOWS_LINE_LANG = re.compile(r'(<p class="windows-download">)<span class="mac-only">((?:(?!</span>).)*)</span>')
+# The free upscaler guide's approved Buy annotation belongs to the purchase controls.
+# Keep its editorial date tied to the comparison itself.
+UPSCALER_BUY_CONTEXT = re.compile(
+    r'<span[^>]*>(<a\b[^>]*data-track="pbox-(?:strip|top|end)-buy"'
+    r'[^>]*href="https://crispvideo\.app/buy/crisp\?src=best-free-video-upscaler-mac-pbox-(?:strip|top|end)"'
+    r'[^>]*>Buy Pro</a>) for the whole video</span>')
 TAGS = re.compile(r'<[^>]+>')
 #: The ?v= after a picture's name in the page's schema: it moves with the file, not with what the page says (24 December 2026).
 PICTURE_NUMBER = re.compile(r'(\.(?:png|jpe?g|webp|avif))\?v=[0-9a-f]+')
@@ -142,6 +148,7 @@ def content_of(html: str) -> str:
         related = find_block(html)
         if related:
             text = html[body.start(1):related.start()] + html[related.end():body.end(1)]
+        text = UPSCALER_BUY_CONTEXT.sub(r"\1", text)
         text = BODY_UPDATED.sub(" ", BYLINE.sub(" ", without_windows_box(text)))     # the byline is INSIDE the article
         parts.append(TAGS.sub(" ", text))
 

@@ -433,6 +433,16 @@ def check_reviewed_copy(test, name, source, edits=(), *, sale=None, current_urls
             approved = approved.replace(old, new)
         approved = picture_address.numbered(approved)     # each picture's address carries its own file's number (24 December 2026)
         approved = site_score_fixes.finish(site_score_fixes.SITE / name, approved)     # two links to one file: each says where it is
+        if name == "best/free-video-upscaler-mac/index.html":
+            for where in ("top", "end"):
+                place = site_score_fixes.WHERE["en"][where]
+                buy = (f'<a class="btn btn-ghost" data-track="pbox-{where}-buy" '
+                       f'href="{ORIGIN}{BUY}?src=best-free-video-upscaler-mac-pbox-{where}" '
+                       f'rel="nofollow" aria-label="Buy Pro, {place}">Buy Pro</a>')
+                test.assertEqual(approved.count(buy), 1, f"{name}: {where} Buy link changed")
+                approved = approved.replace(
+                    buy, f'<span style="display:inline-flex;align-items:center;gap:.45rem;flex-wrap:wrap">'
+                         f'{buy} for the whole video</span>')
     test.assertEqual(without_update_dates(offer.mask(approved)), without_update_dates(offer.mask(source)),
                      f"{name}: copy differs from reviewed page")
     return approved

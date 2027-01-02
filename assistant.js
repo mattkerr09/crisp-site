@@ -68,6 +68,26 @@
   }
 
   var refreshing;
+  function refreshFacts() {
+    var controller = typeof AbortController === "function" ? new AbortController() : null;
+    var options = { cache: "no-store" };
+    if (controller) options.signal = controller.signal;
+    var timer;
+    var timeout = new Promise(function (_, reject) {
+      timer = setTimeout(function () {
+        reject(new Error("Price refresh timed out"));
+        if (controller) controller.abort();
+      }, 10000);
+    });
+    var request = Promise.resolve().then(function () {
+      return fetch(API + "/facts", options);
+    }).then(function (r) { return r.json(); });
+    return Promise.race([request, timeout]).finally(function () {
+      clearTimeout(timer);
+      refreshing = null;
+    });
+  }
+
   function watchQuote(bubble, turn, data, detail) {
     if (!data.quote || !data.validUntil) return;
     var remaining = data.validUntil - Date.now();
@@ -77,11 +97,7 @@
     }
     function show(text) { bubble.textContent = turn.content = text + detail; }
     show("Checking the current price.");
-    if (!refreshing) {
-      refreshing = fetch(API + "/facts", { cache: "no-store" })
-        .then(function (r) { return r.json(); })
-        .finally(function () { refreshing = null; });
-    }
+    if (!refreshing) refreshing = refreshFacts();
     refreshing.then(function (facts) {
       if (!facts.quote || (facts.validUntil && facts.validUntil <= Date.now())) {
         throw new Error("No current offer");

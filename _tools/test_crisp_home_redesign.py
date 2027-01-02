@@ -61,6 +61,82 @@ def region(doc, ident):
     return node
 
 
+VIDEO_FIXTURE = r"""
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const fs = require("node:fs");
+const source = fs.readFileSync("home/home.js", "utf8");
+
+function fixture(reduce, {phone = false, observe = true, code = source} = {}) {
+  function element(children = {}, dataset = {}) {
+    return {
+      hidden: true,
+      dataset,
+      get value() { return this.sliderValue ?? "50"; },
+      style: { setProperty(key, value) { this[key] = value; } },
+      classList: { add() {} },
+      listeners: {},
+      emit(key) { for (const fn of this.listeners[key] || []) fn(); },
+      setAttribute(key, value) { this[key] = value; },
+      hasAttribute(key) { return this[key] !== undefined; },
+      querySelector(key) { return children[key]; },
+      addEventListener(key, callback) { (this.listeners[key] ||= []).push(callback); }
+    };
+  }
+  function video(dataset) {
+    return Object.assign(element({}, dataset), {
+      currentTime: 0, readyState: 4, paused: true, plays: 0,
+      play() { this.plays++; this.paused = false; return Promise.resolve(); },
+      pause() { this.paused = true; }
+    });
+  }
+  function makeProof(label, lazy, clip = "river") {
+    const before = video(lazy ? {src: `/${clip}-before.mp4`, poster: `/${clip}-before-poster.jpg`} : {});
+    const after = video(lazy ? {src: `/${clip}-after.mp4`, poster: `/${clip}-after-poster.jpg`} : {});
+    const range = element(), divider = element(), transport = element(), stage = element();
+    const wipe = element({".wipe-range": range, ".wipe-divider": divider});
+    const proof = element({".proof-before": before, ".proof-after": after,
+      ".proof-control": transport, ".wipe": wipe, ".proof-stage": stage}, {afterLabel: label});
+    proof.classList.contains = name => clip === "asters" && name === "flower-proof";
+    return {before, after, range, divider, transport, wipe, stage, proof};
+  }
+  const hero = makeProof("Crisp Max", false), river = makeProof("Crisp Free", true);
+  const flower = makeProof("Crisp Max", true, "asters");
+  const document = element(), motion = element();
+  motion.matches = reduce;
+  document.hidden = false;
+  document.querySelectorAll = () => [hero.proof, river.proof, flower.proof];
+  document.getElementById = () => null;
+  const observers = [];
+  class IntersectionObserver {
+    constructor(callback, options) { Object.assign(this, {callback, options}); observers.push(this); }
+    observe(stage) { this.stage = stage; }
+    disconnect() { this.stage = null; }
+  }
+  function intersect(proof, ratio, near = false) {
+    const observer = observers.find(o => o.stage === proof.stage && !!o.options.rootMargin === near);
+    if (!observer) return;
+    observer.callback([{isIntersecting: ratio > 0, intersectionRatio: ratio}]);
+  }
+  const connection = {saveData: false};
+  const window = {innerWidth: phone ? 390 : 1440, matchMedia: () => motion};
+  if (observe) window.IntersectionObserver = IntersectionObserver;
+  const context = {document, navigator: {connection}, IntersectionObserver, window};
+  vm.runInNewContext(code, context);
+  return {...hero, river, flower, document, motion, connection, intersect};
+}
+const settled = () => new Promise(resolve => setImmediate(resolve));
+
+"""
+
+
+def run_video_probe(probe):
+    result = subprocess.run(["node", "-e", VIDEO_FIXTURE + probe], cwd=SITE,
+                            capture_output=True, text=True, timeout=15)
+    if result.returncode:
+        raise AssertionError(result.stderr)
+
+
 class CrispHome(unittest.TestCase):
     def test_sale_prices_from_static_html_before_and_after_the_end(self):
         end = offer.WINDOWS[-1][1]
@@ -306,63 +382,7 @@ class CrispHome(unittest.TestCase):
         self.assertNotRegex(table.text(), r"(?i)\bwas\b|\bsave\b|better than")
 
     def test_video_controls_with_media_stubs(self):
-        subprocess.run(["node", "-e", r"""
-const assert = require("node:assert/strict");
-const vm = require("node:vm");
-const source = require("node:fs").readFileSync("home/home.js", "utf8");
-
-function fixture(reduce) {
-  function element(children = {}, dataset = {}) {
-    return {
-      hidden: true,
-      dataset,
-      get value() { return this.sliderValue ?? "50"; },
-      style: { setProperty(key, value) { this[key] = value; } },
-      classList: { add() {} },
-      listeners: {},
-      setAttribute(key, value) { this[key] = value; },
-      hasAttribute(key) { return this[key] !== undefined; },
-      querySelector(key) { return children[key]; },
-      addEventListener(key, callback) { this.listeners[key] = callback; }
-    };
-  }
-  function video(dataset) {
-    return Object.assign(element({}, dataset), {
-      currentTime: 0, readyState: 4, paused: true,
-      play() { this.paused = false; return Promise.resolve(); },
-      pause() { this.paused = true; }
-    });
-  }
-  function makeProof(label, lazy) {
-    const before = video(lazy ? {src: "/river-before.mp4", poster: "/river-before-poster.jpg"} : {});
-    const after = video(lazy ? {src: "/river-after.mp4", poster: "/river-after-poster.jpg"} : {});
-    const range = element(), divider = element(), transport = element(), stage = element();
-    const wipe = element({".wipe-range": range, ".wipe-divider": divider});
-    const proof = element({".proof-before": before, ".proof-after": after,
-      ".proof-control": transport, ".wipe": wipe, ".proof-stage": stage}, {afterLabel: label});
-    return {before, after, range, divider, transport, wipe, stage, proof};
-  }
-  const hero = makeProof("Crisp Max", false), river = makeProof("Crisp Free", true);
-  const document = element();
-  document.hidden = false;
-  document.querySelectorAll = () => [hero.proof, river.proof];
-  document.getElementById = () => null;
-  const observers = [];
-  class IntersectionObserver {
-    constructor(callback, options) { Object.assign(this, {callback, options}); observers.push(this); }
-    observe(stage) { this.stage = stage; }
-    disconnect() { this.stage = null; }
-  }
-  function intersect(proof, ratio, near = false) {
-    const observer = observers.find(o => o.stage === proof.stage && !!o.options.rootMargin === near);
-    observer.callback([{isIntersecting: ratio > 0, intersectionRatio: ratio}]);
-  }
-  const context = {document, navigator: {}, IntersectionObserver,
-    window: {IntersectionObserver, matchMedia: () => ({matches: reduce, addEventListener() {}})}};
-  vm.runInNewContext(source, context);
-  return {...hero, river, document, intersect};
-}
-
+        run_video_probe(r"""
 (async () => {
   const auto = fixture(false);
   assert.equal(auto.river.before.src, undefined);
@@ -376,11 +396,11 @@ function fixture(reduce) {
   assert.equal(auto.transport.textContent, "Pause video");
   assert.equal(auto.wipe.style["--split"], "50%");
   auto.range.sliderValue = "72";
-  auto.range.listeners.input();
+  auto.range.emit("input");
   assert.equal(auto.wipe.style["--split"], "72%");
   assert.equal(auto.range["aria-valuetext"], "72% before, 28% Crisp Max");
   auto.after.currentTime = 1.25;
-  auto.after.listeners.timeupdate();
+  auto.after.emit("timeupdate");
   assert.equal(auto.before.currentTime, 1.25);
   auto.intersect(auto, 0);
   auto.intersect(auto.river, 1);
@@ -389,7 +409,7 @@ function fixture(reduce) {
   assert.equal(auto.river.before.paused || auto.river.after.paused, false);
   assert.equal(auto.river.range["aria-valuetext"], "50% before, 50% Crisp Free");
   auto.document.hidden = true;
-  auto.document.listeners.visibilitychange();
+  auto.document.emit("visibilitychange");
   assert.equal(auto.before.paused && auto.after.paused, true);
   assert.equal(auto.river.before.paused && auto.river.after.paused, true);
 
@@ -398,14 +418,82 @@ function fixture(reduce) {
   still.intersect(still.river, 1);
   assert.equal(still.before.paused && still.after.paused, true);
   assert.equal(still.river.before.src, undefined);
-  still.transport.listeners.click();
+  still.transport.emit("click");
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(still.before.paused || still.after.paused, false);
-  still.transport.listeners.click();
+  still.transport.emit("click");
   assert.equal(still.before.paused && still.after.paused, true);
   assert.equal(still.transport.textContent, "Play video");
 })().catch(error => { console.error(error); process.exitCode = 1; });
-"""], cwd=SITE, check=True)
+""")
+
+    def test_flower_waits_for_play(self):
+        run_video_probe(r"""
+async function flowerWaits(code, phone, reduce, observe) {
+  const page = fixture(reduce, {code, phone, observe});
+  const {flower, document, motion, connection} = page;
+  const videos = [flower.before, flower.after];
+  const still = phase => {
+    for (const v of videos) {
+      assert.equal(v.src, undefined, phase + ": aster source assigned without Play");
+      assert.equal(v.paused, true, phase + ": asters playing without Play");
+      assert.equal(v.plays, 0, phase + ": called play without Play");
+    }
+  };
+  still("setup");
+  assert.equal(flower.before.poster, observe ? undefined : "/asters-before-poster.jpg");
+  page.intersect(flower, 1, true);
+  assert.equal(flower.before.poster, "/asters-before-poster.jpg");
+  assert.equal(flower.after.poster, "/asters-after-poster.jpg");
+  assert.equal(flower.range["aria-valuetext"], "50% before, 50% Crisp Max");
+  flower.range.sliderValue = "35";
+  flower.range.emit("input");
+  assert.equal(flower.wipe.style["--split"], "35%");
+  still("near and wipe");
+  page.intersect(flower, 1);
+  still("enter");
+  page.intersect(flower, 0);
+  page.intersect(flower, 1);
+  still("leave and return");
+  for (const hidden of [true, false]) {
+    document.hidden = hidden;
+    document.emit("visibilitychange");
+    page.intersect(flower, 1);
+    still("visibility change");
+  }
+  for (const matches of [!reduce, reduce]) {
+    motion.matches = matches;
+    motion.emit("change");
+    page.intersect(flower, 1);
+    still("motion change");
+  }
+  connection.saveData = true;
+  page.intersect(flower, 1);
+  still("save data");
+  assert.equal(flower.transport.hidden, false);
+  flower.transport.emit("click");
+  await settled();
+  assert.deepEqual(videos.map(v => v.src), ["/asters-before.mp4", "/asters-after.mp4"]);
+  assert.ok(videos.every(v => !v.paused && v.plays === 1));
+  assert.equal(flower.transport.textContent, "Pause video");
+  flower.transport.emit("click");
+  connection.saveData = false;
+  page.intersect(flower, 0);
+  page.intersect(flower, 1);
+  assert.ok(videos.every(v => v.paused && v.plays === 1));
+  assert.equal(flower.transport.textContent, "Play video");
+}
+
+(async () => {
+  for (const phone of [true, false]) for (const reduce of [false, true]) {
+    for (const observe of [true, false]) await flowerWaits(source, phone, reduce, observe);
+  }
+  const planted = source.replace("if (manualOnly && !explicit) return;", "");
+  assert.notEqual(planted, source, "shared autoplay mutation must be applied");
+  await assert.rejects(flowerWaits(planted, false, false, true), /aster source assigned without Play/);
+})().catch(error => { console.error(error); process.exitCode = 1; });
+""")
+
 
 
 if __name__ == "__main__":

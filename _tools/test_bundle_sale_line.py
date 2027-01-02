@@ -233,6 +233,11 @@ def main():
             expected.remove(bundle)
             following, = [i for i, link in enumerate(expected) if b'href="https://crispvideo.app/#buy"' in link]
             expected.insert(following, bundle)
+            windows, = (i for i, link in enumerate(expected)
+                        if b' data-track="pricing-page-windows"' in link.partition(b">")[0] and b'class="btn win-btn"' in link)
+            expected.insert(windows, b'<a href="https://commons.wikimedia.org/wiki/File:Cat_resting_on_a_couch_(Unsplash).jpg" rel="nofollow">Cat by Erik-Jan Leusink, CC0</a>')
+            download, = (i for i, link in enumerate(expected) if b' data-track="pricing-page"' in link.partition(b">")[0])
+            expected.insert(download + 1, b'<a href="/download/">Full requirements</a>')
             assert links(current, tag)[0] == expected, f"{path}: link markup changed"
             assert schema(current) == schema(approved), f"{path}: JSON-LD changed"
         for time, rendered in run_script(source, CASES):
