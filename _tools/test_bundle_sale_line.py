@@ -238,7 +238,11 @@ def main():
             expected.insert(windows, b'<a href="https://commons.wikimedia.org/wiki/File:Cat_resting_on_a_couch_(Unsplash).jpg" rel="nofollow">Cat by Erik-Jan Leusink, CC0</a>')
             download, = (i for i, link in enumerate(expected) if b' data-track="pricing-page"' in link.partition(b">")[0])
             expected.insert(download + 1, b'<a href="/download/">Full requirements</a>')
-            assert links(current, tag)[0] == expected, f"{path}: link markup changed"
+            found = links(current, tag)[0]
+            bar, = (link for link in found if b"data-topbar" in link)  # 2 January 2027: the fixed top bar's own style sheet, once
+            assert bar.startswith(b'<link rel="stylesheet" href="/topbar.css?v='), bar
+            found.remove(bar)
+            assert found == expected, f"{path}: link markup changed"
             assert schema(current) == schema(approved), f"{path}: JSON-LD changed"
         for time, rendered in run_script(source, CASES):
             _, inner = links(rendered.encode(), tag)

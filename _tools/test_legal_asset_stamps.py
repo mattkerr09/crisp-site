@@ -76,7 +76,7 @@ class LegalAssetStamps(unittest.TestCase):
             generated = boundary.carried(chrome.add_sale_bar(chrome.TRACK_RE.sub(chrome.TRACK, reviewed)), SNAPSHOT)     # Crisp's price of 30 December
             reviewed = boundary.carried(reviewed, SNAPSHOT)
             self.assertEqual(sale_space.TAG.sub("", chrome.TRACK_RE.sub("", reviewed)),
-                             sale_space.TAG.sub("", chrome.TRACK_RE.sub("", generated)), name)
+                             sale_space.TAG.sub("", chrome.TRACK_RE.sub("", chrome.topbar_tags.TAGS.sub("", generated))), name)  # the fixed top bar, 2 January 2027
             # offer.py binds the shared clock only after the new bar is stamped.
             pages[name] = offer.render_html(generated, SNAPSHOT)
             # Since 23 December the price box's line ends with the next price (Matthew: "Yes, on every app"); the reviewed copy predates it.

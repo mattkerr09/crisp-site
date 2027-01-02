@@ -1001,6 +1001,8 @@ def original_controls(pages):
         # and dateModified (page_dates.py --check). Every other byte of these pages is compared.
         html = re.sub(r'"dateModified":"\d{4}-\d\d-\d\d"', '"dateModified":"D"', html)
         html = re.sub(r"last updated \d{4}-\d\d-\d\d", "last updated D", html)
+        # The fixed top bar's two tags (2 January 2027): topbar_tags.py stamps them, test_topbar_price_stays.py holds them.
+        html = sitewide_chrome.topbar_tags.TAGS.sub("", html)
         html = re.sub(r"Last updated: \d{1,2} [A-Z][a-z]+ \d{4}", "Last updated: D", html)
         return re.sub(r"(?<!\d)1\.0\.\d{4}(?!\d)", "1.0.N", html)
 

@@ -1,11 +1,8 @@
 :root{--topbar-bg:#060814;--topbar-fg:#f5f7fa;--topbar-buy:#5ac8fa;--topbar-buy-fg:#071018}
-html:not(.handheld) .tb a.nav-send{display:none}
-.tb a.tb-dl,.tb a.tb-buy{box-shadow:none;letter-spacing:normal}
+.tb a{box-shadow:none;letter-spacing:normal}
 
-/* Stays at the top as one block: a thin price line, then the menu with Download (outlined) and Buy (filled). */
 html, body { overflow-x: clip !important; }
 html.kc-sale-space body { --sale-bar-space: 44px !important; }
-/* A dark version only needs other values for --topbar-bg, --topbar-fg, --topbar-buy and --topbar-buy-fg. */
 .tb-line { position: sticky; top: 0; z-index: 1001; display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 28px; padding: 3px 12px; font-size: 13px; font-weight: 700; line-height: 1.3; text-align: center; background: var(--topbar-line-bg, var(--topbar-buy)); color: var(--topbar-line-fg, var(--topbar-buy-fg)); }
 .tb-price span:first-child { color: var(--topbar-line-price, inherit); }
 .tb-line[hidden] { display: none; }
@@ -13,25 +10,25 @@ html.kc-sale-space body { --sale-bar-space: 44px !important; }
 body > .year-sale, body > .year-sale a { box-sizing: border-box; min-height: 44px; }
 body > .year-sale a { padding-top: 4px; padding-bottom: 4px; display: flex !important; flex-wrap: wrap; gap: 0 .35em; align-items: center; justify-content: center; }
 body > .kc-sale { box-sizing: border-box; min-height: 44px !important; padding-top: 3px !important; padding-bottom: 3px !important; line-height: 1.25 !important; }
-.tb-head { position: sticky !important; top: var(--topbar-top, 0) !important; z-index: 1000 !important; background-color: var(--topbar-bg) !important; }
+.tb-head { position: sticky !important; top: var(--topbar-top, 0) !important; background-color: var(--topbar-bg) !important; }
 :is(body > header, body > nav) > :is(.wrap, .page), body > header.masthead:not(:has(> .wrap, > .page)) { display: flex !important; flex-wrap: wrap; align-items: center; column-gap: 14px; row-gap: 0; height: auto !important; min-height: 52px !important; padding-top: 4px !important; padding-bottom: 4px !important; }
+:where(.tb-head) { z-index: 80; }
 .tb { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .tb .topbar-slot { box-sizing: border-box; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 1.5px solid var(--topbar-fg); border-radius: 50%; color: var(--topbar-fg); background: var(--topbar-bg); }
 .tb .topbar-slot[hidden] { display: none; }
-.tb a.tb-dl, .tb a.tb-buy { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin: 0; padding: 0 14px; border: 1.5px solid; border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: 700; line-height: 1; text-decoration: none; white-space: nowrap; }
-.tb a.tb-dl { color: var(--topbar-fg); border-color: var(--topbar-fg); background: transparent; }
+.tb a.tb-dl, .tb a.tb-buy { display: inline-flex; }
+.tb a.tb-dl, .tb a.tb-send, .tb a.tb-buy { box-sizing: border-box; align-items: center; justify-content: center; min-height: 44px; margin: 0; padding: 0 14px; border: 1.5px solid; border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: 700; line-height: 1; text-decoration: none; white-space: nowrap; }
+.tb a.tb-dl, .tb a.tb-send { color: var(--topbar-fg); border-color: var(--topbar-fg); background: transparent; }
 .tb a.tb-buy { color: var(--topbar-buy-fg); background: var(--topbar-buy); border-color: var(--topbar-buy); }
 .tb a:focus-visible { outline: 3px solid var(--topbar-fg); outline-offset: 2px; }
 @media (max-width: 760px) {
   :is(body > header, body > nav) > :is(.wrap, .page), body > header.masthead:not(:has(> .wrap, > .page)) { column-gap: 6px; width: auto !important; max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; padding-left: 12px !important; padding-right: 12px !important; }
   .tb { gap: 6px; }
-  .tb a.tb-dl, .tb a.tb-buy { padding: 0 8px; font-size: 12px; }
+  .tb a.tb-dl, .tb a.tb-send, .tb a.tb-buy { padding: 0 8px; font-size: 12px; }
   body > .kc-sale, body > .year-sale { font-size: 12px !important; line-height: 1.3 !important; }
 }
 body > [data-sale-slot], body > [data-sale-slot] > .kc-sale { height: auto !important; min-height: 44px !important; }
-/* Room for the price line from the first paint, on pages that bring no sale bar of their own. */
-@media (scripting: enabled) { html:not(.tb-ready):not(.kc-sale-space) body:not(:has(> .year-sale)):not(:has(.kc-sale)) > :is(header, nav):first-of-type { margin-top: 28px; } }
-/* The name keeps its size and stands clear of the menu; the menu gives way. */
+@media (scripting: enabled) { html:not([data-tb-ready]):not(.kc-sale-space) body:not(:has(> .year-sale)):not(:has(.kc-sale)) > :is(header, nav):first-of-type { margin-top: 28px; } }
 :is(body > header, body > nav, header.masthead) :is(a.brand, a.nav-brand) { flex: 0 0 auto; white-space: nowrap; margin-right: 16px !important; }
 @media (min-width: 761px) {
   :is(body > header, body > nav, header.masthead) :is(a.brand, a.nav-brand) + * { flex: 0 1 auto; min-width: 0; margin-left: 0; }
@@ -39,5 +36,4 @@ body > [data-sale-slot], body > [data-sale-slot] > .kc-sale { height: auto !impo
 @media (min-width: 761px) and (max-width: 1180px) {
   :is(body > header, body > nav, header.masthead) :is(nav, ul.nav-links) { gap: 14px !important; font-size: 15px; flex-wrap: nowrap !important; }
 }
-/* The narrowest phones: longer words ("Descargar", "Get the link") still leave one row. */
-@media (max-width: 359px) { .tb { gap: 4px; } .tb a.tb-dl, .tb a.tb-buy { padding: 0 6px; font-size: 11px; } :is(body > header, body > nav) a.brand { margin-right: 4px !important; font-size: 15px; } }
+@media (max-width: 359px) { .tb { gap: 4px; } .tb a.tb-dl, .tb a.tb-send, .tb a.tb-buy { padding: 0 6px; font-size: 11px; } :is(body > header, body > nav) a.brand { margin-right: 4px !important; font-size: 15px; } }

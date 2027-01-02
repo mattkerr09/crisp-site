@@ -235,7 +235,8 @@ class CrispHome(unittest.TestCase):
             self.assertTrue((SITE / urlsplit(url).path.lstrip("/")).is_file(), url)
         scripts = [node.attrs["src"] for node in PAGE.elements("script") if "src" in node.attrs]
         self.assertEqual({urlsplit(url).path for url in scripts if url.startswith("/")},
-                         {"/assistant.js", "/track.js", "/notify.js", "/home/home.js", "/home/year-sale.js"})
+                         {"/assistant.js", "/track.js", "/notify.js", "/home/home.js", "/home/year-sale.js",
+                          "/topbar.js"})  # 2 January 2027: the fixed top bar
         self.assertNotRegex(JS, r'\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\b|https?://')
         preloads = [(node.attrs["as"], node.attrs["href"]) for node in PAGE.elements("link")
                     if node.attrs.get("rel") == "preload"]

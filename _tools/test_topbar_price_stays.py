@@ -92,7 +92,7 @@ try {
   assert.equal(await phone.page.getAttribute('.tb-dl', 'href'), '/download/', 'phone: a page without a send button opens the download page');
   for (const path of ['/', '/windows/']) {
     await phone.go(path);
-    await phone.page.click('.tb-dl:visible');
+    await phone.page.click('.tb-dl:visible, .tb-send:visible');
     await phone.page.waitForTimeout(300);
     const sent = await phone.page.evaluate(() => window.counts.filter(c => c[0] === 'Send Mac Link').length);
     assert.equal(sent, 1, `phone ${path}: one send`);
