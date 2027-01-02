@@ -881,7 +881,6 @@ HOME_LINKS_REMOVED = f'''
 <button data-send-mac-link type="button"></button>
 '''
 HOME_LINKS_ADDED = f'''
-<a href="https://kerrandcompanyholdings.com/affiliates/" rel="nofollow noopener"></a>
 <a href="#main"></a>
 <a aria-current="page" href="/" hreflang="en" lang="en"></a>
 <a aria-label="Buy Crisp Pro, price card" data-crisp-checkout data-track="buy-card" href="{ORIGIN}/buy/crisp?src=home-buy-card" rel="nofollow"></a>
