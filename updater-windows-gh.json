@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2709",
-  "notes": "The first file you drop now shows one Upscale button. Auto brightens underexposed film transfers again, and the preview shows the light the saved film will have. Restored films keep their pauses, so picture and sound stay together. On small screens the key box keeps Activate, its answer and the price in view.",
-  "pub_date": "2026-12-31T17:51:01Z",
+  "version": "1.0.2728",
+  "notes": "A clip whose last second is damaged or missing is now finished with its good part, and Crisp says how much was left out. A finished job names both folders when files were saved elsewhere, and after a reload Try again works on batch clips you have not edited.",
+  "pub_date": "2027-01-02T15:22:18Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYU5mYnExRU1TRHdFdzN2Vms2UkpRYXhSSDdmSEVsRkdOQkRMMVp5czE0SEJwcjE3VXRwY3JoQ1JVMW5WQUVoVTRyT3hQSnFOUW1OTExRaW1QOFB2Q1FzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NzM5NDYxCWZpbGU6Q3Jpc3AtMS4wLjI3MDkteDY0LXNldHVwLmV4ZQpQZCtONlp4eEp1WGVsVVpndTliS0k0eUJhTWJIKzFBT2h3b09tY3RCVnhkNVRXdUtlT0VwS3RQT2tTaTJ0bDdpYXFnRHhzbGpVNHU1ZUFCU3ZvTmZBdz09Cg==",
-      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2709-x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTY1IxVWhNRm9xYUxXUU1DN3EvVHk2cllPa3VUNnB0TW5zU1BwSVlNbmQ1WWdYVE1TcVB1ajd4c3BkeXlvOVNzQng5ODJnL2xtQS9PalFpeHp6UGtvUmJqSnl0cGNSYncwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4OTAzMzM4CWZpbGU6Q3Jpc3AtMS4wLjI3MjgteDY0LXNldHVwLmV4ZQpxcTVQUlRhQm1rZStjb0dYU3liYUZHSnVOdXJ4RlZZTS9wdTBkcXR1ay9xYStQMzdNS2lIQUVaRE90UHduYkF6Z3pmdkZWejlNSWphUHBzTHhIT09Edz09Cg==",
+      "url": "https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2728-x64-setup.exe"
     }
   }
 }
