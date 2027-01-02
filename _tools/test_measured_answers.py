@@ -313,7 +313,21 @@ def reviewed_december_edits(test, name, approved, source=None, reprice=lambda te
 
 
 #: Edits to words that the December replay rewrites itself, so they can only be pinned after it: page -> [(old, new)].
-LATER_EDITS = {}
+OLD_FILM_WARNING = "Leave it off for shots with fast movement: there it can leave a faint double edge."
+LATER_EDITS = {
+    # 1 January 2027: The dust warning follows the checkbox in the visible step and its HowTo data.
+    "how-to/restore-old-film-footage-mac/index.html": (
+        ("Under Old film there are two tick boxes: Remove dust & blotches and Steady the brightness. "
+         "Use either alone or both together, they're independent.",
+         "Under Old film you can use either tick box on its own or both together. "
+         "The boxes are Steady the brightness and Remove dust & blotches. " + OLD_FILM_WARNING),
+        ('Under <strong>Old film</strong> there are two tick boxes: <strong>Remove dust &amp; blotches</strong> '
+         "and <strong>Steady the brightness</strong>. Use either alone or both together, they're independent.",
+         'Under <strong>Old film</strong> you can use either tick box on its own or both together. '
+         'The boxes are <strong>Steady the brightness</strong> and <strong>Remove dust &amp; blotches</strong>. '
+         + OLD_FILM_WARNING),
+    ),
+}
 
 
 def windows_end_edits(slug):

@@ -439,8 +439,9 @@ def interactions(pages, reader, book, now):
     added = {f"{slug}/index.html" for slug in ADDED_SLUGS}
     counts = Counter(urlsplit(a["href"]).path for name, item in inputs.items() if name not in added for a in item["links"])
     # /facts/ added one Buy and three Downloads. The restored home adds two platform-specific hero Buy links.
-    assert counts == {"/buy/crisp": 393 + 1 + 2, "/buy/bundle": 6, "/buy/outlier": 1,
-                      "/buy/docket": 1, "/dl/crisp": 788 + 3 + windows_buttons(pages, added)}, counts
+    # 1 January 2027: the two first-screen strips add two Buy links and four installer links.
+    assert counts == {"/buy/crisp": 393 + 1 + 2 + 2, "/buy/bundle": 6, "/buy/outlier": 1,
+                      "/buy/docket": 1, "/dl/crisp": 788 + 3 + 4 + windows_buttons(pages, added)}, counts
     for p, item in inputs.items():
         if item["links"]:
             assert item["code"], p
@@ -749,6 +750,20 @@ SEARCH_LINKS_ADDED = {
         "/vs/topaz-alternative-windows/",
         "/learn/film-grain-vs-digital-noise/",
     ),
+}
+
+# 1 January 2027: these three first-screen links follow each page's breadcrumb, in this order.
+FIRST_SCREEN_LINKS = {
+    "vs/inshot-alternative-mac/index.html": '''
+<a class="btn win-btn" data-track="pbox-strip-windows" href="https://crispvideo.app/dl/crisp?src=vs-inshot-alternative-mac-pbox-strip-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2709-x64-setup.exe" rel="nofollow" aria-label="Download for Windows, start of the page"></a>
+<a class="btn" data-track="pbox-strip" href="https://crispvideo.app/dl/crisp?src=vs-inshot-alternative-mac-pbox-strip&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow" aria-label="Download free for Mac, start of the page"></a>
+<a class="btn btn-ghost" data-track="pbox-strip-buy" href="https://crispvideo.app/buy/crisp?src=vs-inshot-alternative-mac-pbox-strip" rel="nofollow" aria-label="Buy Pro, start of the page"></a>
+''',
+    "learn/why-video-looks-worse-after-uploading/index.html": '''
+<a class="btn win-btn" data-track="pbox-strip-windows" href="https://crispvideo.app/dl/crisp?src=learn-why-video-looks-worse-after-uploading-pbox-strip-windows&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp-1.0.2709-x64-setup.exe" rel="nofollow" aria-label="Download for Windows, start of the page"></a>
+<a class="btn" data-track="pbox-strip" href="https://crispvideo.app/dl/crisp?src=learn-why-video-looks-worse-after-uploading-pbox-strip&to=https://github.com/mattkerr09/crisp-site/releases/download/v1/Crisp.dmg" rel="nofollow" aria-label="Download free for Mac, start of the page"></a>
+<a class="btn btn-ghost" data-track="pbox-strip-buy" href="https://crispvideo.app/buy/crisp?src=learn-why-video-looks-worse-after-uploading-pbox-strip" rel="nofollow" aria-label="Buy Pro, start of the page"></a>
+''',
 }
 
 
@@ -1083,6 +1098,21 @@ def original_controls(pages):
                 assert phone.pop("aria-label") == "Home page credit, main site"
             for href in PICTURE_LINKS_GONE.get(name, ()):
                 expected.remove(next(a for a in expected if a.get("href") == href))
+            if name in FIRST_SCREEN_LINKS:
+                breadcrumb = {"href": f"{ORIGIN}/{name.split('/')[0]}/"}
+                start = expected.index(breadcrumb) + 1
+                expected[start:start] = anchors(FIRST_SCREEN_LINKS[name])
+            if name == "vs/inshot-alternative-mac/index.html":
+                # 1 January 2027: move the App Store link into the quick answer and link to the Windows guide there.
+                app_store = {"href": "https://apps.apple.com/us/app/inshot-video-editor/id997362197", "rel": "nofollow"}
+                expected.remove(app_store)
+                top_download = next(a for a in expected if a.get("data-track") == "pbox-top")
+                start = expected.index(top_download)
+                expected[start:start] = [app_store, {"href": "/windows/"}]
+            if name == "windows/index.html":
+                # 1 January 2027: the installation steps link to the Microsoft Store listing.
+                contact = expected.index({"href": "mailto:support@crispvideo.app"})
+                expected.insert(contact, {"href": "https://apps.microsoft.com/detail/xpdngln859ct8m", "rel": "nofollow"})
             now = anchors(src)
             if name in FOOTAGE_LINKS:
                 now.remove({"href": FLOWER, "rel": "nofollow"})
@@ -1179,7 +1209,8 @@ def original_controls(pages):
                 assert href.endswith("&to=" + params["to"][0])
                 assert params["to"][0].endswith(("Crisp.dmg", "-x64-setup.exe"))
     # CEO, 30 December 2026: the restored hero adds its two platform-specific Buy text links.
-    assert routes == {"/buy/crisp": 395 + extra["/buy/crisp"], "/dl/crisp": 788 + extra["/dl/crisp"]}, (routes, extra)
+    # 1 January 2027: the two first-screen strips add two Buy links and four installer links.
+    assert routes == {"/buy/crisp": 395 + 2 + extra["/buy/crisp"], "/dl/crisp": 788 + 4 + extra["/dl/crisp"]}, (routes, extra)
     print("Original first-party destinations and src", routes)
     # Use the supplied same-host, trusted-click, retry and download fixtures.
     # All provider requests in these tests go to the local recorder.

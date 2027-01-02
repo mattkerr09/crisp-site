@@ -71,6 +71,9 @@ FIRST_SCREEN_PAGES = (
     "vs/topaz-alternative-windows",
     "best/video-upscaler-for-windows",
     "for/family-archivists",
+    # CEO, 1 January 2027: Buy and the free download in the first screen on the pages people on computers read.
+    "vs/inshot-alternative-mac",
+    "learn/why-video-looks-worse-after-uploading",
 )
 # On a phone the lines between the heading and the strip pushed Buy off the first screen of this page (990 px of 664, buying-path
 # audit of 2026-12-22), so its strip comes straight after the heading. The introduction, byline and disclosure follow it.

@@ -12,7 +12,8 @@ from schema_matches_page import visible
 
 SITE = Path(__file__).resolve().parents[1]
 FRESH = "3 december 2026"
-INSHOT_FRESH = "16 december 2026"
+INSHOT_PLATFORM_READ = "1 january 2027"
+INSHOT_PRICE_AND_FEATURE_READ = "16 december 2026"
 OLD = "2 november 2026"
 
 
@@ -22,20 +23,31 @@ def page(path):
 
 class FreshReads(unittest.TestCase):
     def test_inshot_sources_and_measurement(self):
-        words = visible(page("vs/inshot-alternative-mac"))
+        source = page("vs/inshot-alternative-mac")
+        words = visible(source)
         measurement = f"crisp 1.0.1777, {OLD}"
         self.assertIn(measurement, words)
         for sentence in re.split(r"(?<=[.!?])\s+", words.replace(measurement, "")):
-            if not any(source in sentence for source in ("inshot", "app store", "both read")):
+            if not any(label in sentence for label in ("inshot", "app store", "both read")):
                 continue
             with self.subTest(sentence=sentence):
                 self.assertNotIn(OLD, sentence)
-        receipts = (
-            "both read", "inshot's app store listing, read", "prices checked",
-            "features read", "inshot.com, read", "app store listing (read",
-        )
-        for receipt in receipts:
-            self.assertTrue(f"{receipt} {INSHOT_FRESH}" in words, f"missing fresh InShot date for {receipt}")
+        for receipt in ("prices checked", "features read"):
+            self.assertIn(f"{receipt} {INSHOT_PRICE_AND_FEATURE_READ}", words)
+
+        platform_receipts = {
+            "https://inshot.com/": "inshot.com, read",
+            "https://apps.apple.com/us/app/inshot-video-editor/id997362197": "app store listing (read",
+        }
+        paragraphs = re.findall(r"<p\b[^>]*>.*?</p>", source, re.S)
+        new_reads = [p for p in paragraphs if INSHOT_PLATFORM_READ in visible(p)]
+        self.assertEqual(len(new_reads), len(platform_receipts))
+        for url, label in platform_receipts.items():
+            with self.subTest(url=url):
+                self.assertTrue(any(
+                    f'href="{url}"' in p and f"{label} {INSHOT_PLATFORM_READ}" in visible(p)
+                    for p in new_reads
+                ), f"missing dated InShot platform receipt for {url}")
 
     def test_real_esrgan_sources(self):
         receipts = {
