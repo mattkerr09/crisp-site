@@ -69,6 +69,9 @@ try {
       await go(path);
       const href = await page.getAttribute('.tb-dl', 'href');
       assert.match(href, file, `${chip || 'windows'} ${path}`);
+      const gap = await page.evaluate(() => { const row = document.querySelector('.tb-row'), style = getComputedStyle(row);
+        return row.getBoundingClientRect().right - parseFloat(style.paddingRight) - document.querySelector('.tb-buy').getBoundingClientRect().right; });
+      assert.ok(Math.abs(gap) < 2, `${path}: Buy stands at the right end of the menu, not ${gap}px from it`);
     }
     await context.close();
   }
