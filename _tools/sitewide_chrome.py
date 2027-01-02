@@ -29,6 +29,7 @@ import re
 import sys
 from pathlib import Path
 
+import topbar_tags
 from gate_price_words import Document
 from llms_txt import MOUNT_OPEN, founding_mount_from_facts
 
@@ -440,6 +441,8 @@ def apply(p: Path) -> bool:
     # the Mac offer belongs on reader pages only.
     if not p.is_relative_to(SITE / "legal"):
         s = max_offer(s)
+    if p.is_relative_to(topbar_tags.SITE) and (topbar_tags.SITE / "topbar.js").is_file():
+        s = topbar_tags.stamp(s, p.relative_to(topbar_tags.SITE).as_posix())
     if s != o:
         p.write_text(s)
         return True
