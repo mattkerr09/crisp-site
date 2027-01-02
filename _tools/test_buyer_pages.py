@@ -44,7 +44,7 @@ IMAGES = tuple("assets/crisp-home/cats-eye-" + name + ".jpg"
                for name in ("before", "after-small", "after"))
 AFTER_SALE = datetime.fromtimestamp(offer.SALES[-1]["ends"] / 1000, timezone.utc)
 ON_SALE = AFTER_SALE - timedelta(milliseconds=1)
-CHANGE_DAY = "2027-01-01"
+CHANGE_DAY = "2027-01-02"
 
 # Checked against the paired engine on December 30. The fixture goes through the
 # real fact reader, including its checks against the site's sale and home markup.
