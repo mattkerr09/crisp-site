@@ -1,15 +1,24 @@
 # Crisp: restore and upscale old video on your own computer
 
-Crisp cleans up old home videos, VHS transfers and early phone clips, and upscales them up to 4K. It runs on your Mac or PC,
-offline. Your videos never leave your computer, and there's no account. You can trim, add captions and export on a real
+**Crisp is an AI video upscaler for Mac and Windows that cleans up old home videos, VHS transfers and early phone clips, up to 4K, offline. Free up to 15 seconds per upscaled export, with a small mark.**
+**Mac: Apple Silicon, macOS 14 or later. Windows: 64-bit 10 or 11. Crisp Pro: Only $9.99 until January 31. Then $29.99, paid once. [Download Crisp](https://crispvideo.app/download/?utm_source=github)**
+
+Your videos never leave your computer, and there's no account. You can trim, add captions and export on a real
 timeline when it's done.
+
+![The Crisp editor on a Mac, with four restored clips on the timeline](https://crispvideo.app/img-editor.jpg)
+
+Crisp 1.0.2605 on macOS (Pro): four 240p clips, restored with Video Max (Mac only), on one timeline.
+
+A 1936 newsreel, reduced to 320 x 240, then restored with the free version in one click
+([footage: public domain, Prelinger Archives](https://archive.org/details/Chevrole1936_3)):
+
+| Before | After: Crisp Free |
+|---|---|
+| ![Before: a car in a soft, low-resolution newsreel frame](https://crispvideo.app/river-before-poster.jpg) | ![After: the same frame restored with Crisp Free](https://crispvideo.app/river-after-poster.jpg) |
 
 Crisp is closed-source commercial software with a free version. This repo holds its website and installer downloads, not
 the app's source code.
-
-**Crisp Pro: Only $9.99 until January 31. Then $29.99.** One payment. The free version needs no account.
-
-**Download:** [crispvideo.app/download](https://crispvideo.app/download/?utm_source=github)
 
 ## What it does
 
