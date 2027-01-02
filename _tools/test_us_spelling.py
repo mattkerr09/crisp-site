@@ -138,7 +138,7 @@ def fixture(site, env):
     tools = site / "_tools"
     tools.mkdir(parents=True)
     for file in ("us_spelling.py", "us_spelling_words.json", "gate_lang.py", "gate_price_words.py", "no_em_dash.py",
-                 "lang_pages.py", "landing_pages.py", "llms_txt.py", "sitewide_chrome.py", "thankyou_xsell.py",
+                 "lang_pages.py", "landing_pages.py", "llms_txt.py", "sitewide_chrome.py", "topbar_tags.py", "thankyou_xsell.py",
                  "december_prices.json", "sale_clock.py"):
         shutil.copyfile(SITE / "_tools" / file, tools / file)
     page = site / "index.html"
