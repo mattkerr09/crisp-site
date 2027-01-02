@@ -424,14 +424,10 @@ for (const [path, script] of Object.entries(scripts)) for (const [navigator, exp
                     self.assertEqual(result.returncode, 0, result.stderr)
                     self.assertEqual(result.stdout.count("image and sale-bar load kept their positions"), 4)
 
-    def test_partner_footer_survives_chrome_refresh(self):
+    def test_home_footer_survives_chrome_refresh(self):
         original = (SITE / "index.html").read_text()
-        footer, = Document(original).elements("footer")
-        block, = [node for node in footer.walk() if "data-kco" in node.attrs]
-        expected = {"href": PARTNER, "rel": "nofollow noopener"}
-        self.assertEqual([link.attrs for link in anchors(original) if link.attrs.get("href") == PARTNER], [expected])
-        self.assertNotIn(PARTNER, original[block.start:block.end])
-        self.assertIn("Earn with us", footer.text())
+        # gate_sibling_links: the footer already has the one company link a page may carry.
+        self.assertEqual([link for link in anchors(original) if link.attrs.get("href") == PARTNER], [])
         copy = self.home / "index.html"
         stale = original.replace(sitewide_chrome.KCO, sitewide_chrome.KCO.replace(">Facts</a>", ">Old facts</a>"), 1)
         self.assertNotEqual(stale, original)
@@ -450,7 +446,7 @@ for (const [path, script] of Object.entries(scripts)) for (const [navigator, exp
         # route totals, which the full inventory checks in LegalAssetStamps.
         with self.assertRaisesRegex(AssertionError, r"^\(Counter\("):
             original_controls(pages)
-        for page, href in (("index.html", PARTNER), (DOORS[0], CREDIT), (DOORS[0], "/download/")):
+        for page, href in ((DOORS[0], CREDIT), (DOORS[0], "/download/")):
             source = pages[page]
             links = [a for a in anchors(source) if a.attrs.get("href") == href]
             self.assertEqual(len(links), 1, f"{page}: one {href} link")

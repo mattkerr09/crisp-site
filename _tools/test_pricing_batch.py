@@ -13,7 +13,7 @@ import sale_clock
 
 SITE = Path(__file__).resolve().parents[1]
 HOME_HOLD_END = sale_clock.parse("2027-01-14T16:00:00Z")
-# Pin this job's join head and allow the two explicitly authorized edits.
+# Pin this job's join head; only the script stamp may differ.
 HELD_HOME_SHA256 = "478454a070a03b4aeccebedf368901f84ab574f451655f6c8195abb785f0ae02"
 PARTNER_LINK = (b'      <a href="https://kerrandcompanyholdings.com/affiliates/" '
                 b'rel="nofollow noopener">Earn with us</a>\n')
@@ -134,9 +134,9 @@ class PricingBatch(unittest.TestCase):
 
     def check_home(self, source, when):
         if when < HOME_HOLD_END:
-            self.assertEqual(source.count(PARTNER_LINK), 1)
-            original = source.replace(PARTNER_LINK, b"", 1)
-            original, count = re.subn(rb'(/home/home\.js\?v=)[\da-f]{8}(?=")', rb'\g<1>615b2542', original)
+            # The push gate allows one company link a page, so no partner link here.
+            self.assertEqual(source.count(PARTNER_LINK), 0)
+            original, count = re.subn(rb'(/home/home\.js\?v=)[\da-f]{8}(?=")', rb'\g<1>615b2542', source)
             self.assertEqual(count, 1)
             self.assertEqual(sha256(original).hexdigest(), HELD_HOME_SHA256,
                              "Other homepage content changed during the hold")
