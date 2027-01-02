@@ -338,6 +338,12 @@ def sale_ended() -> bool:
 
 
 def add_sale_bar(source: str) -> str:
+    """The sale bar, and before it the fixed top bar (topbar_tags.py), so a generated page is built with both."""
+    source = _add_sale_bar(source)
+    return topbar_tags.stamp(source, "") if (topbar_tags.SITE / "topbar.js").is_file() else source
+
+
+def _add_sale_bar(source: str) -> str:
     if not HEAD_END.search(source) or META_REFRESH.search(source) or sale_ended():
         return source
     if SALE_BAR is None:

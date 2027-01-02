@@ -1,5 +1,6 @@
 :root{--topbar-bg:#060814;--topbar-fg:#f5f7fa;--topbar-buy:#5ac8fa;--topbar-buy-fg:#071018}
-html.tb-ready :is(body > header, body > nav) > .wrap > a[data-track="nav-download"],html.tb-ready :is(body > header, body > nav) > .wrap > .nav-send{display:none!important}
+html:not(.handheld) .tb a.nav-send{display:none}
+.tb a.tb-dl,.tb a.tb-buy{box-shadow:none;letter-spacing:normal}
 
 /* Stays at the top as one block: a thin price line, then the menu with Download (outlined) and Buy (filled). */
 html, body { overflow-x: clip !important; }
@@ -38,3 +39,5 @@ body > [data-sale-slot], body > [data-sale-slot] > .kc-sale { height: auto !impo
 @media (min-width: 761px) and (max-width: 1180px) {
   :is(body > header, body > nav, header.masthead) :is(nav, ul.nav-links) { gap: 14px !important; font-size: 15px; flex-wrap: nowrap !important; }
 }
+/* The narrowest phones: longer words ("Descargar", "Get the link") still leave one row. */
+@media (max-width: 359px) { .tb { gap: 4px; } .tb a.tb-dl, .tb a.tb-buy { padding: 0 6px; font-size: 11px; } :is(body > header, body > nav) a.brand { margin-right: 4px !important; font-size: 15px; } }

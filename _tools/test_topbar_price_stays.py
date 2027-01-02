@@ -77,7 +77,7 @@ try {
     await mac.go(path);
     await mac.page.click('.tb-dl');
     await mac.page.waitForTimeout(200);
-    assert.deepEqual(await mac.page.evaluate(() => window.counts.filter(c => /Download|Buy/.test(c[0]))), [['Download', {button: 'topbar-download'}]]);
+    assert.deepEqual(await mac.page.evaluate(() => window.counts.filter(c => /Download|Buy/.test(c[0]))), [['Download', {button: 'nav-download'}]]);
     assert.equal(await mac.page.locator('.crisp-next').count(), 1, `${path}: the next steps after a download`);
     assert.equal(await mac.page.locator('.tb .crisp-next').count(), 0, `${path}: the next steps stand in the page, not in the bar`);
     await mac.page.click('.tb-buy');
@@ -92,7 +92,7 @@ try {
   assert.equal(await phone.page.getAttribute('.tb-dl', 'href'), '/download/', 'phone: a page without a send button opens the download page');
   for (const path of ['/', '/windows/']) {
     await phone.go(path);
-    await phone.page.click('.tb-dl');
+    await phone.page.click('.tb-dl:visible');
     await phone.page.waitForTimeout(300);
     const sent = await phone.page.evaluate(() => window.counts.filter(c => c[0] === 'Send Mac Link').length);
     assert.equal(sent, 1, `phone ${path}: one send`);
@@ -102,7 +102,7 @@ try {
   const words = {'/de/preise/': ['/de/download/', 'Download', 'Kaufen', 'Nur 9,99 $ bis 31. Januar. Danach 29,99 $.'],
     '/es/precios/': ['/es/descargar/', 'Descargar', 'Comprar', 'Solo 9,99 US$ hasta el 31 de enero. Después, 29,99 US$.'],
     '/pt-br/precos/': ['/pt-br/download/', 'Baixar', 'Comprar', 'Só US$ 9,99 até 31 de janeiro. Depois, US$ 29,99.'],
-    '/ja/pricing/': ['/ja/download/', 'ダウンロード', '購入', '1月31日まで$9.99です。 その後は$29.99です。']};
+    '/ja/pricing/': ['/ja/download/', 'ダウンロード', '購入', '1月31日まで$9.99です。 その後は$29.99です。']};  // the menu's own word and download page
   const other = await open(MAC, 1366, 768, 'x86');
   for (const [path, want] of Object.entries(words)) {
     await other.go(path);

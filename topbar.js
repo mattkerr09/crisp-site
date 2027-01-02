@@ -24,20 +24,22 @@
     while (head.firstElementChild !== row) { var note = head.firstElementChild; after.after(note); after = note; }
   }
   var box = el("div", "tb"), line = el("div", "tb-line"), price = el("span", "tb-price"), now = el("span", ""), then = el("span", "");
-  /* A page in another language keeps its own words: its menu's Download link, and these for Buy and the price. */
+  /* A page in another language keeps its own words: these for Buy and the price. */
   var SAY = { de: ["Kaufen", "Nur # $ bis @.", "Danach # $.", "# $ einmalig.", ","], es: ["Comprar", "Solo # US$ hasta el @.", "Después, # US$.", "# US$, en un solo pago.", ","],
     pt: ["Comprar", "Só US$ # até @.", "Depois, US$ #.", "US$ #, em pagamento único.", ","], ja: ["購入", "@まで$#です。", "その後は$#です。", "$#の買い切りです。", "."] };
   var lang = (root.lang || "en").slice(0, 2), say = SAY[lang];
-  var menu = head.querySelector('a[data-track="nav-download"]');
+  /* The menu's own Download, and a phone's own "Get the link", are the bar's buttons: same words, same place in the counts. */
+  var menu = head.querySelector('a[data-track="nav-download"]'), send = head.querySelector(".nav-send");
   var dlPage = menu ? menu.getAttribute("href").replace(/^https:\/\/crispvideo\.app(?=\/)/, "") : "/download/";
-  var dl = el("a", "tb-dl", menu && say ? menu.textContent.trim() : "Download"), buy = el("a", "tb-buy", say ? say[0] : "Buy");
+  var dl = menu || el("a", "tb-dl", "Download"), buy = el("a", "tb-buy", say ? say[0] : "Buy");
   /* Check Engine names the next price with this mark everywhere, and its price checks read it. */
   if (/checkout-offers/.test(prices)) { then.setAttribute("data-sale-then", ""); then.hidden = true; }
   price.appendChild(now); price.appendChild(d.createTextNode(" ")); price.appendChild(then);
-  dl.href = dlPage; dl.setAttribute("data-track", "topbar-download");
+  dl.classList.add("tb-dl");
+  if (!menu) { dl.href = dlPage; dl.setAttribute("data-track", "topbar-download"); }
   buy.setAttribute("data-track", "topbar-buy");
   line.appendChild(price); var slot = el("span", "topbar-slot"); slot.hidden = true;
-  box.appendChild(slot); box.appendChild(dl); box.appendChild(buy);
+  box.appendChild(slot); box.appendChild(dl); if (send) { send.classList.add("tb-dl"); box.appendChild(send); } box.appendChild(buy);
   head.classList.add("tb-head"); row.classList.add("tb-row");
   row.appendChild(box);
   /* A note between the top of the page and the header (the language line) goes under the header. */
@@ -88,6 +90,7 @@
     chip.getHighEntropyValues(["architecture"]).then(function (v) { if (v.architecture === "x86") { intel = true; syncDownload(); } }).catch(function () {});
   }
   function syncDownload() {
+    if (!shown(dl)) { return; }  /* a phone's menu shows "Get the link" in its place */
     var from = mainDownload(), href = from && from.getAttribute("href");
     if (intel && href && !isWin.test(href)) { href = dlPage; }
     if (!href || !/\/dl\//.test(href)) { href = dlPage; dl.removeAttribute("data-entry"); }
@@ -175,7 +178,7 @@
     }
     /* A page script that writes a note after every download link writes one here too: the bar keeps only its buttons. */
     [].slice.call(box.children).forEach(function (c) {
-      if (c === slot || c === dl || c === buy) { return; }
+      if (c === slot || c === dl || c === send || c === buy) { return; }
       /* "Crisp is downloading" with its next steps and Buy goes where the page's own button puts it. */
       var from = c.classList.contains("crisp-next") && mainDownload();
       if (from) { (from.closest("p, .cta, .pbox-actions, .step-dl, li") || from).after(c); } else { c.remove(); }
